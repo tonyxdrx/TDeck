@@ -205,6 +205,22 @@ describe("Bureau", () => {
     expect(island.querySelector(".bureau-slab")).not.toBeNull()
   })
 
+  it("zooms in and out and restores the fitted scale", () => {
+    openBureau()
+    const island = document.querySelector(".bureau-island") as HTMLElement
+    const original = island.style.transform
+    const button = (label: string) =>
+      document.querySelector(`[aria-label="${label}"]`) as HTMLButtonElement
+    act(() => button("Agrandir le zoom").click())
+    expect(island.style.transform).not.toBe(original)
+    act(() => button("Ajuster le zoom").click())
+    expect(island.style.transform).toBe(original)
+    act(() => button("Réduire le zoom").click())
+    expect(island.style.transform).not.toBe(original)
+    act(() => button("Ajuster le zoom").click())
+    expect(island.style.transform).toBe(original)
+  })
+
   it("handles selection and closes on Escape", () => {
     const onSelectTerminal = vi.fn<(terminalId: string) => void>()
     const onClose = vi.fn<() => void>()
