@@ -46,6 +46,13 @@ export const themes = [
     sound: "afterglow",
     file: "phosphor",
   },
+  // Personal build: the playful theme that goes with the Bureau.
+  {
+    id: "qg",
+    name: "QG",
+    schemes: ["light", "dark"],
+    sound: "felt",
+  },
 ] as const satisfies ThemeManifest
 
 export type ThemeId = (typeof themes)[number]["id"]
