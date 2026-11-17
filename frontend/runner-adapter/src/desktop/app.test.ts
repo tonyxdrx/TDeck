@@ -823,6 +823,7 @@ describe("personal settings", () => {
     const bridge = {
       personalSettings: () => Promise.resolve(settings),
       setPersonalSettings: (change: unknown) => Promise.resolve(change as BridgePersonal),
+      testPhoneNotice: () => Promise.resolve({ ok: true }),
     } as unknown as DesktopApp
     const personal = desktopPersonal(bridge)!
     expect(await personal.get()).toEqual(settings)
@@ -833,8 +834,38 @@ describe("personal settings", () => {
     const failing = desktopPersonal({
       personalSettings: () => Promise.reject(new Error("gone")),
       setPersonalSettings: () => Promise.reject(new Error("gone")),
+      testPhoneNotice: () => Promise.reject(new Error("gone")),
     } as unknown as DesktopApp)!
     expect(await failing.get()).toEqual(defaultPersonalSettings)
+    expect(await failing.testPhone("t")).toEqual({
+      ok: false,
+      reason: "L'application n'a pas répondu.",
+    })
+  })
+
+  it("passes a test's outcome, its reason on one line, and nothing else", async () => {
+    const answering = (answer: unknown) =>
+      desktopPersonal({
+        personalSettings: () => Promise.resolve(settings),
+        setPersonalSettings: () => Promise.resolve(settings),
+        testPhoneNotice: () => Promise.resolve(answer),
+      } as unknown as DesktopApp)!
+    expect(await answering({ ok: true, extra: 1 }).testPhone("t")).toEqual({ ok: true })
+    expect(
+      await answering({ ok: false, reason: "Le service a\nrépondu 403." }).testPhone("t"),
+    ).toEqual({ ok: false, reason: "Le service a répondu 403." })
+    expect((await answering("yes").testPhone("t")).ok).toBe(false)
+  })
+
+  it("sends a notice to the phone where the app can, cut to the notice's lengths", () => {
+    const sent: unknown[] = []
+    const notices = desktopNotices({
+      showNotice: () => {},
+      onNoticeClick: () => () => {},
+      sendPhoneNotice: (notice: unknown) => void sent.push(notice),
+    } as unknown as DesktopApp)!
+    notices.phone?.({ kind: "needs", title: "@moth asks you:\nPlan", body: "Which?" })
+    expect(sent).toEqual([{ kind: "needs", title: "@moth asks you: Plan", body: "Which?" }])
   })
 
   it("is absent in a browser or an app without them", () => {

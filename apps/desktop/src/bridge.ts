@@ -68,6 +68,12 @@ export const personalSettingsChannel = "novadeck:personal-settings"
  */
 export const setPersonalSettingsChannel = "novadeck:set-personal-settings"
 
+/** Renderer-to-main test notice to a phone address, answered `PhoneTestResult`. */
+export const testPhoneChannel = "novadeck:test-phone"
+
+/** Renderer-to-main phone notice, sent where the personal settings want it. */
+export const phoneNoticeChannel = "novadeck:phone-notice"
+
 /**
  * Renderer-to-main question whether the system holds notifications back (Do Not Disturb,
  * Focus), answered with a boolean; see main/notices/quiet.ts.

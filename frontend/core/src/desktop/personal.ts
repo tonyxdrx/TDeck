@@ -66,8 +66,21 @@ export const personalSettingsOf = (
   }
 }
 
-const discordWebhook = /^https:\/\/(?:(?:ptb|canary)\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+\/?$/
+const discordWebhook =
+  /^https:\/\/(?:(?:ptb|canary)\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+\/?$/
 const ntfyTopic = /^[A-Za-z0-9_-]{1,64}$/
+
+// A notice for the phone, as the desktop app's `PhoneNotice`: an agent needs the person, or finished.
+export type PhoneNotice = {
+  readonly kind: "needs" | "finished"
+  readonly title: string
+  readonly body: string
+}
+
+// Whether a test phone notice went through, as the desktop app's `PhoneTestResult`.
+export type PhoneTestResult =
+  | { readonly ok: true }
+  | { readonly ok: false; readonly reason: string }
 
 export type PhoneTarget = {
   readonly kind: "ntfy" | "discord"

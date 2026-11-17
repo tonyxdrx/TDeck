@@ -58,6 +58,7 @@ import {
   pagePhoneChannel,
   panePictureChannel,
   personalSettingsChannel,
+  phoneNoticeChannel,
   portableChannel,
   rendererPoolChannel,
   quitAppChannel,
@@ -66,6 +67,7 @@ import {
   saveBeforeQuitChannel,
   setUpdateChannelChannel,
   setPersonalSettingsChannel,
+  testPhoneChannel,
   uninstallAppChannel,
   uninstallPlanChannel,
   uiErrorChannel,
@@ -260,6 +262,16 @@ const bridge = {
     personalSettingsOf(await ipcRenderer.invoke(personalSettingsChannel)),
   setPersonalSettings: async (change) =>
     personalSettingsOf(await ipcRenderer.invoke(setPersonalSettingsChannel, change)),
+  testPhoneNotice: async (address) =>
+    await ipcRenderer.invoke(testPhoneChannel, typeof address === "string" ? address : ""),
+  // Only the fields of a phone notice cross; the main process checks them.
+  sendPhoneNotice: (notice) => {
+    ipcRenderer.send(phoneNoticeChannel, {
+      kind: notice?.kind,
+      title: notice?.title,
+      body: notice?.body,
+    })
+  },
   // Only macOS plays Novadeck's sound from the notification itself.
   notificationsSound: process.platform === "darwin",
   // Only a boolean comes back, and anything else, or a failure, is false.
