@@ -778,6 +778,16 @@ describe("the pieces redaction masks", () => {
   })
 })
 
+describe("AI provider keys", () => {
+  it.each([
+    `sk-or-v1-${"0123456789abcdef".repeat(4)}`,
+    "0123456789abcdef0123456789abcdef.AbCdEfGhIjKlMnOpQrStUvWx",
+  ])("masks a key alone and in the profile environment", (key) => {
+    expect(redact(key)).not.toContain(key)
+    expect(redact(`ANTHROPIC_AUTH_TOKEN=${key}`)).not.toContain(key)
+  })
+})
+
 describe("marking keeps the text's length", () => {
   // A fixed sequence of numbers, so a failure comes back the same.
   const numbers = (seed: number) => () => {
