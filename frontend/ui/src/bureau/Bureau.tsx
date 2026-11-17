@@ -208,7 +208,7 @@ export const Bureau = ({
           style={{
             width: metrics.width + 64,
             height: metrics.height + 64,
-            transform: `scale(${scale}) rotateX(58deg) rotateZ(-45deg)`,
+            transform: `translateY(32px) scale(${scale}) rotateX(58deg) rotateZ(-45deg)`,
           }}
         >
           <div className="bureau-cliff-south" aria-hidden="true" />
