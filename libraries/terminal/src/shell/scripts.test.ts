@@ -188,6 +188,29 @@ describe.skipIf(process.platform === "win32" || !bash)("bash's file", () => {
   })
 })
 
+// Windows PowerShell 5.1 reads a file without a BOM in the system's code page unless told.
+describe.skipIf(process.platform !== "win32")("Windows PowerShell's startup command", () => {
+  it("is read as UTF-8, accents and all", () => {
+    const root = realpathSync.native(mkdtempSync(join(tmpdir(), "terminal-shell-")))
+    onTestFinished(() => rmSync(root, { recursive: true, force: true }))
+    const scripts = shellScriptPaths(join(root, "shell"), "acme")
+    for (const file of shellScripts(scripts, header)) {
+      mkdirSync(dirname(file.path), { recursive: true })
+      writeFileSync(file.path, file.content, { mode: file.mode })
+    }
+    const out = join(root, "out")
+    const resume = join(root, "startup")
+    writeFileSync(resume, `[IO.File]::WriteAllText('${out}', 'Étape : équipe')`)
+    const run = spawnSync(
+      "powershell.exe",
+      ["-NoProfile", "-NonInteractive", "-Command", `. '${scripts.powershell}'`],
+      { env: { ...process.env, ACME_RESUME: resume }, encoding: "utf8" },
+    )
+    expect(run.error).toBeUndefined()
+    expect(readFileSync(out, "utf8")).toBe("Étape : équipe")
+  })
+})
+
 // Run for real wherever the shell is, on a terminal, as each draws a first prompt only there:
 // /proc is what it reads, and nothing sets the variable on any other system.
 describe.skipIf(process.platform !== "linux")("a scope that doesn't come", () => {

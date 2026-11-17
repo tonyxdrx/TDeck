@@ -250,7 +250,8 @@ if ($env:${v}_RESUME) {
   $__${p}Resume = $env:${v}_RESUME
   Remove-Item Env:${v}_RESUME
   if (Test-Path -LiteralPath $__${p}Resume) {
-    $__${p}Command = Get-Content -LiteralPath $__${p}Resume -Raw
+    # UTF-8, as the runner writes it: Windows PowerShell would read the system's code page.
+    $__${p}Command = Get-Content -LiteralPath $__${p}Resume -Raw -Encoding UTF8
     Remove-Item -LiteralPath $__${p}Resume
     # Shown as typed at a prompt would show it: the integration around this hides errors.
     try { Invoke-Expression $__${p}Command } catch { $Host.UI.WriteErrorLine($_.ToString()) }
