@@ -35,6 +35,41 @@ it("interprets responses", () => {
     message: "Erreur HTTP 500 : oops",
   })
 })
+it("asks once more without forcing the tool when the provider refuses a forced one", async () => {
+  const refusal = () =>
+    new Response(
+      JSON.stringify({
+        error: {
+          type: "invalid_request_error",
+          message: "Thinking mode does not support this tool_choice",
+        },
+      }),
+      { status: 400 },
+    )
+  const choices = (fetchFn: ReturnType<typeof vi.fn<typeof fetch>>) =>
+    fetchFn.mock.calls.map(([, init]) => JSON.parse(init?.body as string).tool_choice)
+  const thinking = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(refusal())
+    .mockResolvedValueOnce(
+      new Response(JSON.stringify({ content: [{ type: "tool_use" }] }), { status: 200 }),
+    )
+  expect(await probeAiProfile(profile, "fake", thinking)).toEqual({ ok: true })
+  expect(choices(thinking)).toEqual([{ type: "tool", name: "ping" }, { type: "auto" }])
+  const stillRefused = vi.fn<typeof fetch>().mockImplementation(async () => refusal())
+  expect((await probeAiProfile(profile, "fake", stillRefused)).ok).toBe(false)
+  expect(stillRefused).toHaveBeenCalledTimes(2)
+  const otherError = vi
+    .fn<typeof fetch>()
+    .mockResolvedValue(
+      new Response(JSON.stringify({ error: { message: "bad model" } }), { status: 400 }),
+    )
+  expect(await probeAiProfile(profile, "fake", otherError)).toEqual({
+    ok: false,
+    message: "Erreur HTTP 400 : bad model",
+  })
+  expect(otherError).toHaveBeenCalledTimes(1)
+})
 it("handles fake fetch responses, network errors and timeouts without exposing the key", async () => {
   const success = vi
     .fn<typeof fetch>()

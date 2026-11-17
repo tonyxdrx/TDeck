@@ -1,9 +1,11 @@
 import type { AiProfile } from "@novadeck/protocol/ai-profiles"
 
 type Result = { ok: true } | { ok: false; message: string }
+type ToolChoice = { type: "tool"; name: string } | { type: "auto" }
 export const probeRequest = (
   profile: AiProfile,
   key: string,
+  toolChoice: ToolChoice = { type: "tool", name: "ping" },
 ): { url: string; init: RequestInit } => ({
   url: `${profile.url}/v1/messages`,
   init: {
@@ -20,7 +22,7 @@ export const probeRequest = (
       tools: [
         { name: "ping", description: "Ping", input_schema: { type: "object", properties: {} } },
       ],
-      tool_choice: { type: "tool", name: "ping" },
+      tool_choice: toolChoice,
     }),
   },
 })
@@ -60,13 +62,21 @@ export const probeAiProfile = async (
   fetchFn: typeof fetch = fetch,
   timeoutMs = 15_000,
 ): Promise<Result> => {
-  const request = probeRequest(profile, key)
   const signal = AbortSignal.timeout(timeoutMs)
-  try {
+  const send = async (toolChoice?: ToolChoice) => {
+    const request = probeRequest(profile, key, toolChoice)
     // A redirect never takes the key elsewhere: the profile's own address answers, or none.
     const response = await fetchFn(request.url, { ...request.init, redirect: "error", signal })
     const body: unknown = await response.json().catch(() => undefined)
-    const result = readProbe(response.status, body)
+    return { status: response.status, body }
+  }
+  try {
+    let { status, body } = await send()
+    // Some providers refuse a forced tool, as DeepSeek in thinking mode does with a 400;
+    // the model is asked once more, with the choice left to it.
+    if (status === 400 && JSON.stringify(body ?? "").includes("tool_choice"))
+      ({ status, body } = await send({ type: "auto" }))
+    const result = readProbe(status, body)
     return result.ok || !key
       ? result
       : { ok: false, message: result.message.replaceAll(key, "[masqué]") }
