@@ -28,6 +28,26 @@ export type ProfileWiring = {
   readonly ready?: () => Promise<boolean>
 }
 
+/**
+ * The AI profile a terminal starts with, `asked` for it now (kept then for its resumes and
+ * restores) or kept from before, with its variables; no `env` for a profile that is gone or
+ * whose key can't be read. Undefined for a terminal with none.
+ */
+export const profileOf = async (
+  profiles: ProfileWiring | undefined,
+  terminalId: string,
+  asked: string | undefined,
+): Promise<{ readonly profile: string; readonly env?: NodeJS.ProcessEnv } | undefined> => {
+  const profile = asked ?? profiles?.of(terminalId)
+  if (profile === undefined) return undefined
+  if (asked !== undefined) profiles?.keep(terminalId, profile)
+  const env = await profiles?.env(profile)
+  if (!env) return { profile }
+  // Its folder made ready, Novadeck's plugin in it; it starts unintegrated otherwise.
+  await profiles?.ready?.().catch(() => false)
+  return { profile, env }
+}
+
 /** What a terminal whose profile is gone shows over its plain shell. */
 export const lostProfileNote = (profile: string): string =>
   `Profil d'IA « ${profile} » introuvable, ou sa clé est illisible : Claude n'a pas été lancé ici, ` +

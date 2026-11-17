@@ -583,6 +583,19 @@ const withModel = (schema: object, models: Models): object => {
   return { ...rest, properties: { ...properties, model: modelProperty(models) } }
 }
 
+// Personal build: the schema with a profile property naming the AI profiles, where there are any.
+const withProfiles = (schema: object, profiles: readonly string[]): object => {
+  if (profiles.length === 0) return schema
+  const { properties, ...rest } = schema as { properties: object }
+  const profile = {
+    type: "string",
+    enum: profiles,
+    description:
+      'Personal build: an AI profile Claude Code starts on (another model through an Anthropic-compatible API), only with agent "claude"; no model or effort with it.',
+  }
+  return { ...rest, properties: { ...properties, profile } }
+}
+
 const openAgent: Tool<Opened> = {
   name: "open_agent",
   description:
@@ -655,21 +668,7 @@ const openAgent: Tool<Opened> = {
         : undefined,
   schema: async (call) => {
     const { models, profiles } = await listModels(call)
-    const schema = withModel(openAgent.inputSchema, models) as { properties: object }
-    return profiles.length === 0
-      ? schema
-      : {
-          ...schema,
-          properties: {
-            ...schema.properties,
-            profile: {
-              type: "string",
-              enum: profiles,
-              description:
-                'Personal build: an AI profile Claude Code starts on (another model through an Anthropic-compatible API), only with agent "claude"; no model or effort with it.',
-            },
-          },
-        }
+    return withProfiles(withModel(openAgent.inputSchema, models), profiles)
   },
   call: "open",
   request: (args) =>
