@@ -557,15 +557,23 @@ const readModels = (list: unknown): Models[string] =>
     : []
 
 // The runner's list of models by harness, or none when it can't say.
-const listModels = async (call: McpCall): Promise<Models> => {
+const listModels = async (
+  call: McpCall,
+): Promise<{ models: Models; profiles: readonly string[] }> => {
   try {
     const answer = await call("models", {})
-    if (!object(answer) || answer.ok !== true || !object(answer.models)) return {}
-    return Object.fromEntries(
-      Object.entries(answer.models).map(([harness, list]) => [harness, readModels(list)]),
-    )
+    if (!object(answer) || answer.ok !== true || !object(answer.models))
+      return { models: {}, profiles: [] }
+    return {
+      models: Object.fromEntries(
+        Object.entries(answer.models).map(([harness, list]) => [harness, readModels(list)]),
+      ),
+      profiles: Array.isArray(answer.profiles)
+        ? answer.profiles.filter((profile): profile is string => typeof profile === "string")
+        : [],
+    }
   } catch {
-    return {}
+    return { models: {}, profiles: [] }
   }
 }
 
@@ -645,13 +653,31 @@ const openAgent: Tool<Opened> = {
       : typeof args.agent !== "string"
         ? "open_agent needs agent: the agent to start (claude, codex or agy)."
         : undefined,
-  schema: async (call) => withModel(openAgent.inputSchema, await listModels(call)),
+  schema: async (call) => {
+    const { models, profiles } = await listModels(call)
+    const schema = withModel(openAgent.inputSchema, models) as { properties: object }
+    return profiles.length === 0
+      ? schema
+      : {
+          ...schema,
+          properties: {
+            ...schema.properties,
+            profile: {
+              type: "string",
+              enum: profiles,
+              description:
+                'Personal build: an AI profile Claude Code starts on (another model through an Anthropic-compatible API), only with agent "claude"; no model or effort with it.',
+            },
+          },
+        }
+  },
   call: "open",
   request: (args) =>
     picked(args, [
       "agent",
       "message",
       "model",
+      "profile",
       "effort",
       "lead",
       "resume",

@@ -53,6 +53,14 @@ describe("reading a request for a new terminal", () => {
 })
 
 describe("an agent in a request", () => {
+  it("reads a profile only alongside an agent", () => {
+    expect(readOpenRequest({ agent: "claude", profile: "worker" })).toMatchObject({
+      ok: true,
+      request: { profile: "worker" },
+    })
+    expect(readOpenRequest({ profile: "worker" })).toMatchObject({ ok: false })
+    expect(readOpenRequest({ agent: "claude", profile: "" })).toMatchObject({ ok: false })
+  })
   it("starts with no message, a model and effort, a lead and a session to resume", () => {
     expect(readOpenRequest({ agent: "codex" })).toEqual({ ok: true, request: { agent: "codex" } })
     const all = {

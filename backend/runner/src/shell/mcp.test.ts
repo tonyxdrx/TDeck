@@ -381,6 +381,7 @@ describe("Novadeck's MCP server in a Novadeck terminal", () => {
             agent: "claude",
             message: "Go",
             model: "opus",
+            profile: "worker",
             effort: "high",
             lead: false,
             resume: "abc-123",
@@ -402,6 +403,7 @@ describe("Novadeck's MCP server in a Novadeck terminal", () => {
         agent: "claude",
         message: "Go",
         model: "opus",
+        profile: "worker",
         effort: "high",
         lead: false,
         resume: "abc-123",
@@ -476,6 +478,7 @@ describe("Novadeck's MCP server in a Novadeck terminal", () => {
       return agent?.inputSchema as { properties: Record<string, any>; required: string[] }
     }
     const listed = await properties()
+    expect(listed.properties.profile).toBeUndefined()
     expect(calls.find((each) => each.type === "models")).toMatchObject({
       type: "models",
       request: {},
@@ -501,6 +504,13 @@ describe("Novadeck's MCP server in a Novadeck terminal", () => {
     expect((await properties()).properties.model.description).toContain(
       "An agent not named here can't take a model now: leave model out for it.",
     )
+    answer = { ok: true, models: {}, profiles: ["worker", "reviewer"] }
+    expect((await properties()).properties.profile).toMatchObject({
+      type: "string",
+      enum: ["worker", "reviewer"],
+    })
+    answer = { ok: true, models: {}, profiles: [] }
+    expect((await properties()).properties.profile).toBeUndefined()
   })
 
   describe("worktree tools", () => {

@@ -34,6 +34,7 @@ describe("the models call", () => {
     expect(answer).toEqual({
       ok: true,
       models: { claude, codex: [], agy: [] },
+      profiles: [],
     })
   })
 
@@ -69,6 +70,8 @@ describe("the open call", () => {
     let briefed = false
     let plain = 0
     let barred: string | undefined
+    let profileIds: string[] = []
+    let profileReady = true
     const opened = {
       summary: { id: "t2", handle: "fox", title: "claude", ledBy: "t1" },
       terminal: { exiting: false },
@@ -88,6 +91,10 @@ describe("the open call", () => {
       install: () => Promise.resolve(undefined),
       models: () => Promise.resolve([{ id: "opus", efforts: ["low", "max"] }]),
       openPolicy: () => ({ ...(barred !== undefined && { refusal: barred }) }),
+      profiles: {
+        list: () => Promise.resolve(profileIds),
+        ready: () => Promise.resolve(profileReady),
+      },
       claims: () => claims,
       launcher: () => ({
         connected: () => Promise.resolve(true),
@@ -164,6 +171,10 @@ describe("the open call", () => {
       claims,
       opened,
       bar: (reason: string) => (barred = reason),
+      profiles: (ids: string[], ready = true) => {
+        profileIds = ids
+        profileReady = ready
+      },
       open: (request: object) =>
         run.open({
           type: "open",
@@ -182,6 +193,48 @@ describe("the open call", () => {
   }
 
   const line = /^claude "\[Novadeck: automatic notice, agent messages waiting, [A-Za-z0-9]{6}\]"$/
+
+  it("validates profiles and carries one to the opener", async () => {
+    const run = setup()
+    run.profiles(["worker"])
+    expect(await run.open({ agent: "codex", profile: "worker" })).toMatchObject({
+      ok: false,
+      reason: expect.stringContaining("claude"),
+    })
+    const choices = await Promise.all(
+      [{ model: "opus" }, { effort: "low" }].map((choice) =>
+        run.open({ agent: "claude", profile: "worker", ...choice }),
+      ),
+    )
+    for (const answer of choices)
+      expect(answer).toMatchObject({
+        ok: false,
+        reason: expect.stringContaining("model or effort"),
+      })
+    expect(await run.open({ agent: "claude", profile: "missing" })).toMatchObject({
+      ok: false,
+      reason: expect.stringContaining("worker"),
+    })
+    run.profiles([])
+    expect(await run.open({ agent: "claude", profile: "missing" })).toMatchObject({
+      ok: false,
+      reason: expect.stringContaining("no profiles"),
+    })
+    run.profiles(["worker"], false)
+    expect(await run.open({ agent: "claude", profile: "worker" })).toMatchObject({
+      ok: false,
+      reason: expect.stringContaining("plugin isn't"),
+    })
+    run.profiles(["worker"])
+    expect(await run.open({ agent: "claude", profile: "worker", message: "Work" })).toMatchObject({
+      ok: true,
+    })
+    expect(run.asked[0]).toMatchObject({
+      command: expect.stringMatching(line),
+      opener: { profile: "worker", title: "Claude · worker" },
+    })
+    expect(run.asked[0]?.command).not.toContain("--model")
+  })
 
   it("starts an agent at its prompt without a message, unled unless asked to lead it", async () => {
     const plain = setup()
