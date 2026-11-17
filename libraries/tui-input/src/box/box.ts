@@ -450,7 +450,8 @@ export const rule = (row: string | undefined): boolean => /^─{8,}$/.test((row 
  * `─` in the box's text is indented under its marker, and a row of it in a reply or a draft
  * would otherwise read as the box's top.
  */
-const frameRule = (row: string | undefined): boolean => /^─{8,}\s*$/.test(row ?? "")
+const titledFrame = /^(?:─{8,} \S(?:.*\S)? ─+|─+ \S(?:.*\S)? ─{8,})\s*$/
+const frameRule = (row: string | undefined): boolean => /^─{8,}\s*$/.test(row ?? "") || titledFrame.test(row ?? "")
 
 /**
  * The rows a ruled box would lie between: the lowest rule, and the nearest rule from the first

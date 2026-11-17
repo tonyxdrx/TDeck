@@ -41,6 +41,16 @@ describe("ruledBox", () => {
     expect(box && isEmpty(box)).toBe(false)
   })
 
+  it("reads a box whose top rule carries Claude's session name", () => {
+    const titled = ["─────── named session ───────", "❯ hello", line]
+    expect(ruledBox(screen(titled, 1, 7), markers)).toEqual({
+      text: "hello",
+      mode: "prompt",
+      first: 1,
+      last: 1,
+    })
+  })
+
   it("reads no box with the cursor outside the rules", () => {
     expect(ruledBox(screen(rows, 5, 0), markers)).toBeUndefined()
   })
@@ -239,5 +249,11 @@ describe("boxRules", () => {
     })
     expect(boxRules(["> draft", bar])).toEqual({ top: -1, bottom: 1 })
     expect(boxRules(["> draft", "footer"])).toEqual({ top: -1, bottom: -1 })
+  })
+
+  it("takes a titled top rule, but no ordinary text, for a frame", () => {
+    const titled = "─────── named session ───────"
+    expect(boxRules([titled, "> draft", line])).toEqual({ top: 0, bottom: 2 })
+    expect(boxRules(["named session", "> draft", line])).toEqual({ top: -1, bottom: 2 })
   })
 })
