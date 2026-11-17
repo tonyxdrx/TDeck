@@ -18,6 +18,8 @@ import { SidebarPanel, sidebarCreateClasses } from "../sidebar/SidebarPanel"
 import { WorktreesPanel } from "../sidebar/WorktreesPanel"
 import { programIcon } from "../terminals/processes/profiles"
 import { TerminalTabs } from "../terminals/TerminalTabs"
+import { TeamMenu } from "./TeamMenu"
+import type { TeamPreset } from "./teams"
 
 type Props = Omit<ComponentProps<typeof TerminalTabs>, "terminals"> & {
   projectId: string
@@ -89,6 +91,7 @@ type Props = Omit<ComponentProps<typeof TerminalTabs>, "terminals"> & {
   onFresh: () => void
   onHide: () => void
   onCreate: () => void
+  onCreateTeam?: ((team: TeamPreset) => void) | undefined
 }
 // A closed terminal's icon: its agent's, or its last program's, or a plain terminal's.
 const historyIcon = (row: ClosedTerminal): React.JSX.Element => {
@@ -115,6 +118,7 @@ export const WorkspaceSidebar = ({
   onFresh,
   onHide,
   onCreate,
+  onCreateTeam,
   renderTab,
   onReorder,
   moving,
@@ -209,6 +213,7 @@ export const WorkspaceSidebar = ({
           {shortcutBindings().newTerminal.display.join(" ")}
         </kbd>
       </button>
+      {onCreateTeam && <TeamMenu onCreate={onCreateTeam} />}
       <TerminalTabs
         key={`${projectId}/${workspaceSessionId}`}
         terminals={ordered}
