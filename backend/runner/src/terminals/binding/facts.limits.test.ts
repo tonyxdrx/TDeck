@@ -85,6 +85,25 @@ const statusLine = (startedAt: number) =>
     limitsCover: "account" as const,
   }) satisfies TelemetryObserved
 
+describe("an AI profile's Claude Code session (personal build)", () => {
+  it("shows no limits and asks none, so the person's own account is never read for it", async () => {
+    const install = await fakeClaude()
+    const bindings = new Bindings({
+      stopping: () => false,
+      install: async () => install,
+      messaging: () => ({ ringing: () => undefined }),
+      profiled: (terminalId: string) => terminalId === "t1",
+    } as unknown as BindingsHost)
+    vi.spyOn(bindings, "publishAgent").mockImplementation(() => {})
+    const each = record()
+    bindings.appliedFact(each, statusLine(Date.now()))
+    // Long enough for an ask to have been made and written down.
+    await new Promise((resolve) => setTimeout(resolve, 500))
+    expect(each.bound?.telemetry?.limits ?? []).toEqual([])
+    await expect(readFile(join(temporary, "asked"), "utf8")).rejects.toThrow()
+  })
+})
+
 describe("a Claude Code session's model windows", () => {
   it("are asked of Claude Code once its status line tells limits, and stay through the next", async () => {
     const install = await fakeClaude()

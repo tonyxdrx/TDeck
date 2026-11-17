@@ -4,7 +4,7 @@ import { PassThrough } from "node:stream"
 import type { ForkOptions, MessagePortMain, UtilityProcess } from "electron"
 import { afterEach, beforeEach, vi } from "vitest"
 
-import { mainBeatMs, type RunnerCommand } from "../bridge.js"
+import { type AiProfileEnvs, mainBeatMs, type RunnerCommand } from "../bridge.js"
 import { context, describe, expect, it } from "../test"
 import { appLog } from "./logs/logs.test-support"
 import { logRunnerEvents, startRunner, type RunnerEnd, type RunnerEvents } from "./runner"
@@ -43,7 +43,9 @@ class FakeWorker extends EventEmitter {
 const port = {} as MessagePortMain
 
 /** Starts the runner on fake processes, with every event it reports recorded in order. */
-const start = (options: { transcriptKey?: Promise<string | null> } = {}) => {
+const start = (
+  options: { transcriptKey?: Promise<string | null>; aiProfiles?: Promise<AiProfileEnvs> } = {},
+) => {
   const workers: FakeWorker[] = []
   const heard: unknown[][] = []
   const record =
@@ -59,6 +61,7 @@ const start = (options: { transcriptKey?: Promise<string | null> } = {}) => {
     murmurEngine: "/app/murmur/engine.json",
     murmurSource: "https://example.test/murmur",
     transcriptKey: options.transcriptKey ?? Promise.resolve("a2V5"),
+    ...(options.aiProfiles && { aiProfiles: options.aiProfiles }),
     log: (run) => `log-${run}`,
     events: {
       spawned: record("spawned"),
@@ -182,6 +185,32 @@ describe("the runner's process", () => {
       runner.deliver(port)
       await vi.advanceTimersByTimeAsync(0)
       expect(workers[2]?.commands()).toContain("transcriptKey")
+    })
+  })
+
+  context("given the AI profiles (personal build)", () => {
+    const first = { deepseek: { ANTHROPIC_AUTH_TOKEN: "fake" } }
+    const changed = { glm: { ANTHROPIC_AUTH_TOKEN: "fake-2" } }
+
+    it("sends them at the start, each change, and the latest to a runner started again", async () => {
+      const { runner, workers } = start({ aiProfiles: Promise.resolve(first) })
+      await vi.advanceTimersByTimeAsync(0)
+      expect(workers[0]?.sent).toContainEqual({
+        command: { type: "aiProfiles", profiles: first },
+        ports: 0,
+      })
+      runner.aiProfiles(changed)
+      expect(workers[0]?.sent).toContainEqual({
+        command: { type: "aiProfiles", profiles: changed },
+        ports: 0,
+      })
+      workers[0]?.exit(1)
+      runner.deliver(port)
+      await vi.advanceTimersByTimeAsync(0)
+      expect(workers[1]?.sent).toContainEqual({
+        command: { type: "aiProfiles", profiles: changed },
+        ports: 0,
+      })
     })
   })
 
