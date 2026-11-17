@@ -58,6 +58,15 @@ export type RunnerOptions = {
   /** The shell the person chose for new terminals; see `TerminalOptions.shellChoice`. */
   shellChoice?: () => string | undefined
   /**
+   * Personal build: AI profiles (see terminals/profiles.ts): the Claude folder their
+   * terminals run with, and the variables of each profile by its id, as the app last sent
+   * them, once it has.
+   */
+  aiProfiles?: {
+    readonly folder: string
+    readonly envs: () => Promise<Readonly<Record<string, NodeJS.ProcessEnv>>>
+  }
+  /**
    * Where files pasted into terminals are saved, such as an `uploads` folder beside the
    * database; a fresh temporary folder when omitted.
    */
@@ -201,7 +210,12 @@ const assemble = (store: WorkspaceStore, options: RunnerOptions, started: Starte
   }
   // The runner's own calls of the relay use the build's, never the copy for agents.
   const relay = options.relay === undefined ? {} : { relay: options.relay }
-  const agents = createHarnesses(() => shellFiles, { ...relay, ...options.agents })
+  const { aiProfiles } = options
+  const agents = createHarnesses(() => shellFiles, {
+    ...relay,
+    ...(aiProfiles && { profiles: aiProfiles.folder }),
+    ...options.agents,
+  })
   started.push(agents)
   // Codex's commands on Windows capture once it is found connected, or connected later.
   const setAgent = agents.set
@@ -362,6 +376,19 @@ const assemble = (store: WorkspaceStore, options: RunnerOptions, started: Starte
     // Read each time idle agents are looked at, so a change in Preferences counts at once.
     hibernateAfterMinutes: () => store.settings.runner().hibernateAfterMinutes,
     ...(options.shellChoice && { shellChoice: options.shellChoice }),
+    ...(aiProfiles && {
+      profiles: {
+        env: async (profile: string) => {
+          const envs = await aiProfiles.envs()
+          return Object.hasOwn(envs, profile) ? envs[profile] : undefined
+        },
+        list: async () => Object.keys(await aiProfiles.envs()),
+        of: (terminalId: string) => store.settings.terminalProfile(terminalId),
+        keep: (terminalId: string, profile: string) =>
+          store.settings.saveTerminalProfile(terminalId, profile),
+        ready: () => agents.profilesReady(),
+      },
+    }),
     projectFolder: (sessionId) => store.project(store.session(sessionId).projectId).cwd,
     // Agents message each other within a project, and their messages are kept with it.
     messages: store,

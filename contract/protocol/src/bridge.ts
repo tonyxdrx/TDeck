@@ -1,3 +1,4 @@
+import type { AiProfile, AiProfileView } from "./ai-profiles.js"
 import type { PageTrouble } from "./companions.js"
 import type { FeedbackKind } from "./feedback.js"
 import type { NoticeSound } from "./sounds.js"
@@ -70,6 +71,24 @@ export type DesktopBridge = {
    * the app checks every field. Absent from apps without it.
    */
   sendPhoneNotice?(notice: PhoneNotice): void
+  /**
+   * This personal build's AI profiles: Claude Code started on another model through an
+   * Anthropic-compatible API. Keys never come back, only their hints. Absent from apps
+   * without them.
+   */
+  aiProfiles?(): Promise<readonly AiProfileView[]>
+  /**
+   * Saves a profile, new or changed (with its `id`), with `key`, or keeping its own where
+   * it is empty; answers the profiles as kept, or why not.
+   */
+  saveAiProfile?(draft: AiProfileDraft, key: string): Promise<AiProfileSaved>
+  /** Deletes the profile; answers those left. */
+  deleteAiProfile?(id: string): Promise<readonly AiProfileView[]>
+  /**
+   * Asks the profile's model, as the form holds it, for one tool call; `key` empty uses the
+   * saved profile's own. Answers whether it worked, or why not.
+   */
+  testAiProfile?(draft: AiProfileDraft, key: string): Promise<AiProfileTest>
   /**
    * Resolves true while the system holds notifications back, as Do Not Disturb, Focus or
    * Focus Assist does, and false when it does not or the app cannot tell. Resolves within
@@ -667,6 +686,17 @@ export type PhoneNotice = {
 export type PhoneTestResult =
   | { readonly ok: true }
   | { readonly ok: false; readonly reason: string }
+
+/** An AI profile as the form sends it: `id` for a change to a saved one. */
+export type AiProfileDraft = Omit<AiProfile, "id"> & { readonly id?: string }
+
+/** Whether a profile was saved; see `DesktopBridge.saveAiProfile`. */
+export type AiProfileSaved =
+  | { readonly ok: true; readonly profiles: readonly AiProfileView[] }
+  | { readonly ok: false; readonly errors: readonly string[] }
+
+/** Whether a profile's model answered with a tool call; see `DesktopBridge.testAiProfile`. */
+export type AiProfileTest = { readonly ok: true } | { readonly ok: false; readonly message: string }
 
 export type PersonalSettingsChange = {
   readonly shell?: PersonalSettings["shell"]

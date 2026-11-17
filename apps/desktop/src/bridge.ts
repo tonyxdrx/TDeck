@@ -75,6 +75,19 @@ export const testPhoneChannel = "novadeck:test-phone"
 export const phoneNoticeChannel = "novadeck:phone-notice"
 
 /**
+ * Renderer-to-main requests on the AI profiles (see main/ai-profiles/store.ts): their list,
+ * keys only as hints; saving one, with a key or keeping its own; deleting one; and testing
+ * one, saved or not. Keys never go back to the page.
+ */
+export const aiProfilesChannel = "novadeck:ai-profiles"
+export const saveAiProfileChannel = "novadeck:save-ai-profile"
+export const deleteAiProfileChannel = "novadeck:delete-ai-profile"
+export const testAiProfileChannel = "novadeck:test-ai-profile"
+
+/** Each AI profile's variables by its id, as the runner starts its terminals with them. */
+export type AiProfileEnvs = Readonly<Record<string, Readonly<Record<string, string>>>>
+
+/**
  * Renderer-to-main question whether the system holds notifications back (Do Not Disturb,
  * Focus), answered with a boolean; see main/notices/quiet.ts.
  */
@@ -233,6 +246,9 @@ export const rendererPoolChannel = "novadeck:renderer-pool"
 export type RunnerCommand =
   | { readonly type: "connect" }
   | { readonly type: "transcriptKey"; readonly key: string | null }
+  // Personal build: each AI profile's variables by its id, keys included, sent the same way
+  // rather than as arguments or variables other processes can read; see main/ai-profiles.
+  | { readonly type: "aiProfiles"; readonly profiles: AiProfileEnvs }
   | { readonly type: "persist" }
   | { readonly type: "close" }
   // The main process is alive and answering; see ./runner/main-watch.ts.

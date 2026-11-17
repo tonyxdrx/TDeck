@@ -16,6 +16,7 @@ import {
   relayArgumentPrefix,
   voiceEngineArgumentPrefix,
   voiceSourceArgumentPrefix,
+  type AiProfileEnvs,
   type RunnerCommand,
   type RunnerReport,
 } from "../bridge.js"
@@ -35,6 +36,8 @@ export type RunnerProcess = {
   close(timeoutMs?: number, exitGraceMs?: number): Promise<RunnerEnd>
   /** Saves every terminal's restore state now, as when the system session is ending. */
   persist(): void
+  /** Personal build: sends the AI profiles' changed variables to the runner, and later ones. */
+  aiProfiles(profiles: AiProfileEnvs): void
 }
 
 const send = (worker: UtilityProcess, command: RunnerCommand, ports: MessagePortMain[] = []) =>
@@ -138,6 +141,11 @@ export const startRunner = (options: {
    * unlock may wait on the person.
    */
   transcriptKey: Promise<string | null>
+  /**
+   * Personal build: the AI profiles' variables, sent to each runner once known, as the key
+   * is; `RunnerProcess.aiProfiles` sends a change, which runners started later get too.
+   */
+  aiProfiles?: Promise<AiProfileEnvs>
   /** How start `run` writes its log: the argument after `logArgumentPrefix`, if it keeps one. */
   log?: (run: number) => string
   events?: RunnerEvents
@@ -153,6 +161,8 @@ export const startRunner = (options: {
   // Whether closing had to kill the runner, which then didn't end as asked.
   let killed = false
   let runs = 0
+  // The latest AI profiles, which every runner started from now on is given.
+  let aiProfiles = options.aiProfiles
   const spawn = () => {
     runs += 1
     const run = runs
@@ -178,6 +188,9 @@ export const startRunner = (options: {
     // saves no transcripts.
     void options.transcriptKey.then((key) => {
       if (child === worker) send(worker, { type: "transcriptKey", key })
+    })
+    void aiProfiles?.then((profiles) => {
+      if (child === worker) send(worker, { type: "aiProfiles", profiles })
     })
     for (const stream of ["stdout", "stderr"] as const)
       eachLine(
@@ -212,6 +225,10 @@ export const startRunner = (options: {
     },
     persist() {
       if (child && !closing) send(child, { type: "persist" })
+    },
+    aiProfiles(profiles) {
+      aiProfiles = Promise.resolve(profiles)
+      if (child && !closing) send(child, { type: "aiProfiles", profiles })
     },
     close(timeoutMs = 5_000, exitGraceMs = 2_000) {
       clearInterval(beats)

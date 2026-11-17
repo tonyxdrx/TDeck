@@ -221,14 +221,21 @@ export const contract = {
             // `cols` and `rows`. A create repeated with the same new id answers with the
             // terminal the first made, never CONFLICT, so a CONFLICT is always a refusal.
             closed: id.optional(),
+            // Personal build: the AI profile (its id) whose variables the terminal's shell
+            // starts with, so Claude Code there runs on that profile's model. Kept by the
+            // runner, which starts the terminal with it again when resumed or restored.
+            profile: z
+              .string()
+              .regex(/^[a-z0-9-]{1,40}$/)
+              .optional(),
           })
           .refine(({ command, restore, resume }) => !command || (!restore && !resume), {
             message: "A terminal either starts a command or restores what it ran, not both.",
           })
           .refine(
-            ({ closed, command, restore, resume, cwd, title, requestId }) =>
+            ({ closed, command, restore, resume, cwd, title, requestId, profile }) =>
               closed === undefined ||
-              (!command && !restore && !resume && !cwd && !title && !requestId),
+              (!command && !restore && !resume && !cwd && !title && !requestId && !profile),
             { message: "A closed terminal is restored as it was, with nothing else to say." },
           ),
       )

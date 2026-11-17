@@ -59,6 +59,10 @@ import {
   panePictureChannel,
   personalSettingsChannel,
   phoneNoticeChannel,
+  aiProfilesChannel,
+  deleteAiProfileChannel,
+  saveAiProfileChannel,
+  testAiProfileChannel,
   portableChannel,
   rendererPoolChannel,
   quitAppChannel,
@@ -264,6 +268,13 @@ const bridge = {
     personalSettingsOf(await ipcRenderer.invoke(setPersonalSettingsChannel, change)),
   testPhoneNotice: async (address) =>
     await ipcRenderer.invoke(testPhoneChannel, typeof address === "string" ? address : ""),
+  // This personal build's AI profiles; the main process checks what goes, and keeps the keys.
+  aiProfiles: async () => await ipcRenderer.invoke(aiProfilesChannel),
+  saveAiProfile: async (draft, key) =>
+    await ipcRenderer.invoke(saveAiProfileChannel, draft, typeof key === "string" ? key : ""),
+  deleteAiProfile: async (id) => await ipcRenderer.invoke(deleteAiProfileChannel, id),
+  testAiProfile: async (draft, key) =>
+    await ipcRenderer.invoke(testAiProfileChannel, draft, typeof key === "string" ? key : ""),
   // Only the fields of a phone notice cross; the main process checks them.
   sendPhoneNotice: (notice) => {
     ipcRenderer.send(phoneNoticeChannel, {

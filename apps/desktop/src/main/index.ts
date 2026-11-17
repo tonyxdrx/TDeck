@@ -40,6 +40,7 @@ import {
   versionChannel,
 } from "../bridge.js"
 import { openProcessLog, saltFileIn, type LogSetup } from "../logging.js"
+import { keepAiProfiles, registerAiProfilesIpc } from "./ai-profiles/store.js"
 import { dataFolderName, logsFolder } from "./data-folder.js"
 import { feedbackAbout, feedbackOrigin, registerFeedbackIpc, sendFeedback } from "./feedback.js"
 import { detectSoftwareGraphics } from "./graphics/software.js"
@@ -426,8 +427,19 @@ const launch = async (): Promise<void> => {
   // Settled before the runner makes its database, which marks a data folder as used: a
   // launch that dies in between must not make the next one look like an update.
   await news.settleLaunch()
+  // This personal build's AI profiles, their keys wrapped by the system's secret store, and
+  // the Claude folder their terminals run with, beside the workspace and never ~/.claude.
+  // The runner gets their variables at each start and each change.
+  const aiProfiles = keepAiProfiles({
+    file: join(app.getPath("userData"), "ai-profiles.json"),
+    storage: safeStorage,
+    platform: process.platform,
+    log: logger.for("ai-profiles"),
+  })
+  const aiProfilesFolder = join(app.getPath("userData"), "claude-profils")
   runner = startRunner({
     transcriptKey,
+    aiProfiles: aiProfiles.envs(aiProfilesFolder),
     entry: join(currentDirectory, "runner.js"),
     database: join(app.getPath("userData"), "workspace.sqlite"),
     relay: relayPath(),
@@ -500,6 +512,12 @@ const launch = async (): Promise<void> => {
     personal: keepPersonal(join(app.getPath("userData"), "personal.json")),
     fetch: globalThis.fetch,
     log: warnings("personal"),
+  })
+  registerAiProfilesIpc(ipcMain, {
+    window: appWindow,
+    profiles: aiProfiles,
+    fetch: globalThis.fetch,
+    changed: () => void aiProfiles.envs(aiProfilesFolder).then((envs) => runner?.aiProfiles(envs)),
   })
   // The page asks whether the system holds notifications back before it plays its sound. The
   // system's programs are asked in the environment they expect, outside an AppImage's mount.
