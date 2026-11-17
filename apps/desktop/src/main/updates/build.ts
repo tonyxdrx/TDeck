@@ -9,7 +9,7 @@ import { appImageWritable, realpathOrUndefined } from "../install/copies.js"
 import { isInstalledImage } from "../install/location.js"
 import { bundleOf } from "../install/mac.js"
 import { macSwapMode } from "./mac.js"
-import { developerIdSigned, type UpdateBuild } from "./updater.js"
+import { developerIdSigned, personalBuild, type UpdateBuild } from "./updater.js"
 
 /** What decides how this build updates, but for the signature. */
 export type UnsignedBuild = Omit<UpdateBuild, "signed">
@@ -20,6 +20,7 @@ const checksSignature = (): boolean =>
   process.platform === "darwin" &&
   app.isPackaged &&
   app.getVersion() !== "0.0.0" &&
+  !personalBuild(app.getVersion()) &&
   process.env.NOVADECK_UPDATES !== "off"
 
 /**

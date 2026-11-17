@@ -39,6 +39,9 @@ export const retryCheckMs = 5 * 60 * 1000
  */
 export const experimentalTrustMs = 6 * 60 * 60 * 1000
 
+/** Whether this copy is a personal build, which must not replace itself with a release. */
+export const personalBuild = (version: string): boolean => /-tony(?:\.|$)/.test(version)
+
 /** Why a check runs: the launch's, the schedule's, a channel switch's or a failed download's retry. */
 export type CheckReason = "launch" | "interval" | "switch" | "retry"
 
@@ -200,7 +203,7 @@ const updaterKind = ({ platform, execPath, env }: UpdateBuild): UpdaterKind | un
 
 // Whether a build looks for updates at all, before asking which kind it is.
 const looksForUpdates = ({ packaged, version, env }: UpdateBuild): boolean =>
-  packaged && version !== "0.0.0" && env.NOVADECK_UPDATES !== "off"
+  packaged && version !== "0.0.0" && !personalBuild(version) && env.NOVADECK_UPDATES !== "off"
 
 /**
  * Whether a build is portable: one that runs from wherever it was put, and is meant to

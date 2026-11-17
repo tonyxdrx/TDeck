@@ -30,6 +30,7 @@ import {
   retryCheckMs,
   installOnlyOnOrderlyQuit,
   keepUpdateOnQuit,
+  personalBuild,
   portableOf,
   quitWithoutInstalling,
   registerUpdateIpc,
@@ -66,6 +67,12 @@ const appImage = {
 }
 
 describe("how a build updates", () => {
+  it("never looks in a packaged personal build", () => {
+    expect(updatePlan(build({ platform: "win32", version: "1.7.56-tony.1" }))).toBeUndefined()
+    expect(updatePlan(build({ platform: "win32", version: "1.7.56" }))).toBeDefined()
+    expect(personalBuild("1.7.56-tonyx")).toBe(false)
+  })
+
   it("never looks in a development run or in a build that carries version 0.0.0", () => {
     expect(updatePlan(build({ packaged: false, platform: "win32" }))).toBeUndefined()
     for (const platform of ["linux", "win32", "darwin"] as const)

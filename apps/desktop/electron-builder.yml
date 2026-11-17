@@ -87,6 +87,7 @@ artifactName: novadeck-${os}-${arch}.${ext}
 # productName first, so this changes nothing at run time.
 extraMetadata:
   name: novadeck
+  version: 1.7.56-tony.1
 mac:
   # The app and disk image icon; builder uses an .icns as it is.
   icon: resources/icon.icns
