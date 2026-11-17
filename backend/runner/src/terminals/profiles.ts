@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises"
+import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { homedir } from "node:os"
 import { isAbsolute, join, relative, resolve } from "node:path"
 
@@ -74,7 +74,8 @@ export const isPersonsClaude = (
  * Prepares the profiles' Claude folder as Novadeck's own end-to-end tests prepare a fake
  * Claude's (see ../e2e/agents/claude.ts): onboarding done, a theme chosen, no self-update,
  * and auto mode off, whose notice would otherwise wait for Enter behind a gateway. No folder
- * is trusted ahead. Files already there are Claude's own, and stay as they are.
+ * is trusted ahead. Files already there are Claude's own, and stay as they are, but for the
+ * install method below.
  */
 export const prepareProfilesFolder = async (folder: string): Promise<void> => {
   if (isPersonsClaude(folder)) throw new Error("The profiles' folder is the person's own Claude.")
@@ -91,7 +92,19 @@ export const prepareProfilesFolder = async (folder: string): Promise<void> => {
     theme: "dark",
     autoUpdates: false,
     officialMarketplaceAutoInstall: false,
+    installMethod: "native",
   })
+  // A folder seeded before tony.3 has no install method, which /status reports as not set:
+  // it gains that key alone, and a file Novadeck can't read stays as it is.
+  const claudeJson = join(folder, ".claude.json")
+  try {
+    const config: unknown = JSON.parse(await readFile(claudeJson, "utf8"))
+    if (config && typeof config === "object" && !("installMethod" in config))
+      await writeFile(
+        claudeJson,
+        `${JSON.stringify({ ...config, installMethod: "native" }, null, 2)}\n`,
+      )
+  } catch {}
   await seed("settings.json", {
     permissions: { defaultMode: "default", disableAutoMode: "disable" },
   })

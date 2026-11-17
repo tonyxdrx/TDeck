@@ -113,10 +113,29 @@ describe("the AI profiles' Claude folder", () => {
       expect(JSON.parse(readFileSync(join(folder, ".claude.json"), "utf8"))).toMatchObject({
         hasCompletedOnboarding: true,
         autoUpdates: false,
+        installMethod: "native",
       })
       expect(JSON.parse(readFileSync(join(folder, "settings.json"), "utf8"))).toEqual({
         enabledPlugins: {},
       })
+    } finally {
+      rmSync(folder, { recursive: true, force: true })
+    }
+  })
+
+  it("gives a folder seeded before tony.3 its install method, and nothing else", async () => {
+    const folder = mkdtempSync(join(tmpdir(), "claude-profils-"))
+    try {
+      writeFileSync(join(folder, ".claude.json"), '{"theme":"light","numStartups":3}\n')
+      await prepareProfilesFolder(folder)
+      expect(JSON.parse(readFileSync(join(folder, ".claude.json"), "utf8"))).toEqual({
+        theme: "light",
+        numStartups: 3,
+        installMethod: "native",
+      })
+      writeFileSync(join(folder, ".claude.json"), '{"installMethod":"npm"}\n')
+      await prepareProfilesFolder(folder)
+      expect(readFileSync(join(folder, ".claude.json"), "utf8")).toBe('{"installMethod":"npm"}\n')
     } finally {
       rmSync(folder, { recursive: true, force: true })
     }
