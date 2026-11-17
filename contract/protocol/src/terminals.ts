@@ -126,6 +126,9 @@ export const terminalSummary = z.strictObject({
   // The id of the terminal whose agent opened this one, for an agent, a command or a plain
   // shell, which may have closed since; null when the person opened it. It never changes.
   openedBy: id.nullable(),
+  // Personal build: the AI profile its Claude starts on, by id; absent for none. It never
+  // changes, as a resume or restore keeps the profile.
+  profile: z.string().optional(),
   // Whether an agent has reported a session in it since it opened, running now or since
   // exited. It stays true, so what names the terminal by its handle keeps a terminal to
   // find, until the person disconnects that agent's harness.

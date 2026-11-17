@@ -231,6 +231,8 @@ export type TerminalMetadata = {
   // The id of the terminal whose agent opened it, for an agent, a command or a plain shell
   // (closed since, perhaps); null where the person opened it.
   openedBy?: string | null
+  // Personal build: the AI profile its Claude starts on, by id, where it has one.
+  profile?: string
   // Whether an agent has run in it since it opened, running now or since exited.
   agentRan?: boolean
   // Whether closing it can be undone from History: the backend can bring it back as it

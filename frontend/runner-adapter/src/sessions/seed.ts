@@ -84,6 +84,7 @@ export const runnerTerminal = (
     ...(summary.handleGivenAt ? { handleGivenAt: summary.handleGivenAt } : {}),
     ...(summary.ledBy ? { ledBy: summary.ledBy } : {}),
     ...(summary.openedBy ? { openedBy: summary.openedBy } : {}),
+    ...(summary.profile ? { profile: summary.profile } : {}),
     ...(summary.agentRan ? { agentRan: true } : {}),
     ...(summary.restorable ? { restorable: true } : {}),
     ...(summary.busy ? { busy: true } : {}),
