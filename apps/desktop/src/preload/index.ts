@@ -57,6 +57,7 @@ import {
   pagePictureChannel,
   pagePhoneChannel,
   panePictureChannel,
+  personalSettingsChannel,
   portableChannel,
   rendererPoolChannel,
   quitAppChannel,
@@ -64,6 +65,7 @@ import {
   sandboxChannel,
   saveBeforeQuitChannel,
   setUpdateChannelChannel,
+  setPersonalSettingsChannel,
   uninstallAppChannel,
   uninstallPlanChannel,
   uiErrorChannel,
@@ -75,6 +77,7 @@ import {
   windowFocusChannel,
   windowFocusRequestChannel,
 } from "../bridge.js"
+import { personalSettingsOf } from "../personal.js"
 
 const argument = process.argv.find((value) => value.startsWith(apiUrlArgumentPrefix))
 
@@ -252,6 +255,11 @@ const bridge = {
   closeNotice: (id) => {
     ipcRenderer.send(noticeCloseChannel, id)
   },
+  // This personal build's settings; the page checks what comes back, the main process what goes.
+  personalSettings: async () =>
+    personalSettingsOf(await ipcRenderer.invoke(personalSettingsChannel)),
+  setPersonalSettings: async (change) =>
+    personalSettingsOf(await ipcRenderer.invoke(setPersonalSettingsChannel, change)),
   // Only macOS plays Novadeck's sound from the notification itself.
   notificationsSound: process.platform === "darwin",
   // Only a boolean comes back, and anything else, or a failure, is false.

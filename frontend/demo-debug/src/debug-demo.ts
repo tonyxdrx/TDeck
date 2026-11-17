@@ -29,6 +29,7 @@ import { babciaGroups } from "./babcia"
 import type { BootRehearsals } from "./boot-rehearsal"
 import { chatOfferGroups } from "./chat-offer"
 import { createDebugPanel, type DebugPanel } from "./DebugPanel"
+import { createDemoPersonal } from "./desktop/personal"
 import { createDemoPortable, type DemoPortable } from "./desktop/portable"
 import { createDemoSandbox } from "./desktop/sandbox"
 import { createDemoUninstall, type DemoUninstall } from "./desktop/uninstall"
@@ -271,6 +272,7 @@ export const createDebugDemo = (launch: DemoLaunch): Backend => {
     ...(launch.sandbox ? { sandbox: createDemoSandbox(launch.sandbox) } : {}),
     ...(launch.portable ? { portable: createDemoPortable(launch.portable).portable } : {}),
     ...(launch.uninstall ? { uninstall: createDemoUninstall(launch.uninstall).uninstall } : {}),
+    personal: createDemoPersonal(),
     pickDirectory: states.pickDirectory,
     ...(inner.moveTerminal ? { moveTerminal: states.moveTerminal(inner.moveTerminal) } : {}),
     ...(inner.conversations ? { conversations: states.chat(inner.conversations) } : {}),

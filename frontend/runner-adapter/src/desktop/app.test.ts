@@ -1,3 +1,4 @@
+import { defaultPersonalSettings, type PersonalSettings } from "@novadeck/core/desktop/personal"
 import type { PortableState } from "@novadeck/core/desktop/portable"
 import type { SandboxState } from "@novadeck/core/desktop/sandbox"
 import type { UninstallPlan, UninstallResult } from "@novadeck/core/desktop/uninstall"
@@ -11,6 +12,7 @@ import type {
   SandboxState as BridgeState,
   UninstallPlan as BridgePlan,
   UninstallResult as BridgeUninstall,
+  PersonalSettings as BridgePersonal,
 } from "@novadeck/protocol/bridge"
 
 import { context, describe, expect, it } from "../test"
@@ -19,6 +21,7 @@ import {
   desktopFeedback,
   desktopNotices,
   desktopOptions,
+  desktopPersonal,
   desktopPortable,
   desktopSandbox,
   desktopUninstall,
@@ -801,6 +804,42 @@ describe("the app's uninstall", () => {
     expect(
       desktopUninstall({ uninstallPlan: () => Promise.resolve(ready) } as unknown as DesktopApp),
     ).toBeUndefined()
+  })
+})
+
+describe("personal settings", () => {
+  const settings: PersonalSettings = {
+    shell: "pwsh",
+    phone: { address: "my-topic", needs: false, finished: true },
+  }
+
+  it("fit the protocol's, which the page's own copy must keep to", () => {
+    const theirs: BridgePersonal = settings
+    const home: PersonalSettings = theirs
+    expect(home).toEqual(settings)
+  })
+
+  it("reads and changes them through the app, and falls back to the defaults on failure", async () => {
+    const bridge = {
+      personalSettings: () => Promise.resolve(settings),
+      setPersonalSettings: (change: unknown) => Promise.resolve(change as BridgePersonal),
+    } as unknown as DesktopApp
+    const personal = desktopPersonal(bridge)!
+    expect(await personal.get()).toEqual(settings)
+    expect(await personal.set({ shell: "powershell" })).toEqual({
+      ...defaultPersonalSettings,
+      shell: "powershell",
+    })
+    const failing = desktopPersonal({
+      personalSettings: () => Promise.reject(new Error("gone")),
+      setPersonalSettings: () => Promise.reject(new Error("gone")),
+    } as unknown as DesktopApp)!
+    expect(await failing.get()).toEqual(defaultPersonalSettings)
+  })
+
+  it("is absent in a browser or an app without them", () => {
+    expect(desktopPersonal(undefined)).toBeUndefined()
+    expect(desktopPersonal({} as DesktopApp)).toBeUndefined()
   })
 })
 

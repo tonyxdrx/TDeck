@@ -1,3 +1,4 @@
+import { personalSettingsOf } from "@novadeck/core/desktop/personal"
 import { maxFixLength, type SandboxState } from "@novadeck/core/desktop/sandbox"
 import {
   maxUninstallPath,
@@ -319,6 +320,18 @@ export const desktopUninstall = (app: DesktopApp | undefined): Backend["uninstal
   }
 }
 
+// This personal build's settings, where the desktop app has them.
+export const desktopPersonal = (app: DesktopApp | undefined): Backend["personal"] => {
+  const get = app?.personalSettings
+  const set = app?.setPersonalSettings
+  if (!get || !set) return undefined
+  return {
+    get: async () => personalSettingsOf(await get().catch(() => undefined)),
+    set: async (change) => personalSettingsOf(await set(change).catch(() => undefined)),
+    shells: /windows/i.test(globalThis.navigator?.userAgent ?? ""),
+  }
+}
+
 // What the desktop app's bridge gives the backend, each part checked as above where it
 // crosses; a browser gives none of it.
 export const desktopOptions = (
@@ -342,6 +355,7 @@ export const desktopOptions = (
   const sandbox = desktopSandbox(app)
   const portable = desktopPortable(app)
   const uninstall = desktopUninstall(app)
+  const personal = desktopPersonal(app)
   return {
     ...(pick ? { pickDirectory: () => pick() } : {}),
     ...(beforeQuit ? { beforeQuit: (save) => beforeQuit(save) } : {}),
@@ -357,6 +371,7 @@ export const desktopOptions = (
     ...(sandbox ? { sandbox } : {}),
     ...(portable ? { portable } : {}),
     ...(uninstall ? { uninstall } : {}),
+    ...(personal ? { personal } : {}),
     livePages: app?.livePages === true,
     ...(pagePicture
       ? { pagePicture: (page, width, forLook) => pagePicture(page, width, forLook) }

@@ -2,6 +2,7 @@ import type { Murmur } from "./addons/murmur"
 import type { Voice } from "./addons/voice"
 import type { TelemetryReader } from "./agents/telemetry"
 import type { Conversations } from "./conversation"
+import type { PersonalChange, PersonalSettings } from "./desktop/personal"
 import type { PortableState } from "./desktop/portable"
 import type { SandboxState } from "./desktop/sandbox"
 import type { UninstallPlan, UninstallResult } from "./desktop/uninstall"
@@ -572,6 +573,14 @@ export type BackendFields = {
     readonly plan: () => Promise<UninstallPlan>
     readonly run: (options: { readonly keepData: boolean }) => Promise<UninstallResult>
     readonly quit: () => void
+  }
+  // Optional. This personal build's own settings, kept by the desktop app: the shell new
+  // terminals start on Windows (`shells` is true where the choice is offered), and where
+  // phone notices go. Absent in a browser without a stand-in and in an app without them.
+  readonly personal?: {
+    readonly get: () => Promise<PersonalSettings>
+    readonly set: (change: PersonalChange) => Promise<PersonalSettings>
+    readonly shells?: boolean
   }
   // Optional. Marks a public build for a website's visitors: the app shows it is a
   // simulation, with a call to download, and a narrow window gets a panel instead.

@@ -59,6 +59,15 @@ export const noticeChannel = "novadeck:notice"
  */
 export const noticeCloseChannel = "novadeck:notice-close"
 
+/** Renderer-to-main request for this personal build's settings; see ./personal.ts. */
+export const personalSettingsChannel = "novadeck:personal-settings"
+
+/**
+ * Renderer-to-main change of the personal settings, any of their fields; answers the
+ * settings as kept. See main/personal.ts.
+ */
+export const setPersonalSettingsChannel = "novadeck:set-personal-settings"
+
 /**
  * Renderer-to-main question whether the system holds notifications back (Do Not Disturb,
  * Focus), answered with a boolean; see main/notices/quiet.ts.
