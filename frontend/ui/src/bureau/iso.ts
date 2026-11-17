@@ -19,10 +19,10 @@ export const defaultCellSize = 96
 export const defaultRoomSize = 136
 export const defaultBoardPadding = 24
 
-// The rotated board projects as a diamond; reserve space for upright sprites and cliffs.
+// Leave screen-space room above the diamond for upright bubbles and below for cliffs.
 export const bureauScale = (width: number, height: number, board: IsoBoardMetrics): number => {
   const diagonal = (board.width + board.height + 64) * Math.SQRT1_2
-  return Math.max(0, Math.min((width * 0.9) / diagonal, (height * 0.9) / (diagonal * 0.53)))
+  return Math.max(0, Math.min((width * 0.9) / diagonal, (height * 0.85 - 30) / (diagonal * 0.53)))
 }
 
 export const bureauMetrics = (

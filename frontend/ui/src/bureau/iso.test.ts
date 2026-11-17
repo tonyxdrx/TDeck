@@ -18,6 +18,17 @@ describe("bureau iso projection", () => {
     expect(bureauScale(0, 0, metrics)).toBe(0)
   })
 
+  it.each([
+    [1536, 570],
+    [1037, 583],
+  ])("reserves space for upright bubbles at viewport %i × %i", (width, height) => {
+    const metrics = bureauMetrics({ minX: -4, minY: -4, maxX: 4, maxY: 4 })
+    const diagonal = (metrics.width + metrics.height + 64) * Math.SQRT1_2
+    const scale = bureauScale(width, height, metrics)
+    expect(diagonal * 0.53 * scale).toBeLessThanOrEqual(height * 0.85 - 30 + 0.001)
+    expect(diagonal * scale).toBeLessThanOrEqual(width * 0.9)
+  })
+
   it("maps center slot (0,0) to the exact board center", () => {
     const metrics = bureauMetrics(bounds, 100, 140, 50)
     expect(slotCenter({ x: 0, y: 0 }, bounds, metrics)).toEqual({ x: 300, y: 300 })
