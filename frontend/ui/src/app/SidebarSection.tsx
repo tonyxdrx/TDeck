@@ -66,6 +66,7 @@ const sameRows = (a: readonly ClosedTerminal[], b: readonly ClosedTerminal[]): b
 export const SidebarSection = memo((): React.JSX.Element => {
   const { commands, backend, ui } = useWorkspaceServices()
   const { switchSession, startFresh, hideSidebar, add } = commands
+  const bureauEnabled = useUiState((state) => state.bureauSettings.enabled)
   const reorderTiles = useReorderTiles()
   const { renameSession, moveSession, removeSession } = commands
   const desktop = useDesktop()
@@ -353,6 +354,11 @@ export const SidebarSection = memo((): React.JSX.Element => {
       onHide={hideSidebar}
       onCreate={() => add()}
       onCreateTeam={(team) => add({ title: team.title, command: teamCommand(team, aiProfiles) })}
+      onOpenBureau={
+        bureauEnabled
+          ? () => ui.update((state) => ({ ...state, bureauOpen: !state.bureauOpen }))
+          : undefined
+      }
       aiProfiles={aiProfiles}
       onLaunchProfile={(profile) =>
         add({

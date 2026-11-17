@@ -1,9 +1,11 @@
 import type { OfferedUninstall } from "@novadeck/core/desktop/uninstall"
 import type { ForgeConnection, ForgeName } from "@novadeck/core/forges"
 import type { AgentName } from "@novadeck/core/harnesses"
+import type { InboxState } from "@novadeck/core/inbox"
 import type { Backend } from "@novadeck/core/port"
 import { orderedTiles } from "@novadeck/core/roster"
 import { activeProject } from "@novadeck/core/state"
+import { createStore } from "@novadeck/core/store"
 import type { SchemePreference } from "@novadeck/core/types"
 import {
   memo,
@@ -16,6 +18,7 @@ import {
   useSyncExternalStore,
 } from "react"
 
+import { Bureau } from "../bureau/Bureau"
 import { AskAgent } from "../feedback/AskAgent"
 import { terminalElement } from "../interaction/dom"
 import type { MurmurAddonValue } from "../preferences/MurmurAddon"
@@ -47,6 +50,7 @@ import {
   useWorkspaceState,
 } from "./controller/context"
 import { useRouteDialog, type RouteDialog } from "./controller/useRouteDialog"
+import { useStoreSelector } from "./controller/useStoreSelector"
 import { Preferences, TerminalSearch } from "./deferred-views"
 import { dingOf } from "./ding"
 import { moveQuestionOf, sameMoveQuestion } from "./move-question"
@@ -56,6 +60,7 @@ import {
   crashLoopQuestion,
   currentContext,
   currentState,
+  currentTarget,
   sameItems,
   shallowEqual,
 } from "./selectors"
@@ -81,6 +86,7 @@ const closeTeamRows = (rows: readonly CloseTeamRow[]): React.JSX.Element => (
 )
 
 const always = (): (() => void) => () => {}
+const noInboxRows = createStore<InboxState>({ items: [], answering: {}, failed: {} })
 // The backend's transcript setting, for Preferences; undefined where it keeps none.
 const useTranscripts = (
   transcripts: Backend["transcripts"],
@@ -346,16 +352,27 @@ export const WorkspaceOverlays = memo((): React.JSX.Element => {
     (workspace) => orderedTiles(currentState(workspace).roster),
     sameItems,
   )
-  const { dialog, section, preferences, switcher, agentFocus } = useUiState(
-    (state) => ({
-      dialog: state.location.route.dialog,
-      section: state.location.route.section,
-      preferences: state.preferences,
-      agentFocus: state.agentFocus,
-      switcher: visibleSwitcher(state.recent.switcher, context, state.location.route.dialog),
+  const { dialog, section, preferences, switcher, agentFocus, bureauOpen, bureauSettings } =
+    useUiState(
+      (state) => ({
+        dialog: state.location.route.dialog,
+        section: state.location.route.section,
+        preferences: state.preferences,
+        agentFocus: state.agentFocus,
+        switcher: visibleSwitcher(state.recent.switcher, context, state.location.route.dialog),
+        bureauOpen: state.bureauOpen,
+        bureauSettings: state.bureauSettings,
+      }),
+      shallowEqual,
+    )
+  const { target, roster } = useWorkspaceState(
+    (workspace) => ({
+      target: currentTarget(workspace),
+      roster: currentState(workspace).roster,
     }),
     shallowEqual,
   )
+  const inboxRows = useStoreSelector(backend.inbox?.state ?? noInboxRows, (state) => state.items)
   const searchLabel = view === "canvas" ? "Canvas" : view === "grid" ? "Grid" : "Focus"
   const { searching, settings, onExitComplete, onLoaded } = useRouteDialog(dialog, context)
   const experimental = useExperimental(backend.updates?.channel, backend, settings)
@@ -513,6 +530,19 @@ export const WorkspaceOverlays = memo((): React.JSX.Element => {
       {backend.approvals && (
         <ApprovalDialog approval={approval} onAnswer={backend.approvals.answer} />
       )}
+      <Bureau
+        key={bureauOpen ? "open" : "closed"}
+        open={bureauOpen}
+        speed={bureauSettings.speed}
+        roster={roster}
+        target={target}
+        rows={inboxRows}
+        onSelectTerminal={(terminalId) => {
+          ui.update((state) => ({ ...state, bureauOpen: false }))
+          commands.select(terminalId)
+        }}
+        onClose={() => ui.update((state) => ({ ...state, bureauOpen: false }))}
+      />
       <NameOffer />
       {backend.feedback?.ask && <AskAgent feedback={backend.feedback} />}
       {switcher && (
@@ -568,6 +598,10 @@ export const WorkspaceOverlays = memo((): React.JSX.Element => {
           {...(backend.openLogs ? { logs: backend.openLogs } : {})}
           {...(uninstall ? { uninstall } : {})}
           {...(backend.personal ? { personal: backend.personal } : {})}
+          bureau={{
+            ...bureauSettings,
+            onChange: (next) => ui.update((state) => ({ ...state, bureauSettings: next })),
+          }}
           {...(backend.aiProfiles
             ? {
                 aiProfiles: {

@@ -28,6 +28,7 @@ import { MurmurAddon, type MurmurAddonValue } from "./MurmurAddon"
 import {
   PersonalSettingsPanel,
   type AiProfilesValue,
+  type BureauPreferenceValue,
   type PersonalSettingsValue,
 } from "./PersonalSettings"
 import {
@@ -175,6 +176,7 @@ export const Preferences = ({
   uninstall,
   personal,
   aiProfiles,
+  bureau,
   notices = false,
   systemSounds = false,
   hearSound,
@@ -264,6 +266,8 @@ export const Preferences = ({
   personal?: PersonalSettingsValue
   // This personal build's AI profiles; absent where the backend has none.
   aiProfiles?: AiProfilesValue
+  // Bureau pixel art preferences.
+  bureau?: BureauPreferenceValue
 }): React.JSX.Element => {
   const dialog = useRef<HTMLDivElement>(null)
   const hasAgents = agents !== undefined
@@ -323,7 +327,7 @@ export const Preferences = ({
   const hidden = (id: PreferencesTab): boolean =>
     (id === "agents" && !hasAgentsTab) ||
     (id === "addons" && !hasAddons) ||
-    (id === "personal" && !personal && !aiProfiles) ||
+    (id === "personal" && !personal && !aiProfiles && !bureau) ||
     (id === "about" && !hasAbout) ||
     (id === "experimental" && !hasExperimental)
   // Where no tab is named, Agents opens where there is one, else General.
@@ -793,11 +797,12 @@ export const Preferences = ({
               </Section>
             </TabPanel>
           )}
-          {(personal || aiProfiles) && (
+          {(personal || aiProfiles || bureau) && (
             <TabPanel value="personal" className={panelClasses}>
               <PersonalSettingsPanel
                 {...(personal ? { personal } : {})}
                 {...(aiProfiles ? { aiProfiles } : {})}
+                {...(bureau ? { bureau } : {})}
                 open={open && shown === "personal"}
                 portalContainer={dialog}
               />

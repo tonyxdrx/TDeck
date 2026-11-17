@@ -8,6 +8,7 @@ import { terminalKeyId } from "@novadeck/core/terminals/registry"
 import type { TerminalMetadata, Workspace } from "@novadeck/core/types"
 import type { DemoAgentVerbs, DemoShell, DemoWaiting } from "@novadeck/demo/agents/link"
 import { isDemoInbox } from "@novadeck/demo/inbox"
+import { createMockTerminal } from "@novadeck/demo/samples"
 import type { DemoScreenState } from "@novadeck/demo/terminals/runtime"
 import { terminalOf } from "@novadeck/demo/workspace"
 
@@ -1023,6 +1024,109 @@ export const createDemoStates = (
       title: "Waiting agents",
       harnesses: true,
       actions: [...waitingActions],
+    },
+    {
+      section: "Agents",
+      title: "Bureau (6 agents, 5 états)",
+      actions: [
+        {
+          label: "Équipe de 6 (5 états)",
+          hint: "Ajoute 6 terminaux en équipe hiérarchique (chef, 2 sous-chefs, 3 ouvriers) dans les 5 états du Bureau",
+          run: ({ selected, workspace, dispatch, note }) => {
+            const current = selected()
+            if (!current) return note("Select a terminal first.")
+            if (!dispatch) return
+            const target = sessionTarget(current)
+            const make = (
+              number: number,
+              handle: string,
+              options: { readonly profile?: string; readonly ledBy?: string } = {},
+            ): TerminalMetadata => ({
+              ...createMockTerminal(target, number, "~"),
+              handle,
+              agentRan: true,
+              ...options,
+            })
+            const chef = make(90, "raven")
+            const codex = make(91, "crow", { ledBy: chef.id })
+            const agy = make(92, "owl", { ledBy: chef.id })
+            const spark = make(93, "spark", { profile: "deepseek", ledBy: agy.id })
+            const kimi = make(94, "kimi", { profile: "ollama-kimi", ledBy: codex.id })
+            const glm = make(95, "glm", { profile: "ollama-glm", ledBy: codex.id })
+            const terminals = [chef, codex, agy, spark, kimi, glm]
+            const keys = terminals.map((terminal): TerminalKey => ({
+              ...target,
+              terminalId: terminal.id,
+            }))
+            dispatch(
+              terminals.map((terminal) => ({
+                type: "terminal/add" as const,
+                target,
+                terminal,
+                select: false,
+              })),
+            )
+            const [chefKey, codexKey, agyKey, sparkKey, kimiKey, glmKey] = keys as [
+              TerminalKey,
+              TerminalKey,
+              TerminalKey,
+              TerminalKey,
+              TerminalKey,
+              TerminalKey,
+            ]
+            for (const key of keys) verbs.release(key)
+            dispatch([
+              ...runAgent(chefKey, "claude"),
+              {
+                type: "terminal/status",
+                target,
+                terminalId: chef.id,
+                status: { state: "running", agent: { working: true } },
+              },
+              ...runAgent(codexKey, "codex"),
+              {
+                type: "terminal/status",
+                target,
+                terminalId: codex.id,
+                status: {
+                  state: "running",
+                  agent: { working: true, attention: { kind: "question", count: 1 } },
+                },
+              },
+              ...runAgent(agyKey, "agy"),
+              {
+                type: "terminal/status",
+                target,
+                terminalId: agy.id,
+                status: { state: "running", agent: { working: true } },
+              },
+              ...backToPrompt(sparkKey),
+              ...runAgent(kimiKey, "claude"),
+              ...failedToStart(glmKey, "Erreur 400"),
+            ])
+            const own = inbox()
+            if (!isDemoInbox(own)) return
+            const project = workspace()?.projects.find((each) => each.id === target.projectId)
+            own.add({
+              id: `demo-bureau-done:${kimi.id}`,
+              source: {
+                projectId: target.projectId,
+                workspaceSessionId: target.workspaceSessionId,
+                terminalId: kimi.id,
+                handle: "kimi",
+                agent: "claude",
+                title: "",
+                projectName: project?.name ?? "",
+              },
+              at: Date.now(),
+              stopped: false,
+              seen: false,
+              kind: "update",
+              update: { type: "done", ...doneReport },
+            })
+          },
+        },
+      ],
     },
     {
       section: "Agents",
