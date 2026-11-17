@@ -46,6 +46,7 @@ import {
   watchSwitcher,
   watchPortable,
   watchSandbox,
+  watchAiProfiles,
   watchUpdates,
   watchExperimental,
   watchWhatsNew,
@@ -183,6 +184,7 @@ export const WorkspaceProvider = ({
   )
   useEffect(() => watchWhatsNew(services.backend.whatsNew, services.ui), [services])
   useEffect(() => watchSandbox(services.backend.sandbox, services.ui), [services])
+  useEffect(() => watchAiProfiles(services.backend.aiProfiles, services.ui), [services])
   useEffect(() => watchPortable(services.backend.portable, services.ui), [services])
   useEffect(() => watchClosing(services.workspace, services.ui), [services])
   useEffect(() => watchMoving(services.workspace, services.ui), [services])

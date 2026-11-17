@@ -1,4 +1,5 @@
 import { writeChatOfferAnswered } from "@novadeck/core/agents/chat-offer"
+import type { AiProfileView } from "@novadeck/core/desktop/ai-profiles"
 import type { PortableState } from "@novadeck/core/desktop/portable"
 import {
   readPortableCardRaised,
@@ -121,6 +122,8 @@ export type UiState = {
   // Which of the app's unfinished parts the person turned on; never persisted, as the desktop app
   // remembers them.
   readonly flags: FeatureFlags
+  // The AI profiles the desktop app keeps, for the sidebar's menus and team briefs; never persisted.
+  readonly aiProfiles: readonly AiProfileView[]
 }
 
 // A file the project window was opened on to preview: the window's item, the project and the
@@ -205,6 +208,7 @@ export const initialUi = ({
   unfolding: null,
   folding: null,
   flags: noFeatureFlags,
+  aiProfiles: [],
 })
 
 export const updateShell = (ui: UiStore, change: (shell: ShellState) => ShellState): void =>
@@ -509,6 +513,20 @@ export const watchSandbox = (sandbox: Backend["sandbox"], ui: UiStore): (() => v
   void sandbox?.().then(
     (state) => {
       if (live) ui.update((current) => ({ ...current, sandbox: state }))
+    },
+    () => undefined,
+  )
+  return () => {
+    live = false
+  }
+}
+
+// Asks the backend once for its AI profiles, so the sidebar's menus and team briefs know them.
+export const watchAiProfiles = (aiProfiles: Backend["aiProfiles"], ui: UiStore): (() => void) => {
+  let live = true
+  void aiProfiles?.list().then(
+    (profiles) => {
+      if (live) ui.update((current) => ({ ...current, aiProfiles: profiles }))
     },
     () => undefined,
   )

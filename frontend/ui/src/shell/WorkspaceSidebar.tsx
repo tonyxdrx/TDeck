@@ -1,3 +1,4 @@
+import type { AiProfile } from "@novadeck/core/desktop/ai-profiles"
 import type { FolderListing, FilesProject } from "@novadeck/core/files"
 import type { AgentName } from "@novadeck/core/harnesses"
 import type { ClosedTerminal } from "@novadeck/core/history"
@@ -92,6 +93,8 @@ type Props = Omit<ComponentProps<typeof TerminalTabs>, "terminals"> & {
   onHide: () => void
   onCreate: () => void
   onCreateTeam?: ((team: TeamPreset) => void) | undefined
+  aiProfiles?: readonly Pick<AiProfile, "id" | "name">[] | undefined
+  onLaunchProfile?: ((profile: Pick<AiProfile, "id" | "name">) => void) | undefined
 }
 // A closed terminal's icon: its agent's, or its last program's, or a plain terminal's.
 const historyIcon = (row: ClosedTerminal): React.JSX.Element => {
@@ -119,6 +122,8 @@ export const WorkspaceSidebar = ({
   onHide,
   onCreate,
   onCreateTeam,
+  aiProfiles,
+  onLaunchProfile,
   renderTab,
   onReorder,
   moving,
@@ -213,7 +218,13 @@ export const WorkspaceSidebar = ({
           {shortcutBindings().newTerminal.display.join(" ")}
         </kbd>
       </button>
-      {onCreateTeam && <TeamMenu onCreate={onCreateTeam} />}
+      {onCreateTeam && (
+        <TeamMenu
+          onCreate={onCreateTeam}
+          {...(aiProfiles ? { profiles: aiProfiles } : {})}
+          {...(onLaunchProfile ? { onLaunchProfile } : {})}
+        />
+      )}
       <TerminalTabs
         key={`${projectId}/${workspaceSessionId}`}
         terminals={ordered}

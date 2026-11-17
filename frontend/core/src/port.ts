@@ -3,6 +3,12 @@ import type { Voice } from "./addons/voice"
 import type { TelemetryReader } from "./agents/telemetry"
 import type { Conversations } from "./conversation"
 import type {
+  AiProfileDraft,
+  AiProfileSaved,
+  AiProfileTest,
+  AiProfileView,
+} from "./desktop/ai-profiles"
+import type {
   PersonalChange,
   PersonalSettings,
   PhoneNotice,
@@ -287,7 +293,7 @@ export type BackendFields = {
     target: WorkspaceTarget
     directory: string
     title?: string
-    launch?: { readonly command?: string }
+    launch?: { readonly command?: string; readonly profile?: string }
     // The History row (`history`) to restore as this terminal, in the row's own directory:
     // it takes the row's title and handle, and the row goes once the restore is confirmed.
     // `directory` is the row's, for the terminal to show until the backend says more; it
@@ -591,6 +597,15 @@ export type BackendFields = {
     // Sends a test notice to an address, and says whether it went through, or why not.
     readonly testPhone: (address: string) => Promise<PhoneTestResult>
     readonly shells?: boolean
+  }
+  // Optional. This personal build's AI profiles, kept encrypted by the desktop app: Claude
+  // Code started on another model through an Anthropic-compatible API. Keys never reach the
+  // page, only their hints. Absent in a browser without a stand-in and in an app without them.
+  readonly aiProfiles?: {
+    readonly list: () => Promise<readonly AiProfileView[]>
+    readonly save: (draft: AiProfileDraft, key: string) => Promise<AiProfileSaved>
+    readonly remove: (id: string) => Promise<readonly AiProfileView[]>
+    readonly test: (draft: AiProfileDraft, key: string) => Promise<AiProfileTest>
   }
   // Optional. Marks a public build for a website's visitors: the app shows it is a
   // simulation, with a call to download, and a narrow window gets a panel instead.

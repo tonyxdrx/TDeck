@@ -157,6 +157,7 @@ export type RunnerBackendOptions = {
   readonly portable?: Backend["portable"]
   readonly uninstall?: Backend["uninstall"]
   readonly personal?: Backend["personal"]
+  readonly aiProfiles?: Backend["aiProfiles"]
   // Where the app lets the page finish its saves before its window closes or the app
   // quits; returns the undo.
   readonly beforeQuit?: (save: () => Promise<void>) => () => void
@@ -206,6 +207,7 @@ type TerminalSize = { readonly cols: number; readonly rows: number }
 type Launch = {
   readonly cwd: string
   readonly command?: string
+  readonly profile?: string
   /** The agent's request it opens for, which names it as that agent asked. */
   readonly requestId?: string
   /** The History row it restores, which sets its directory, title and handle. */
@@ -1123,6 +1125,7 @@ export const runnerBackend = (
         ? {
             cwd: launch.cwd,
             ...(launch.command !== undefined && { command: launch.command }),
+            ...(launch.profile !== undefined && { profile: launch.profile }),
             ...(launch.requestId !== undefined && { requestId: launch.requestId }),
           }
         : {}
@@ -1959,6 +1962,7 @@ export const runnerBackend = (
         launches.set(terminal.id, {
           cwd: directory,
           ...(launch.command !== undefined && { command: launch.command }),
+          ...(launch.profile !== undefined && { profile: launch.profile }),
           ...(opening !== undefined && { requestId: opening }),
         })
       return terminal
@@ -2094,6 +2098,7 @@ export const runnerBackend = (
     ...(options.portable ? { portable: options.portable } : {}),
     ...(options.uninstall ? { uninstall: options.uninstall } : {}),
     ...(options.personal ? { personal: options.personal } : {}),
+    ...(options.aiProfiles ? { aiProfiles: options.aiProfiles } : {}),
   }
   const busy = (): boolean => saves.busy() || pending.size > 0
   return {

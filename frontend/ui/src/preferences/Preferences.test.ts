@@ -1,5 +1,6 @@
+import type { AiProfileView } from "@novadeck/core/desktop/ai-profiles"
 import { nextFrame, render, type Rendered } from "@novadeck/test-kit/render"
-import { createElement, type ComponentProps } from "react"
+import { act, createElement, type ComponentProps } from "react"
 import { afterEach, vi } from "vitest"
 
 import { describe, expect, it } from "../test"
@@ -526,5 +527,79 @@ describe("the forge integrations, in Preferences", () => {
   it("has none where the backend has none", async () => {
     await show({ tab: "experimental", experimental: { on: true, onChange: () => {} } })
     expect(panel()?.textContent).not.toContain("Forge integrations")
+  })
+})
+
+describe("the Perso tab's AI profiles", () => {
+  const sampleProfile: AiProfileView = {
+    id: "deepseek",
+    name: "DeepSeek",
+    provider: "openrouter",
+    url: "https://openrouter.ai/api",
+    model: "deepseek/deepseek-v4-flash",
+    keyHint: "…4210",
+  }
+
+  it("lists profiles with their key hint and never shows the raw key, and tests and removes them", async () => {
+    let list: readonly AiProfileView[] = [sampleProfile]
+    const tested: unknown[] = []
+    await show({
+      tab: "personal",
+      aiProfiles: {
+        list: () => Promise.resolve(list),
+        save: (draft) => {
+          list = [
+            ...list,
+            {
+              id: "kimi",
+              name: draft.name,
+              provider: draft.provider,
+              url: draft.url,
+              model: draft.model,
+              keyHint: "…7788",
+            },
+          ]
+          return Promise.resolve({ ok: true as const, profiles: list })
+        },
+        remove: (id) => {
+          list = list.filter((item) => item.id !== id)
+          return Promise.resolve(list)
+        },
+        test: (draft, key) => {
+          tested.push([draft, key])
+          return Promise.resolve({ ok: false as const, message: "Clé refusée." })
+        },
+      },
+    })
+    await nextFrame()
+
+    expect(selected()).toBe("Perso")
+    const panel = document.querySelector('[role="tabpanel"][aria-labelledby$="personal"]')
+    expect(panel?.textContent).toContain("Profils d'IA")
+    expect(panel?.textContent).toContain("DeepSeek")
+    expect(panel?.textContent).toContain("…4210")
+
+    const keyInput = document.querySelector<HTMLInputElement>("#ai-profile-key")
+    expect(keyInput?.type).toBe("password")
+    expect(keyInput?.value).toBe("")
+
+    const testButton = [...document.querySelectorAll("button")].find(
+      (btn) => btn.textContent === "Tester le profil",
+    )
+    await act(async () => {
+      testButton?.click()
+      await Promise.resolve()
+    })
+    expect(tested).toHaveLength(1)
+    expect(panel?.textContent).toContain("Clé refusée.")
+
+    const removeButton = document.querySelector<HTMLButtonElement>(
+      'button[aria-label="Supprimer DeepSeek"]',
+    )
+    await act(async () => {
+      removeButton?.click()
+      await Promise.resolve()
+    })
+    expect(panel?.textContent).toContain("Aucun profil enregistré.")
   })
 })

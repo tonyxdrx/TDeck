@@ -1,5 +1,7 @@
+import type { AiProfile } from "@novadeck/core/desktop/ai-profiles"
+
 export type TeamPreset = {
-  readonly id: "full" | "code" | "research"
+  readonly id: "full" | "code" | "research" | "workers"
   readonly label: string
   readonly description: string
   readonly title: string
@@ -37,9 +39,27 @@ export const teamPresets: readonly TeamPreset[] = [
     quota:
       "confie la recherche et la lecture à Antigravity, et garde pour toi le plan, la synthèse finale et la relecture.",
   },
+  {
+    id: "workers",
+    label: "Chef + ouvriers IA",
+    description: "Claude chef et relecteur, ouvriers sur profils d'IA.",
+    title: "Chef d'équipe",
+    teammates:
+      "des ouvriers Claude sur les profils d'IA disponibles (écriture du code, tests et tâches répétitives) ; n'ouvre Codex et Antigravity que sur ma demande",
+    quota:
+      "délègue le gros du code, les tests et les tâches répétitives aux ouvriers sur profils d'IA, n'ouvre Codex et Antigravity que sur ma demande, et garde pour toi le plan et la relecture.",
+  },
 ]
 
-export const teamBrief = ({ teammates, quota }: Pick<TeamPreset, "teammates" | "quota">): string =>
+const safeProfileList = (profiles: readonly Pick<AiProfile, "id" | "name">[]): string =>
+  profiles
+    .map(({ id, name }) => `${name.replace(/["%!^&|<>$`\r\n]/g, "").trim()} (profile ${id})`)
+    .join(", ")
+
+export const teamBrief = (
+  { teammates, quota }: Pick<TeamPreset, "teammates" | "quota">,
+  profiles: readonly Pick<AiProfile, "id" | "name">[] = [],
+): string =>
   [
     "Tu es le chef d'équipe de ce projet dans Novadeck. Réponds en français.",
     "Avant tout, regarde le dossier courant : si c'est mon dossier personnel ou un dossier sans rapport avec un projet, propose-moi de créer un sous-dossier pour le projet, puis travaille dedans et ouvre tes coéquipiers dans ce sous-dossier.",
@@ -48,13 +68,21 @@ export const teamBrief = ({ teammates, quota }: Pick<TeamPreset, "teammates" | "
     `Étape 3 : découpe l'objectif en tâches dans TACHES.md, puis ouvre dans Novadeck ${teammates}. Donne à chacun une mission précise, avec les fichiers concernés.`,
     "Étape 4 : attends leurs comptes rendus, relis leur travail avant de marquer une tâche finie, renvoie ce qui ne va pas, et fais-moi un point clair à chaque étape importante.",
     `Économise les quotas : ${quota}`,
+    ...(profiles.length > 0
+      ? [
+          `Profils d'IA disponibles (${safeProfileList(profiles)}) : ouvre-les avec open_agent (agent claude, profile ${profiles[0]!.id}) ; donne-leur le gros du code, les tests et les tâches répétitives ; garde le plan et la relecture.`,
+        ]
+      : []),
   ].join(" ")
 
 const unsafeInQuotes = (text: string): boolean =>
   /["%!^&|<>$`]/.test(text) || Array.from(text).some((char) => char.charCodeAt(0) < 32)
 
-export const teamCommand = (team: Pick<TeamPreset, "id" | "teammates" | "quota">): string => {
-  const brief = teamBrief(team)
+export const teamCommand = (
+  team: Pick<TeamPreset, "id" | "teammates" | "quota">,
+  profiles: readonly Pick<AiProfile, "id" | "name">[] = [],
+): string => {
+  const brief = teamBrief(team, profiles)
   if (unsafeInQuotes(brief)) throw new Error(`The ${team.id} team's brief can't go in quotes.`)
   return `claude "${brief}"`
 }

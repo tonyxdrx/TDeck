@@ -1,9 +1,18 @@
+import type {
+  AiProfileDraft,
+  AiProfileSaved,
+  AiProfileTest,
+  AiProfileView,
+} from "@novadeck/core/desktop/ai-profiles"
 import { defaultPersonalSettings, type PersonalSettings } from "@novadeck/core/desktop/personal"
 import type { PortableState } from "@novadeck/core/desktop/portable"
 import type { SandboxState } from "@novadeck/core/desktop/sandbox"
 import type { UninstallPlan, UninstallResult } from "@novadeck/core/desktop/uninstall"
 import type { UpdateOffer, WhatsNew } from "@novadeck/core/desktop/update"
 import type {
+  AiProfileDraft as BridgeAiDraft,
+  AiProfileSaved as BridgeAiSaved,
+  AiProfileTest as BridgeAiTest,
   DesktopApp,
   DesktopNotice,
   UpdateOffer as BridgeOffer,
@@ -17,6 +26,7 @@ import type {
 
 import { context, describe, expect, it } from "../test"
 import {
+  desktopAiProfiles,
   desktopBadge,
   desktopFeedback,
   desktopNotices,
@@ -871,6 +881,67 @@ describe("personal settings", () => {
   it("is absent in a browser or an app without them", () => {
     expect(desktopPersonal(undefined)).toBeUndefined()
     expect(desktopPersonal({} as DesktopApp)).toBeUndefined()
+  })
+})
+
+describe("AI profiles", () => {
+  const profile: AiProfileView = {
+    id: "deepseek",
+    name: "DeepSeek",
+    provider: "openrouter",
+    url: "https://openrouter.ai/api",
+    model: "deepseek/deepseek-v4-flash",
+    keyHint: "…1234",
+  }
+
+  it("fit the protocol's, which the page's own copy must keep to", () => {
+    const draft: AiProfileDraft = {
+      name: "DeepSeek",
+      provider: "openrouter",
+      url: "https://openrouter.ai/api",
+      model: "deepseek/deepseek-v4-flash",
+    }
+    const theirDraft: BridgeAiDraft = draft
+    const homeDraft: AiProfileDraft = theirDraft
+    const saved: AiProfileSaved = { ok: true, profiles: [profile] }
+    const theirSaved: BridgeAiSaved = saved
+    const homeSaved: AiProfileSaved = theirSaved
+    const tested: AiProfileTest = { ok: false, message: "Clé refusée." }
+    const theirTested: BridgeAiTest = tested
+    const homeTested: AiProfileTest = theirTested
+    expect([homeDraft, homeSaved, homeTested]).toEqual([draft, saved, tested])
+  })
+
+  it("lists, saves, deletes and tests profiles through the app, checking what comes back", async () => {
+    const bridge = {
+      aiProfiles: () => Promise.resolve([profile, { id: "bad", name: "" }]),
+      saveAiProfile: () => Promise.resolve({ ok: true, profiles: [profile] }),
+      deleteAiProfile: () => Promise.resolve([]),
+      testAiProfile: () => Promise.resolve({ ok: true, extra: 1 }),
+    } as unknown as DesktopApp
+    const profiles = desktopAiProfiles(bridge)!
+    expect(await profiles.list()).toEqual([profile])
+    expect(await profiles.save(profile, "sk-test")).toEqual({ ok: true, profiles: [profile] })
+    expect(await profiles.remove("deepseek")).toEqual([])
+    expect(await profiles.test(profile, "sk-test")).toEqual({ ok: true })
+  })
+
+  it("passes save and test errors on one line, and falls back when the app fails", async () => {
+    const failing = desktopAiProfiles({
+      aiProfiles: () => Promise.reject(new Error("gone")),
+      saveAiProfile: () => Promise.resolve({ ok: false, errors: ["Clé\ninvalide."] }),
+      deleteAiProfile: () => Promise.reject(new Error("gone")),
+      testAiProfile: () => Promise.resolve({ ok: false, message: "Clé\nrefusée." }),
+    } as unknown as DesktopApp)!
+    expect(await failing.list()).toEqual([])
+    expect(await failing.save(profile, "")).toEqual({ ok: false, errors: ["Clé invalide."] })
+    expect(await failing.remove("deepseek")).toEqual([])
+    expect(await failing.test(profile, "")).toEqual({ ok: false, message: "Clé refusée." })
+  })
+
+  it("is absent in a browser or an app without them", () => {
+    expect(desktopAiProfiles(undefined)).toBeUndefined()
+    expect(desktopAiProfiles({} as DesktopApp)).toBeUndefined()
   })
 })
 

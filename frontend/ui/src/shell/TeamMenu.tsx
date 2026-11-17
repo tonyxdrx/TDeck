@@ -1,3 +1,4 @@
+import type { AiProfile } from "@novadeck/core/desktop/ai-profiles"
 import { Popover } from "@novadeck/toolkit/Popover"
 import { Users } from "lucide-react"
 import { useState } from "react"
@@ -5,10 +6,16 @@ import { useState } from "react"
 import { sidebarCreateClasses } from "../sidebar/SidebarPanel"
 import { teamPresets, type TeamPreset } from "./teams"
 
+const noProfiles: readonly Pick<AiProfile, "id" | "name">[] = []
+
 export const TeamMenu = ({
   onCreate,
+  profiles = noProfiles,
+  onLaunchProfile,
 }: {
   readonly onCreate: (team: TeamPreset) => void
+  readonly profiles?: readonly Pick<AiProfile, "id" | "name">[]
+  readonly onLaunchProfile?: ((profile: Pick<AiProfile, "id" | "name">) => void) | undefined
 }): React.JSX.Element => {
   const [open, setOpen] = useState(false)
   return (
@@ -29,6 +36,25 @@ export const TeamMenu = ({
         </button>
       }
     >
+      {profiles.length > 0 && onLaunchProfile && (
+        <div className="mb-1 flex flex-col gap-0.5 pb-1" role="group" aria-label="Profils d'IA">
+          {profiles.map((profile) => (
+            <button
+              key={profile.id}
+              type="button"
+              data-ai-profile-launch={profile.id}
+              className="button quiet h-auto w-full flex-col items-start gap-0.5 px-[9px] py-2 text-left"
+              onClick={() => {
+                setOpen(false)
+                onLaunchProfile(profile)
+              }}
+            >
+              <span className="text-control font-medium">{`Claude · ${profile.name}`}</span>
+            </button>
+          ))}
+          <div className="separator mt-1 h-px w-full" aria-hidden="true" />
+        </div>
+      )}
       <div className="flex flex-col gap-0.5" role="group" aria-label="Équipes prêtes">
         {teamPresets.map((team) => (
           <button

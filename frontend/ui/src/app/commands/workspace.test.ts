@@ -91,6 +91,22 @@ describe("workspace commands", () => {
       expect(app.shell().keyboardFocus).toEqual({ id, view: app.state().view })
       expect(app.state().selected).toBe(id)
     })
+
+    it("passes an AI profile id and command to newTerminal when launching a profiled Claude", () => {
+      const app = openCommands()
+      const id = app.commands.add({
+        title: "Claude · DeepSeek",
+        command: "claude",
+        profile: "deepseek",
+      })
+      expect(app.allocated.at(-1)).toEqual({
+        target: { projectId: "project", workspaceSessionId: "initial" },
+        directory: "~/project",
+        title: "Claude · DeepSeek",
+        launch: { command: "claude", profile: "deepseek" },
+      })
+      expect(terminal(app, id).name).toBe("Claude · DeepSeek")
+    })
   })
 
   context("when the person hands a terminal's name back", () => {
