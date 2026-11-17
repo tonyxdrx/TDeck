@@ -26,6 +26,7 @@ import {
   pagePictureChannel,
   panePictureChannel,
   pagePhoneChannel,
+  personalSettingsChannel,
   portableChannel,
   portableStateChannel,
   quitAppChannel,
@@ -36,6 +37,7 @@ import {
   sandboxChannel,
   saveBeforeQuitChannel,
   setUpdateChannelChannel,
+  setPersonalSettingsChannel,
   uninstallAppChannel,
   uninstallPlanChannel,
   updateChannelChannel,
@@ -237,6 +239,33 @@ describe("a request a page view failed", () => {
       told(7, { url: failure.url, status: 404 }),
     ])
       expect(bad).not.toHaveBeenCalled()
+  })
+})
+
+describe("the personal settings", () => {
+  const settings = {
+    shell: "pwsh",
+    phone: { address: "my-topic", needs: false, finished: true },
+  } as const
+
+  it("are asked of the main process, and come back as it kept them", async () => {
+    electron.answer = settings
+    expect(await electron.exposed.personalSettings?.()).toEqual(settings)
+    expect(electron.sent).toEqual([personalSettingsChannel])
+  })
+
+  it("go to the main process as the page changed them, and come back as kept", async () => {
+    electron.answer = settings
+    expect(await electron.exposed.setPersonalSettings?.(settings)).toEqual(settings)
+    expect(electron.messages).toEqual([[setPersonalSettingsChannel, settings]])
+  })
+
+  it("are the defaults for anything else the main process answers", async () => {
+    electron.answer = "broken"
+    expect(await electron.exposed.personalSettings?.()).toEqual({
+      shell: "default",
+      phone: { address: "", needs: true, finished: true },
+    })
   })
 })
 

@@ -25,6 +25,7 @@ import { forgesExplanation, type ForgeSwitch } from "./forge-switches"
 import { ForgeSwitches } from "./ForgeSwitches"
 import { murmurDescription } from "./murmur-addon"
 import { MurmurAddon, type MurmurAddonValue } from "./MurmurAddon"
+import { PersonalSettingsPanel, type PersonalSettingsValue } from "./PersonalSettings"
 import {
   preferencesTabs,
   settingRowClasses,
@@ -168,6 +169,7 @@ export const Preferences = ({
   version,
   logs,
   uninstall,
+  personal,
   notices = false,
   systemSounds = false,
   hearSound,
@@ -253,6 +255,8 @@ export const Preferences = ({
   logs?: () => void
   // Removing the desktop app; absent where the backend offers none, as for a portable copy.
   uninstall?: UninstallValue
+  // This personal build's own settings; absent where the backend has none.
+  personal?: PersonalSettingsValue
 }): React.JSX.Element => {
   const dialog = useRef<HTMLDivElement>(null)
   const hasAgents = agents !== undefined
@@ -312,6 +316,7 @@ export const Preferences = ({
   const hidden = (id: PreferencesTab): boolean =>
     (id === "agents" && !hasAgentsTab) ||
     (id === "addons" && !hasAddons) ||
+    (id === "personal" && !personal) ||
     (id === "about" && !hasAbout) ||
     (id === "experimental" && !hasExperimental)
   // Where no tab is named, Agents opens where there is one, else General.
@@ -779,6 +784,15 @@ export const Preferences = ({
               <Section title={MURMUR_NAME} description={murmurDescription}>
                 <MurmurAddon murmur={murmur} />
               </Section>
+            </TabPanel>
+          )}
+          {personal && (
+            <TabPanel value="personal" className={panelClasses}>
+              <PersonalSettingsPanel
+                personal={personal}
+                open={open && shown === "personal"}
+                portalContainer={dialog}
+              />
             </TabPanel>
           )}
           <TabPanel value="shortcuts" className={panelClasses}>

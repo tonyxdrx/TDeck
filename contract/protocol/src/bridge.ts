@@ -52,6 +52,15 @@ export type DesktopBridge = {
    */
   closeNotice?(id: string): void
   /**
+   * This personal build's settings, as the app keeps them. Absent from apps without them.
+   */
+  personalSettings?(): Promise<PersonalSettings>
+  /**
+   * Changes the personal settings, any of their fields; the app checks each one and answers
+   * the settings as kept. Absent from apps without them.
+   */
+  setPersonalSettings?(change: PersonalSettingsChange): Promise<PersonalSettings>
+  /**
    * Resolves true while the system holds notifications back, as Do Not Disturb, Focus or
    * Focus Assist does, and false when it does not or the app cannot tell. Resolves within
    * a fraction of a second and never rejects. Absent from apps that came before it.
@@ -620,6 +629,29 @@ export const parseWhatsNew = (value: unknown): WhatsNew | undefined => {
     version: value.version,
     ...(isVersion(from) && from !== value.version ? { from } : {}),
     highlights,
+  }
+}
+
+/**
+ * This personal build's settings; see `DesktopBridge.personalSettings`. `shell` is the shell
+ * new terminals start on Windows (`default`: the system's). `phone` is where phone notices
+ * go, an ntfy topic or address or a Discord webhook (empty: none), and for what.
+ */
+export type PersonalSettings = {
+  readonly shell: "default" | "powershell" | "pwsh"
+  readonly phone: {
+    readonly address: string
+    readonly needs: boolean
+    readonly finished: boolean
+  }
+}
+
+export type PersonalSettingsChange = {
+  readonly shell?: PersonalSettings["shell"]
+  readonly phone?: {
+    readonly address?: string
+    readonly needs?: boolean
+    readonly finished?: boolean
   }
 }
 

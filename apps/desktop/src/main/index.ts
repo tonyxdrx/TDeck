@@ -63,6 +63,7 @@ import { applyBadge, registerBadgeIpc } from "./notices/badge.js"
 import { notificationOptions, registerNoticeIpc, showNotices } from "./notices/notices.js"
 import { ntdllQuery, platformQuiet, registerQuietIpc, windowsProbe } from "./notices/quiet.js"
 import { livePages } from "./pages.js"
+import { keepPersonal, registerPersonalIpc } from "./personal.js"
 import { portableInstaller, registerPortableIpc } from "./portable/installer.js"
 import { portableLaunch } from "./portable/launch.js"
 import { registerPortableLinksIpc, shownPath } from "./portable/links.js"
@@ -492,6 +493,11 @@ const launch = async (): Promise<void> => {
       notices.show(window, notice)
     },
     close: notices.close,
+  })
+  // This personal build's settings, kept beside the workspace.
+  registerPersonalIpc(ipcMain, {
+    window: appWindow,
+    personal: keepPersonal(join(app.getPath("userData"), "personal.json")),
   })
   // The page asks whether the system holds notifications back before it plays its sound. The
   // system's programs are asked in the environment they expect, outside an AppImage's mount.

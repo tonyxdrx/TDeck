@@ -156,6 +156,7 @@ export type RunnerBackendOptions = {
   readonly whatsNew?: Backend["whatsNew"]
   readonly portable?: Backend["portable"]
   readonly uninstall?: Backend["uninstall"]
+  readonly personal?: Backend["personal"]
   // Where the app lets the page finish its saves before its window closes or the app
   // quits; returns the undo.
   readonly beforeQuit?: (save: () => Promise<void>) => () => void
@@ -2092,6 +2093,7 @@ export const runnerBackend = (
     ...(options.whatsNew ? { whatsNew: options.whatsNew } : {}),
     ...(options.portable ? { portable: options.portable } : {}),
     ...(options.uninstall ? { uninstall: options.uninstall } : {}),
+    ...(options.personal ? { personal: options.personal } : {}),
   }
   const busy = (): boolean => saves.busy() || pending.size > 0
   return {
