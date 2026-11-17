@@ -1,6 +1,10 @@
 import type { AiProfile } from "@novadeck/protocol/ai-profiles"
 
-export const aiProfileEnv = (profile: AiProfile, key: string, configDir: string): Record<string, string> => ({
+export const aiProfileEnv = (
+  profile: AiProfile,
+  key: string,
+  configDir: string,
+): Record<string, string> => ({
   ANTHROPIC_BASE_URL: profile.url,
   ANTHROPIC_AUTH_TOKEN: key,
   ANTHROPIC_API_KEY: "",
