@@ -35,6 +35,21 @@ export type AiProfilesValue = {
   readonly onChanged?: (profiles: readonly AiProfileView[]) => void
 }
 
+export type BureauPreferenceValue = {
+  readonly enabled: boolean
+  readonly speed: "slow" | "normal" | "fast"
+  readonly onChange: (next: {
+    readonly enabled: boolean
+    readonly speed: "slow" | "normal" | "fast"
+  }) => void
+}
+
+const bureauSpeedChoices = [
+  { label: "Lente", value: "slow" },
+  { label: "Normale", value: "normal" },
+  { label: "Rapide", value: "fast" },
+] as const
+
 const shellChoices = [
   { label: "CMD (par défaut)", value: "default" },
   { label: "Windows PowerShell", value: "powershell" },
@@ -98,17 +113,20 @@ const sectionDescriptionClasses = "settings-description m-0 mt-1.5 text-control 
 export const PersonalSettingsPanel = ({
   personal,
   aiProfiles,
+  bureau,
   open,
   portalContainer,
 }: {
   readonly personal?: PersonalSettingsValue
   readonly aiProfiles?: AiProfilesValue
+  readonly bureau?: BureauPreferenceValue
   readonly open: boolean
   readonly portalContainer: RefObject<HTMLElement | null>
 }): React.JSX.Element => {
   const [settings, setSettings] = useState<PersonalSettings>(defaultPersonalSettings)
   const [address, setAddress] = useState("")
   const [selectOpen, setSelectOpen] = useState(false)
+  const [bureauSpeedOpen, setBureauSpeedOpen] = useState(false)
   const [providerSelectOpen, setProviderSelectOpen] = useState(false)
   // The last test's outcome, or "testing" while one runs; cleared as the address changes.
   const [test, setTest] = useState<PhoneTestResult | "testing" | undefined>(undefined)
@@ -545,6 +563,49 @@ export const PersonalSettingsPanel = ({
                 )}
               </span>
             </div>
+          </div>
+        </section>
+      )}
+      {bureau && (
+        <section className="flex flex-col gap-2.5" aria-labelledby="personal-bureau">
+          <header className="px-0.5">
+            <h3 id="personal-bureau" className={sectionTitleClasses}>
+              Bureau (pixel art)
+            </h3>
+            <p className={sectionDescriptionClasses}>
+              Affiche le bouton « Bureau » dans la barre latérale et règle la vitesse des animations
+              des personnages.
+            </p>
+          </header>
+          <div className={settingsCardClasses}>
+            <div className={`preference-row ${settingRowClasses}`}>
+              <span className="flex min-w-0 flex-col gap-1">
+                <span id="bureau-enabled-label">Bouton Bureau</span>
+                <span className="settings-description text-control leading-5">
+                  Ouvre la vue isométrique de l'équipe au-dessus de l'espace de travail.
+                </span>
+              </span>
+              <Switch
+                checked={bureau.enabled}
+                onChange={(enabled) => bureau.onChange({ enabled, speed: bureau.speed })}
+                labelledBy="bureau-enabled-label"
+              />
+            </div>
+            <Select
+              className={`preference-row ${settingRowClasses} [&_[data-part=trigger]]:w-52`}
+              label="Vitesse des animations"
+              items={bureauSpeedChoices}
+              value={bureau.speed}
+              onValueChange={(speed) =>
+                bureau.onChange({
+                  enabled: bureau.enabled,
+                  speed: speed as "slow" | "normal" | "fast",
+                })
+              }
+              open={open && bureauSpeedOpen}
+              onOpenChange={setBureauSpeedOpen}
+              portalContainer={portalContainer}
+            />
           </div>
         </section>
       )}

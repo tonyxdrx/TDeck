@@ -53,6 +53,13 @@ describe("bureauPlan", () => {
       "cafe",
       "reunion",
     ])
+    const groups = [["chef"], ["codex", "kimi", "glm"], ["agy", "deepseek"]]
+    for (const common of plan.rooms.filter((item) => item.kind !== "desk")) {
+      const neighbors = groups.filter((group) =>
+        group.some((id) => distance(common.slot, room(plan, id)) === 2),
+      )
+      expect(neighbors.length).toBeGreaterThanOrEqual(2)
+    }
     expect(plan.links).toEqual(
       team.slice(1).map(({ ledBy, terminalId }) => ({ lead: ledBy, worker: terminalId })),
     )
@@ -72,8 +79,8 @@ describe("bureauPlan", () => {
       ...Array.from({ length: 5 }, (_, i) => desk(`worker${i}`, "chef2")),
     ]
     const plan = bureauPlan(desks)
-    expect(plan.rooms).toHaveLength(15)
-    expect(new Set(plan.rooms.map(({ slot }) => `${slot.x},${slot.y}`)).size).toBe(15)
+    expect(plan.rooms).toHaveLength(16)
+    expect(new Set(plan.rooms.map(({ slot }) => `${slot.x},${slot.y}`)).size).toBe(16)
     expect(plan.links).toHaveLength(10)
     expect(plan.rooms.filter((item) => item.kind === "desk").map((item) => item.tint)).toEqual(
       desks.map((_, i) => i % 6),

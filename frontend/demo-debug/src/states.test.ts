@@ -1,6 +1,13 @@
 import { finishGraceMs } from "@novadeck/core/agents/finish"
+import { bureauDesks } from "@novadeck/core/bureau"
 import { harnesses, type AgentName } from "@novadeck/core/harnesses"
-import { inboxType, type Inbox, type InboxRow, type InboxTurn } from "@novadeck/core/inbox"
+import {
+  inboxType,
+  type Inbox,
+  type InboxRow,
+  type InboxState,
+  type InboxTurn,
+} from "@novadeck/core/inbox"
 import type { BackendAction, TerminalKey } from "@novadeck/core/port"
 import { workspaceFromSeed } from "@novadeck/core/seed"
 import { workspaceReducer } from "@novadeck/core/state"
@@ -151,7 +158,15 @@ const verbs = (
 // does (which selects it and shows the Terminals panel), and the verbs it calls on the agents.
 const panel = (
   selected: string | undefined,
-  { keeping, turns }: { keeping?: number; turns?: Store<readonly InboxTurn[] | undefined> } = {},
+  {
+    keeping,
+    turns,
+    inbox,
+  }: {
+    keeping?: number
+    turns?: Store<readonly InboxTurn[] | undefined>
+    inbox?: Inbox
+  } = {},
 ) => {
   // `keeping` shrinks the workspace to that many terminals besides the selected one.
   const kept =
@@ -218,7 +233,7 @@ const panel = (
   const read = vi.fn<NonNullable<Inbox["readFinishes"]>>()
   const states = createDemoStates(
     verbs(calls, released, workspace),
-    () => ({ readFinishes: read, ...(turns ? { turns } : {}) }) as unknown as Inbox,
+    () => inbox ?? ({ readFinishes: read, ...(turns ? { turns } : {}) } as unknown as Inbox),
   )
   const find = (label: string) =>
     states.groups.flatMap((group) => group.actions).find((action) => action.label === label)!
@@ -851,6 +866,40 @@ describe("demo states", () => {
     run("Exit code 3")
     states.restart(key("04"), actionContext.dispatch!)
     expect(terminal("04")).toMatchObject({ state: "idle", process: "zsh" })
+  })
+
+  it("sets up a Bureau team of 6 agents across the 5 states", () => {
+    const rows: InboxRow[] = []
+    const inbox = {
+      add: (row: InboxRow) => void rows.push(row),
+      empty: () => {},
+      failNext: () => {},
+      done: () => {},
+      state: createStore<InboxState>({ items: [], answering: {}, failed: {} }),
+    } as unknown as Inbox
+    const { run, actionContext } = panel("04", { inbox })
+    run("Équipe de 6 (5 états)")
+    const snapshot = actionContext.workspace()!
+    const roster = snapshot.projects[0]!.history[0]!.state.roster
+    const desks = bureauDesks(
+      roster,
+      { projectId: project.id, workspaceSessionId: session.id },
+      rows,
+      Date.now(),
+    )
+    expect(desks).toHaveLength(6)
+    expect(new Set(desks.map((desk) => desk.state))).toEqual(
+      new Set(["working", "waiting", "idle", "done", "error"] as const),
+    )
+    const byHandle = Object.fromEntries(desks.map((desk) => [desk.handle, desk]))
+    expect(byHandle["raven"]?.role).toBe("chef")
+    expect(byHandle["crow"]?.role).toBe("sous-chef")
+    expect(byHandle["owl"]?.role).toBe("sous-chef")
+    expect(byHandle["spark"]?.ai).toBe("deepseek")
+    expect(byHandle["kimi"]?.ai).toBe("ollama-kimi")
+    expect(byHandle["glm"]?.ai).toBe("ollama-glm")
+    expect(byHandle["glm"]?.state).toBe("error")
+    expect(byHandle["kimi"]?.state).toBe("done")
   })
 })
 

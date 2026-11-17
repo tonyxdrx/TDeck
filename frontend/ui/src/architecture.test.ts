@@ -33,6 +33,7 @@ const frame = ["terminals/", "items/", "chat/"]
 // `layouts/` are not features. The chat and the items are packages, denied to a feature by its
 // allow-list, and no rule keys on them: a key that matches no file fails the dead-layer check.
 const features = [
+  "bureau/",
   "feedback/",
   "inbox/",
   "preferences/",

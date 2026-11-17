@@ -14,6 +14,11 @@ import { activeProject } from "@novadeck/core/state"
 import { createStore, type MutableStore, type Store } from "@novadeck/core/store"
 import type { PreferencesValue, Workspace } from "@novadeck/core/types"
 
+import {
+  readBureauSettings,
+  writeBureauSettings,
+  type BureauSettings,
+} from "../bureau/bureau-settings"
 import { writePreferences } from "../preferences/preferences-storage"
 import { noArrangement, type ProjectArrangement } from "../projects/project-arrangement"
 import {
@@ -124,6 +129,8 @@ export type UiState = {
   readonly flags: FeatureFlags
   // The AI profiles the desktop app keeps, for the sidebar's menus and team briefs; never persisted.
   readonly aiProfiles: readonly AiProfileView[]
+  readonly bureauOpen: boolean
+  readonly bureauSettings: BureauSettings
 }
 
 // A file the project window was opened on to preview: the window's item, the project and the
@@ -209,6 +216,8 @@ export const initialUi = ({
   folding: null,
   flags: noFeatureFlags,
   aiProfiles: [],
+  bureauOpen: false,
+  bureauSettings: readBureauSettings(),
 })
 
 export const updateShell = (ui: UiStore, change: (shell: ShellState) => ShellState): void =>
@@ -237,6 +246,7 @@ export const persist = <S, T>(
 export const persistUi = (ui: Store<UiState>, workspace: Store<Workspace>): (() => void) => {
   const stops = [
     persist(ui, (state) => state.preferences, writePreferences),
+    persist(ui, (state) => state.bureauSettings, writeBureauSettings),
     persist(ui, (state) => state.shell.sidebarCollapsed, writeSidebarCollapsed),
     persist(ui, (state) => state.chatOfferAnswered, writeChatOfferAnswered),
     persist(ui, (state) => state.foldedTeams, writeFoldedTeams),

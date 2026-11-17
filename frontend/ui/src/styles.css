@@ -108,6 +108,7 @@
 @import "./preferences/welcome-preview.css" layer(components);
 @import "./tour/tour.css" layer(components);
 @import "./search/search.css" layer(components);
+@import "./bureau/bureau.css" layer(components);
 
 @import "./theme/coolant.css" layer(themes);
 @import "./theme/phosphor.css" layer(themes);

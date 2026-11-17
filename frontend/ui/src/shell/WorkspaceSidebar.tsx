@@ -5,7 +5,7 @@ import type { ClosedTerminal } from "@novadeck/core/history"
 import type { AgentConnection } from "@novadeck/core/port"
 import type { SidebarPanel as PanelId, Tile, WorkspaceSession } from "@novadeck/core/types"
 import type { Work, WorkClosing } from "@novadeck/core/works"
-import { Plus } from "lucide-react"
+import { Building2, Plus } from "lucide-react"
 import type { ComponentProps } from "react"
 
 import { HeldPill, InboxCount, InboxList } from "../inbox/InboxList"
@@ -93,6 +93,7 @@ type Props = Omit<ComponentProps<typeof TerminalTabs>, "terminals"> & {
   onHide: () => void
   onCreate: () => void
   onCreateTeam?: ((team: TeamPreset) => void) | undefined
+  onOpenBureau?: (() => void) | undefined
   aiProfiles?: readonly Pick<AiProfile, "id" | "name">[] | undefined
   onLaunchProfile?: ((profile: Pick<AiProfile, "id" | "name">) => void) | undefined
 }
@@ -122,6 +123,7 @@ export const WorkspaceSidebar = ({
   onHide,
   onCreate,
   onCreateTeam,
+  onOpenBureau,
   aiProfiles,
   onLaunchProfile,
   renderTab,
@@ -224,6 +226,18 @@ export const WorkspaceSidebar = ({
           {...(aiProfiles ? { profiles: aiProfiles } : {})}
           {...(onLaunchProfile ? { onLaunchProfile } : {})}
         />
+      )}
+      {onOpenBureau && (
+        <button
+          type="button"
+          className={sidebarCreateClasses}
+          aria-label="Ouvrir le Bureau"
+          data-bureau-open
+          onClick={onOpenBureau}
+        >
+          <Building2 size={14} className="shrink-0" />
+          <span className="min-w-0 truncate">Bureau</span>
+        </button>
       )}
       <TerminalTabs
         key={`${projectId}/${workspaceSessionId}`}
