@@ -52,6 +52,7 @@ import {
 } from "./opens.js"
 import type { OpenPolicy } from "./options.js"
 import { peerOf } from "./peers-host.js"
+import type { ProfileWiring } from "./profiles.js"
 import type { Record } from "./record.js"
 import { launchFor, resumeRefusal, type Claims } from "./resumes.js"
 import { nobodyToRun, runNotice, waitingToRun } from "./runs.js"
@@ -110,6 +111,8 @@ export type CallsHost = LeadsHost &
     readonly models: (agent: AgentName) => Promise<readonly Model[]>
     /** What the caller's `open_agent` is subject to: a refusal. */
     readonly openPolicy: (terminalId: string) => OpenPolicy
+    /** Personal build: the AI profiles an `open_agent` may start Claude on; none when undefined. */
+    readonly profiles?: ProfileWiring | undefined
     // A close, in the manager's steps: `closePeer` checks the runner's stop between them.
     /** Starts closing a terminal for good; `closedBy` is the handle of the agent that closed it, null when the person did or the agent closed its own. */
     readonly closeForGood: (record: Record, closedBy?: string | null) => void

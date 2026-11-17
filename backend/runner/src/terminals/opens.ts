@@ -206,6 +206,8 @@ export type Opener = {
   readonly leads: boolean
   /** The agent session it resumes there, to claim for the terminal once its shell runs it. */
   readonly resume?: { readonly agent: AgentName; readonly session: string }
+  /** Personal build: the AI profile the terminal's Claude Code starts on (see `ProfileWiring`). */
+  readonly profile?: string
 }
 
 /**

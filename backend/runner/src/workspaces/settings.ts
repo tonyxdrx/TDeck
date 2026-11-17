@@ -153,6 +153,38 @@ export class Settings {
       if (value !== undefined) this.saveSetting(key, JSON.stringify(value))
   }
 
+  /**
+   * Personal build: the AI profile each terminal started with, by terminal id, all in one
+   * setting so no migration is needed; a terminal resumed or restored takes the same.
+   */
+  private terminalProfiles(): Record<string, string> {
+    return (
+      this.settingJson("aiProfileTerminals", (value) =>
+        typeof value === "object" && value !== null && !Array.isArray(value)
+          ? Object.fromEntries(
+              Object.entries(value).filter(
+                (entry): entry is [string, string] => typeof entry[1] === "string",
+              ),
+            )
+          : null,
+      ) ?? {}
+    )
+  }
+
+  /** The AI profile the terminal started with, if any. */
+  terminalProfile(terminalId: string): string | undefined {
+    const profiles = this.terminalProfiles()
+    return Object.hasOwn(profiles, terminalId) ? profiles[terminalId] : undefined
+  }
+
+  /** Keeps the AI profile the terminal started with. */
+  saveTerminalProfile(terminalId: string, profile: string): void {
+    this.saveSettingJson("aiProfileTerminals", {
+      ...this.terminalProfiles(),
+      [terminalId]: profile,
+    })
+  }
+
   /** The forges switched on, in the order of the contract; none until the person switches one. */
   forges(): ForgeName[] {
     // Leniently: a name a newer build saved (another forge) leaves the known ones.

@@ -15,6 +15,7 @@ import { logs } from "../log.js"
 import { cmdPath, findProgram, killTree } from "../programs.js"
 import { withoutInherited } from "../shell/inherited.js"
 import type { ShellPaths } from "../shell/scripts.js"
+import { prepareProfilesFolder } from "../terminals/profiles.js"
 import { agents, harnesses } from "./registry.js"
 
 const log = logs.for("harnesses")
@@ -39,6 +40,11 @@ export type HarnessesOptions = {
    * be another build's.
    */
   readonly relay?: string
+  /**
+   * Personal build: the Claude folder AI profiles' terminals run with (see
+   * ../terminals/profiles.ts), which gets Novadeck's plugin as the person's own Claude does.
+   */
+  readonly profiles?: string
 }
 
 // Windows' cmd reads an argument in double quotes as it is; a path cannot hold one.
@@ -322,6 +328,18 @@ export const createHarnesses = (
     )
     return change
   }
+  // Personal build: installs or removes Novadeck's plugin in the AI profiles' Claude folder,
+  // as in the person's own `own`, with that folder as Claude's home; whether it is there after.
+  const profilesPlugin = async (own: Install, connected: boolean): Promise<boolean> => {
+    const folder = options.profiles
+    if (folder === undefined) return false
+    const where: Install = { ...own, env: { ...own.env, CLAUDE_CONFIG_DIR: folder } }
+    if (connected) await prepareProfilesFolder(folder)
+    const claude = harnesses.claude
+    const commands = connected ? claude.connect(where) : claude.disconnect
+    await steps(claude, where, commands, { cwd: home, env: where.env, platform, timeoutMs })
+    return claude.connected(where)
+  }
   // Installs or removes the plugin in the agent, as `set` does, in its turn.
   const apply = async (agent: AgentName, connected: boolean): Promise<AgentIntegration> => {
     const install = await installs("shared")
@@ -353,6 +371,15 @@ export const createHarnesses = (
       throw new DomainError(
         "AGENT_SETUP_FAILED",
         `${agent} did not ${connected ? "install" : "remove"} Novadeck's plugin.`,
+      )
+    // Personal build: the AI profiles' Claude follows the person's, best effort.
+    if (agent === "claude" && options.profiles !== undefined && (await exists(options.profiles)))
+      await profilesPlugin(where, connected).catch((error: unknown) =>
+        log.warn(
+          "harnesses.profiles-plugin-failed",
+          "Novadeck could not follow Claude's plugin in the AI profiles' folder",
+          { err: error },
+        ),
       )
     if (!connected) return after
     try {
@@ -403,6 +430,20 @@ export const createHarnesses = (
       }
       return harnesses[agent].planFolders?.(where) ?? []
     },
+    /**
+     * Personal build: whether Novadeck's plugin is in the AI profiles' Claude folder,
+     * installing it there first, in its turn among `set`'s changes, while the person's own
+     * Claude is connected; false where it isn't, or the folder can't be made ready.
+     */
+    profilesReady: (): Promise<boolean> =>
+      queued(async () => {
+        const own = (await installs("shared"))?.("claude")
+        if (!own || options.profiles === undefined) return false
+        if (!(await harnesses.claude.connected(own))) return false
+        const where = { ...own, env: { ...own.env, CLAUDE_CONFIG_DIR: options.profiles } }
+        if (await harnesses.claude.connected(where)) return true
+        return profilesPlugin(own, true)
+      }),
     /** Whether Novadeck's plugin is installed into the agent. */
     connected: async (agent: AgentName): Promise<boolean> => {
       const install = await installs()

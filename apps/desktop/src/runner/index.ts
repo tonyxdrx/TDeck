@@ -14,6 +14,7 @@ import {
   relayArgumentPrefix,
   voiceEngineArgumentPrefix,
   voiceSourceArgumentPrefix,
+  type AiProfileEnvs,
   type RunnerCommand,
   type RunnerReport,
 } from "../bridge.js"
@@ -83,6 +84,14 @@ const transcriptKey = new Promise<Uint8Array | null>((resolve) => {
   giveTranscriptKey = resolve
 })
 
+// Personal build: the AI profiles' variables, keys included, from the main process over the
+// parent port, at each start and each change; kept in memory alone. Until the first comes,
+// a terminal with a profile waits for them.
+let giveAiProfiles: (profiles: AiProfileEnvs) => void = () => {}
+let aiProfiles = new Promise<AiProfileEnvs>((resolve) => {
+  giveAiProfiles = resolve
+})
+
 // Without `maxTerminals`, the desktop runner starts as many terminals as the user opens.
 // Its shell integration and pasted files live beside the database, in the app's own data
 // directory.
@@ -103,6 +112,10 @@ const runner = createRunner({
           ).shell,
         ),
     }),
+  // Claude's own folder for AI profiles, beside the database, never the person's ~/.claude.
+  ...(database !== undefined && {
+    aiProfiles: { folder: join(dirname(database), "claude-profils"), envs: () => aiProfiles },
+  }),
   ...(relay !== undefined && { relay }),
   // A dialog it could not read, saved for a bug report, goes in a folder beside the logs.
   ...(setup && { dialogs: join(setup.folder, "dialogs") }),
@@ -135,6 +148,11 @@ process.parentPort.on(
     // Only the first settles it; the main process sends one per start.
     if (data.type === "transcriptKey")
       giveTranscriptKey(data.key === null ? null : Buffer.from(data.key, "base64"))
+    // The first settles the wait; each later one replaces them.
+    if (data.type === "aiProfiles") {
+      giveAiProfiles(data.profiles)
+      aiProfiles = Promise.resolve(data.profiles)
+    }
     if (data.type === "persist") runner.persist()
     if (data.type === "beat") mainWatch?.beat()
     if (data.type === "close") {

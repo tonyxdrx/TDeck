@@ -16,6 +16,7 @@ import type { MurmurTimes } from "./descriptions.js"
 import type { DialogsOptions } from "./dialogs.js"
 import type { HibernationOptions } from "./hibernation.js"
 import type { HistoryTimes } from "./history.js"
+import type { ProfileWiring } from "./profiles.js"
 import type { TranscriptRedactor } from "./redaction.js"
 import type { TerminalRecords } from "./saved-terminals.js"
 import type { TranscriptSealer } from "./sealing.js"
@@ -31,6 +32,8 @@ export type TerminalOptions = {
    * gives none, fails, or names a program that can't be found.
    */
   shellChoice?: () => string | undefined
+  /** Personal build: AI profiles, whose terminals start Claude Code on another model. */
+  profiles?: ProfileWiring
   /** Variables shells get on top of `baseEnv`. */
   env?: NodeJS.ProcessEnv
   /** The environment shells start from: the runner's own when omitted. */

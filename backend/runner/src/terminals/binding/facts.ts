@@ -76,6 +76,8 @@ export type BindingsHost = {
   readonly alive: (pid: string) => boolean
   /** How often foreground processes are sampled: how long a shell outlives its agent to count. */
   readonly pollMs: number
+  /** Personal build: whether the terminal runs an AI profile, whose limits are never read. */
+  readonly profiled?: (terminalId: string) => boolean
 }
 
 // Ctrl+C or Ctrl+D, as the terminal sends them, or the keyboard protocol that reports them.
@@ -578,16 +580,19 @@ export class Bindings {
     if (!bound) return false
     const { binding } = bound
     if (fact.type === "telemetry-observed") {
+      // Personal build: an AI profile's session is no subscription's, whatever it says: it
+      // shows no limits, and none are asked for it.
+      const told = this.host.profiled?.(record.summary.id) ? { ...fact, limits: [] } : fact
       // Which release wrote the session is kept with the binding, and changes nothing else.
-      const versioned = withVersion(binding, fact)
-      const next = observeTelemetry(bound.telemetry, versioned, fact)
+      const versioned = withVersion(binding, told)
+      const next = observeTelemetry(bound.telemetry, versioned, told)
       if (versioned !== binding || next)
         record.bound = { ...bound, binding: versioned, ...(next && { telemetry: next }) }
       if (next) this.latchLimit(record)
       // Limits of its own say the session is a subscription's: what only its harness tells
       // when asked, its model windows, are asked of it too, every few minutes at most.
-      const own = fact.limitsCover !== harnesses[binding.agent].limitsReading?.cover
-      if (next && own && fact.limits && fact.limits.length > 0)
+      const own = told.limitsCover !== harnesses[binding.agent].limitsReading?.cover
+      if (next && own && told.limits && told.limits.length > 0)
         this.limits.wanted(record, binding.agent, record.transcript)
       return next !== undefined
     }
@@ -606,7 +611,12 @@ export class Bindings {
     if (next && fact.type === "turn-ended") this.latchLimit(record)
     // A turn that ran into a limit may have run into a model's own: its windows are asked
     // for sooner, so the one it hit can show.
-    if (next && fact.type === "turn-ended" && next.lastTurn?.limited)
+    if (
+      next &&
+      fact.type === "turn-ended" &&
+      next.lastTurn?.limited &&
+      !this.host.profiled?.(record.summary.id)
+    )
       this.limits.wanted(record, binding.agent, record.transcript, true)
     if (next) this.captured(record, binding.agent, fact)
     return Boolean(next)

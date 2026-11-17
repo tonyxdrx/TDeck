@@ -1,0 +1,78 @@
+import { mkdir, writeFile } from "node:fs/promises"
+import { homedir } from "node:os"
+import { isAbsolute, join, relative, resolve } from "node:path"
+
+/**
+ * Personal build: AI profiles, Claude Code started on another model through an
+ * Anthropic-compatible API. They are Claude Code's alone, an exception to the repository's
+ * Harness Parity the person chose: Codex and Antigravity have no such API to point at.
+ *
+ * The app's main process keeps the profiles and their keys, and sends the variables each
+ * profile's terminals start with; the runner keeps them in memory only.
+ */
+export type ProfileWiring = {
+  /**
+   * The variables the profile's terminals start with, once the app has sent them;
+   * undefined for a profile that is gone or whose key can't be read.
+   */
+  readonly env: (profile: string) => Promise<NodeJS.ProcessEnv | undefined>
+  /** Every profile's id that has variables to start with, once the app has sent them. */
+  readonly list: () => Promise<readonly string[]>
+  /** The profile the terminal started with, kept so a resume or restore takes the same. */
+  readonly of: (terminalId: string) => string | undefined
+  readonly keep: (terminalId: string, profile: string) => void
+  /**
+   * Makes the profiles' Claude folder ready, Novadeck's plugin in it, and says whether it
+   * is; a terminal starts its profile without it all the same, unintegrated.
+   */
+  readonly ready?: () => Promise<boolean>
+}
+
+/** What a terminal whose profile is gone shows over its plain shell. */
+export const lostProfileNote = (profile: string): string =>
+  `Profil d'IA « ${profile} » introuvable, ou sa clé est illisible : Claude n'a pas été lancé ici, ` +
+  "pour ne jamais passer en silence sur l'abonnement Claude. Recrée le profil dans Préférences › Perso."
+
+/**
+ * Whether `folder` is, or is inside, the person's own Claude folder (`~/.claude`, or the
+ * one their CLAUDE_CONFIG_DIR names): the profiles' folder must never be, as the login of
+ * the person's subscription lives there.
+ */
+export const isPersonsClaude = (
+  folder: string,
+  env: NodeJS.ProcessEnv = process.env,
+  home: string = homedir(),
+): boolean =>
+  [join(home, ".claude"), env.CLAUDE_CONFIG_DIR]
+    .filter((own): own is string => !!own)
+    .some((own) => {
+      const path = relative(resolve(own), resolve(folder))
+      return path === "" || (!path.startsWith("..") && !isAbsolute(path))
+    })
+
+/**
+ * Prepares the profiles' Claude folder as Novadeck's own end-to-end tests prepare a fake
+ * Claude's (see ../e2e/agents/claude.ts): onboarding done, a theme chosen, no self-update,
+ * and auto mode off, whose notice would otherwise wait for Enter behind a gateway. No folder
+ * is trusted ahead. Files already there are Claude's own, and stay as they are.
+ */
+export const prepareProfilesFolder = async (folder: string): Promise<void> => {
+  if (isPersonsClaude(folder)) throw new Error("The profiles' folder is the person's own Claude.")
+  await mkdir(folder, { recursive: true, mode: 0o700 })
+  const seed = async (name: string, value: unknown) => {
+    try {
+      await writeFile(join(folder, name), `${JSON.stringify(value, null, 2)}\n`, { flag: "wx" })
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error
+    }
+  }
+  await seed(".claude.json", {
+    hasCompletedOnboarding: true,
+    theme: "dark",
+    autoUpdates: false,
+    officialMarketplaceAutoInstall: false,
+  })
+  await seed("settings.json", {
+    permissions: { defaultMode: "default", disableAutoMode: "disable" },
+  })
+}

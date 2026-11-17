@@ -71,6 +71,7 @@ import { OpenRequests } from "./opens.js"
 import type { TerminalOptions } from "./options.js"
 import { TerminalPeers } from "./peers-host.js"
 import { PendingOwners } from "./pending-owners.js"
+import { lostProfileNote, type ProfileWiring } from "./profiles.js"
 import type { Record } from "./record.js"
 import { createTranscriptRedactor } from "./redaction.js"
 import { reportKeeps } from "./report-keeps.js"
@@ -105,6 +106,8 @@ type Create = {
   rows: number
   restore?: boolean | undefined
   resume?: AgentName | undefined
+  /** Personal build: the AI profile the terminal starts with (see `ProfileWiring`). */
+  profile?: string | undefined
   /** Runs once at the shell's first prompt; never with `restore` or `resume`. */
   command?: string | undefined
   /** Its title; a restored one keeps its saved title, and a new one takes its session's next default. */
@@ -187,6 +190,7 @@ export class Terminals {
       | "baseEnv"
       | "shellArgs"
       | "shellChoice"
+      | "profiles"
       | "shellFiles"
       | "records"
       | "closed"
@@ -234,6 +238,7 @@ export class Terminals {
     models: (agent: AgentName) => Promise<readonly Model[]>
     hooksTrusted: ((agent: AgentName, cwd: string) => Promise<boolean | undefined>) | undefined
     items: CompanionItems | undefined
+    profiles: ProfileWiring | undefined
   }
   /** Windows' process trees, which a closed terminal's programs are ended by. */
   private readonly trees: ProcessTrees
@@ -301,6 +306,7 @@ export class Terminals {
       openPolicy: options.openPolicy ?? (() => ({})),
       hooksTrusted: options.hooksTrusted,
       items: options.items,
+      profiles: options.profiles,
       platform: options.platform ?? process.platform,
       relay: options.relay ?? relayPath,
     }
@@ -451,6 +457,7 @@ export class Terminals {
       looked: (record) => this.hibernation.look(record),
       alive,
       pollMs: this.options.processPollMs,
+      profiled: (terminalId) => this.options.profiles?.of(terminalId) !== undefined,
     })
     this.shown = new Shown({
       messaging: () => this.messaging,
@@ -716,6 +723,7 @@ export class Terminals {
       send: (call) => this.send(call),
       agents: (call) => this.agents(call),
       team: (call) => this.peers.team(call),
+      profiles: this.options.profiles,
       ...worktreeHost(this.options.worktrees, (sessionId) => this.projectOf(sessionId)),
     })
     this.moves = new Moves({
@@ -740,6 +748,26 @@ export class Terminals {
     this.sleepers.start()
     this.hibernation.start()
     void this.launcher.integrated().then((found) => !found && this.sleepers.integrationFailed())
+  }
+
+  /**
+   * Personal build: the AI profile the terminal starts with, `asked` for it now (kept then
+   * for its resumes and restores) or kept from before, with its variables; no `env` for a
+   * profile that is gone or whose key can't be read. Undefined for a terminal with none.
+   */
+  private async profileOf(
+    terminalId: string,
+    asked: string | undefined,
+  ): Promise<{ readonly profile: string; readonly env?: NodeJS.ProcessEnv } | undefined> {
+    const { profiles } = this.options
+    const profile = asked ?? profiles?.of(terminalId)
+    if (profile === undefined) return undefined
+    if (asked !== undefined) profiles?.keep(terminalId, profile)
+    const env = await profiles?.env(profile)
+    if (!env) return { profile }
+    // Its folder made ready, Novadeck's plugin in it; it starts unintegrated otherwise.
+    await profiles?.ready?.().catch(() => false)
+    return { profile, env }
   }
 
   /**
@@ -791,6 +819,9 @@ export class Terminals {
       const integration = await this.launcher.shellIntegration()
       const connected = await this.launcher.connected(input.resume)
       const env = await environment
+      const profiled = await this.profileOf(input.id, input.profile ?? opener?.profile)
+      // A profile that is gone starts nothing: never Claude on the person's subscription.
+      const lost = profiled !== undefined && !profiled.env
       const opened = saved ? await this.saves.open(saved) : null
       if (this.stopping) throw new DomainError("CLOSING")
       // Closed, even while it was being restored, as from another window, or its project is
@@ -822,7 +853,7 @@ export class Terminals {
       const command = input.command ?? saved?.command ?? null
       const titled = summaryTitle(naming, { handle, command })
       const judged = this.claims.judge(input, saved, connected)
-      const resume = judged?.ok ? judged : undefined
+      const resume = judged?.ok && !lost ? judged : undefined
       // Its agent sleeps: this create is its wake, and a plain shell it ends in keeps its lead.
       // Unseen, a wake that can't resume leaves it asleep, as it was.
       const asleep = this.sleepers.resting(input.id) !== undefined
@@ -832,11 +863,12 @@ export class Terminals {
           resumeNote(judged, input.resume, false) ?? "No resume.",
         )
       // The session an agent asked to resume, judged again: another terminal may have taken it.
-      const asked = this.claims.recheck(input.id, opener?.resume)
+      const asked = lost ? undefined : this.claims.recheck(input.id, opener?.resume)
       // A worker lost before its agent's first session starts that agent again, still led.
-      const task = resume ? undefined : restartedTask(saved, kept?.ledBy)
-      const startup =
-        input.command !== undefined
+      const task = resume || lost ? undefined : restartedTask(saved, kept?.ledBy)
+      const startup = lost
+        ? undefined
+        : input.command !== undefined
           ? { command: input.command, required: true }
           : (resume && { command: resume.argv.join(" ") }) || task
       const { spec, started } = this.launcher.launch(
@@ -844,7 +876,7 @@ export class Terminals {
         cwd,
         input,
         integration,
-        env,
+        profiled?.env ? { ...env, ...profiled.env } : env,
         startup || undefined,
       )
       // A shell that can't take the resume leaves an unseen wake asleep, not a plain shell.
@@ -919,7 +951,10 @@ export class Terminals {
         ...(task?.nonce && { startedWith: task.nonce }),
         // Only a session the opener's command started, running an agent, is the opener's.
         awaitsOpened:
-          opener !== undefined && !kept && expectedAgent(opener.command, undefined) !== null,
+          opener !== undefined &&
+          !kept &&
+          !lost &&
+          expectedAgent(opener.command, undefined) !== null,
         seenEntry: undefined,
         shellName: shellProcess(shell)?.name,
         nudges: noNudges,
@@ -937,7 +972,9 @@ export class Terminals {
         this.sleepers.started(record, woke, resumeNote(judged, input.resume, false) ?? "no resume")
       }
       // The resumed agent shows its own history; a shell that resumes none, the transcript.
-      const note = resumeNote(judged, input.resume, started.resumes)
+      const note = lost
+        ? lostProfileNote(profiled.profile)
+        : resumeNote(judged, input.resume, started.resumes)
       let shown = Promise.resolve()
       if (!started.resumes && (opened || note)) {
         const [text, at] = [opened?.text ?? "", opened && new Date(opened.at)]
@@ -1196,15 +1233,17 @@ export class Terminals {
           const integration = await this.launcher.shellIntegration()
           const connected = await this.launcher.connected(input.resume)
           const env = await environment
+          const profiled = await this.profileOf(record.summary.id, undefined)
+          const lost = profiled !== undefined && !profiled.env
           return (restart) => {
             const judged = this.claims.judge({ id: record.summary.id, ...input }, record, connected)
-            const resume = judged?.ok ? judged : undefined
+            const resume = judged?.ok && !lost ? judged : undefined
             const { spec, started } = this.launcher.launch(
               shell,
               cwd,
               input,
               integration,
-              env,
+              profiled?.env ? { ...env, ...profiled.env } : env,
               resume ? { command: resume.argv.join(" ") } : undefined,
             )
             const earlier =
@@ -1242,7 +1281,9 @@ export class Terminals {
                   lineEntered: started.resumes,
                 })
                 // The earlier shell's screen shows above the new one's.
-                const note = resumeNote(judged, input.resume, started.resumes)
+                const note = lost
+                  ? lostProfileNote(profiled.profile)
+                  : resumeNote(judged, input.resume, started.resumes)
                 if (earlier || note)
                   shown = showRestored(
                     record.terminal,
