@@ -42,7 +42,7 @@ describe("ruledBox", () => {
   })
 
   it("reads a box whose top rule carries Claude's session name", () => {
-    const titled = ["─────── named session ───────", "❯ hello", line]
+    const titled = ["──────── named session ────────", "❯ hello", line]
     expect(ruledBox(screen(titled, 1, 7), markers)).toEqual({
       text: "hello",
       mode: "prompt",
@@ -252,7 +252,7 @@ describe("boxRules", () => {
   })
 
   it("takes a titled top rule, but no ordinary text, for a frame", () => {
-    const titled = "─────── named session ───────"
+    const titled = "──────── named session ────────"
     expect(boxRules([titled, "> draft", line])).toEqual({ top: 0, bottom: 2 })
     expect(boxRules(["named session", "> draft", line])).toEqual({ top: -1, bottom: 2 })
   })
