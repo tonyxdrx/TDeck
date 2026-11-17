@@ -1,0 +1,193 @@
+/* Personal build: QG, the playful theme that goes with the Bureau. Light is a lavender
+   sky, pastel and bright, with a violet accent; dark is the same office at night, mauve
+   and deep, with a soft lilac accent. Terminals keep a calm ground (the paper) and the
+   ANSI hues Coolant measured, so they read as well as there. Every foundation token is a
+   literal, so the contrast test reads each pair; component tokens are left to the
+   recipes' fallbacks but for the chrome and the workspace, tinted to the sky.
+   Imported into `layer(themes)`; see docs/theming.md. */
+
+:root[data-theme="qg"] {
+  color-scheme: light;
+
+  /* Grounds */
+  --color-canvas: #e6def7;
+  --color-shell: #efe9fb;
+  --color-paper: #fbf8ff;
+  --color-soft: #ece5f8;
+  /* Text */
+  --color-ink: #1f1830;
+  --color-muted: #554a6b;
+  /* Lines */
+  --color-line: #d9cfee;
+  --color-line-strong: #7d6c9c;
+  /* Emphasis: a violet, white text on it. */
+  --color-strong: #6b3fd4;
+  --color-strong-hover: #5a31b8;
+  --color-on-strong: #ffffff;
+  /* Overlays */
+  --color-scrim: rgb(31 24 48 / 0.25);
+  --color-selection: #dccdf6;
+  --color-shadow: rgb(40 20 70);
+  /* Tones: candy tints, each with a dark text of the same hue. */
+  --color-success: #d5f0dd;
+  --color-success-fg: #1f5e36;
+  --color-warning: #fbe9b5;
+  --color-warning-fg: #6b4e0a;
+  --color-danger: #fddbe3;
+  --color-danger-fg: #8a2238;
+  --color-note: #f3e0f0;
+  --color-note-fg: #7d3a72;
+  /* Syntax */
+  --color-syntax-keyword: #8b3a8f;
+  --color-syntax-string: #2f6b3a;
+  --color-syntax-number: #a1460f;
+  --color-syntax-property: #1d5c94;
+  --color-syntax-definition: #4a4fb0;
+  --color-syntax-type: #8a5300;
+  --color-syntax-comment: var(--color-muted);
+  /* Terminal: the paper and ink, a violet cursor, Coolant's light ANSI hues. */
+  --terminal-bg: var(--color-paper);
+  --terminal-fg: var(--color-ink);
+  --terminal-cursor: var(--color-strong);
+  --terminal-selection: var(--color-selection);
+  --terminal-ansi-black: #1f1830;
+  --terminal-ansi-red: #b02a22;
+  --terminal-ansi-green: #21703a;
+  --terminal-ansi-yellow: #7a5700;
+  --terminal-ansi-blue: #1f5ba8;
+  --terminal-ansi-magenta: #8a3596;
+  --terminal-ansi-cyan: #0b6b75;
+  --terminal-ansi-white: #5f5c66;
+  --terminal-ansi-black-bright: #554a6b;
+  --terminal-ansi-red-bright: #c0352b;
+  --terminal-ansi-green-bright: #24763e;
+  --terminal-ansi-yellow-bright: #876200;
+  --terminal-ansi-blue-bright: #2667bd;
+  --terminal-ansi-magenta-bright: #9940a6;
+  --terminal-ansi-cyan-bright: #0e727c;
+  --terminal-ansi-white-bright: #76727e;
+  /* Depth: soft violet shadows. */
+  --shadow-control: 0 1px 2px color-mix(in srgb, var(--color-shadow) 8%, transparent);
+  --shadow-panel:
+    0 1px 2px color-mix(in srgb, var(--color-shadow) 6%, transparent),
+    0 4px 10px -2px color-mix(in srgb, var(--color-shadow) 9%, transparent),
+    0 14px 28px -14px color-mix(in srgb, var(--color-shadow) 16%, transparent);
+  --shadow-floating:
+    0 2px 4px -1px color-mix(in srgb, var(--color-shadow) 9%, transparent),
+    0 10px 22px -6px color-mix(in srgb, var(--color-shadow) 16%, transparent),
+    0 28px 52px -22px color-mix(in srgb, var(--color-shadow) 20%, transparent);
+  --shadow-modal:
+    0 4px 8px -2px color-mix(in srgb, var(--color-shadow) 9%, transparent),
+    0 18px 40px -12px color-mix(in srgb, var(--color-shadow) 22%, transparent),
+    0 44px 88px -28px color-mix(in srgb, var(--color-shadow) 28%, transparent);
+  /* Shape: rounder, as toys are. */
+  --radius-control: 8px;
+  --radius-panel: 12px;
+  --radius-popover: 12px;
+
+  /* Chrome: the sidebar a lilac, the header the sky's top. */
+  --region-header-bg: #f6f1ff;
+  --region-footer-bg: var(--region-header-bg);
+  --region-sidebar-bg: #ece3fb;
+  --region-rail-bg: var(--region-sidebar-bg);
+  --region-header-border-color: #d6c9ef;
+  --region-sidebar-border-color: #d2c4ee;
+  --region-rail-border-color: var(--region-sidebar-border-color);
+  --region-footer-border-color: var(--region-sidebar-border-color);
+  /* Workspace: a lavender sky behind the windows, lighter at its heart. */
+  --workspace-bg: #ddd2f5;
+  --workspace-glow-bg: #ebe4fa;
+  --workspace-edge-bg: #cdbff0;
+  --workspace-dots-fg: var(--color-strong);
+  --canvas-dots-opacity: 0.14;
+}
+
+:root[data-theme="qg"][data-scheme="dark"] {
+  color-scheme: dark;
+
+  /* Grounds */
+  --color-canvas: #161223;
+  --color-shell: #1b1629;
+  --color-paper: #221c33;
+  --color-soft: #2c2541;
+  /* Text */
+  --color-ink: #f1ecff;
+  --color-muted: #b6aacd;
+  /* Lines */
+  --color-line: #3a3152;
+  --color-line-strong: #7f72a0;
+  /* Emphasis: a lilac, dark text on it. */
+  --color-strong: #b79cff;
+  --color-strong-hover: #c9b5ff;
+  --color-on-strong: #1b1230;
+  /* Overlays */
+  --color-scrim: rgb(8 5 16 / 0.55);
+  --color-selection: #43386a;
+  --color-shadow: rgb(4 2 10);
+  /* Tones: deep tints with light text of the same hue. */
+  --color-success: #1e3a2a;
+  --color-success-fg: #a8e3bc;
+  --color-warning: #3d3115;
+  --color-warning-fg: #f1d18a;
+  --color-danger: #43202a;
+  --color-danger-fg: #ffb8c6;
+  --color-note: #3b2340;
+  --color-note-fg: #f0b6e6;
+  /* Syntax */
+  --color-syntax-keyword: #d7a5e8;
+  --color-syntax-string: #a6d4ac;
+  --color-syntax-number: #efb27f;
+  --color-syntax-property: #8fc3f0;
+  --color-syntax-definition: #adb3f5;
+  --color-syntax-type: #e4c07a;
+  --color-syntax-comment: var(--color-muted);
+  /* Terminal: Coolant's dark ANSI hues, black a step above the paper. */
+  --terminal-bg: var(--color-paper);
+  --terminal-fg: var(--color-ink);
+  --terminal-cursor: var(--color-strong);
+  --terminal-selection: var(--color-selection);
+  --terminal-ansi-black: #544b6b;
+  --terminal-ansi-red: #e5807a;
+  --terminal-ansi-green: #8cc796;
+  --terminal-ansi-yellow: #e0c070;
+  --terminal-ansi-blue: #82b1e8;
+  --terminal-ansi-magenta: #cf9ae0;
+  --terminal-ansi-cyan: #7cc6cf;
+  --terminal-ansi-white: #cfcad8;
+  --terminal-ansi-black-bright: #8a809f;
+  --terminal-ansi-red-bright: #f1a39d;
+  --terminal-ansi-green-bright: #aedbb5;
+  --terminal-ansi-yellow-bright: #ecd592;
+  --terminal-ansi-blue-bright: #a7c8f0;
+  --terminal-ansi-magenta-bright: #dfb6ec;
+  --terminal-ansi-cyan-bright: #a3dbe2;
+  --terminal-ansi-white-bright: #f4f1fa;
+  /* Depth: deep shadows and a faint lilac hairline on raised surfaces. */
+  --shadow-control:
+    0 1px 2px color-mix(in srgb, var(--color-shadow) 45%, transparent),
+    inset 0 1px 0 rgb(200 180 255 / 0.05);
+  --shadow-panel:
+    0 1px 2px color-mix(in srgb, var(--color-shadow) 40%, transparent),
+    0 4px 12px -4px color-mix(in srgb, var(--color-shadow) 50%, transparent),
+    0 16px 32px -16px color-mix(in srgb, var(--color-shadow) 65%, transparent),
+    inset 0 1px 0 rgb(200 180 255 / 0.05);
+  --shadow-floating:
+    0 2px 6px -2px color-mix(in srgb, var(--color-shadow) 50%, transparent),
+    0 12px 28px -8px color-mix(in srgb, var(--color-shadow) 65%, transparent),
+    0 32px 56px -24px color-mix(in srgb, var(--color-shadow) 70%, transparent),
+    inset 0 1px 0 rgb(200 180 255 / 0.07);
+  --shadow-modal:
+    0 4px 10px -4px color-mix(in srgb, var(--color-shadow) 55%, transparent),
+    0 24px 64px -16px color-mix(in srgb, var(--color-shadow) 75%, transparent),
+    inset 0 1px 0 rgb(200 180 255 / 0.08);
+
+  /* Chrome: the office at night. */
+  --region-header-bg: #1d1730;
+  --region-sidebar-bg: #181326;
+  --region-header-border-color: #2e2645;
+  --region-sidebar-border-color: #2b2341;
+  /* Workspace: a night sky. */
+  --workspace-bg: #120e1e;
+  --workspace-glow-bg: #1e1830;
+  --workspace-edge-bg: #0c0915;
+}
