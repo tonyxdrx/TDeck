@@ -5,7 +5,7 @@ import type { InboxState } from "@novadeck/core/inbox"
 import type { Backend } from "@novadeck/core/port"
 import { orderedTiles } from "@novadeck/core/roster"
 import { activeProject } from "@novadeck/core/state"
-import { createStore } from "@novadeck/core/store"
+import { createStore, type Store } from "@novadeck/core/store"
 import type { SchemePreference } from "@novadeck/core/types"
 import {
   memo,
@@ -19,6 +19,7 @@ import {
 } from "react"
 
 import { Bureau } from "../bureau/Bureau"
+import type { BureauSpeed } from "../bureau/bureau-settings"
 import { AskAgent } from "../feedback/AskAgent"
 import { terminalElement } from "../interaction/dom"
 import type { MurmurAddonValue } from "../preferences/MurmurAddon"
@@ -87,6 +88,37 @@ const closeTeamRows = (rows: readonly CloseTeamRow[]): React.JSX.Element => (
 
 const always = (): (() => void) => () => {}
 const noInboxRows = createStore<InboxState>({ items: [], answering: {}, failed: {} })
+
+// Personal build: the Bureau, mounted only while open, so the roster and the Inbox it reads
+// re-render it alone, never the overlays, and it reads the time anew at each opening.
+const OpenBureau = ({
+  speed,
+  inbox,
+  onSelectTerminal,
+  onClose,
+}: {
+  readonly speed: BureauSpeed
+  readonly inbox: Store<InboxState>
+  readonly onSelectTerminal: (terminalId: string) => void
+  readonly onClose: () => void
+}): React.JSX.Element | null => {
+  const { target, roster } = useWorkspaceState(
+    (workspace) => ({ target: currentTarget(workspace), roster: currentState(workspace).roster }),
+    shallowEqual,
+  )
+  const rows = useStoreSelector(inbox, (state) => state.items)
+  return (
+    <Bureau
+      open
+      speed={speed}
+      roster={roster}
+      target={target}
+      rows={rows}
+      onSelectTerminal={onSelectTerminal}
+      onClose={onClose}
+    />
+  )
+}
 // The backend's transcript setting, for Preferences; undefined where it keeps none.
 const useTranscripts = (
   transcripts: Backend["transcripts"],
@@ -365,14 +397,6 @@ export const WorkspaceOverlays = memo((): React.JSX.Element => {
       }),
       shallowEqual,
     )
-  const { target, roster } = useWorkspaceState(
-    (workspace) => ({
-      target: currentTarget(workspace),
-      roster: currentState(workspace).roster,
-    }),
-    shallowEqual,
-  )
-  const inboxRows = useStoreSelector(backend.inbox?.state ?? noInboxRows, (state) => state.items)
   const searchLabel = view === "canvas" ? "Canvas" : view === "grid" ? "Grid" : "Focus"
   const { searching, settings, onExitComplete, onLoaded } = useRouteDialog(dialog, context)
   const experimental = useExperimental(backend.updates?.channel, backend, settings)
@@ -530,19 +554,17 @@ export const WorkspaceOverlays = memo((): React.JSX.Element => {
       {backend.approvals && (
         <ApprovalDialog approval={approval} onAnswer={backend.approvals.answer} />
       )}
-      <Bureau
-        key={bureauOpen ? "open" : "closed"}
-        open={bureauOpen}
-        speed={bureauSettings.speed}
-        roster={roster}
-        target={target}
-        rows={inboxRows}
-        onSelectTerminal={(terminalId) => {
-          ui.update((state) => ({ ...state, bureauOpen: false }))
-          commands.select(terminalId)
-        }}
-        onClose={() => ui.update((state) => ({ ...state, bureauOpen: false }))}
-      />
+      {bureauOpen && (
+        <OpenBureau
+          speed={bureauSettings.speed}
+          inbox={backend.inbox?.state ?? noInboxRows}
+          onSelectTerminal={(terminalId) => {
+            ui.update((state) => ({ ...state, bureauOpen: false }))
+            commands.select(terminalId)
+          }}
+          onClose={() => ui.update((state) => ({ ...state, bureauOpen: false }))}
+        />
+      )}
       <NameOffer />
       {backend.feedback?.ask && <AskAgent feedback={backend.feedback} />}
       {switcher && (
