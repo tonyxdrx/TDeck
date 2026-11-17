@@ -10,12 +10,12 @@ describe("bureau iso projection", () => {
     expect(metrics.height).toBe(600)
   })
 
-  it("scales the projected island to fit small viewports without enlarging it", () => {
+  it("scales the projected island to fill the available viewport", () => {
     const metrics = bureauMetrics(bounds)
     expect(bureauScale(600, 400, metrics)).toBeGreaterThan(0)
     expect(bureauScale(600, 400, metrics)).toBeLessThan(1)
-    expect(bureauScale(4000, 4000, metrics)).toBe(1)
-    expect(bureauScale(10, 10, metrics)).toBe(0)
+    expect(bureauScale(4000, 4000, metrics)).toBeGreaterThan(1)
+    expect(bureauScale(0, 0, metrics)).toBe(0)
   })
 
   it("maps center slot (0,0) to the exact board center", () => {

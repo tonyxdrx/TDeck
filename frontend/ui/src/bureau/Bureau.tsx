@@ -55,6 +55,7 @@ export const Bureau = ({
   )
   const viewport = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ width: 0, height: 0 })
+  const [zoom, setZoom] = useState(1)
 
   useEffect(() => {
     const element = viewport.current
@@ -95,7 +96,14 @@ export const Bureau = ({
   if (!open) return null
 
   const metrics = bureauMetrics(plan.bounds)
+  const scale =
+    (size.width && size.height ? bureauScale(size.width, size.height, metrics) : 1) * zoom
   const deskById = new Map(desks.map((desk) => [desk.terminalId, desk]))
+  const tintById = new Map(
+    plan.rooms.flatMap((room) =>
+      room.kind === "desk" ? [[room.terminalId, room.tint] as const] : [],
+    ),
+  )
   const slotById = new Map(
     plan.rooms.flatMap((room) =>
       room.kind === "desk" ? [[room.terminalId, room.slot] as const] : [],
@@ -110,6 +118,7 @@ export const Bureau = ({
       aria-label="Bureau des agents"
       data-speed={speed}
       data-paused={paused}
+      style={{ "--bureau-inverse-scale": 1 / Math.max(scale, 0.01) } as React.CSSProperties}
     >
       <div className="bureau-sky" aria-hidden="true">
         <div className="bureau-stars" />
@@ -144,16 +153,44 @@ export const Bureau = ({
           </h2>
           <div className="bureau-cartouche-sub">• {desks.length} AGENTS •</div>
         </div>
-        <button
-          type="button"
-          className="button"
-          onClick={onClose}
-          aria-label="Fermer le Bureau"
-          data-bureau-close
-        >
-          <X size={16} />
-          <span>Fermer (Échap)</span>
-        </button>
+        <div className="bureau-actions">
+          <div className="bureau-zoom" role="group" aria-label="Zoom du Bureau">
+            <button
+              type="button"
+              className="button"
+              aria-label="Réduire le zoom"
+              onClick={() => setZoom((value) => Math.max(0.5, value / 1.25))}
+            >
+              −
+            </button>
+            <button
+              type="button"
+              className="button"
+              aria-label="Ajuster le zoom"
+              onClick={() => setZoom(1)}
+            >
+              Ajuster
+            </button>
+            <button
+              type="button"
+              className="button"
+              aria-label="Agrandir le zoom"
+              onClick={() => setZoom((value) => Math.min(2.5, value * 1.25))}
+            >
+              +
+            </button>
+          </div>
+          <button
+            type="button"
+            className="button"
+            onClick={onClose}
+            aria-label="Fermer le Bureau"
+            data-bureau-close
+          >
+            <X size={16} />
+            <span>Fermer (Échap)</span>
+          </button>
+        </div>
       </header>
 
       <div className="bureau-viewport" ref={viewport}>
@@ -162,7 +199,7 @@ export const Bureau = ({
           style={{
             width: metrics.width + 64,
             height: metrics.height + 64,
-            transform: `scale(${size.width && size.height ? bureauScale(size.width, size.height, metrics) : 1}) rotateX(58deg) rotateZ(-45deg)`,
+            transform: `scale(${scale}) rotateX(58deg) rotateZ(-45deg)`,
           }}
         >
           <div className="bureau-cliff-south" aria-hidden="true" />
@@ -218,7 +255,7 @@ export const Bureau = ({
                 if (!from || !to) return null
                 const d = linkPath(from, to, plan.bounds, metrics)
                 return (
-                  <g key={`${link.lead}-${link.worker}`}>
+                  <g key={`${link.lead}-${link.worker}`} data-lead-tint={tintById.get(link.lead)}>
                     <path className="bureau-link-trench" d={d} />
                     <path className="bureau-link-beam" d={d} />
                   </g>

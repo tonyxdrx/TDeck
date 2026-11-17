@@ -17,15 +17,12 @@ export type IsoBoardMetrics = {
 
 export const defaultCellSize = 96
 export const defaultRoomSize = 136
-export const defaultBoardPadding = 68
+export const defaultBoardPadding = 24
 
 // The rotated board projects as a diamond; reserve space for upright sprites and cliffs.
 export const bureauScale = (width: number, height: number, board: IsoBoardMetrics): number => {
-  const diagonal = (board.width + board.height + 128) * Math.SQRT1_2
-  return Math.max(
-    0,
-    Math.min(1, (width - 32) / (diagonal + 160), (height - 32) / (diagonal * 0.53 + 200)),
-  )
+  const diagonal = (board.width + board.height + 64) * Math.SQRT1_2
+  return Math.max(0, Math.min((width * 0.9) / diagonal, (height * 0.9) / (diagonal * 0.53)))
 }
 
 export const bureauMetrics = (
