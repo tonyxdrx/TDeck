@@ -36,6 +36,7 @@ const openRequest = z
       .max(64 * 1024)
       .optional(),
     model: z.string().min(1).max(128).optional(),
+    profile: z.string().min(1).max(128).optional(),
     effort: z.enum(efforts).optional(),
     lead: z.boolean().optional(),
     resume: agentSessionId.optional(),
@@ -48,6 +49,7 @@ const openRequest = z
       request.agent !== undefined ||
       (request.message === undefined &&
         request.model === undefined &&
+        request.profile === undefined &&
         request.effort === undefined &&
         request.lead === undefined &&
         request.resume === undefined),

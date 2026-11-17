@@ -207,6 +207,20 @@ export class Calls {
     const read = readOpenRequest(call.request)
     if (!read.ok) return read
     const { request } = read
+    if (request.profile !== undefined) {
+      if (request.agent !== "claude") return refused('A profile requires agent "claude".')
+      if (request.model !== undefined || request.effort !== undefined)
+        return refused("A profile cannot be combined with model or effort.")
+      const profiles = (await this.host.profiles?.list()) ?? []
+      if (!profiles.includes(request.profile))
+        return refused(
+          `Unknown AI profile. Valid profiles: ${profiles.length ? profiles.join(", ") : "no profiles"}.`,
+        )
+      if (!(await this.host.profiles?.ready?.()))
+        return refused(
+          "Novadeck's plugin isn't in the AI profiles' Claude folder: connect Claude in Preferences first.",
+        )
+    }
     const choice = {
       ...(request.model !== undefined && { model: request.model }),
       ...(request.effort !== undefined && { effort: request.effort }),
@@ -319,7 +333,10 @@ export class Calls {
       {
         by: record.summary.id,
         handle: record.summary.handle,
-        ...(request.title !== undefined && { title: request.title }),
+        ...((request.title !== undefined || request.profile !== undefined) && {
+          title: request.title ?? `Claude · ${request.profile}`,
+        }),
+        ...(request.profile !== undefined && { profile: request.profile }),
         ...(command !== undefined && { command }),
         // Led from the start, so a brief carries the lead mark, until it lands if the lead
         // ends with it.
@@ -752,7 +769,12 @@ export class Calls {
     const lists = await Promise.all(
       agents.map((agent) => this.host.models(agent).catch((): readonly Model[] => [])),
     )
-    return { ok: true, models: Object.fromEntries(agents.map((agent, i) => [agent, lists[i]])) }
+    const profiles = (await this.host.profiles?.list()) ?? []
+    return {
+      ok: true,
+      models: Object.fromEntries(agents.map((agent, i) => [agent, lists[i]])),
+      profiles,
+    }
   }
 
   /**
