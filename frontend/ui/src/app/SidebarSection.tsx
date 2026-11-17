@@ -12,6 +12,7 @@ import { memo, useCallback, useMemo, useSyncExternalStore } from "react"
 
 import { useDesktop } from "../shell/desktop"
 import { sidebarVisible } from "../shell/shell-state"
+import { teamCommand } from "../shell/teams"
 import { WorkspaceSidebar } from "../shell/WorkspaceSidebar"
 import { latestTurnEnd } from "../sidebar/files-turns"
 import { projectPath, filesOfWorks } from "../sidebar/files-works"
@@ -350,6 +351,7 @@ export const SidebarSection = memo((): React.JSX.Element => {
       onFresh={startFresh}
       onHide={hideSidebar}
       onCreate={() => add()}
+      onCreateTeam={(team) => add({ title: team.title, command: teamCommand(team) })}
       renderTab={renderTab}
       onReorder={reorderTiles}
       moving={moving}
