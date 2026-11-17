@@ -58,6 +58,7 @@ export const desktopNotices = (app: DesktopApp | undefined): Backend["notices"] 
   if (!show || !listen) return undefined
   const close = app?.closeNotice
   const quiet = app?.notificationsQuiet
+  const phone = app?.sendPhoneNotice
   return {
     show: (notice) => {
       const shown = desktopNoticeOf(notice)
@@ -82,6 +83,17 @@ export const desktopNotices = (app: DesktopApp | undefined): Backend["notices"] 
               return false
             }
           },
+        }
+      : {}),
+    // The phone gets the notice's own text, longer than a desktop notification's.
+    ...(phone
+      ? {
+          phone: ({ kind, title, body }) =>
+            phone({
+              kind,
+              title: noticeText(title, noticeTitleLength),
+              body: noticeText(body, noticeBodyLength * 4),
+            }),
         }
       : {}),
     onClick: (listener) =>
@@ -324,13 +336,25 @@ export const desktopUninstall = (app: DesktopApp | undefined): Backend["uninstal
 export const desktopPersonal = (app: DesktopApp | undefined): Backend["personal"] => {
   const get = app?.personalSettings
   const set = app?.setPersonalSettings
-  if (!get || !set) return undefined
+  const test = app?.testPhoneNotice
+  if (!get || !set || !test) return undefined
   return {
     get: async () => personalSettingsOf(await get().catch(() => undefined)),
     set: async (change) => personalSettingsOf(await set(change).catch(() => undefined)),
+    testPhone: async (address) => {
+      const result: unknown = await test(address).catch(() => undefined)
+      if (typeof result !== "object" || result === null) return noAnswer
+      const { ok, reason } = result as { ok?: unknown; reason?: unknown }
+      if (ok === true) return { ok: true }
+      return typeof reason === "string" && reason.trim()
+        ? { ok: false, reason: noticeText(reason, 200) }
+        : noAnswer
+    },
     shells: /windows/i.test(globalThis.navigator?.userAgent ?? ""),
   }
 }
+
+const noAnswer = { ok: false, reason: "L'application n'a pas répondu." } as const
 
 // What the desktop app's bridge gives the backend, each part checked as above where it
 // crosses; a browser gives none of it.

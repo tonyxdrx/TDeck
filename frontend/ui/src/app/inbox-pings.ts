@@ -50,6 +50,13 @@ export const noticeBoard = (notices: Backend["notices"], ding: Ding): NoticeBoar
   const board: NoticeBoard = {
     show: (owner, notice, rowId) => {
       latest.set(notice.id, { owner, rowId })
+      // The phone gets what the desktop shows: a finish notice (its owner is "finish"), or a
+      // row that needs the person.
+      notices.phone?.({
+        kind: owner === "finish" ? "finished" : "needs",
+        title: notice.title,
+        body: notice.body,
+      })
       if (notices.sounds) {
         // The desktop app's own notification plays the sound, so only a notice the ding lets
         // through carries it: one of a burst, or a terminal's second, is silent.

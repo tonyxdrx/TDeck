@@ -61,6 +61,16 @@ export type DesktopBridge = {
    */
   setPersonalSettings?(change: PersonalSettingsChange): Promise<PersonalSettings>
   /**
+   * Sends a test notice to `address`, an ntfy topic or address or a Discord webhook, and
+   * answers whether the service took it, or why not. Absent from apps without it.
+   */
+  testPhoneNotice?(address: string): Promise<PhoneTestResult>
+  /**
+   * Sends `notice` to the phone address the personal settings keep, if they want its kind;
+   * the app checks every field. Absent from apps without it.
+   */
+  sendPhoneNotice?(notice: PhoneNotice): void
+  /**
    * Resolves true while the system holds notifications back, as Do Not Disturb, Focus or
    * Focus Assist does, and false when it does not or the app cannot tell. Resolves within
    * a fraction of a second and never rejects. Absent from apps that came before it.
@@ -645,6 +655,18 @@ export type PersonalSettings = {
     readonly finished: boolean
   }
 }
+
+/** A notice for the phone: an agent `needs` the person, or `finished`; see `sendPhoneNotice`. */
+export type PhoneNotice = {
+  readonly kind: "needs" | "finished"
+  readonly title: string
+  readonly body: string
+}
+
+/** Whether a test phone notice went through; see `testPhoneNotice`. */
+export type PhoneTestResult =
+  | { readonly ok: true }
+  | { readonly ok: false; readonly reason: string }
 
 export type PersonalSettingsChange = {
   readonly shell?: PersonalSettings["shell"]

@@ -2,7 +2,12 @@ import type { Murmur } from "./addons/murmur"
 import type { Voice } from "./addons/voice"
 import type { TelemetryReader } from "./agents/telemetry"
 import type { Conversations } from "./conversation"
-import type { PersonalChange, PersonalSettings } from "./desktop/personal"
+import type {
+  PersonalChange,
+  PersonalSettings,
+  PhoneNotice,
+  PhoneTestResult,
+} from "./desktop/personal"
 import type { PortableState } from "./desktop/portable"
 import type { SandboxState } from "./desktop/sandbox"
 import type { UninstallPlan, UninstallResult } from "./desktop/uninstall"
@@ -483,6 +488,9 @@ export type BackendFields = {
     // Optional. True where the desktop app's own notifications play Novadeck's sound (macOS), so
     // the app plays none of its own for them.
     readonly sounds?: boolean
+    // Optional. Sends the notice to the person's phone too, as the personal settings want;
+    // absent in an app without them.
+    readonly phone?: (notice: PhoneNotice) => void
     readonly onClick: (listener: (terminalId: string) => void) => () => void
   }
   // Optional. Shows how many rows wait in the Inbox on the app's icon (the dock or
@@ -580,6 +588,8 @@ export type BackendFields = {
   readonly personal?: {
     readonly get: () => Promise<PersonalSettings>
     readonly set: (change: PersonalChange) => Promise<PersonalSettings>
+    // Sends a test notice to an address, and says whether it went through, or why not.
+    readonly testPhone: (address: string) => Promise<PhoneTestResult>
     readonly shells?: boolean
   }
   // Optional. Marks a public build for a website's visitors: the app shows it is a

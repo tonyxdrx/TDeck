@@ -538,6 +538,20 @@ describe("the board of notifications", () => {
       expect(withDing(true).rung).toEqual(["t", "u", "again"])
     })
 
+    it("sends each notice to the phone too, a finish notice as finished and any other as needs", () => {
+      const sent: unknown[] = []
+      const board = noticeBoard(
+        { show: () => {}, onClick: () => () => {}, phone: (notice) => void sent.push(notice) },
+        testDing,
+      )!
+      board.show("finish", { id: "t", title: "@moth is done: Checkout", body: "Done." })
+      board.show("row-key", { id: "u", title: "@owl asks you: Plan", body: "Which?" })
+      expect(sent).toEqual([
+        { kind: "finished", title: "@moth is done: Checkout", body: "Done." },
+        { kind: "needs", title: "@owl asks you: Plan", body: "Which?" },
+      ])
+    })
+
     it("leaves the sound to the desktop app where its notifications play it, keeping it to the ding's rules", () => {
       const { rung, taken, shown } = withDing(true, true)
       expect(rung).toEqual([])

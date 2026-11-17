@@ -4,6 +4,7 @@ import {
   type PersonalChange,
   type PersonalSettings,
   type PersonalShell,
+  type PhoneTestResult,
 } from "@novadeck/core/desktop/personal"
 import { Select } from "@novadeck/toolkit/Select"
 import { Switch } from "@novadeck/toolkit/Switch"
@@ -14,6 +15,7 @@ import { settingRowClasses, settingsCardClasses } from "./settings"
 export type PersonalSettingsValue = {
   readonly get: () => Promise<PersonalSettings>
   readonly set: (change: PersonalChange) => Promise<PersonalSettings>
+  readonly testPhone: (address: string) => Promise<PhoneTestResult>
   readonly shells?: boolean
 }
 
@@ -56,6 +58,8 @@ export const PersonalSettingsPanel = ({
   const [settings, setSettings] = useState<PersonalSettings>(defaultPersonalSettings)
   const [address, setAddress] = useState("")
   const [selectOpen, setSelectOpen] = useState(false)
+  // The last test's outcome, or "testing" while one runs; cleared as the address changes.
+  const [test, setTest] = useState<PhoneTestResult | "testing" | undefined>(undefined)
 
   useEffect(() => {
     if (!open) return undefined
@@ -134,7 +138,10 @@ export const PersonalSettingsPanel = ({
                   autoComplete="off"
                   spellCheck={false}
                   value={address}
-                  onChange={(event) => setAddress(event.target.value)}
+                  onChange={(event) => {
+                    setAddress(event.target.value)
+                    setTest(undefined)
+                  }}
                   onBlur={commitAddress}
                   onKeyDown={(event) => {
                     if (event.key === "Enter") commitAddress()
@@ -152,10 +159,31 @@ export const PersonalSettingsPanel = ({
               >
                 Nouveau sujet
               </button>
+              <button
+                type="button"
+                className="button min-h-9 shrink-0 px-3"
+                disabled={test === "testing" || !phoneTargetOf(address)}
+                onClick={() => {
+                  commitAddress()
+                  setTest("testing")
+                  void personal.testPhone(address.trim()).then(setTest)
+                }}
+              >
+                Tester
+              </button>
             </span>
             <span id="phone-address-hint" className="settings-description text-control leading-5">
               {phoneAddressHint(address)}
             </span>
+            {test !== undefined && (
+              <span role="status" className="settings-description text-control leading-5">
+                {test === "testing"
+                  ? "Envoi du test…"
+                  : test.ok
+                    ? "Test envoyé : vérifie ton téléphone."
+                    : `Échec : ${test.reason}`}
+              </span>
+            )}
           </div>
           <div className={`preference-row ${settingRowClasses}`}>
             <span className="flex min-w-0 flex-col gap-1">

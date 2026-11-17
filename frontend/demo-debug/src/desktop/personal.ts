@@ -1,6 +1,7 @@
 import {
   defaultPersonalSettings,
   personalSettingsOf,
+  phoneTargetOf,
   type PersonalChange,
   type PersonalSettings,
 } from "@novadeck/core/desktop/personal"
@@ -18,6 +19,13 @@ export const createDemoPersonal = (
       current = personalSettingsOf(change, current)
       return Promise.resolve(current)
     },
+    // The demo sends nothing: an address it can read passes, as the app's would.
+    testPhone: (address: string) =>
+      Promise.resolve(
+        phoneTargetOf(address)
+          ? { ok: true as const }
+          : { ok: false as const, reason: "Adresse non reconnue." },
+      ),
     shells: true,
   }
 }

@@ -494,10 +494,12 @@ const launch = async (): Promise<void> => {
     },
     close: notices.close,
   })
-  // This personal build's settings, kept beside the workspace.
+  // This personal build's settings, kept beside the workspace, and its phone notices.
   registerPersonalIpc(ipcMain, {
     window: appWindow,
     personal: keepPersonal(join(app.getPath("userData"), "personal.json")),
+    fetch: globalThis.fetch,
+    log: warnings("personal"),
   })
   // The page asks whether the system holds notifications back before it plays its sound. The
   // system's programs are asked in the environment they expect, outside an AppImage's mount.
