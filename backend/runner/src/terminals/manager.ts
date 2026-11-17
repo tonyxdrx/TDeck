@@ -71,7 +71,7 @@ import { OpenRequests } from "./opens.js"
 import type { TerminalOptions } from "./options.js"
 import { TerminalPeers } from "./peers-host.js"
 import { PendingOwners } from "./pending-owners.js"
-import { lostProfileNote, type ProfileWiring } from "./profiles.js"
+import { lostProfileNote, profileOf, type ProfileWiring } from "./profiles.js"
 import type { Record } from "./record.js"
 import { createTranscriptRedactor } from "./redaction.js"
 import { reportKeeps } from "./report-keeps.js"
@@ -751,26 +751,6 @@ export class Terminals {
   }
 
   /**
-   * Personal build: the AI profile the terminal starts with, `asked` for it now (kept then
-   * for its resumes and restores) or kept from before, with its variables; no `env` for a
-   * profile that is gone or whose key can't be read. Undefined for a terminal with none.
-   */
-  private async profileOf(
-    terminalId: string,
-    asked: string | undefined,
-  ): Promise<{ readonly profile: string; readonly env?: NodeJS.ProcessEnv } | undefined> {
-    const { profiles } = this.options
-    const profile = asked ?? profiles?.of(terminalId)
-    if (profile === undefined) return undefined
-    if (asked !== undefined) profiles?.keep(terminalId, profile)
-    const env = await profiles?.env(profile)
-    if (!env) return { profile }
-    // Its folder made ready, Novadeck's plugin in it; it starts unintegrated otherwise.
-    await profiles?.ready?.().catch(() => false)
-    return { profile, env }
-  }
-
-  /**
    * Starts a terminal. With `restore`, it continues the saved terminal of that id: in its
    * last directory, with its saved agent sessions, and its transcript shown first unless
    * the shell resumes the session `resume` last reported there (see `claim`). With
@@ -819,7 +799,11 @@ export class Terminals {
       const integration = await this.launcher.shellIntegration()
       const connected = await this.launcher.connected(input.resume)
       const env = await environment
-      const profiled = await this.profileOf(input.id, input.profile ?? opener?.profile)
+      const profiled = await profileOf(
+        this.options.profiles,
+        input.id,
+        input.profile ?? opener?.profile,
+      )
       // A profile that is gone starts nothing: never Claude on the person's subscription.
       const lost = profiled !== undefined && !profiled.env
       const opened = saved ? await this.saves.open(saved) : null
@@ -1233,7 +1217,7 @@ export class Terminals {
           const integration = await this.launcher.shellIntegration()
           const connected = await this.launcher.connected(input.resume)
           const env = await environment
-          const profiled = await this.profileOf(record.summary.id, undefined)
+          const profiled = await profileOf(this.options.profiles, record.summary.id, undefined)
           const lost = profiled !== undefined && !profiled.env
           return (restart) => {
             const judged = this.claims.judge({ id: record.summary.id, ...input }, record, connected)
