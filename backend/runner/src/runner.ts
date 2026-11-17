@@ -55,6 +55,8 @@ export type RunnerOptions = {
    * folder beside the database. Without it shells start without the integration.
    */
   shell?: string
+  /** The shell the person chose for new terminals; see `TerminalOptions.shellChoice`. */
+  shellChoice?: () => string | undefined
   /**
    * Where files pasted into terminals are saved, such as an `uploads` folder beside the
    * database; a fresh temporary folder when omitted.
@@ -359,6 +361,7 @@ const assemble = (store: WorkspaceStore, options: RunnerOptions, started: Starte
     transcripts: store.settings.runner().transcripts,
     // Read each time idle agents are looked at, so a change in Preferences counts at once.
     hibernateAfterMinutes: () => store.settings.runner().hibernateAfterMinutes,
+    ...(options.shellChoice && { shellChoice: options.shellChoice }),
     projectFolder: (sessionId) => store.project(store.session(sessionId).projectId).cwd,
     // Agents message each other within a project, and their messages are kept with it.
     messages: store,

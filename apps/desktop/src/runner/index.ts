@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 
 import { createRunner, logDoorbell, useLogger } from "@novadeck/runner"
@@ -17,6 +18,7 @@ import {
   type RunnerReport,
 } from "../bridge.js"
 import { openProcessLog, parseLogSetup } from "../logging.js"
+import { personalSettingsOf, personalShellProgram } from "../personal.js"
 import { watchMainProcess } from "./main-watch.js"
 
 const argument = (prefix: string): string | undefined =>
@@ -90,6 +92,17 @@ const runner = createRunner({
     shell: join(dirname(database), "shell"),
     uploads: join(dirname(database), "uploads"),
   }),
+  // The shell chosen in Preferences > Perso, kept by the main process beside the database
+  // and read as each terminal starts, so a change counts for the next one. Windows only.
+  ...(database !== undefined &&
+    process.platform === "win32" && {
+      shellChoice: () =>
+        personalShellProgram(
+          personalSettingsOf(
+            JSON.parse(readFileSync(join(dirname(database), "personal.json"), "utf8")),
+          ).shell,
+        ),
+    }),
   ...(relay !== undefined && { relay }),
   // A dialog it could not read, saved for a bug report, goes in a folder beside the logs.
   ...(setup && { dialogs: join(setup.folder, "dialogs") }),
