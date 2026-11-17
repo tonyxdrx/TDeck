@@ -61,9 +61,12 @@ describe("a terminal's AI profile", () => {
     resources,
   }) => {
     const { spawned, create } = managerWith(resources, wiring({ deepseek: profileEnv }))
-    await create({ profile: "deepseek" })
-    await create()
+    const profiled = await create({ profile: "deepseek" })
+    const plain = await create()
     expect(spawned[0]).toMatchObject(profileEnv)
+    // Its summary names the profile, which the client's Bureau shows; the other's names none.
+    expect(profiled.profile).toBe("deepseek")
+    expect(plain).not.toHaveProperty("profile")
     for (const name of Object.keys(profileEnv)) expect(spawned[1]).not.toHaveProperty(name)
   })
 
@@ -78,8 +81,9 @@ describe("a terminal's AI profile", () => {
     await first.manager.shutdown()
     // The app started again: the client restores the terminal, naming no profile.
     const again = managerWith(resources, wiring({ deepseek: profileEnv }, kept))
-    await again.create({ id, restore: true })
+    const restored = await again.create({ id, restore: true })
     expect(again.spawned[0]).toMatchObject(profileEnv)
+    expect(restored.profile).toBe("deepseek")
   })
 
   it("gone, starts a plain shell that runs nothing, never Claude on the subscription", async ({

@@ -28,6 +28,7 @@ describe("a terminal's status", () => {
       handleGivenAt: 1_700_000_000_000,
       ledBy: "id-fox",
       openedBy: "id-owl",
+      profile: "deepseek",
       agentRan: true,
       restorable: true,
       busy: true,

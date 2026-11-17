@@ -344,6 +344,7 @@ const withStatus = (terminal: TerminalMetadata, status: TerminalStatus): Termina
     ...(terminal.handleGivenAt ? { handleGivenAt: terminal.handleGivenAt } : {}),
     ...(terminal.ledBy ? { ledBy: terminal.ledBy } : {}),
     ...(terminal.openedBy ? { openedBy: terminal.openedBy } : {}),
+    ...(terminal.profile ? { profile: terminal.profile } : {}),
     ...(terminal.agentRan ? { agentRan: terminal.agentRan } : {}),
     ...(terminal.restorable ? { restorable: true } : {}),
     ...(terminal.busy ? { busy: true } : {}),

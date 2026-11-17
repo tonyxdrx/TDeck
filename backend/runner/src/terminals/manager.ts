@@ -890,6 +890,7 @@ export class Terminals {
           handleGivenAt: this.names.givenAt(input.sessionId, handle),
           ledBy,
           openedBy,
+          ...(profiled && { profile: profiled.profile }),
           agentRan: hasRun(saved?.agents ?? {}),
           started: true,
           command,
