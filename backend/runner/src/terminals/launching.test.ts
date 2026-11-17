@@ -14,11 +14,12 @@ beforeEach(() => {
 })
 afterEach(() => rmSync(home, { recursive: true, force: true }))
 
-const launcher = (path: string) =>
+const launcher = (path: string, shell = "/bin/sh", shellChoice?: () => string | undefined) =>
   new Launcher(
     {
-      shell: "/bin/sh",
+      shell,
       shellArgs: undefined,
+      shellChoice,
       env: { PATH: path },
       freshPath: false,
       relay: "",
@@ -56,6 +57,28 @@ describe.skipIf(!posix)("the environment a new shell starts from", () => {
       ["/usr/bin", join(home, ".local", "bin")].join(delimiter),
     ).environment()
     expect(kept.PATH).toBe(["/usr/bin", join(home, ".local", "bin")].join(delimiter))
+  })
+})
+
+describe("the shell a new terminal runs", () => {
+  it("is the person's choice, else the configured shell, also when asking fails", () => {
+    expect(launcher("", "cmd.exe", () => "pwsh.exe").program()).toBe("pwsh.exe")
+    expect(launcher("", "cmd.exe", () => undefined).program()).toBe("cmd.exe")
+    expect(launcher("", "cmd.exe").program()).toBe("cmd.exe")
+    const broken = () => {
+      throw new Error("unreadable")
+    }
+    expect(launcher("", "cmd.exe", broken).program()).toBe("cmd.exe")
+  })
+
+  it("starts the chosen program found on PATH, and the configured one where it isn't", async () => {
+    program("bin", "chosen")
+    program("bin", "configured")
+    const path = join(home, "bin")
+    const found = launcher(path, "configured", () => "chosen")
+    expect(await found.executable(home, found.environment())).toBe(join(path, "chosen"))
+    const missing = launcher(path, "configured", () => "absent")
+    expect(await missing.executable(home, missing.environment())).toBe(join(path, "configured"))
   })
 })
 

@@ -186,6 +186,7 @@ export class Terminals {
       | "env"
       | "baseEnv"
       | "shellArgs"
+      | "shellChoice"
       | "shellFiles"
       | "records"
       | "closed"
@@ -325,19 +326,23 @@ export class Terminals {
       failed: failed.terminal,
     })
     this.host.on("evicted", (id, terminal) => this.evicted(id, terminal))
-    this.launcher = new Launcher(this.options, {
-      stopping: () => this.stopping,
-      scopes: this.pty.scopes,
-      handlers: {
-        report: (report) => this.reporting.queueReport(report),
-        ask: (report, deadline) => this.reporting.queueAsk(report, deadline),
-        ack: (ack) => this.acknowledge(ack),
-        call: (call) => this.calls.call(call),
-        tools: (from, session, listed) => {
-          if (callerOf(this.records, from)) this.typing.mcpSession(from.terminalId, session, listed)
+    this.launcher = new Launcher(
+      { ...this.options, shellChoice: options.shellChoice },
+      {
+        stopping: () => this.stopping,
+        scopes: this.pty.scopes,
+        handlers: {
+          report: (report) => this.reporting.queueReport(report),
+          ask: (report, deadline) => this.reporting.queueAsk(report, deadline),
+          ack: (ack) => this.acknowledge(ack),
+          call: (call) => this.calls.call(call),
+          tools: (from, session, listed) => {
+            if (callerOf(this.records, from))
+              this.typing.mcpSession(from.terminalId, session, listed)
+          },
         },
       },
-    })
+    )
     this.claims = new Claims({
       boundElsewhere: (terminalId, agent, session) =>
         sessionHeldElsewhere(this.records.values(), terminalId, agent, session),
@@ -523,7 +528,7 @@ export class Terminals {
       resumes: () =>
         this.options.shellArgs === undefined &&
         options.shellFiles !== undefined &&
-        startsCommands(this.options.shell),
+        startsCommands(this.launcher.program()),
       projectOf: (sessionId) => {
         try {
           return options.projectOf?.(sessionId) ?? sessionId

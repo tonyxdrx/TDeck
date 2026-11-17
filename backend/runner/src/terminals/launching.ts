@@ -71,6 +71,8 @@ export const withFolders = (
 export type LauncherOptions = {
   readonly shell: string
   readonly shellArgs: readonly string[] | undefined
+  /** The shell the person chose; see `TerminalOptions.shellChoice`. */
+  readonly shellChoice?: (() => string | undefined) | undefined
   /** The environment shells start from, with the runner's own variables taken out. */
   readonly env: NodeJS.ProcessEnv
   /** Whether each new shell's PATH is read anew (see `refreshPath`). */
@@ -145,13 +147,22 @@ export class Launcher {
     return { ...integration, shims: await this.options.shims().catch(() => []) }
   }
 
+  /** The shell a terminal started now runs: the person's choice, else the configured one. */
+  program(): string {
+    try {
+      return this.options.shellChoice?.() ?? this.options.shell
+    } catch {
+      return this.options.shell
+    }
+  }
+
   /** Whether a terminal created now could start a command; see `launch`. */
   async startsCommands(): Promise<boolean> {
     const integration = await this.integration
     return (
       integration !== undefined &&
       this.options.shellArgs === undefined &&
-      startsCommands(this.options.shell)
+      startsCommands(this.program())
     )
   }
 
@@ -203,9 +214,26 @@ export class Launcher {
     return found.filter((folder) => folder !== undefined)
   }
 
-  /** The shell's program, a name found on the PATH the new shell gets, as `environment`. */
+  /**
+   * The shell's program, a name found on the PATH the new shell gets, as `environment`: the
+   * person's choice, or the configured shell where that one can't be found.
+   */
   async executable(cwd: string, environment: Promise<NodeJS.ProcessEnv>): Promise<string> {
-    const shell = this.options.shell
+    const chosen = this.program()
+    if (chosen !== this.options.shell)
+      try {
+        return await this.find(chosen, cwd, environment)
+      } catch {
+        // Not installed, as PowerShell 7 may not be: the configured shell starts instead.
+      }
+    return this.find(this.options.shell, cwd, environment)
+  }
+
+  private async find(
+    shell: string,
+    cwd: string,
+    environment: Promise<NodeJS.ProcessEnv>,
+  ): Promise<string> {
     const named = !(isAbsolute(shell) || shell.includes("/") || shell.includes("\\"))
     const env = named ? await environment : this.options.env
     const paths = named

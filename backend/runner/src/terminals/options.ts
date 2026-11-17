@@ -26,6 +26,11 @@ export type OpenPolicy = { readonly refusal?: string }
 export type TerminalOptions = {
   shell?: string
   shellArgs?: readonly string[]
+  /**
+   * The shell the person chose for new terminals, asked as each one starts; `shell` when it
+   * gives none, fails, or names a program that can't be found.
+   */
+  shellChoice?: () => string | undefined
   /** Variables shells get on top of `baseEnv`. */
   env?: NodeJS.ProcessEnv
   /** The environment shells start from: the runner's own when omitted. */
