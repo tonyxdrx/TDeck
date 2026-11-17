@@ -414,6 +414,7 @@
     top: 50%;
     width: 170px;
     transform-origin: center center;
+    transform-style: preserve-3d;
     transform: translate(-50%, -62%) translateZ(30px) rotateZ(45deg) rotateX(-58deg);
     display: flex;
     flex-direction: column;
@@ -429,13 +430,10 @@
     padding: 2px 7px;
     font-size: calc(11px * var(--bureau-inverse-scale));
     font-weight: 800;
-    max-width: 168px;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
+    max-width: calc(168px * var(--bureau-inverse-scale));
+    white-space: nowrap;
     overflow: hidden;
+    text-overflow: ellipsis;
     box-shadow: 0 3px 0 var(--color-scrim);
     margin-bottom: 2px;
   }
@@ -540,6 +538,9 @@
   }
 
   .bureau-label-pill {
+    position: relative;
+    z-index: 10;
+    transform: translateZ(100px);
     margin-top: 2px;
     background: var(--color-paper);
     color: var(--color-ink);
@@ -549,17 +550,22 @@
     padding: 1px 8px;
     font-size: calc(11px * var(--bureau-inverse-scale));
     font-weight: 900;
-    max-width: 220px;
-    white-space: normal;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
     text-align: center;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+  }
+
+  .bureau-ai-pill {
+    display: inline-block;
+    padding: 0 0.4em;
+    border-radius: 999px;
+    background: var(--color-soft);
+    color: var(--color-ink);
   }
 
   .bureau-role-tag {
+    position: relative;
+    z-index: 10;
+    transform: translateZ(100px);
     margin-top: 2px;
     background: var(--color-ink);
     color: var(--color-paper);

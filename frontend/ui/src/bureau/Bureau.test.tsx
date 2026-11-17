@@ -165,13 +165,15 @@ describe("Bureau", () => {
     const roles = [...document.querySelectorAll(".bureau-role-tag")]
       .map((tag) => tag.textContent)
       .toSorted()
-    expect(roles).toStrictEqual(["Chef", "Ouvrier", "Ouvrier", "Ouvrier", "Sous-chef", "Sous-chef"])
+    expect(roles).toStrictEqual(["Chef", "Sous-chef", "Sous-chef"])
 
     const pills = [...document.querySelectorAll(".bureau-label-pill")].map(
       (pill) => pill.textContent,
     )
-    expect(pills).toContain("@spark · deepseek")
-    expect(pills).toContain("@owl · agy")
+    expect(pills).toContain("@spark DeepSeek")
+    expect(pills).toContain("@owl Antigravity")
+    expect(pills).toContain("@kimi Kimi")
+    expect(pills).toContain("@glm GLM")
     expect(pills).toContain("Salon")
     expect(pills).toContain("Coin café")
     expect(pills).toContain("Salle de réunion")
@@ -183,6 +185,7 @@ describe("Bureau", () => {
     const crow = document.querySelector('[data-bureau-desk="t2"]')
     expect(crow?.getAttribute("data-state")).toBe("waiting")
     expect(crow?.querySelector(".bureau-bubble")?.textContent).toContain("!")
+    expect(crow?.getAttribute("title")).toBe("@crow task")
 
     // "@glm" failed on its own: blocked, icon "×".
     const glm = document.querySelector('[data-bureau-desk="t6"]')

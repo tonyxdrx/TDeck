@@ -31,6 +31,15 @@ const roleLabels: Record<BureauDesk["role"], string> = {
   solo: "Solo",
 }
 
+const aiLabels: Readonly<Record<string, string>> = {
+  claude: "Claude",
+  codex: "Codex",
+  agy: "Antigravity",
+  deepseek: "DeepSeek",
+  "ollama-kimi": "Kimi",
+  "ollama-glm": "GLM",
+}
+
 export type BureauProps = {
   readonly open: boolean
   readonly speed: BureauSpeed
@@ -318,11 +327,12 @@ export const Bureau = ({
                   data-state={desk.state}
                   data-tint={room.tint}
                   aria-label={`${desk.handle} (${desk.ai}, ${roleLabels[desk.role]}) — ${meta.label} : ${desk.bubble}`}
+                  title={desk.bubble}
                   style={{ left: rect.left, top: rect.top, width: rect.size, height: rect.size }}
                   onClick={() => onSelectTerminal(desk.terminalId)}
                 >
                   <div className="bureau-billboard">
-                    <div className="bureau-bubble">
+                    <div className="bureau-bubble" title={desk.bubble}>
                       {meta.icon} {desk.bubble}
                     </div>
                     <div className="bureau-stage">
@@ -332,9 +342,12 @@ export const Bureau = ({
                       <AgentSprite ai={desk.ai} state={desk.state} />
                     </div>
                     <div className="bureau-label-pill">
-                      {desk.handle} · {desk.ai}
+                      {desk.handle}{" "}
+                      <span className="bureau-ai-pill">{aiLabels[desk.ai] ?? desk.ai}</span>
                     </div>
-                    <div className="bureau-role-tag">{roleLabels[desk.role]}</div>
+                    {(desk.role === "chef" || desk.role === "sous-chef") && (
+                      <div className="bureau-role-tag">{roleLabels[desk.role]}</div>
+                    )}
                   </div>
                 </button>
               )
