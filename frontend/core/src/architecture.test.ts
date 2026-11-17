@@ -21,6 +21,8 @@ const protocolData: Record<string, string> = {
   "command-text.ts": "@novadeck/protocol/text",
   "sounds.ts": "@novadeck/protocol/sounds",
   "desktop/update.ts": "@novadeck/protocol/release-notes",
+  // Personal build: the AI profiles' presets and checks, data and pure functions alone.
+  "desktop/ai-profiles.ts": "@novadeck/protocol/ai-profiles",
 }
 
 // The entries above that are schemas, not data, and so are read for their types alone: a value

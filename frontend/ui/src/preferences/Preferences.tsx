@@ -25,7 +25,11 @@ import { forgesExplanation, type ForgeSwitch } from "./forge-switches"
 import { ForgeSwitches } from "./ForgeSwitches"
 import { murmurDescription } from "./murmur-addon"
 import { MurmurAddon, type MurmurAddonValue } from "./MurmurAddon"
-import { PersonalSettingsPanel, type PersonalSettingsValue } from "./PersonalSettings"
+import {
+  PersonalSettingsPanel,
+  type AiProfilesValue,
+  type PersonalSettingsValue,
+} from "./PersonalSettings"
 import {
   preferencesTabs,
   settingRowClasses,
@@ -170,6 +174,7 @@ export const Preferences = ({
   logs,
   uninstall,
   personal,
+  aiProfiles,
   notices = false,
   systemSounds = false,
   hearSound,
@@ -257,6 +262,8 @@ export const Preferences = ({
   uninstall?: UninstallValue
   // This personal build's own settings; absent where the backend has none.
   personal?: PersonalSettingsValue
+  // This personal build's AI profiles; absent where the backend has none.
+  aiProfiles?: AiProfilesValue
 }): React.JSX.Element => {
   const dialog = useRef<HTMLDivElement>(null)
   const hasAgents = agents !== undefined
@@ -316,7 +323,7 @@ export const Preferences = ({
   const hidden = (id: PreferencesTab): boolean =>
     (id === "agents" && !hasAgentsTab) ||
     (id === "addons" && !hasAddons) ||
-    (id === "personal" && !personal) ||
+    (id === "personal" && !personal && !aiProfiles) ||
     (id === "about" && !hasAbout) ||
     (id === "experimental" && !hasExperimental)
   // Where no tab is named, Agents opens where there is one, else General.
@@ -786,10 +793,11 @@ export const Preferences = ({
               </Section>
             </TabPanel>
           )}
-          {personal && (
+          {(personal || aiProfiles) && (
             <TabPanel value="personal" className={panelClasses}>
               <PersonalSettingsPanel
-                personal={personal}
+                {...(personal ? { personal } : {})}
+                {...(aiProfiles ? { aiProfiles } : {})}
                 open={open && shown === "personal"}
                 portalContainer={dialog}
               />

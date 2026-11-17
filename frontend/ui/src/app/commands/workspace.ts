@@ -45,7 +45,12 @@ import { createShellCommands, shellEdits, type ShellCommands } from "./shell"
 
 // `title` and `command` open the terminal named so, running the command at its first prompt,
 // as an installer is (see `preferences/installs.ts`).
-type AddTerminalOptions = { fromKeyboard?: boolean; title?: string; command?: string }
+type AddTerminalOptions = {
+  fromKeyboard?: boolean
+  title?: string
+  command?: string
+  profile?: string
+}
 
 // Workspace operations shared by the pointer UI and keyboard shortcuts. Each reads the
 // latest stores when it runs, so several in one event keep one another's changes.
@@ -540,7 +545,7 @@ export const createWorkspaceCommands = (ctx: CommandContext): WorkspaceCommands 
         shell.setKeyboardFocus({ id, view: currentState(workspace.getSnapshot()).view })
       select(id)
     },
-    add: ({ fromKeyboard = false, title, command } = {}) => {
+    add: ({ fromKeyboard = false, title, command, profile } = {}) => {
       recent.setSwitcher(null)
       const snapshot = workspace.getSnapshot()
       const project = activeProject(snapshot)!
@@ -550,7 +555,12 @@ export const createWorkspaceCommands = (ctx: CommandContext): WorkspaceCommands 
         target,
         directory: project.directory,
         ...(title !== undefined && { title }),
-        ...(command !== undefined && { launch: { command } }),
+        ...((command !== undefined || profile !== undefined) && {
+          launch: {
+            ...(command !== undefined && { command }),
+            ...(profile !== undefined && { profile }),
+          },
+        }),
       })
       const active = rename.activeRename()
       if (active) rename.finishRename(active, true)

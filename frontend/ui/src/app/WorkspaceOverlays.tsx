@@ -568,6 +568,15 @@ export const WorkspaceOverlays = memo((): React.JSX.Element => {
           {...(backend.openLogs ? { logs: backend.openLogs } : {})}
           {...(uninstall ? { uninstall } : {})}
           {...(backend.personal ? { personal: backend.personal } : {})}
+          {...(backend.aiProfiles
+            ? {
+                aiProfiles: {
+                  ...backend.aiProfiles,
+                  onChanged: (profiles) =>
+                    ui.update((state) => ({ ...state, aiProfiles: profiles })),
+                },
+              }
+            : {})}
           {...(backend.forges
             ? {
                 forges: {

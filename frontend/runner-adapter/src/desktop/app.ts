@@ -1,3 +1,4 @@
+import { aiProfilesOf } from "@novadeck/core/desktop/ai-profiles"
 import { personalSettingsOf } from "@novadeck/core/desktop/personal"
 import { maxFixLength, type SandboxState } from "@novadeck/core/desktop/sandbox"
 import {
@@ -355,6 +356,54 @@ export const desktopPersonal = (app: DesktopApp | undefined): Backend["personal"
 }
 
 const noAnswer = { ok: false, reason: "L'application n'a pas répondu." } as const
+const noProfileSaved = {
+  ok: false,
+  errors: ["L'application n'a pas répondu."],
+} as const
+const noProfileTest = {
+  ok: false,
+  message: "L'application n'a pas répondu.",
+} as const
+
+// This personal build's AI profiles, where the desktop app has them.
+export const desktopAiProfiles = (app: DesktopApp | undefined): Backend["aiProfiles"] => {
+  const list = app?.aiProfiles
+  const save = app?.saveAiProfile
+  const remove = app?.deleteAiProfile
+  const test = app?.testAiProfile
+  if (!list || !save || !remove || !test) return undefined
+  return {
+    list: async () => aiProfilesOf(await list().catch(() => undefined)),
+    save: async (draft, key) => {
+      const result: unknown = await save(draft, key).catch(() => undefined)
+      if (typeof result !== "object" || result === null) return noProfileSaved
+      const { ok, profiles, errors } = result as {
+        ok?: unknown
+        profiles?: unknown
+        errors?: unknown
+      }
+      if (ok === true && Array.isArray(profiles)) {
+        return { ok: true, profiles: aiProfilesOf(profiles) }
+      }
+      const lines = Array.isArray(errors)
+        ? errors.flatMap((error) =>
+            typeof error === "string" && error.trim() ? [noticeText(error, 200)] : [],
+          )
+        : []
+      return lines.length > 0 ? { ok: false, errors: lines } : noProfileSaved
+    },
+    remove: async (id) => aiProfilesOf(await remove(id).catch(() => undefined)),
+    test: async (draft, key) => {
+      const result: unknown = await test(draft, key).catch(() => undefined)
+      if (typeof result !== "object" || result === null) return noProfileTest
+      const { ok, message } = result as { ok?: unknown; message?: unknown }
+      if (ok === true) return { ok: true }
+      return typeof message === "string" && message.trim()
+        ? { ok: false, message: noticeText(message, 200) }
+        : noProfileTest
+    },
+  }
+}
 
 // What the desktop app's bridge gives the backend, each part checked as above where it
 // crosses; a browser gives none of it.
@@ -380,6 +429,7 @@ export const desktopOptions = (
   const portable = desktopPortable(app)
   const uninstall = desktopUninstall(app)
   const personal = desktopPersonal(app)
+  const aiProfiles = desktopAiProfiles(app)
   return {
     ...(pick ? { pickDirectory: () => pick() } : {}),
     ...(beforeQuit ? { beforeQuit: (save) => beforeQuit(save) } : {}),
@@ -396,6 +446,7 @@ export const desktopOptions = (
     ...(portable ? { portable } : {}),
     ...(uninstall ? { uninstall } : {}),
     ...(personal ? { personal } : {}),
+    ...(aiProfiles ? { aiProfiles } : {}),
     livePages: app?.livePages === true,
     ...(pagePicture
       ? { pagePicture: (page, width, forLook) => pagePicture(page, width, forLook) }

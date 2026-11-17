@@ -4,7 +4,7 @@ import { teamBrief, teamCommand, teamPresets } from "./teams"
 
 describe("team presets", () => {
   it("builds a quoted claude command with an intact UTF-8 French brief for each preset", () => {
-    expect(teamPresets.map((team) => team.id)).toEqual(["full", "code", "research"])
+    expect(teamPresets.map((team) => team.id)).toEqual(["full", "code", "research", "workers"])
     for (const team of teamPresets) {
       const brief = teamBrief(team)
       expect(brief).toContain("Étape 1")
@@ -13,6 +13,20 @@ describe("team presets", () => {
       const command = teamCommand(team)
       expect(command).toBe(`claude "${brief}"`)
     }
+  })
+
+  it("includes available AI profiles and the open_agent rule in the brief when profiles exist", () => {
+    const preset = teamPresets.find((team) => team.id === "workers")!
+    const profiles = [
+      { id: "deepseek", name: "DeepSeek" },
+      { id: "ollama-cloud", name: "Ollama Cloud" },
+    ]
+    const brief = teamBrief(preset, profiles)
+    expect(brief).toContain("DeepSeek (profile deepseek), Ollama Cloud (profile ollama-cloud)")
+    expect(brief).toContain("ouvre-les avec open_agent (agent claude, profile deepseek)")
+    expect(brief).toContain("donne-leur le gros du code, les tests et les tâches répétitives")
+    expect(brief).toContain("garde le plan et la relecture")
+    expect(teamCommand(preset, profiles)).toBe(`claude "${brief}"`)
   })
 
   it("refuses a brief that cannot safely sit inside double quotes", () => {
