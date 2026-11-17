@@ -6,6 +6,11 @@
   "license": "GPL-3.0-or-later",
   "type": "module",
   "exports": {
+    "./ai-profiles": {
+      "development": "./src/ai-profiles.ts",
+      "types": "./dist/ai-profiles.d.ts",
+      "default": "./dist/ai-profiles.js"
+    },
     ".": {
       "development": "./src/index.ts",
       "types": "./dist/index.d.ts",
