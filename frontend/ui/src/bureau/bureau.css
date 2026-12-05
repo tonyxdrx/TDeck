@@ -3,32 +3,17 @@
     --bureau-sky-top: var(--color-canvas);
     --bureau-sky-mid: var(--color-shell);
     --bureau-sky-bot: var(--color-paper);
-    --bureau-cloud: var(--color-paper);
-    --bureau-cloud-shade: var(--color-line);
-    --bureau-stars: 0;
-    --bureau-grass: color-mix(in srgb, var(--color-success) 68%, var(--terminal-ansi-green) 32%);
-    --bureau-grass-alt: color-mix(
-      in srgb,
-      var(--color-success) 55%,
-      var(--terminal-ansi-green) 45%
-    );
-    --bureau-grass-lip: var(--terminal-ansi-green);
-    --bureau-earth-l: color-mix(in srgb, var(--color-warning-fg) 65%, var(--color-shadow) 35%);
-    --bureau-earth-r: color-mix(in srgb, var(--color-warning-fg) 45%, var(--color-shadow) 55%);
-    --bureau-plaza: var(--color-soft);
-    --bureau-plaza-grid: var(--color-line);
-    --bureau-corridor: var(--color-paper);
-    --bureau-corridor-line: var(--color-ink);
-    --bureau-link-beam: var(--color-strong);
-    --bureau-bubble-bg: var(--color-paper);
+    --bureau-tag-bg: color-mix(in srgb, var(--color-paper) 92%, transparent);
+    --bureau-tag-fg: var(--color-ink);
+    --bureau-tag-border: var(--color-line-strong);
+    --bureau-tag-muted: var(--color-muted, var(--color-ink));
+    --bureau-bubble-bg: var(--color-warning, #f0c34e);
     --bureau-bubble-fg: var(--color-ink);
-    --bureau-bubble-border: var(--color-line-strong);
     --bureau-cartouche-bg: var(--color-ink);
     --bureau-cartouche-fg: var(--color-paper);
     --bureau-cartouche-border: var(--color-strong);
     --bureau-cartouche-accent: var(--color-note);
     --bureau-cartouche-sub: var(--color-warning);
-    --bureau-speed: 1;
 
     position: fixed;
     inset: 0;
@@ -42,78 +27,14 @@
       var(--bureau-sky-mid) 55%,
       var(--bureau-sky-bot) 100%
     );
-    image-rendering: pixelated;
   }
 
   :root[data-scheme="dark"] .bureau-overlay {
-    --bureau-stars: 1;
-    --bureau-cloud: color-mix(in srgb, var(--color-soft) 80%, var(--color-strong) 20%);
-    --bureau-cloud-shade: var(--color-canvas);
     --bureau-cartouche-bg: var(--color-paper);
     --bureau-cartouche-fg: var(--color-ink);
     --bureau-cartouche-accent: var(--color-strong);
     --bureau-cartouche-sub: var(--terminal-ansi-yellow);
   }
-
-  .bureau-overlay[data-speed="slow"] {
-    --bureau-speed: 1.8;
-  }
-
-  .bureau-overlay[data-speed="fast"] {
-    --bureau-speed: 0.55;
-  }
-
-  .bureau-overlay svg {
-    image-rendering: pixelated;
-    shape-rendering: crispEdges;
-    display: block;
-  }
-
-  /* Ciel : juste des nuages fixes, aucune animation */
-  .bureau-sky {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    overflow: hidden;
-  }
-
-  .bureau-stars {
-    position: absolute;
-    inset: 0;
-    opacity: var(--bureau-stars);
-    background-image:
-      radial-gradient(2px 2px at 12% 16%, var(--color-ink) 99%, transparent),
-      radial-gradient(3px 3px at 28% 8%, var(--terminal-ansi-yellow) 99%, transparent),
-      radial-gradient(2px 2px at 46% 22%, var(--color-ink) 99%, transparent),
-      radial-gradient(3px 3px at 68% 12%, var(--color-strong) 99%, transparent),
-      radial-gradient(2px 2px at 84% 18%, var(--color-ink) 99%, transparent),
-      radial-gradient(2px 2px at 91% 32%, var(--terminal-ansi-yellow) 99%, transparent);
-  }
-
-  .bureau-cloud {
-    position: absolute;
-    width: 112px;
-    height: 42px;
-  }
-
-  .bureau-cloud-1 {
-    top: 84px;
-    left: 5%;
-  }
-  .bureau-cloud-2 {
-    top: 62px;
-    right: 6%;
-  }
-  .bureau-cloud-3 {
-    bottom: 84px;
-    left: 7%;
-  }
-  .bureau-cloud-4 {
-    bottom: 102px;
-    right: 5%;
-  }
-
-  /* En-tête du QG */
   .bureau-header {
     position: relative;
     z-index: 10;
@@ -175,555 +96,91 @@
     padding: 16px 16px 40px;
   }
 
-  .bureau-island {
-    position: relative;
-    flex: none;
-    transform-style: preserve-3d;
-    transform: rotateX(58deg) rotateZ(-45deg);
-    background-color: var(--bureau-grass);
-    background-image:
-      linear-gradient(45deg, var(--bureau-grass-alt) 25%, transparent 25%),
-      linear-gradient(-45deg, var(--bureau-grass-alt) 25%, transparent 25%),
-      linear-gradient(45deg, transparent 75%, var(--bureau-grass-alt) 75%),
-      linear-gradient(-45deg, transparent 75%, var(--bureau-grass-alt) 75%);
-    background-size: 32px 32px;
-    background-position:
-      0 0,
-      0 16px,
-      16px -16px,
-      -16px 0;
-    border: 6px solid var(--bureau-grass-lip);
-    padding: 32px;
-    box-shadow: -18px 18px 40px var(--color-scrim);
-  }
-
-  .bureau-cliff-south {
-    position: absolute;
-    left: -6px;
-    right: -6px;
-    top: 100%;
-    height: 36px;
-    transform-origin: top;
-    transform: rotateX(-90deg);
-    background: linear-gradient(
-      180deg,
-      var(--bureau-grass-lip) 0px,
-      var(--bureau-grass-lip) 8px,
-      var(--bureau-earth-l) 8px,
-      var(--bureau-earth-l) 100%
-    );
-    border: 3px solid var(--color-shadow);
-  }
-
-  .bureau-cliff-east {
-    position: absolute;
-    top: -6px;
-    bottom: -6px;
-    left: 100%;
-    width: 36px;
-    transform-origin: left;
-    transform: rotateY(90deg);
-    background: linear-gradient(
-      90deg,
-      var(--bureau-grass-lip) 0px,
-      var(--bureau-grass-lip) 8px,
-      var(--bureau-earth-r) 8px,
-      var(--bureau-earth-r) 100%
-    );
-    border: 3px solid var(--color-shadow);
-  }
-
-  .bureau-slab {
-    position: relative;
-    background-color: var(--bureau-plaza);
-    background-image:
-      linear-gradient(to right, var(--bureau-plaza-grid) 2px, transparent 2px),
-      linear-gradient(to bottom, var(--bureau-plaza-grid) 2px, transparent 2px);
-    background-size: 24px 24px;
-    border: 4px solid var(--color-line-strong);
-    transform-style: preserve-3d;
-  }
-
-  .bureau-links-svg {
+  /* Bureau 3D : le canevas remplit la vue, les étiquettes HTML suivent les personnages. */
+  .bureau-world {
     position: absolute;
     inset: 0;
+  }
+
+  .bureau-world-canvas {
+    display: block;
     width: 100%;
     height: 100%;
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  .bureau-corridor-line {
-    fill: none;
-    stroke: var(--bureau-corridor);
-    stroke-width: 26;
-    stroke-linecap: square;
-  }
-
-  .bureau-corridor-trim {
-    fill: none;
-    stroke: var(--bureau-corridor-line);
-    stroke-width: 22;
-    stroke-dasharray: 2 22;
-  }
-
-  .bureau-link-trench {
-    fill: none;
-    stroke: var(--bureau-corridor-line);
-    stroke-width: 15;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  .bureau-link-beam {
-    fill: none;
-    stroke: var(--bureau-link-beam);
-    stroke-width: 8;
-    filter: drop-shadow(0 0 5px var(--bureau-link-beam));
-    stroke-linecap: round;
-  }
-
-  .bureau-links-svg [data-lead-tint="0"] {
-    --bureau-link-beam: var(--terminal-ansi-yellow);
-  }
-  .bureau-links-svg [data-lead-tint="1"] {
-    --bureau-link-beam: var(--terminal-ansi-blue);
-  }
-  .bureau-links-svg [data-lead-tint="2"] {
-    --bureau-link-beam: var(--color-strong);
-  }
-  .bureau-links-svg [data-lead-tint="3"] {
-    --bureau-link-beam: var(--terminal-ansi-green);
-  }
-  .bureau-links-svg [data-lead-tint="4"] {
-    --bureau-link-beam: var(--terminal-ansi-magenta);
-  }
-  .bureau-links-svg [data-lead-tint="5"] {
-    --bureau-link-beam: var(--terminal-ansi-red);
-  }
-
-  /* Salles colorées + halos lumineux distincts */
-  .bureau-room {
-    position: absolute;
-    transform-style: preserve-3d;
-    border: 3px solid var(--room-wall, var(--color-line-strong));
-    background-color: var(--room-floor, var(--color-paper));
-    background-image: radial-gradient(
-      ellipse at 30% 25%,
-      var(--room-halo, transparent),
-      transparent 65%
-    );
-    box-shadow:
-      -5px 5px 0 var(--room-wall, var(--color-line-strong)),
-      inset 0 0 22px var(--room-halo, var(--color-selection));
-    padding: 0;
     cursor: pointer;
-    z-index: 2;
   }
 
-  .bureau-room:hover,
-  .bureau-room:focus-visible {
-    outline: 3px solid var(--color-paper);
-    box-shadow:
-      -6px 6px 0 var(--color-shadow),
-      0 0 0 4px var(--bureau-cartouche-sub);
-  }
-
-  .bureau-room::before,
-  .bureau-common-room::before {
-    content: "";
+  .bureau-world-failed {
     position: absolute;
     inset: 0;
-    border-top: 9px solid var(--room-wall, var(--color-line-strong));
-    border-left: 9px solid var(--room-wall, var(--color-line-strong));
-    opacity: 0.7;
-    pointer-events: none;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    color: var(--color-ink);
   }
 
-  .bureau-room[data-tint="0"] {
-    --room-floor: var(--color-warning);
-    --room-wall: var(--terminal-ansi-yellow);
-    --room-badge: var(--color-warning);
-    --room-halo: color-mix(in srgb, var(--terminal-ansi-yellow) 35%, transparent);
-  }
-  .bureau-room[data-tint="1"] {
-    --room-floor: color-mix(in srgb, var(--terminal-ansi-blue) 28%, var(--color-paper) 72%);
-    --room-wall: var(--terminal-ansi-blue);
-    --room-badge: color-mix(in srgb, var(--terminal-ansi-blue) 40%, var(--color-paper) 60%);
-    --room-halo: color-mix(in srgb, var(--terminal-ansi-blue) 35%, transparent);
-    background-image: radial-gradient(circle at 75% 25%, var(--room-halo), transparent 60%);
-  }
-  .bureau-room[data-tint="2"] {
-    --room-floor: color-mix(in srgb, var(--color-strong) 25%, var(--color-paper) 75%);
-    --room-wall: var(--color-strong);
-    --room-badge: color-mix(in srgb, var(--color-strong) 35%, var(--color-paper) 65%);
-    --room-halo: color-mix(in srgb, var(--color-strong) 35%, transparent);
-  }
-  .bureau-room[data-tint="3"] {
-    --room-floor: var(--color-success);
-    --room-wall: var(--terminal-ansi-green);
-    --room-badge: var(--color-success);
-    --room-halo: color-mix(in srgb, var(--terminal-ansi-green) 35%, transparent);
-    background-image: radial-gradient(ellipse at 70% 70%, var(--room-halo), transparent 65%);
-  }
-  .bureau-room[data-tint="4"] {
-    --room-floor: var(--color-note);
-    --room-wall: var(--terminal-ansi-magenta);
-    --room-badge: var(--color-note);
-    --room-halo: color-mix(in srgb, var(--terminal-ansi-magenta) 35%, transparent);
-  }
-  .bureau-room[data-tint="5"] {
-    --room-floor: var(--color-danger);
-    --room-wall: var(--terminal-ansi-red);
-    --room-badge: var(--color-danger);
-    --room-halo: color-mix(in srgb, var(--terminal-ansi-red) 35%, transparent);
-    background-image: radial-gradient(circle at 25% 70%, var(--room-halo), transparent 60%);
-  }
-
-  .bureau-common-room {
+  .bureau-world-labels {
     position: absolute;
-    transform-style: preserve-3d;
-    border: 3px solid var(--color-line-strong);
-    background-color: var(--color-soft);
-    box-shadow: -4px 4px 0 var(--color-line-strong);
-    z-index: 2;
+    inset: 0;
     pointer-events: none;
+    overflow: hidden;
   }
 
-  .bureau-common-room[data-common="salon"] {
-    background-color: var(--color-warning);
-    border-color: var(--color-warning-fg);
-  }
-  .bureau-common-room[data-common="cafe"] {
-    background-color: var(--color-note);
-    border-color: var(--color-note-fg);
-  }
-  .bureau-common-room[data-common="reunion"] {
-    background-color: var(--color-selection);
-    border-color: var(--color-strong);
-  }
-
-  .bureau-common-room[data-variant="1"]:not([data-common="reunion"]) .bureau-decor-svg {
-    transform: scaleX(-1);
-  }
-
-  /* Panneau droit face caméra */
-  .bureau-billboard {
+  .bureau-tag {
     position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 170px;
-    transform-origin: center center;
-    transform-style: preserve-3d;
-    transform: translate(-50%, -62%) translateZ(30px) rotateZ(45deg) rotateX(-58deg);
+    top: 0;
+    left: 0;
+    translate: -50% -100%;
     display: flex;
     flex-direction: column;
     align-items: center;
-    pointer-events: none;
+    gap: 3px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    pointer-events: auto;
+    cursor: pointer;
   }
 
-  .bureau-bubble {
+  .bureau-tag:focus-visible {
+    outline: 2px solid var(--color-strong);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  .bureau-tag-name {
+    padding: 1px 7px;
+    border: 1px solid var(--bureau-tag-border);
+    border-radius: 999px;
+    background: var(--bureau-tag-bg);
+    color: var(--bureau-tag-fg);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--color-shadow, #000) 25%, transparent);
+  }
+
+  .bureau-tag-ai {
+    font-weight: 400;
+    opacity: 0.75;
+  }
+
+  .bureau-tag-bubble {
+    max-width: 180px;
+    overflow: hidden;
+    padding: 2px 8px;
+    border-radius: 8px;
     background: var(--bureau-bubble-bg);
     color: var(--bureau-bubble-fg);
-    border: 2px solid var(--bureau-bubble-border);
-    border-radius: 6px;
-    padding: 2px 7px;
-    font-size: calc(11px * var(--bureau-inverse-scale));
-    font-weight: 800;
-    max-width: calc(168px * var(--bureau-inverse-scale));
-    white-space: nowrap;
-    overflow: hidden;
+    font-size: 11px;
     text-overflow: ellipsis;
-    box-shadow: 0 3px 0 var(--color-scrim);
-    margin-bottom: 2px;
-  }
-
-  .bureau-stage {
-    position: relative;
-    width: 96px;
-    height: 64px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .bureau-sprite {
-    width: 84px;
-    height: 84px;
-    position: relative;
-    transform: translate(20px, 13px);
-    z-index: 2;
-    filter: drop-shadow(0 3px 0 var(--color-scrim));
-  }
-
-  .bureau-decor-layer {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-
-  /* Animations d'ambiance sur le décor (steps(), pause si caché ou reduced-motion) */
-  @keyframes bureau-screen-blink {
-    0% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.25;
-    }
-    100% {
-      opacity: 1;
-    }
-  }
-
-  @keyframes bureau-steam-rise {
-    0% {
-      transform: translateY(0);
-      opacity: 0.7;
-    }
-    100% {
-      transform: translateY(-4px);
-      opacity: 0;
-    }
-  }
-
-  @keyframes bureau-plant-sway {
-    0% {
-      transform: translateX(0);
-    }
-    100% {
-      transform: translateX(1px);
-    }
-  }
-
-  @keyframes bureau-lamp-pulse {
-    0% {
-      filter: brightness(1);
-    }
-    100% {
-      filter: brightness(1.35);
-    }
-  }
-
-  .bureau-screen-lines {
-    animation: bureau-screen-blink calc(1.2s * var(--bureau-speed)) steps(2, end) infinite;
-  }
-
-  .bureau-steam {
-    animation: bureau-steam-rise calc(0.9s * var(--bureau-speed)) steps(3, end) infinite;
-  }
-
-  .bureau-plant {
-    animation: bureau-plant-sway calc(2s * var(--bureau-speed)) steps(2, end) infinite alternate;
-  }
-
-  .bureau-lamp-glow {
-    animation: bureau-lamp-pulse calc(1.5s * var(--bureau-speed)) steps(2, end) infinite alternate;
-  }
-
-  .bureau-overlay[data-paused="true"] .bureau-screen-lines,
-  .bureau-overlay[data-paused="true"] .bureau-steam,
-  .bureau-overlay[data-paused="true"] .bureau-plant,
-  .bureau-overlay[data-paused="true"] .bureau-lamp-glow {
-    animation-play-state: paused;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .bureau-overlay .bureau-screen-lines,
-    .bureau-overlay .bureau-steam,
-    .bureau-overlay .bureau-plant,
-    .bureau-overlay .bureau-lamp-glow {
-      animation: none;
-      transition: none;
-    }
-  }
-
-  .bureau-label-pill {
-    position: relative;
-    z-index: 10;
-    transform: translateZ(100px);
-    margin-top: 2px;
-    background: var(--color-paper);
-    color: var(--color-ink);
-    border: 2px solid var(--color-paper);
-    box-shadow: 0 2px 0 var(--color-shadow);
-    border-radius: 999px;
-    padding: 1px 8px;
-    font-size: calc(11px * var(--bureau-inverse-scale));
-    font-weight: 900;
     white-space: nowrap;
-    text-align: center;
   }
 
-  .bureau-ai-pill {
-    display: inline-block;
-    padding: 0 0.4em;
-    border-radius: 999px;
-    background: var(--color-soft);
-    color: var(--color-ink);
+  .bureau-tag[data-state="waiting"] .bureau-tag-bubble,
+  .bureau-tag[data-state="error"] .bureau-tag-bubble {
+    font-weight: 700;
   }
-
-  .bureau-role-tag {
-    position: relative;
-    z-index: 10;
-    transform: translateZ(100px);
-    margin-top: 2px;
-    background: var(--color-ink);
-    color: var(--color-paper);
-    font-size: calc(11px * var(--bureau-inverse-scale));
-    font-weight: 800;
-    padding: 1px 6px;
-    border-radius: 4px;
-  }
-
-  .bureau-corridor-bench {
-    position: absolute;
-    width: 34px;
-    height: 26px;
-    transform-origin: center center;
-    transform: translate(-50%, -50%) translateZ(14px) rotateZ(45deg) rotateX(-58deg);
-    pointer-events: none;
-    z-index: 2;
-  }
-
-  .bureau-tree {
-    position: absolute;
-    width: 38px;
-    height: 46px;
-    transform-origin: bottom center;
-    transform: translateZ(14px) rotateZ(45deg) rotateX(-58deg);
-    pointer-events: none;
-    z-index: 4;
-  }
-
-  /* Animations CSS steps() sur les personnages uniquement (5 états) */
-  @keyframes bureau-work-bob {
-    0% {
-      transform: translateY(0);
-    }
-    100% {
-      transform: translateY(-3px);
-    }
-  }
-
-  @keyframes bureau-wait-blink {
-    0% {
-      transform: translateY(0);
-      opacity: 1;
-    }
-    100% {
-      transform: translateY(-4px);
-      opacity: 0.35;
-    }
-  }
-
-  @keyframes bureau-idle-rise {
-    0% {
-      transform: translateY(0);
-      opacity: 1;
-    }
-    100% {
-      transform: translateY(-5px);
-      opacity: 0.25;
-    }
-  }
-
-  @keyframes bureau-done-hop {
-    0% {
-      transform: translateY(0);
-    }
-    100% {
-      transform: translateY(-3px);
-    }
-  }
-
-  @keyframes bureau-error-shake {
-    0% {
-      transform: translateX(0);
-    }
-    50% {
-      transform: translateX(-3px);
-    }
-    100% {
-      transform: translateX(3px);
-    }
-  }
-
-  .bureau-room[data-state="working"] .bureau-char-core {
-    animation: bureau-work-bob calc(0.45s * var(--bureau-speed)) steps(2, end) infinite alternate;
-  }
-
-  @keyframes bureau-frame-swap {
-    0% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0;
-    }
-    100% {
-      opacity: 1;
-    }
-  }
-  .bureau-frame-a,
-  .bureau-frame-b {
-    animation: bureau-frame-swap calc(0.9s * var(--bureau-speed)) steps(1, end) infinite;
-  }
-  .bureau-frame-b {
-    animation-delay: calc(-0.45s * var(--bureau-speed));
-  }
-  .bureau-overlay[data-paused="true"] .bureau-frame-a,
-  .bureau-overlay[data-paused="true"] .bureau-frame-b {
-    animation: none;
-  }
-  .bureau-overlay[data-paused="true"] .bureau-frame-b {
-    opacity: 0;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .bureau-overlay .bureau-frame-a,
-    .bureau-overlay .bureau-frame-b {
-      animation: none;
-    }
-    .bureau-overlay .bureau-frame-b {
-      opacity: 0;
-    }
-  }
-
-  .bureau-room[data-state="waiting"] .bureau-fx-waiting {
-    animation: bureau-wait-blink calc(0.55s * var(--bureau-speed)) steps(2, end) infinite alternate;
-  }
-
-  .bureau-room[data-state="idle"] .bureau-fx-idle {
-    animation: bureau-idle-rise calc(1s * var(--bureau-speed)) steps(3, end) infinite;
-  }
-
-  .bureau-room[data-state="done"] .bureau-fx-done,
-  .bureau-room[data-state="done"] .bureau-char-core {
-    animation: bureau-done-hop calc(0.75s * var(--bureau-speed)) steps(2, end) infinite alternate;
-  }
-
-  .bureau-room[data-state="error"] .bureau-char-core,
-  .bureau-room[data-state="error"] .bureau-fx-error {
-    animation: bureau-error-shake calc(0.3s * var(--bureau-speed)) steps(2, end) infinite;
-  }
-
-  .bureau-overlay[data-paused="true"] .bureau-room .bureau-char-core,
-  .bureau-overlay[data-paused="true"] .bureau-room .bureau-fx-waiting,
-  .bureau-overlay[data-paused="true"] .bureau-room .bureau-fx-idle,
-  .bureau-overlay[data-paused="true"] .bureau-room .bureau-fx-done,
-  .bureau-overlay[data-paused="true"] .bureau-room .bureau-fx-error {
-    animation-play-state: paused;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .bureau-overlay .bureau-room .bureau-char-core,
-    .bureau-overlay .bureau-room .bureau-fx-waiting,
-    .bureau-overlay .bureau-room .bureau-fx-idle,
-    .bureau-overlay .bureau-room .bureau-fx-done,
-    .bureau-overlay .bureau-room .bureau-fx-error {
-      animation: none;
-      transition: none;
-    }
-  }
-
   .bureau-footer {
     position: relative;
     z-index: 10;

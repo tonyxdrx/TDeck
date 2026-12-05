@@ -698,7 +698,8 @@ describe("the app icon's image on Windows", () => {
     )
     const create = document.createElement.bind(document)
     const canvas = create("canvas")
-    vi.spyOn(canvas, "getContext").mockReturnValue(drawing)
+    // three's types add a WebGPU overload to getContext, so the 2D mock no longer matches its last one.
+    vi.spyOn(canvas, "getContext").mockReturnValue(drawing as never)
     vi.spyOn(canvas, "toDataURL").mockReturnValue("data:image/png;base64,x")
     vi.spyOn(document, "createElement").mockImplementation((tag: string) =>
       tag === "canvas" ? canvas : create(tag),

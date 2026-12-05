@@ -6,6 +6,23 @@ import { vi } from "vitest"
 import { describe, expect, it } from "../test"
 import { Bureau } from "./Bureau"
 
+// WebGL does not run in jsdom: a stand-in scene places every agent at one point and
+// answers a click with @spark, so the labels, the selection and the zoom can be checked.
+const engine = vi.hoisted(() => ({ zooms: [] as number[], disposed: 0 }))
+vi.mock("./world/scene", () => ({
+  createScene: async () => ({
+    update: () => {},
+    resize: () => {},
+    setTheme: () => {},
+    setZoom: (zoom: number) => void engine.zooms.push(zoom),
+    project: () => ({ x: 40, y: 60 }),
+    pick: () => "t4",
+    animating: false,
+    render: () => {},
+    dispose: () => void (engine.disposed += 1),
+  }),
+}))
+
 const target: WorkspaceTarget = {
   projectId: "proj-1",
   workspaceSessionId: "sess-1",
@@ -111,136 +128,99 @@ describe("Bureau", () => {
     expect(onClose).not.toHaveBeenCalled()
   })
 
-  it("opens a modal dialog with the fixed sky, legend, and help line", () => {
+  it("opens a modal dialog with the 3D world, the legend and the help line", () => {
     const overlay = openBureau()
     expect(overlay.getAttribute("role")).toBe("dialog")
     expect(overlay.getAttribute("aria-modal")).toBe("true")
     expect(overlay.getAttribute("aria-label")).toBe("Bureau des agents")
-
-    const sky = document.querySelector(".bureau-sky")
-    expect(sky?.getAttribute("aria-hidden")).toBe("true")
-    expect(document.querySelectorAll(".bureau-cloud").length).toBe(4)
+    expect(document.querySelector(".bureau-world-canvas")).not.toBeNull()
+    expect(document.querySelector(".bureau-cartouche-sub")?.textContent).toContain("6 AGENTS")
 
     const footer = document.querySelector(".bureau-footer")
     expect(footer?.textContent).toContain("5 états")
-    expect(footer?.textContent).toContain("Travaille")
     expect(footer?.textContent).toContain("terminal")
   })
 
-  it("renders the 6-agent team with 3 common rooms between them", () => {
+  it("labels every agent once the engine loads, with its handle, AI and state", async () => {
     openBureau()
-    expect(document.querySelectorAll("[data-bureau-desk]").length).toBe(6)
-    expect(document.querySelectorAll("[data-common]").length).toBe(3)
-
-    const commons = [...document.querySelectorAll("[data-common]")].map((room) =>
-      room.getAttribute("data-common"),
-    )
-    expect([...commons].toSorted()).toStrictEqual(["cafe", "reunion", "salon"])
-  })
-
-  it("gives every desk its state, a distinct tint, and a readable label", () => {
-    openBureau()
-
-    const states = [...document.querySelectorAll("[data-bureau-desk]")].map((room) =>
-      room.getAttribute("data-state"),
-    )
-    expect([...states].toSorted()).toStrictEqual(
-      ["error", "idle", "idle", "waiting", "working", "working"].toSorted(),
-    )
-
-    // One light colour per room: each desk gets its own tint out of 6.
-    const tints = [...document.querySelectorAll("[data-bureau-desk]")].map((room) =>
-      room.getAttribute("data-tint"),
-    )
-    expect(new Set(tints).size).toBe(6)
-    expect(tints.every((tint) => tint !== null && Number(tint) >= 0 && Number(tint) < 6)).toBe(true)
+    await vi.waitFor(() => expect(document.querySelectorAll("[data-bureau-desk]").length).toBe(6))
 
     const spark = document.querySelector('[data-bureau-desk="t4"]') as HTMLButtonElement
-    expect(spark.getAttribute("aria-label")).toContain("@spark (deepseek, Ouvrier)")
-    expect(spark.getAttribute("aria-label")).toContain("Travaille")
+    expect(spark.getAttribute("data-state")).toBe("working")
+    expect(spark.getAttribute("aria-label")).toContain("@spark (DeepSeek) — Travaille")
+    expect(spark.style.transform).toBe("translate(40px, 60px)")
 
-    const raven = document.querySelector('[data-bureau-desk="t1"]')
-    expect(raven?.getAttribute("aria-label")).toContain("@raven (claude, Chef)")
-
-    const roles = [...document.querySelectorAll(".bureau-role-tag")]
-      .map((tag) => tag.textContent)
-      .toSorted()
-    expect(roles).toStrictEqual(["Chef", "Sous-chef", "Sous-chef"])
-
-    const pills = [...document.querySelectorAll(".bureau-label-pill")].map(
-      (pill) => pill.textContent,
-    )
-    expect(pills).toContain("@spark DeepSeek")
-    expect(pills).toContain("@owl Antigravity")
-    expect(pills).toContain("@kimi Kimi")
-    expect(pills).toContain("@glm GLM")
-    expect(pills).toContain("Salon")
-    expect(pills).toContain("Coin café")
-    expect(pills).toContain("Salle de réunion")
+    const names = [...document.querySelectorAll(".bureau-tag-name")].map((name) => name.textContent)
+    expect(names).toContain("@owl Antigravity")
+    expect(names).toContain("@kimi Kimi")
+    expect(names).toContain("@glm GLM")
   })
 
-  it("bubbles follow the 5 states: waiting before an answer, error blocked", () => {
+  it("shows a bubble for each state but rest: ! when waiting, × when blocked", async () => {
     openBureau()
-    // "@crow" runs with a reported question: waits on the person, icon "!".
+    await vi.waitFor(() => expect(document.querySelectorAll("[data-bureau-desk]").length).toBe(6))
+
     const crow = document.querySelector('[data-bureau-desk="t2"]')
     expect(crow?.getAttribute("data-state")).toBe("waiting")
-    expect(crow?.querySelector(".bureau-bubble")?.textContent).toContain("!")
-    expect(crow?.getAttribute("title")).toBe("@crow task")
+    expect(crow?.querySelector(".bureau-tag-bubble")?.textContent).toContain("!")
 
-    // "@glm" failed on its own: blocked, icon "×".
     const glm = document.querySelector('[data-bureau-desk="t6"]')
     expect(glm?.getAttribute("data-state")).toBe("error")
-    expect(glm?.querySelector(".bureau-bubble")?.textContent).toContain("×")
+    expect(glm?.querySelector(".bureau-tag-bubble")?.textContent).toContain("×")
+
+    const owl = document.querySelector('[data-bureau-desk="t3"]')
+    expect(owl?.getAttribute("data-state")).toBe("idle")
+    expect(owl?.querySelector(".bureau-tag-bubble")).toBeNull()
   })
 
-  it("draws corridors, lead-worker links, and benches along them", () => {
-    openBureau()
-    expect(document.querySelectorAll(".bureau-corridor-line").length).toBeGreaterThan(0)
-    expect(document.querySelectorAll(".bureau-link-trench").length).toBeGreaterThan(0)
-    expect(document.querySelectorAll(".bureau-corridor-bench").length).toBeGreaterThan(0)
+  it("opens the terminal from a label or a click on the scene", async () => {
+    const onSelectTerminal = vi.fn<(terminalId: string) => void>()
+    openBureau({ onSelectTerminal })
+    await vi.waitFor(() => expect(document.querySelector('[data-bureau-desk="t1"]')).not.toBeNull())
+
+    act(() => (document.querySelector('[data-bureau-desk="t1"]') as HTMLButtonElement).click())
+    expect(onSelectTerminal).toHaveBeenLastCalledWith("t1")
+
+    act(() => (document.querySelector(".bureau-world-canvas") as HTMLCanvasElement).click())
+    expect(onSelectTerminal).toHaveBeenLastCalledWith("t4")
   })
 
-  it("sizes the island from the plan, and keeps corridors inside the slab", () => {
+  it("zooms in and out and restores the fitted view", async () => {
+    engine.zooms.length = 0
     openBureau()
-    const island = document.querySelector(".bureau-island") as HTMLElement
-    expect(island.style.width).toMatch(/px$/)
-    expect(island.style.height).toMatch(/px$/)
-    expect(island.querySelector(".bureau-slab")).not.toBeNull()
-  })
-
-  it("zooms in and out and restores the fitted scale", () => {
-    openBureau()
-    const island = document.querySelector(".bureau-island") as HTMLElement
-    const original = island.style.transform
+    await vi.waitFor(() => expect(engine.zooms).toContain(1))
     const button = (label: string) =>
       document.querySelector(`[aria-label="${label}"]`) as HTMLButtonElement
     act(() => button("Agrandir le zoom").click())
-    expect(island.style.transform).not.toBe(original)
+    expect(engine.zooms.at(-1)).toBe(1.25)
     act(() => button("Ajuster le zoom").click())
-    expect(island.style.transform).toBe(original)
+    expect(engine.zooms.at(-1)).toBe(1)
     act(() => button("Réduire le zoom").click())
-    expect(island.style.transform).not.toBe(original)
-    act(() => button("Ajuster le zoom").click())
-    expect(island.style.transform).toBe(original)
+    expect(engine.zooms.at(-1)).toBe(0.8)
   })
 
-  it("handles selection and closes on Escape", () => {
-    const onSelectTerminal = vi.fn<(terminalId: string) => void>()
+  it("closes on Escape and frees the scene when it closes", async () => {
     const onClose = vi.fn<() => void>()
-    openBureau({ speed: "fast", onSelectTerminal, onClose })
-    expect(
-      (document.querySelector(".bureau-overlay") as HTMLElement).getAttribute("data-speed"),
-    ).toBe("fast")
-
-    const sparkBtn = document.querySelector('[data-bureau-desk="t4"]') as HTMLButtonElement
-    sparkBtn.click()
-    expect(onSelectTerminal).toHaveBeenCalledWith("t4")
-
+    const before = engine.disposed
+    const { unmount } = render(
+      createElement(Bureau, {
+        open: true,
+        speed: "fast",
+        roster,
+        target,
+        rows: [],
+        onSelectTerminal: () => {},
+        onClose,
+      }),
+    )
+    await vi.waitFor(() => expect(document.querySelector("[data-bureau-desk]")).not.toBeNull())
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))
     expect(onClose).toHaveBeenCalledTimes(1)
+    unmount()
+    expect(engine.disposed).toBe(before + 1)
   })
 
-  it("pauses the animation when the tab hides, and resumes it", () => {
+  it("pauses when the tab hides, and resumes", () => {
     const overlay = openBureau()
     expect(overlay.getAttribute("data-paused")).toBe("false")
 
