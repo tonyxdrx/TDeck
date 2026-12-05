@@ -1,4 +1,5 @@
 import type { BureauDesk } from "@novadeck/core/bureau"
+import { isAgentProgram } from "@novadeck/core/terminals/process"
 
 export type Cell = { readonly x: number; readonly z: number }
 export type Place = "desk" | "salon" | "cafe" | "board"
@@ -18,6 +19,13 @@ export type FurnitureKind =
   | "wall"
   | "wallCorner"
   | "wallHalf"
+  | "tree"
+  | "flowers"
+  | "bench"
+  | "path"
+  | "pouf"
+  | "wallGlass"
+  | "counter"
 export type Furniture = {
   readonly kind: FurnitureKind
   readonly x: number
@@ -26,7 +34,11 @@ export type Furniture = {
 }
 export type Zone = {
   readonly id: string
-  readonly kind: "room" | "salon" | "cafe" | "board"
+  readonly kind: "room" | "salon" | "cafe" | "board" | "hall" | "couloir" | "jardin"
+  readonly area?: "chef" | "pole" | "profils" | "libre"
+  readonly label?: string
+  readonly leaderId?: string
+  readonly ai?: string
   readonly tint: number
   readonly x0: number
   readonly z0: number
@@ -42,231 +54,319 @@ export type WorldLayout = {
   readonly spots: ReadonlyMap<string, Readonly<Record<Place, Cell>>>
 }
 
-// One room per group: the leader alone, or a leader with the workers it leads. A solo
-// desk leads its own room. Workers follow their leader as the desks list orders them.
-const roomWidth = 5
 const tints = [0xd5876d, 0x7ca4c7, 0xad90c8, 0x6cb7c0, 0xdaa96d, 0x9cb47b] as const
-
 const key = (cell: Cell): string => `${cell.x},${cell.z}`
-
-type Builder = {
-  readonly furniture: Furniture[]
-  readonly blocked: Set<string>
-  readonly zones: Zone[]
+type Builder = { furniture: Furniture[]; blocked: Set<string>; zones: Zone[] }
+type Group = {
+  id: string
+  members: readonly BureauDesk[]
+  area: NonNullable<Zone["area"]>
+  leader?: BureauDesk
 }
-
-// Solid props stop walkers; chairs and rugs do not, agents walk onto them.
-const solidKinds = (kind: FurnitureKind): boolean => kind !== "chairDesk" && kind !== "rugRectangle"
+type Rect = { x0: number; z0: number; x1: number; z1: number }
 
 const put = (
-  builder: Builder,
+  b: Builder,
   kind: FurnitureKind,
   x: number,
   z: number,
-  rot: 0 | 1 | 2 | 3,
+  rot: 0 | 1 | 2 | 3 = 0,
 ): void => {
-  builder.furniture.push({ kind, x, z, rot })
-  if (solidKinds(kind)) builder.blocked.add(key({ x, z }))
+  b.furniture.push({ kind, x, z, rot })
+  if (kind !== "chairDesk" && kind !== "rugRectangle" && kind !== "path" && kind !== "pouf")
+    b.blocked.add(key({ x, z }))
 }
 
-// Wall ring around the room with a one-cell opening in the middle of the south wall.
-const walls = (builder: Builder, x0: number, z0: number, z1: number): void => {
-  const x1 = x0 + roomWidth - 1
-  put(builder, "wallCorner", x0, z0, 0)
-  put(builder, "wall", x0 + 1, z0, 0)
-  put(builder, "wall", x0 + 2, z0, 0)
-  put(builder, "wall", x0 + 3, z0, 0)
-  put(builder, "wallCorner", x1, z0, 1)
-  for (let z = z0 + 1; z < z1; z++) {
-    put(builder, "wall", x0, z, 1)
-    put(builder, "wall", x1, z, 1)
+const dimensions = (group: Group): { width: number; depth: number; cols: number } => {
+  const cols = Math.min(3, group.members.length)
+  return {
+    width: group.area === "chef" ? 5 : 2 * cols + 1,
+    depth: 2 * Math.ceil(group.members.length / cols) + 2,
+    cols,
   }
-  put(builder, "wallCorner", x0, z1, 3)
-  put(builder, "wallCorner", x1, z1, 2)
-  put(builder, "wallHalf", x0 + 1, z1, 0) // low walls flanking the opening
-  put(builder, "wallHalf", x1 - 1, z1, 0)
 }
 
-// Rooms fill rows of at most ceil(sqrt(groups)) rooms; one open corridor row runs
-// between room rows and one open column runs along the west edge, so every door
-// leads somewhere walkable whatever the number of rows.
-const roomRects = (
-  groups: readonly { readonly id: string; readonly members: readonly BureauDesk[] }[],
-): readonly { readonly x0: number; readonly z0: number; readonly rows: number }[] => {
-  const span = Math.ceil(Math.sqrt(groups.length))
-  const perRow: number[][] = []
-  for (let index = 0; index < groups.length; index += span)
-    perRow.push(groups.slice(index, index + span).map((group) => group.members.length))
-  const rects: { x0: number; z0: number; rows: number }[] = []
-  let z = 0
-  for (const counts of perRow) {
-    const rows = Math.max(...counts.map((count) => Math.ceil(count / 2)))
-    counts.forEach((_, column) => rects.push({ x0: 1 + column * roomWidth, z0: z, rows }))
-    z += 2 * rows + 3
+// One opening on the hall-facing side. Glass uses its own provisional model.
+const walls = (b: Builder, rect: Rect, doorNorth: boolean, glass: boolean): void => {
+  const doorX = Math.floor((rect.x0 + rect.x1) / 2)
+  const wall = glass ? "wallGlass" : "wall"
+  for (let x = rect.x0; x <= rect.x1; x++) {
+    if (!doorNorth || x !== doorX) put(b, wall, x, rect.z0)
+    if (doorNorth || x !== doorX) put(b, wall, x, rect.z1)
   }
-  return rects
+  for (let z = rect.z0 + 1; z < rect.z1; z++) {
+    put(b, wall, rect.x0, z, 1)
+    put(b, wall, rect.x1, z, 1)
+  }
 }
 
-// The common band rests under the room rows: salon, cafe and board side by side,
-// one open corridor row above so every room door reaches it.
-const commonsBand = (
-  builder: Builder,
-  seats: Map<string, Record<Place, Cell>>,
-  desks: readonly BureauDesk[],
-  rects: readonly { readonly x0: number; readonly z0: number; readonly rows: number }[],
-): { readonly width: number; readonly depth: number } => {
-  const commonZ = Math.max(...rects.map((rect) => rect.z0 + 2 * rect.rows + 1)) + 2
-  const half = Math.ceil(desks.length / 2)
-  const salonWidth = Math.max(4, half + 1)
-  // The cafe keeps a table in its middle row, so it grows one cell wider to
-  // still offer one distinct standing place per agent.
-  const cafeWidth = Math.max(3, half + 2)
-  const boardWidth = 3
-  const cafeX = salonWidth
-  const boardX = salonWidth + cafeWidth
-  builder.zones.push(
-    {
-      id: "salon",
-      kind: "salon",
-      tint: 0xd5876d,
-      x0: 0,
-      z0: commonZ,
-      x1: salonWidth - 1,
-      z1: commonZ + 2,
-    },
-    {
-      id: "cafe",
-      kind: "cafe",
-      tint: 0xdaa96d,
-      x0: cafeX,
-      z0: commonZ,
-      x1: cafeX + cafeWidth - 1,
-      z1: commonZ + 2,
-    },
-    {
-      id: "board",
-      kind: "board",
-      tint: 0xad90c8,
-      x0: boardX,
-      z0: commonZ,
-      x1: boardX + 2,
-      z1: commonZ + 2,
-    },
-  )
-  put(builder, "lampRoundFloor", 0, commonZ, 0)
-  put(builder, "loungeSofa", 1, commonZ, 0)
-  put(builder, "loungeSofa", 2, commonZ, 0)
-  put(builder, "plant", salonWidth - 1, commonZ, 0)
-  put(builder, "rugRectangle", 3, commonZ + 1, 0)
-  put(builder, "tableCoffee", 2, commonZ + 1, 0)
-  put(builder, "table", cafeX + 1, commonZ + 1, 0)
-  put(builder, "kitchenCoffeeMachine", cafeX + cafeWidth - 1, commonZ, 0)
-  put(builder, "board", boardX + 1, commonZ, 0)
-
-  // Resting seats along the salon and cafe rows, taken in reading order; the
-  // two board places sit in front of the board and alternate by desk.
-  const salonCells: Cell[] = []
-  for (const z of [commonZ + 1, commonZ + 2])
-    for (let x = 0; x < salonWidth; x++)
-      if (!builder.blocked.has(key({ x, z }))) salonCells.push({ x, z })
-  const cafeCells: Cell[] = []
-  for (const z of [commonZ + 1, commonZ + 2])
-    for (let x = cafeX; x < cafeX + cafeWidth; x++)
-      if (!builder.blocked.has(key({ x, z }))) cafeCells.push({ x, z })
-  const boardCells: Cell[] = [
-    { x: boardX, z: commonZ + 1 },
-    { x: boardX + 2, z: commonZ + 1 },
-  ]
-  // At the board a worker faces the wall next to its lead, never on the same
-  // place: everyone with a lead takes the opposite place from them.
-  const boardOf = new Map<string, Cell>()
-  desks.forEach((desk, index) => {
-    const seat = seats.get(desk.terminalId)
-    if (!seat) return
-    const leadPlace = desk.ledBy ? boardOf.get(desk.ledBy) : undefined
-    const place = leadPlace
-      ? leadPlace.x === boardCells[0]!.x && leadPlace.z === boardCells[0]!.z
-        ? boardCells[1]!
-        : boardCells[0]!
-      : boardCells[index % boardCells.length]!
-    boardOf.set(desk.terminalId, place)
-    seats.set(desk.terminalId, {
-      desk: seat.desk,
-      salon: salonCells[index] ?? salonCells[salonCells.length - 1]!,
-      cafe: cafeCells[index] ?? cafeCells[cafeCells.length - 1]!,
-      board: place,
-    })
+const room = (
+  b: Builder,
+  group: Group,
+  rect: Rect,
+  north: boolean,
+  spots: Map<string, Record<Place, Cell>>,
+  index: number,
+): void => {
+  const { cols } = dimensions(group)
+  walls(b, rect, !north, group.area === "chef")
+  group.members.forEach((member, place) => {
+    const x = rect.x0 + 1 + 2 * (place % cols) + (group.area === "chef" ? 1 : 0)
+    const row = Math.floor(place / cols)
+    const z = north ? rect.z0 + 1 + 2 * row : rect.z1 - 1 - 2 * row
+    put(b, "desk", x, z)
+    put(b, "computer", x, z)
+    const seat = { x, z: z + (north ? 1 : -1) }
+    put(b, "chairDesk", seat.x, seat.z, north ? 2 : 0)
+    spots.set(member.terminalId, { desk: seat, salon: seat, cafe: seat, board: seat })
   })
-  // The island keeps whichever side is wider (one extra walkable column east of
-  // the widest room row).
-  const roomsWidth = Math.max(...rects.map((rect) => rect.x0 + roomWidth + 1))
-  return { width: Math.max(roomsWidth, boardX + boardWidth), depth: commonZ + 3 }
+  if (group.area === "chef") put(b, "shelf", rect.x0 + 1, rect.z0 + 1)
+  b.zones.push({
+    id: group.id,
+    kind: "room",
+    area: group.area,
+    ...(group.leader ? { leaderId: group.leader.terminalId, ai: group.leader.ai } : {}),
+    tint: tints[index % tints.length]!,
+    ...rect,
+  })
 }
 
 export const worldLayout = (desks: readonly BureauDesk[]): WorldLayout => {
   if (desks.length > 12) throw new RangeError("Le monde accueille de 0 à 12 agents")
   if (desks.length === 0)
     return { width: 0, depth: 0, blocked: new Set(), furniture: [], zones: [], spots: new Map() }
-
-  const ordered = desks.map((desk) => ({
-    desk,
-    group: desk.role === "ouvrier" ? (desk.ledBy ?? desk.terminalId) : desk.terminalId,
-  }))
-  const ids: string[] = []
-  for (const entry of ordered) if (!ids.includes(entry.group)) ids.push(entry.group)
-  const groups = ids.map((id) => ({
-    id,
-    members: ordered.filter((entry) => entry.group === id).map((entry) => entry.desk),
-  }))
-
-  const builder: Builder = { furniture: [], blocked: new Set(), zones: [] }
-  const spots = new Map<string, Record<Place, Cell>>()
-  const rects = roomRects(groups)
-  rects.forEach((rect, index) => {
-    const group = groups[index]!
-    const x0 = rect.x0
-    const z1 = rect.z0 + 2 * rect.rows + 1
-    walls(builder, x0, rect.z0, z1)
-    group.members.forEach((member, place) => {
-      const x = x0 + 1 + 2 * (place % 2)
-      const z = rect.z0 + 1 + 2 * Math.floor(place / 2)
-      put(builder, "desk", x, z, 0)
-      put(builder, "computer", x, z, 0)
-      const seat = { x, z: z + 1 }
-      put(builder, "chairDesk", seat.x, seat.z, 2)
-      spots.set(member.terminalId, {
-        desk: seat,
-        salon: { x: 0, z: 0 },
-        cafe: { x: 0, z: 0 },
-        board: { x: 0, z: 0 },
-      })
-    })
-    // A plant stands in the south-east front corner once every chair is down,
-    // so it can never land on a seat placed later in the same room.
-    const front = rect.z0 + 2 * rect.rows
-    const corner = { x: x0 + 3, z: front }
-    const taken =
-      builder.blocked.has(key(corner)) ||
-      builder.furniture.some((item) => item.x === corner.x && item.z === corner.z)
-    if (!taken) put(builder, "plant", corner.x, corner.z, 0)
-    builder.zones.push({
-      id: group.id,
-      kind: "room",
-      tint: tints[index % tints.length]!,
-      x0,
-      z0: rect.z0,
-      x1: x0 + roomWidth - 1,
-      z1,
-    })
+  // Only the first chef gets the glass office; any other chef runs a pole like a sous-chef.
+  const firstChef = desks.find((desk) => desk.role === "chef")
+  const leaders = desks.filter(
+    (desk) => desk.role === "sous-chef" || (desk.role === "chef" && desk !== firstChef),
+  )
+  const groupFor = (desk: BureauDesk): string => {
+    if (desk.role === "chef" || desk.role === "sous-chef") return `leader:${desk.terminalId}`
+    const leader = leaders.find((each) => each.terminalId === desk.ledBy)
+    if (desk.role === "ouvrier" && leader) return `leader:${leader.terminalId}`
+    return desk.role === "ouvrier" || !isAgentProgram(desk.ai) ? "profils" : "libre"
+  }
+  const groups: Group[] = [...new Set(desks.map(groupFor))].map((id) => {
+    const members = desks.filter((desk) => groupFor(desk) === id)
+    const leader = leaders.find((each) => id === `leader:${each.terminalId}`)
+    const area =
+      id === "profils"
+        ? "profils"
+        : id === "libre"
+          ? "libre"
+          : members[0] === firstChef
+            ? "chef"
+            : "pole"
+    return {
+      id: id.startsWith("leader:") ? id.slice(7) : id,
+      members,
+      area,
+      ...(leader ? { leader } : {}),
+    }
   })
-
-  const world = commonsBand(builder, spots, desks, rects)
+  const chef = groups.find((group) => group.area === "chef")
+  const poles = groups.filter((group) => group.area === "pole")
+  const north = poles.slice(0, 3)
+  if (chef) north.splice(Math.ceil(north.length / 2), 0, chef)
+  const south = groups.filter((group) => group.area === "profils")
+  const extra = [...poles.slice(3), ...groups.filter((group) => group.area === "libre")]
+  const b: Builder = { furniture: [], blocked: new Set(), zones: [] }
+  const spots = new Map<string, Record<Place, Cell>>()
+  const cafeWidth = 6
+  const span = (items: readonly Group[]): number =>
+    items.reduce((sum, group) => sum + dimensions(group).width, 0) + Math.max(0, items.length - 1)
+  const southSpan = (items: readonly Group[]): number =>
+    5 + 1 + cafeWidth + 1 + 5 + items.reduce((sum, group) => sum + 1 + dimensions(group).width, 0)
+  let bestMask = 0
+  let bestGap = Infinity
+  for (let mask = 0; mask < 2 ** extra.length; mask++) {
+    const northExtra = extra.filter((_, index) => (mask & (1 << index)) !== 0)
+    const southExtra = extra.filter((_, index) => (mask & (1 << index)) === 0)
+    const gap = Math.abs(span([...north, ...northExtra]) - southSpan([...south, ...southExtra]))
+    if (gap < bestGap) {
+      bestGap = gap
+      bestMask = mask
+    }
+  }
+  extra.forEach((group, index) => ((bestMask & (1 << index)) !== 0 ? north : south).push(group))
+  const width = span(north)
+  const worldWidth = Math.max(width, southSpan(south))
+  const northDepth = Math.max(
+    4,
+    ...north.map((group) => dimensions(group).depth + (group.area === "chef" ? 1 : 0)),
+  )
+  const hallZ = northDepth + 1
+  let x = 0
+  north.forEach((group, index) => {
+    const d = dimensions(group),
+      z0 = group.area === "chef" ? 1 : 0
+    room(b, group, { x0: x, z0, x1: x + d.width - 1, z1: z0 + d.depth - 1 }, true, spots, index)
+    x += d.width
+    if (index < north.length - 1) {
+      b.zones.push({
+        id: `north-corridor-${index}`,
+        kind: "couloir",
+        tint: 0xe4d9d3,
+        x0: x,
+        x1: x,
+        z0: 0,
+        z1: hallZ - 1,
+      })
+      put(b, index % 2 ? "lampRoundFloor" : "plant", x, 0)
+      x++
+    }
+  })
+  if (width > 0) {
+    b.zones.push({
+      id: "north-wing",
+      kind: "couloir",
+      tint: 0xe4d9d3,
+      x0: 0,
+      x1: width - 1,
+      z0: northDepth,
+      z1: northDepth,
+    })
+    const doors = new Set(
+      b.zones
+        .filter((zone) => zone.kind === "room" && zone.z1 === northDepth - 1)
+        .map((zone) => Math.floor((zone.x0 + zone.x1) / 2)),
+    )
+    let previous = -1
+    while (width - 1 - previous > 2) {
+      const lampX = [previous + 3, previous + 2, previous + 1].find(
+        (candidate) => candidate < width && !doors.has(candidate),
+      )
+      if (lampX === undefined) break
+      put(b, "lampRoundFloor", lampX, northDepth)
+      previous = lampX
+    }
+  }
+  b.zones.push({
+    id: "hall",
+    kind: "hall",
+    tint: 0xe7d8c6,
+    x0: 0,
+    x1: worldWidth - 1,
+    z0: hallZ,
+    z1: hallZ + 2,
+  })
+  for (let i = 0; i < worldWidth; i++) put(b, "rugRectangle", i, hallZ + 1)
+  const southZ = hallZ + 3
+  const southDepth = Math.max(6, ...south.map((group) => dimensions(group).depth))
+  b.zones.push({
+    id: "jardin",
+    kind: "jardin",
+    tint: 0x9fcb8c,
+    x0: 0,
+    x1: 4,
+    z0: southZ,
+    z1: southZ + southDepth - 1,
+  })
+  for (let z = southZ; z < southZ + southDepth - 1; z++) put(b, "path", 2, z)
+  put(b, "bench", 2, southZ + southDepth - 1)
+  put(b, "tree", 0, southZ + 1)
+  put(b, "tree", 4, southZ + 1)
+  put(b, "flowers", 0, southZ + 3)
+  put(b, "flowers", 4, southZ + 3)
+  put(b, "flowers", 4, southZ + 4)
+  x = 6
+  const cafeX = x,
+    cafeEnd = x + cafeWidth - 1
+  b.zones.push({
+    id: "cafe",
+    kind: "cafe",
+    tint: 0xdaa96d,
+    x0: cafeX,
+    x1: cafeEnd,
+    z0: southZ,
+    z1: southZ + 5,
+  })
+  b.zones.push({
+    id: "salon",
+    kind: "salon",
+    tint: 0xd5876d,
+    x0: cafeX,
+    x1: cafeEnd,
+    z0: southZ + 1,
+    z1: southZ + 3,
+  })
+  put(b, "kitchenCoffeeMachine", cafeEnd, southZ + 1)
+  for (let i = 0; i < 6; i++) put(b, "counter", cafeX + i, southZ + 5)
+  put(b, "loungeSofa", cafeX, southZ + 1)
+  for (const offset of [1, 3, 5]) put(b, "pouf", cafeX + offset, southZ + 2)
+  x = cafeEnd + 2
+  const boardX = x
+  const boardRect = { x0: x, x1: x + 4, z0: southZ, z1: southZ + 5 }
+  walls(b, boardRect, true, false)
+  b.zones.push({ id: "board", kind: "board", tint: 0xad90c8, ...boardRect })
+  put(b, "board", x + 2, southZ + 4)
+  put(b, "table", x + 2, southZ + 3)
+  x += 6
+  south.forEach((group, index) => {
+    const d = dimensions(group)
+    room(
+      b,
+      group,
+      { x0: x, x1: x + d.width - 1, z0: southZ, z1: southZ + d.depth - 1 },
+      false,
+      spots,
+      north.length + index,
+    )
+    x += d.width + 1
+  })
+  // Fill the gaps between southern rooms, leaving the hall and every doorway clear.
+  for (const gap of [
+    5,
+    cafeEnd + 1,
+    ...(south.length ? [boardX + 5] : []),
+    ...south
+      .slice(0, -1)
+      .map(
+        (_, i) =>
+          boardX +
+          6 +
+          south.slice(0, i + 1).reduce((sum, g) => sum + dimensions(g).width + 1, 0) -
+          1,
+      ),
+  ]) {
+    b.zones.push({
+      id: `south-corridor-${gap}`,
+      kind: "couloir",
+      tint: 0xe4d9d3,
+      x0: gap,
+      x1: gap,
+      z0: southZ,
+      z1: southZ + southDepth - 1,
+    })
+    put(b, gap % 2 ? "plant" : "lampRoundFloor", gap, southZ + southDepth - 1)
+  }
+  const boardCells = [
+    { x: boardX + 1, z: southZ + 4 },
+    { x: boardX + 3, z: southZ + 4 },
+  ]
+  const boardOf = new Map<string, Cell>()
+  for (const [index, desk] of desks.entries()) {
+    const seat = spots.get(desk.terminalId)!
+    const lead = desk.ledBy ? boardOf.get(desk.ledBy) : undefined
+    const board = lead
+      ? lead.x === boardCells[0]!.x
+        ? boardCells[1]!
+        : boardCells[0]!
+      : boardCells[index % 2]!
+    boardOf.set(desk.terminalId, board)
+    spots.set(desk.terminalId, {
+      desk: seat.desk,
+      salon: { x: cafeX + (index % 6), z: southZ + 2 + Math.floor(index / 6) },
+      cafe: { x: cafeX + (index % 6), z: southZ + 4 - Math.floor(index / 6) },
+      board,
+    })
+  }
   return {
-    width: world.width,
-    depth: world.depth,
-    blocked: builder.blocked,
-    furniture: builder.furniture,
-    zones: builder.zones,
+    width: worldWidth,
+    depth: southZ + southDepth,
+    blocked: b.blocked,
+    furniture: b.furniture,
+    zones: b.zones,
     spots,
   }
 }

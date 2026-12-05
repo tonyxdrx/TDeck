@@ -49,6 +49,23 @@ const WALL_TINT = 0xb9b0cf
 const FALLBACK_BOX: Partial<Record<FurnitureKind, readonly number[]>> = {
   rugRectangle: [2.2, 0.02, 1.5],
   board: [0.85, 0.85, 0.08],
+  tree: [0.7, 1.5, 0.7],
+  flowers: [0.5, 0.3, 0.5],
+  bench: [0.9, 0.5, 0.4],
+  path: [0.9, 0.02, 0.9],
+  pouf: [0.6, 0.4, 0.6],
+  wallGlass: [1, 0.8, 0.1],
+  counter: [0.9, 0.7, 0.5],
+}
+
+const FALLBACK_TINT: Partial<Record<FurnitureKind, number>> = {
+  tree: 0x46aa64,
+  flowers: 0xec6aaa,
+  bench: 0xa8683a,
+  path: 0xdccaaa,
+  pouf: 0xef78ad,
+  wallGlass: 0x9bd5dc,
+  counter: 0xc4814b,
 }
 
 const CHARACTER_SIZE = 0.95
@@ -308,7 +325,7 @@ export const createScene: (
       // Missing prop: an explicit box keeps the room readable, centered inside its holder.
       const mesh = new THREE.Mesh(
         new THREE.BoxGeometry(boxSize[0], boxSize[1], boxSize[2]),
-        new THREE.MeshLambertMaterial({ color: 0x8a7a6a }),
+        new THREE.MeshLambertMaterial({ color: FALLBACK_TINT[each.kind] ?? 0x8a7a6a }),
       )
       mesh.castShadow = true
       mesh.receiveShadow = true
