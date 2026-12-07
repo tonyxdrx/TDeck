@@ -10,24 +10,46 @@
     transform-origin: center;
   }
 
+  .cr-look,
+  .cr-gesture,
+  .cr-detail {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+  }
+  .st-repos .cr-look,
+  .st-attend .cr-look {
+    animation: bureau-look var(--gesture-duration) ease-in-out var(--gesture-delay) infinite;
+  }
+  .st-travaille .cr-look {
+    animation: bureau-look 28s ease-in-out var(--gesture-delay) infinite;
+  }
+  .st-repos .cr-gesture,
+  .st-attend .cr-gesture {
+    animation: bureau-gesture var(--gesture-duration) ease-in-out var(--gesture-delay) infinite;
+  }
+  .st-repos .cr-detail,
+  .st-attend .cr-detail {
+    animation: bureau-detail var(--gesture-duration) ease-in-out var(--gesture-delay) infinite;
+  }
+
   .st-travaille .cr-arm-left {
-    animation: bureau-type-left 0.6s steps(1, end) infinite;
+    animation: bureau-type-left 0.6s ease-in-out infinite;
   }
   .st-travaille .cr-arm-right {
-    animation: bureau-type-right 0.6s steps(1, end) infinite;
+    animation: bureau-type-right 0.6s ease-in-out infinite;
   }
   .cr-screen {
-    animation: bureau-screen 1.2s steps(2, jump-none) infinite;
+    animation: bureau-screen 1.2s ease-in-out infinite;
   }
   .st-attend .cr-question {
-    animation: bureau-question 2s steps(2, jump-none) infinite;
+    animation: bureau-question 2s ease-in-out infinite;
   }
   .st-repos .cr-body {
-    animation: bureau-breathe 3s steps(2, jump-none) infinite;
+    animation: bureau-breathe 3s ease-in-out infinite;
     transform-origin: center bottom;
   }
   .st-fini .cr-body {
-    animation: bureau-breathe 3s steps(2, jump-none) 0.8s infinite;
+    animation: bureau-breathe 3s ease-in-out 0.8s infinite;
     transform-origin: center bottom;
   }
   .st-fini .cr-state {
@@ -45,7 +67,7 @@
   .st-fini .cr-eyes,
   .st-bloque .cr-eyes {
     /* Cycle propre à chaque agent (3 à 6 s, SPEC §4.2) : la durée reprend le délai. */
-    animation: bureau-blink var(--blink-delay) steps(1, end) var(--blink-delay) infinite;
+    animation: bureau-blink var(--blink-delay) ease-in-out var(--blink-delay) infinite;
   }
   .cr-ring {
     transition:
@@ -56,6 +78,51 @@
     transition: fill 300ms;
   }
 
+  @keyframes bureau-detail {
+    0%,
+    52%,
+    64%,
+    100% {
+      transform: rotate(0);
+    }
+    55%,
+    61% {
+      transform: rotate(-8deg);
+    }
+    58% {
+      transform: rotate(8deg);
+    }
+  }
+  @keyframes bureau-look {
+    0%,
+    8%,
+    20%,
+    100% {
+      transform: rotate(0);
+    }
+    11% {
+      transform: rotate(-8deg);
+    }
+    16% {
+      transform: rotate(8deg);
+    }
+  }
+  @keyframes bureau-gesture {
+    0%,
+    35%,
+    46%,
+    68%,
+    76%,
+    100% {
+      transform: translateY(0) scaleY(1);
+    }
+    40% {
+      transform: translateY(0) scaleY(1.06);
+    }
+    72% {
+      transform: translateY(-3px) scaleY(1);
+    }
+  }
   @keyframes bureau-type-left {
     0%,
     100% {
@@ -143,6 +210,9 @@
   }
 
   [data-paused="true"] .cr-arm,
+  [data-paused="true"] .cr-look,
+  [data-paused="true"] .cr-detail,
+  [data-paused="true"] .cr-gesture,
   [data-paused="true"] .cr-screen,
   [data-paused="true"] .cr-eyes,
   [data-paused="true"] .cr-body,
@@ -155,6 +225,13 @@
 
   @media (prefers-reduced-motion: reduce) {
     .st-travaille .cr-arm,
+    .st-travaille .cr-look,
+    .st-attend .cr-look,
+    .st-attend .cr-detail,
+    .st-repos .cr-detail,
+    .st-repos .cr-look,
+    .st-attend .cr-gesture,
+    .st-repos .cr-gesture,
     .cr-screen,
     .st-attend .cr-question,
     .st-repos .cr-body,

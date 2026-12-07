@@ -114,14 +114,15 @@ export const useWalkTriggers = (
   paused: boolean,
   chefOffset: number,
   cafeDelay?: number,
+  reducedMotion = false,
 ) => {
   const previous = useRef<readonly TriggerAgent[]>([])
   const memory = useRef(emptyTriggerMemory())
   const failed = useRef(new Set<string>())
-  const latest = useRef({ agents, walkers, paused, chefOffset, cafeDelay })
+  const latest = useRef({ agents, walkers, paused, chefOffset, cafeDelay, reducedMotion })
   useEffect(() => {
-    latest.current = { agents, walkers, paused, chefOffset, cafeDelay }
-  }, [agents, walkers, paused, chefOffset, cafeDelay])
+    latest.current = { agents, walkers, paused, chefOffset, cafeDelay, reducedMotion }
+  }, [agents, walkers, paused, chefOffset, cafeDelay, reducedMotion])
   useEffect(() => {
     latest.current.walkers.retain(new Set(agents.map((agent) => agent.id)))
     const tick = () => {
@@ -131,11 +132,14 @@ export const useWalkTriggers = (
         paused: isPaused,
         chefOffset: offset,
         cafeDelay: delay,
+        reducedMotion: reduced,
       } = latest.current
       if (isPaused) return
       const result = walkTriggers(previous.current, current, Date.now(), memory.current, {
         positions: motion.positions,
         chefOffset: offset,
+        spontaneous: true,
+        reducedMotion: reduced,
         ...(delay === undefined ? {} : { cafeDelay: delay }),
       })
       previous.current = current

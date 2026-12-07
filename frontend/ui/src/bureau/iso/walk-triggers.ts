@@ -4,6 +4,7 @@ import type { QgAgent } from "./scene-qg"
 import type { WalkPoint } from "./walker"
 
 export const CAFE_DELAY = 120_000
+export const STROLL_DELAY = 20_000
 export const MEETING_WINDOW = 2_000
 export type TriggerAgent = QgAgent & { role: BureauRole; ledBy: string | null; pool: string }
 export type Journey = {
@@ -11,22 +12,40 @@ export type Journey = {
   origin: WalkPoint
   destination: WalkPoint
   slide: boolean
-  kind: "mission" | "cafe" | "meeting" | "fridge" | "return"
+  kind: "mission" | "cafe" | "meeting" | "fridge" | "return" | "stroll"
 }
 type Pending = { id: string; task: string; at: number }
 type Trip = {
-  kind: "cafe" | "meeting" | "fridge"
+  kind: "cafe" | "meeting" | "fridge" | "stroll"
   destination: WalkPoint
   phase: "out" | "wait" | "back"
   until?: number
   pool: string
+  duration?: number
 }
 export type TriggerMemory = {
   idle: Record<string, number>
   pending: Pending[]
   trips: Record<string, Trip>
+  strollMinute: Record<string, number>
 }
-export const emptyTriggerMemory = (): TriggerMemory => ({ idle: {}, pending: [], trips: {} })
+export const emptyTriggerMemory = (): TriggerMemory => ({
+  idle: {},
+  pending: [],
+  trips: {},
+  strollMinute: {},
+})
+// scene-qg.ts: shelf, coffeeMachine, garden bench and exterior windows; route to the nearest free cell.
+const interests = [
+  { x: 6.9, y: 4.6 },
+  { x: 7.5, y: 10.8 },
+  { x: 2.6, y: 12.2 },
+]
+const hashStroll = (id: string, minute: number): number => {
+  let hash = minute >>> 0
+  for (const char of id) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0
+  return Math.imul(hash ^ (hash >>> 16), 0x45d9f3b) >>> 0
+}
 const cafe = [
   { x: 9.2, y: 13.9 },
   { x: 12.6, y: 15.6 },
@@ -49,12 +68,15 @@ export const walkTriggers = (
     cafeDelay?: number
     positions?: Readonly<Record<string, WalkPoint & { done: boolean }>>
     chefOffset?: number
+    spontaneous?: boolean
+    reducedMotion?: boolean
   } = {},
 ): { journeys: Journey[]; memory: TriggerMemory } => {
   const state: TriggerMemory = {
     idle: { ...memory.idle },
     pending: [...memory.pending],
     trips: Object.fromEntries(Object.entries(memory.trips).map(([id, trip]) => [id, { ...trip }])),
+    strollMinute: { ...memory.strollMinute },
   }
   const journeys: Journey[] = []
   const old = new Map(previous.map((a) => [a.id, a]))
@@ -76,6 +98,8 @@ export const walkTriggers = (
     })
   for (const id of Object.keys(state.trips)) if (!agents.has(id)) delete state.trips[id]
   for (const id of Object.keys(state.idle)) if (!agents.has(id)) delete state.idle[id]
+  for (const id of Object.keys(state.strollMinute))
+    if (!agents.has(id)) delete state.strollMinute[id]
   state.pending = state.pending.filter((p) => agents.has(p.id))
   for (const a of next) {
     const before = old.get(a.id)
@@ -135,8 +159,10 @@ export const walkTriggers = (
   for (const p of state.pending)
     if (now - p.at >= MEETING_WINDOW) {
       const a = agents.get(p.id)!
-      if (a.role === "sous-chef" && a.state === "travaille" && a.task === p.task)
+      if (a.role === "sous-chef" && a.state === "travaille" && a.task === p.task) {
+        delete state.trips[a.id]
         start(a, a, "mission", { x: 13.2 + (options.chefOffset ?? 0), y: 6.6 })
+      }
       state.pending = state.pending.filter((q) => q !== p)
     }
   for (const a of next) {
@@ -155,13 +181,17 @@ export const walkTriggers = (
       continue
     }
     if (trip) {
-      if (trip.kind === "cafe" && trip.phase !== "back" && a.state === "travaille") {
+      if (
+        ((trip.kind === "cafe" && a.state === "travaille") ||
+          (trip.kind === "stroll" && (a.state !== "repos" || options.reducedMotion))) &&
+        trip.phase !== "back"
+      ) {
         start(a, a, "return")
         trip.phase = "back"
       } else if (trip.phase === "out" && positions[a.id]?.done) {
-        if (trip.kind === "meeting") {
+        if (trip.kind === "meeting" || trip.kind === "stroll") {
           trip.phase = "wait"
-          trip.until = now + 4000
+          trip.until = now + (trip.kind === "meeting" ? 4000 : trip.duration!)
         } else if (trip.kind === "fridge") {
           start(a, a, "return")
           trip.phase = "back"
@@ -185,6 +215,43 @@ export const walkTriggers = (
       if (destination) {
         start(a, destination, "cafe")
         state.trips[a.id] = { kind: "cafe", destination, phase: "out", pool: a.pool }
+        continue
+      }
+    }
+    const minute = Math.floor(now / 60_000)
+    if (
+      options.spontaneous &&
+      !options.reducedMotion &&
+      a.state === "repos" &&
+      now - (state.idle[a.id] ?? now) > STROLL_DELAY &&
+      state.strollMinute[a.id] !== minute &&
+      positions[a.id]?.done !== false
+    ) {
+      // Do not retry the same random draw on each timer tick.
+      state.strollMinute[a.id] = minute
+      const draw = hashStroll(a.id, minute)
+      const walking =
+        Object.values(positions).filter((position) => !position.done).length + journeys.length
+      if (
+        draw % 4 === 0 &&
+        walking < 6 &&
+        Object.values(state.trips).filter((t) => t.kind === "stroll").length < 2
+      ) {
+        const choice = (draw >>> 3) % 4
+        const destination =
+          choice === 3
+            ? a.pool === "rech"
+              ? { x: 0.08, y: 7.2 }
+              : { x: (a.pool === "chef" ? 9.6 : 16.4) + (options.chefOffset ?? 0), y: 0.08 }
+            : interests[choice]!
+        start(a, destination, "stroll", positions[a.id] ?? a, false)
+        state.trips[a.id] = {
+          kind: "stroll",
+          destination,
+          phase: "out",
+          pool: a.pool,
+          duration: 3000 + (draw % 3001),
+        }
       }
     }
   }

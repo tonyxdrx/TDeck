@@ -24,6 +24,8 @@ describe("creature()", () => {
       expect(markup).toContain('class="cr-body"')
       expect(markup).toContain('class="cr-head"')
       expect(markup).toContain('class="cr-eyes"')
+      expect(markup).toContain('class="cr-look"')
+      expect(markup).toContain('class="cr-gesture"')
     },
   )
 
@@ -91,6 +93,17 @@ describe("agent(), label(), and icon()", () => {
     expect(render("attend")).toContain('class="cr-question"')
     expect(render("bloque")).toContain('class="cr-ring"')
     expect(render("fini")).toContain('class="cr-check"')
+  })
+  it("derives stable, distinct gesture timings from agent ids", () => {
+    const timing = (id: string) => {
+      const s = createIso()
+      agent(s, 1, 1, id, "Codex", "repos", { id })
+      return renderToStaticMarkup(s.render()).match(/--gesture-duration:\s*([\d.]+)s/)?.[1]
+    }
+    expect(timing("agent-1")).toBe(timing("agent-1"))
+    expect(timing("agent-1")).not.toBe(timing("agent-2"))
+    expect(Number(timing("agent-1"))).toBeGreaterThanOrEqual(6)
+    expect(Number(timing("agent-1"))).toBeLessThanOrEqual(14)
   })
 })
 

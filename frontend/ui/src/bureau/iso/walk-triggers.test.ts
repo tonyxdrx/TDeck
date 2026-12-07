@@ -14,6 +14,53 @@ const agent = (id: string, extra: Partial<TriggerAgent> = {}): TriggerAgent => (
   ...extra,
 })
 describe("walkTriggers", () => {
+  it("limits deterministic strolls, waits, and returns to the seat", () => {
+    const agents = Array.from({ length: 60 }, (_, i) => agent(`idle-${i}`, { state: "repos" }))
+    const initial = walkTriggers([], agents, 0, emptyTriggerMemory())
+    const options = { spontaneous: true }
+    expect(walkTriggers(agents, agents, 20_000, initial.memory, options).journeys).toEqual([])
+    const outgoing = walkTriggers(agents, agents, 21_000, initial.memory, options)
+    expect(outgoing.journeys).toHaveLength(2)
+    expect(outgoing.journeys.every((j) => j.kind === "stroll")).toBe(true)
+    expect(walkTriggers(agents, agents, 21_000, initial.memory, options).journeys).toEqual(
+      outgoing.journeys,
+    )
+    const positions = Object.fromEntries(
+      outgoing.journeys.map((j) => [j.id, { ...j.destination, done: true }]),
+    )
+    const arrived = walkTriggers(agents, agents, 22_000, outgoing.memory, { ...options, positions })
+    expect(
+      walkTriggers(agents, agents, 24_999, arrived.memory, { ...options, positions }).journeys,
+    ).toEqual([])
+    const back = walkTriggers(agents, agents, 28_000, arrived.memory, { ...options, positions })
+    expect(back.journeys.filter((j) => j.kind === "return")).toHaveLength(2)
+    expect(
+      back.journeys
+        .filter((j) => j.kind === "return")
+        .every((j) => j.destination.x === 1 && j.destination.y === 1),
+    ).toBe(true)
+  })
+  it("does not start strolls while working, reduced, already walking, or at the walker limit", () => {
+    const idle = Array.from({ length: 30 }, (_, i) => agent(`idle-${i}`, { state: "repos" }))
+    const initial = walkTriggers([], idle, 0, emptyTriggerMemory())
+    const blocked = Object.fromEntries(
+      Array.from({ length: 6 }, (_, i) => [`other-${i}`, { x: 1, y: 1, done: false }]),
+    )
+    for (const options of [{ reducedMotion: true }, { positions: blocked }])
+      expect(
+        walkTriggers(idle, idle, 21_000, initial.memory, { ...options, spontaneous: true })
+          .journeys,
+      ).toEqual([])
+    const moving = Object.fromEntries(idle.map((a) => [a.id, { x: 1, y: 1, done: false }]))
+    expect(
+      walkTriggers(idle, idle, 21_000, initial.memory, { spontaneous: true, positions: moving })
+        .journeys,
+    ).toEqual([])
+    const working = idle.map((a) => ({ ...a, state: "travaille" as const }))
+    expect(
+      walkTriggers(idle, working, 21_000, initial.memory, { spontaneous: true }).journeys,
+    ).toEqual([])
+  })
   it("delays a working mission to allow a meeting", () => {
     const before = [agent("a")],
       after = [agent("a", { task: "nouveau" })]

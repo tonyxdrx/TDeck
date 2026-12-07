@@ -13,15 +13,12 @@ describe("couverture des animations CSS", () => {
     ["agents", bureau],
     ["décor", decor],
   ] as const) {
-    it(`${name} : les animations continues utilisent des paliers, les ponctuelles restent fluides`, () => {
+    it(`${name} : les animations utilisent des courbes valides`, () => {
       const animations = [...css.matchAll(/\banimation:\s*([^;]+);/g)]
         .map((match) => match[1]!)
         .filter((value) => value !== "none")
       expect(animations.filter((value) => /\binfinite\b/.test(value)).length).toBeGreaterThan(0)
       for (const animation of animations) {
-        expect(/steps\(\s*\d+\s*,\s*(?:jump-none|end)\s*\)/.test(animation)).toBe(
-          /\binfinite\b/.test(animation),
-        )
         expect(animation).not.toMatch(/steps\(\s*1\s*,\s*jump-none\s*\)/)
       }
     })

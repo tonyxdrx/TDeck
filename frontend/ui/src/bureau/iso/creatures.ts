@@ -108,11 +108,12 @@ const bodyGroup = (...children: ReactNode[]): ReactNode =>
 const headGroup = (pose: CreaturePose, ...children: ReactNode[]): ReactNode =>
   el(
     "g",
-    {
-      className: "cr-head",
-      transform: pose === "tilt" ? "rotate(-12 0 -22)" : undefined,
-    },
-    ...children,
+    { className: "cr-look" },
+    el(
+      "g",
+      { className: "cr-head", transform: pose === "tilt" ? "rotate(-12 0 -22)" : undefined },
+      ...children,
+    ),
   )
 
 const dog = (c: string, d: string, pose: CreaturePose): ReactNode => {
@@ -121,7 +122,11 @@ const dog = (c: string, d: string, pose: CreaturePose): ReactNode => {
     Fragment,
     null,
     bodyGroup(
-      el("path", { d: "M10 -6c10 -2 12 -12 7 -17c0 6 -4 9 -9 10z", fill: c }),
+      el("path", {
+        className: "cr-detail",
+        d: "M10 -6c10 -2 12 -12 7 -17c0 6 -4 9 -9 10z",
+        fill: c,
+      }),
       el("rect", { x: -11, y: -22, width: 22, height: 22, rx: 9, fill: c }),
       el("ellipse", { cx: 0, cy: -9, rx: 6.5, ry: 8, fill: CREATURE_PART.dogBelly }),
       arms(c, pose),
@@ -239,11 +244,15 @@ const mushroom = (c: string, pose: CreaturePose): ReactNode =>
       eyes(0, -15, 4.2, 2.5),
       smile(-2.5, -10, 2.5),
       blush(0, -11, 7.5),
-      el("path", { d: "M-19 -24q0 -20 19 -20q19 0 19 20q-19 6 -38 0z", fill: c }),
-      el("circle", { cx: -9, cy: -33, r: 3.4, fill: CREATURE_PART.mushroomDot }),
-      el("circle", { cx: 6, cy: -37, r: 2.6, fill: CREATURE_PART.mushroomDot }),
-      el("circle", { cx: 11, cy: -28, r: 2.2, fill: CREATURE_PART.mushroomDot }),
-      el("circle", { cx: -1, cy: -27, r: 1.8, fill: CREATURE_PART.mushroomDot }),
+      el(
+        "g",
+        { className: "cr-detail" },
+        el("path", { d: "M-19 -24q0 -20 19 -20q19 0 19 20q-19 6 -38 0z", fill: c }),
+        el("circle", { cx: -9, cy: -33, r: 3.4, fill: CREATURE_PART.mushroomDot }),
+        el("circle", { cx: 6, cy: -37, r: 2.6, fill: CREATURE_PART.mushroomDot }),
+        el("circle", { cx: 11, cy: -28, r: 2.2, fill: CREATURE_PART.mushroomDot }),
+        el("circle", { cx: -1, cy: -27, r: 1.8, fill: CREATURE_PART.mushroomDot }),
+      ),
     ),
   )
 
@@ -316,8 +325,12 @@ const robot = (c: string, d: string, l: string, pose: CreaturePose): ReactNode =
     ),
     headGroup(
       pose,
-      el("path", { d: `M0 ${hy - 13}v-6`, stroke: d, strokeWidth: 2 }),
-      el("circle", { cx: 0, cy: hy - 20, r: 3, fill: CREATURE_PART.robotAntenna }),
+      el(
+        "g",
+        { className: "cr-detail" },
+        el("path", { d: `M0 ${hy - 13}v-6`, stroke: d, strokeWidth: 2 }),
+        el("circle", { cx: 0, cy: hy - 20, r: 3, fill: CREATURE_PART.robotAntenna }),
+      ),
       el("rect", { x: -13, y: hy - 12, width: 26, height: 23, rx: 6, fill: l }),
       el("rect", {
         x: -10,
@@ -353,6 +366,7 @@ const cat = (c: string, l: string, pose: CreaturePose): ReactNode => {
     null,
     bodyGroup(
       el("path", {
+        className: "cr-detail",
         d: "M-10 -3c-12 2 -16 -12 -8 -18",
         stroke: c,
         strokeWidth: 4,
@@ -492,7 +506,7 @@ export const creature = (
   return el(
     "g",
     { transform: `translate(${cx} ${cy})` },
-    inner,
+    el("g", { className: "cr-gesture" }, inner),
     typing
       ? el(
           "g",
@@ -578,7 +592,11 @@ export const agent = (
         "g",
         {
           className: `st-${state}`,
-          style: { "--blink-delay": `${(3 + (hash % 3001) / 1000).toFixed(2)}s` },
+          style: {
+            "--blink-delay": `${(3 + (hash % 3001) / 1000).toFixed(2)}s`,
+            "--gesture-duration": `${(6 + (hash % 8001) / 1000).toFixed(2)}s`,
+            "--gesture-delay": `${((hash >>> 8) % 6000) / 1000}s`,
+          },
         },
         ring,
         el("g", { key: state, className: "cr-state" }, body),

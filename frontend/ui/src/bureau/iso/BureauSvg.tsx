@@ -127,7 +127,14 @@ export const BureauSvg = ({
       }),
     [data, opts],
   )
-  useWalkTriggers(triggerAgents, walkers, paused, (opts?.extraCols?.rech ?? 0) * 2.6, cafeDelay)
+  useWalkTriggers(
+    triggerAgents,
+    walkers,
+    paused,
+    (opts?.extraCols?.rech ?? 0) * 2.6,
+    cafeDelay,
+    reduced,
+  )
   useImperativeHandle(walkerRef, () => ({ startWalk: walkers.startWalk }), [walkers.startWalk])
   useEffect(() => {
     const media = window.matchMedia?.("(prefers-reduced-motion: reduce)")
