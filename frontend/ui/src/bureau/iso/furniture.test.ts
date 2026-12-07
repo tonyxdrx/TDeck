@@ -91,5 +91,21 @@ describe("furniture sort keys and flowers", () => {
 
     const markup = renderToStaticMarkup(iso.render())
     expect(markup.length).toBeGreaterThan(1000)
+    expect(markup).toContain("decor-bulb")
+    expect(markup).toContain("decor-led")
+    expect(markup).toContain("decor-fish")
+    expect(markup).toContain("decor-steam")
+    expect(markup).toContain("decor-foliage")
+    expect(markup).toContain("decor-lamp-glow")
+  })
+
+  it("adds screen glow class only in dark theme", () => {
+    const lightIso = createIso()
+    desk(lightIso, 1, 1, false)
+    expect(renderToStaticMarkup(lightIso.render())).not.toContain("decor-screen-glow")
+
+    const darkIso = createIso()
+    desk(darkIso, 1, 1, true)
+    expect(renderToStaticMarkup(darkIso.render())).toContain("decor-screen-glow")
   })
 })

@@ -1,4 +1,4 @@
-import { Fragment, createElement } from "react"
+import { createElement } from "react"
 
 import { B, type Iso, shade, wallX, wallY } from "./iso"
 import { DECOR, ROOM, STATE, THEME } from "./palette"
@@ -149,8 +149,11 @@ export const tree = (s: Iso, x: number, y: number, sz: number, _dark = false): v
   const [cx, cy] = s.P(x, y, 0.9 * sz + 0.5 * sz)
   const r = 22 * sz
   const g = createElement(
-    Fragment,
-    null,
+    "g",
+    {
+      className: "decor-foliage",
+      style: { animationDelay: `${-(((x + y) % 5) * 0.7).toFixed(2)}s` },
+    },
     createElement("circle", { cx, cy, r, fill: DECOR.treeMid }),
     createElement("circle", {
       cx: cx - 8 * sz,
@@ -190,8 +193,11 @@ export const plant = (s: Iso, x: number, y: number, sz = 1.0, dark = false): voi
   const [cx, cy] = s.P(x, y, 0.35 * sz + 0.45 * sz)
   const r = 11 * sz
   const g = createElement(
-    Fragment,
-    null,
+    "g",
+    {
+      className: "decor-foliage",
+      style: { animationDelay: `${-(((x + y) % 5) * 0.7).toFixed(2)}s` },
+    },
     createElement("circle", { cx, cy, r, fill: DECOR.plantMid }),
     createElement("circle", {
       cx: cx - 5 * sz,
@@ -243,6 +249,8 @@ export const desk = (
       stroke: screen,
       strokeWidth: 2.5,
       strokeLinecap: "round",
+      className: dark ? "decor-screen-glow" : undefined,
+      style: dark ? { animationDelay: `${-(((x + y) % 4) * 0.6).toFixed(2)}s` } : undefined,
     }),
     [lx, y + 0.46, lx + 0.6, y + 0.51],
   )

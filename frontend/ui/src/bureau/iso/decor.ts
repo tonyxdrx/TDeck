@@ -1,5 +1,6 @@
 import { Fragment, createElement } from "react"
 
+import "./decor-anim.css"
 import { B, type Iso, shade } from "./iso"
 import { DECOR, LABEL, ROOM, WALL_BAND } from "./palette"
 
@@ -189,7 +190,13 @@ export const lamp = (s: Iso, x: number, y: number, dark: boolean): void => {
     ? createElement(
         Fragment,
         null,
-        createElement("circle", { cx, cy: cy + 18, r: 46, fill: "url(#glow)" }),
+        createElement("circle", {
+          cx,
+          cy: cy + 18,
+          r: 46,
+          fill: "url(#glow)",
+          className: "decor-lamp-glow",
+        }),
         shadePath,
       )
     : shadePath
@@ -224,12 +231,18 @@ export const server = (s: Iso, x: number, y: number, _dark = false): void => {
     const zz = 0.15 + i * 0.18
     for (let j = 0; j < SERVER_LED_COLORS.length; j++) {
       const [px, py] = s.P(x + 0.7, y + 0.12 + j * 0.12, zz)
-      s.add(k, createElement("circle", { cx: px, cy: py, r: 1.6, fill: SERVER_LED_COLORS[j]! }), [
-        x,
-        y,
-        x + 0.7,
-        y + 0.6,
-      ])
+      s.add(
+        k,
+        createElement("circle", {
+          cx: px,
+          cy: py,
+          r: 1.6,
+          fill: SERVER_LED_COLORS[j]!,
+          className: "decor-led",
+          style: { animationDelay: `${-(((i * 7 + j * 13) % 11) * 0.31).toFixed(2)}s` },
+        }),
+        [x, y, x + 0.7, y + 0.6],
+      )
     }
   }
 }
@@ -250,13 +263,20 @@ export const aquarium = (s: Iso, x: number, y: number): void => {
     0.75,
   )
   const k = x + 1.3 + y + 0.5 + 0.02
-  for (const [fx, fz, c] of AQUARIUM_FISH) {
+  for (let idx = 0; idx < AQUARIUM_FISH.length; idx++) {
+    const [fx, fz, c] = AQUARIUM_FISH[idx]!
     const [px, py] = s.P(x + fx, y + 0.46, fz)
     s.add(
       k,
       createElement(
-        Fragment,
-        null,
+        "g",
+        {
+          className: "decor-fish",
+          style: {
+            animationDuration: `${(4.2 + idx * 0.8).toFixed(1)}s`,
+            animationDelay: `${(-idx * 1.4).toFixed(1)}s`,
+          },
+        },
         createElement("ellipse", { cx: px, cy: py, rx: 4, ry: 2.4, fill: c }),
         createElement("path", { d: `M${px + 4} ${py}l3 -2.5v5z`, fill: c }),
       ),
@@ -298,14 +318,31 @@ export const cups = (s: Iso, x: number, y: number, z: number): void => {
     const [px, py] = s.P(x + i * 0.25, y, z)
     s.add(
       x + y + 3,
-      createElement("rect", {
-        x: px - 3,
-        y: py - 7,
-        width: 6,
-        height: 7,
-        rx: 1.5,
-        fill: CUP_COLORS[i]!,
-      }),
+      createElement(
+        Fragment,
+        null,
+        createElement("rect", {
+          x: px - 3,
+          y: py - 7,
+          width: 6,
+          height: 7,
+          rx: 1.5,
+          fill: CUP_COLORS[i]!,
+        }),
+        ...[0, 1, 2].map((sIdx) => {
+          const sx = px - 2 + sIdx * 2
+          return createElement("path", {
+            d: `M${sx} ${py - 9}q-1 -2 0 -4t0 -3`,
+            stroke: DECOR.whiteShort,
+            strokeWidth: 1.1,
+            strokeLinecap: "round",
+            fill: "none",
+            opacity: 0,
+            className: "decor-steam",
+            style: { animationDelay: `${(sIdx * 0.4 + i * 0.25).toFixed(2)}s` },
+          })
+        }),
+      ),
       [x + i * 0.25 - 0.05, y - 0.05, x + i * 0.25 + 0.05, y + 0.05],
     )
   }
@@ -328,7 +365,16 @@ export const stringLights = (s: Iso, x1: number, x2: number, y: number, z: numbe
       Fragment,
       null,
       createElement("path", { d, fill: "none", stroke: LABEL.light.muted, strokeWidth: 1 }),
-      ...pts.map(([a, b, c]) => createElement("circle", { cx: a, cy: b + 3, r: 3, fill: c })),
+      ...pts.map(([a, b, c], i) =>
+        createElement("circle", {
+          cx: a,
+          cy: b + 3,
+          r: 3,
+          fill: c,
+          className: "decor-bulb",
+          style: { animationDelay: `${(i * 0.2).toFixed(1)}s` },
+        }),
+      ),
     ),
   )
 }
