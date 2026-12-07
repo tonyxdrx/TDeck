@@ -328,6 +328,7 @@ export const BureauSvg = ({
       current.current = target
       return
     }
+    if (paused) return
     let frame = 0
     let started: number | undefined
     const step = (time: number) => {
@@ -344,7 +345,7 @@ export const BureauSvg = ({
     }
     if (start.some((v, i) => v !== target[i])) frame = requestAnimationFrame(step)
     return () => cancelAnimationFrame(frame)
-  }, [targetKey, reduced])
+  }, [targetKey, reduced, paused])
   const setBox = (box: ViewBox) => {
     current.current = box
     setViewBox(box)

@@ -49,6 +49,22 @@ afterEach(() => {
 })
 
 describe("zoom interactif", () => {
+  it("arrête le zoom lorsque le document devient caché et le reprend ensuite", () => {
+    const { svg, callbacks, tick } = setup(false)
+    const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(false)
+    event(
+      svg.querySelector('[aria-label="Pôle Recherche"]')!,
+      new MouseEvent("click", { bubbles: true }),
+    )
+    tick(0)
+    expect(callbacks.size).toBe(1)
+    hidden.mockReturnValue(true)
+    act(() => document.dispatchEvent(new Event("visibilitychange")))
+    expect(callbacks.size).toBe(0)
+    hidden.mockReturnValue(false)
+    act(() => document.dispatchEvent(new Event("visibilitychange")))
+    expect(callbacks.size).toBe(1)
+  })
   it("anime seulement pendant 450 ms et ouvre la pièce au clavier", () => {
     const { svg, raf, callbacks, tick } = setup(false)
     expect(raf).not.toHaveBeenCalled()

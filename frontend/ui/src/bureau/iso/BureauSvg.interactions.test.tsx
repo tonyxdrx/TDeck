@@ -7,6 +7,43 @@ import { BureauSvg } from "./BureauSvg"
 import type { QgAgent } from "./scene-qg"
 
 describe("interactions des agents", () => {
+  it("rend les six agents accessibles au clavier, même en mouvement réduit", () => {
+    vi.stubGlobal("matchMedia", () => ({
+      matches: true,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }))
+    try {
+      const states = ["travaille", "attend", "repos", "fini", "bloque", "travaille"] as const
+      const agents: QgAgent[] = states.map((state, index) => ({
+        id: `agent-${index}`,
+        name: `Agent ${index}`,
+        model: "Codex",
+        state,
+        task: index === 0 ? "Mission" : "",
+        x: index * 2,
+        y: 2,
+      }))
+      const callback = vi.fn<(id: string) => void>()
+      const times = new Map(agents.map((a) => [a.id, { state: a.state, since: Date.now() }]))
+      render(<BureauSvg data={agents} onSelectTerminal={callback} stateTimes={times} />)
+      for (const [index, agent] of agents.entries()) {
+        const node = document.querySelector(`[aria-label^="${agent.name}, "][role="button"]`)!
+        expect(node.getAttribute("tabindex")).toBe("0")
+        expect(node.getAttribute("aria-label")?.endsWith(index === 0 ? ", Mission" : ", ")).toBe(
+          index === 0,
+        )
+        for (const key of ["Enter", " "]) {
+          act(() => node.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true })))
+        }
+      }
+      expect(callback.mock.calls).toEqual(agents.flatMap((agent) => [[agent.id], [agent.id]]))
+      expect(document.querySelector('[data-bubble-agent="agent-1"]')).not.toBeNull()
+      expect(document.querySelector('[data-bubble-agent="agent-4"]')).not.toBeNull()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
   it("transmet les identifiants des clics, touches et boutons au même rappel", () => {
     const agents: QgAgent[] = [
       { id: "blocked", name: "Bloqué", model: "Codex", state: "bloque", x: 2, y: 2 },
