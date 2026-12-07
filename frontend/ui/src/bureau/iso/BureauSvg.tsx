@@ -16,10 +16,19 @@ export const BureauSvg = ({ dark = false, data = DEMO_QG, renderAgent, opts }: B
     () => buildQG(dark, data, renderAgent, opts),
     [dark, data, renderAgent, opts],
   )
+  const extra = opts?.extraCols
+  const width =
+    (extra ? (extra.rech + extra.page + extra.oll) * 2.6 : 0) +
+    (opts?.extraRooms ?? []).reduce((sum, room) => sum + 10.2 + room.extraCols * 2.6, 0)
+  const bounds = opts?.labelBounds
+  const minX = Math.min(0, bounds?.[0] ?? 0)
+  const minY = Math.min(0, bounds?.[1] ?? 0)
+  const maxX = Math.max(1280 + width * 24, bounds?.[2] ?? 0)
+  const maxY = Math.max(700 + width * 12, bounds?.[3] ?? 0)
 
   return (
     <svg
-      viewBox="0 0 1280 700"
+      viewBox={`${minX} ${minY} ${maxX - minX} ${maxY - minY}`}
       width="100%"
       height="100%"
       fontFamily={FONT_FAMILY}

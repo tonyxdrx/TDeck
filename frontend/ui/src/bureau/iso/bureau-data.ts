@@ -1,17 +1,26 @@
 ﻿import type { BureauDesk } from "@novadeck/core/bureau"
 import type { BureauPlan } from "@novadeck/core/bureau-plan"
 
+import { createIso, type BBox } from "./iso"
 import { CREATURE_COLOR } from "./palette"
 import type { QgAgent, QgAgentModel, QgAgentState } from "./scene-qg"
 
 export type QgOptions = {
   overflow: { rech: number; page: number; oll: number }
+  extraCols?: { rech: number; page: number; oll: number }
+  extraRooms?: readonly {
+    x: number
+    extraCols: number
+    color: "rech" | "page" | "reun" | "cafe" | "oll"
+    subtitle: string
+  }[]
   subtitles: {
     rech: string | undefined
     page: string | undefined
     chef: string | undefined
     oll: string | undefined
   }
+  labelBounds?: BBox
 }
 export type QgData = { agents: readonly QgAgent[]; opts: QgOptions }
 const states: Record<BureauDesk["state"], QgAgentState> = {
@@ -61,6 +70,72 @@ const seats = {
   chef: [["plume", 13.2, 2.4]],
 } as const
 
+const intersects = (a: BBox, b: BBox): boolean =>
+  a[0] <= b[2] + 1 && b[0] <= a[2] + 1 && a[1] <= b[3] + 1 && b[1] <= a[3] + 1
+
+const placeLabels = (agents: QgAgent[], opts: QgOptions): BBox | undefined => {
+  const iso = createIso()
+  const cols = opts.extraCols!
+  const rechWidth = cols.rech * 2.6
+  const pageWidth = cols.page * 2.6
+  const roomsWidth = (opts.extraRooms ?? []).reduce((n, r) => n + 10.2 + r.extraCols * 2.6, 0)
+  const signs: [number, number, string, string?][] = [
+    [2 + rechWidth / 2, 6.1, "PÔLE RECHERCHE", opts.subtitles.rech ?? "Antigravity"],
+    [13.2 + rechWidth, 6.1, "BUREAU DU CHEF", opts.subtitles.chef ?? "Claude"],
+    [24.6 + rechWidth + pageWidth, 6.1, "PÔLE PAGE", opts.subtitles.page ?? "Codex"],
+    [10.4, 16.6, "CAFÉ · SALON"],
+    [17.4 + rechWidth, 14.2, "RÉUNION"],
+    [
+      23.2 + rechWidth + pageWidth + roomsWidth + cols.oll * 2.6,
+      17.2,
+      "PÔLE OLLAMA",
+      opts.subtitles.oll ?? "Kimi · GLM · MiniMax · DeepSeek",
+    ],
+    [1.8, 14.4, "JARDIN"],
+    ...(opts.extraRooms ?? []).map((r): [number, number, string, string] => [
+      r.x + 7 + r.extraCols * 2.6,
+      6.1,
+      "PÔLE",
+      r.subtitle,
+    ]),
+  ]
+  const placed: BBox[] = signs.map(([x, y, title, sub]) => {
+    const [px, py] = iso.P(x, y)
+    const width = title.length * 7.6 + 28 + (sub ? sub.length * 6.2 + 10 : 0)
+    return [px - width / 2, py - 13, px + width / 2, py + 13]
+  })
+  for (const [index, a] of agents.entries()) {
+    const [x, y] = iso.P(a.x, a.y, a.seat === false ? 0 : 0.38)
+    const centerY = y - (a.seat === false ? 6 : 0) - 65
+    const nameWidth = a.name.length * 7.4 + 36
+    const taskWidth = a.task ? a.task.length * 5.9 + 16 : 0
+    const boxesAt = (dy: number): BBox[] => {
+      const ly = centerY + dy
+      return [
+        [x - nameWidth / 2, ly - 11, x + nameWidth / 2, ly + 11],
+        ...(a.task ? [[x - taskWidth / 2, ly - 36, x + taskWidth / 2, ly - 17] as BBox] : []),
+      ]
+    }
+    let dy = 0
+    for (let step = 0; ; step++) {
+      dy = step === 0 ? 0 : Math.ceil(step / 2) * 24 * ((step + index) % 2 ? 1 : -1)
+      const boxes = boxesAt(dy)
+      if (boxes.every((box) => box[1] >= 1 && placed.every((other) => !intersects(box, other)))) {
+        placed.push(...boxes)
+        break
+      }
+    }
+    if (dy) agents[index] = { ...a, ldy: dy }
+  }
+  if (!placed.length) return undefined
+  return [
+    Math.min(...placed.map((b) => b[0])) - 2,
+    Math.min(...placed.map((b) => b[1])) - 2,
+    Math.max(...placed.map((b) => b[2])) + 2,
+    Math.max(...placed.map((b) => b[3])) + 2,
+  ]
+}
+
 export const bureauData = (desks: readonly BureauDesk[], plan: BureauPlan): QgData => {
   const byId = new Map(desks.map((desk) => [desk.terminalId, desk]))
   const ordered = plan.rooms.flatMap((room) => {
@@ -76,6 +151,8 @@ export const bureauData = (desks: readonly BureauDesk[], plan: BureauPlan): QgDa
     chef: chef ? [chef] : [],
   }
   const solos: BureauDesk[] = []
+  const extraGroups = leaders.slice(2).map((): BureauDesk[] => [])
+  const extraColors = ["rech", "page", "reun", "cafe", "oll"] as const
   for (const desk of ordered) {
     if (desk === chef) continue
     if (desk.role === "ouvrier" && /^(ollama|deepseek)/i.test(desk.ai)) {
@@ -89,17 +166,70 @@ export const bureauData = (desks: readonly BureauDesk[], plan: BureauPlan): QgDa
     const index = leaders.findIndex(
       (lead) => lead.terminalId === desk.terminalId || lead.terminalId === desk.ledBy,
     )
-    groups[index === 1 ? "page" : "rech"].push(desk)
+    if (index >= 2) extraGroups[index - 2]!.push(desk)
+    else groups[index === 1 ? "page" : "rech"].push(desk)
   }
   for (const solo of solos) groups[groups.rech.length < 5 ? "rech" : "page"].push(solo)
   const agents: QgAgent[] = []
+  const extraCols = {
+    rech: Math.ceil(Math.max(0, groups.rech.length - 5) / 2),
+    page: Math.ceil(Math.max(0, groups.page.length - 5) / 2),
+    oll: Math.ceil(Math.max(0, groups.oll.length - 4) / 2),
+  }
+  let roomX = 27.8 + (extraCols.rech + extraCols.page) * 2.6
+  const extraRooms = extraGroups.map((members, index) => {
+    const cols = Math.ceil(Math.max(0, members.length - 5) / 2)
+    const result = {
+      x: roomX,
+      extraCols: cols,
+      color: extraColors[index % extraColors.length]!,
+      subtitle: modelOf(leaders[index + 2]!.ai),
+    }
+    roomX += 10.2 + cols * 2.6
+    return result
+  })
+  const roomsWidth = roomX - 27.8 - (extraCols.rech + extraCols.page) * 2.6
   for (const kind of ["chef", "rech", "page", "oll"] as const) {
     const places: readonly (readonly [string, number, number])[] = seats[kind]
-    groups[kind].slice(0, places.length).forEach((desk, index) => {
-      const [slot, x, y] = places[index]!
+    groups[kind].forEach((desk, index) => {
+      const base = places[index]
+      const extraIndex = index - places.length
+      const slot = base?.[0] ?? `${kind}-extra-${extraIndex}`
+      const x =
+        base?.[1] ??
+        (kind === "rech" ? 9.85 : kind === "page" ? 27.05 : 26.85) +
+          Math.floor(extraIndex / 2) * 2.6
+      const y =
+        base?.[2] ?? (kind === "oll" ? 11.2 + (extraIndex % 2) * 2.6 : 1.4 + (extraIndex % 2) * 2.8)
+      const shift =
+        kind === "chef" || kind === "page"
+          ? extraCols.rech * 2.6
+          : kind === "oll"
+            ? (extraCols.rech + extraCols.page) * 2.6 + roomsWidth
+            : 0
       agents.push({
         id: desk.terminalId,
         slot,
+        name: desk.handle,
+        model: modelOf(desk.ai),
+        state: states[desk.state],
+        x: x + shift,
+        y,
+        ...(desk.bubble !== defaults[desk.state] ? { task: desk.bubble } : {}),
+        ...(desk.state === "error" ? { pose: "headhand" as const } : {}),
+      })
+    })
+  }
+  extraGroups.forEach((members, groupIndex) => {
+    const room = extraRooms[groupIndex]!
+    members.forEach((desk, index) => {
+      const base = seats.page[index]
+      const extraIndex = index - seats.page.length
+      const x = base ? room.x + base[1] - 17.6 : room.x + 9.45 + Math.floor(extraIndex / 2) * 2.6
+      const y = base ? base[2] : 1.4 + (extraIndex % 2) * 2.8
+      agents.push({
+        id: desk.terminalId,
+        slot: `extra-room-${groupIndex}-${index}`,
         name: desk.handle,
         model: modelOf(desk.ai),
         state: states[desk.state],
@@ -109,21 +239,25 @@ export const bureauData = (desks: readonly BureauDesk[], plan: BureauPlan): QgDa
         ...(desk.state === "error" ? { pose: "headhand" as const } : {}),
       })
     })
+  })
+  const opts: QgOptions = {
+    overflow: {
+      rech: 0,
+      page: 0,
+      oll: 0,
+    },
+    extraCols,
+    extraRooms,
+    subtitles: {
+      rech: leaders[0] ? modelOf(leaders[0].ai) : undefined,
+      page: leaders[1] ? modelOf(leaders[1].ai) : undefined,
+      chef: chef ? modelOf(chef.ai) : undefined,
+      oll: [...new Set(groups.oll.map((desk) => modelOf(desk.ai)))].join(" · ") || undefined,
+    },
   }
+  const labelBounds = placeLabels(agents, opts)
   return {
     agents,
-    opts: {
-      overflow: {
-        rech: Math.max(0, groups.rech.length - 5),
-        page: Math.max(0, groups.page.length - 5),
-        oll: Math.max(0, groups.oll.length - 4),
-      },
-      subtitles: {
-        rech: leaders[0] ? modelOf(leaders[0].ai) : undefined,
-        page: leaders[1] ? modelOf(leaders[1].ai) : undefined,
-        chef: chef ? modelOf(chef.ai) : undefined,
-        oll: [...new Set(groups.oll.map((desk) => modelOf(desk.ai)))].join(" · ") || undefined,
-      },
-    },
+    opts: { ...opts, ...(labelBounds ? { labelBounds } : {}) },
   }
 }

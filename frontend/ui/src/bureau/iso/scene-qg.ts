@@ -27,6 +27,41 @@ export type QgAgent = {
 
 export type AgentRenderer = (s: Iso, agent: QgAgent, dark: boolean) => void
 
+const translated = (s: Iso, dx: number): Iso => {
+  if (!dx) return s
+  return {
+    ...s,
+    P: (x, y, z) => s.P(x + dx, y, z),
+    poly: (points, fill, stroke, op, sw) =>
+      s.poly(
+        points.map(([x, y, z]) => (z === undefined ? [x + dx, y] : [x + dx, y, z])),
+        fill,
+        stroke,
+        op,
+        sw,
+      ),
+    floor: (x, y, w, d, fill, stroke, z, to) => s.floor(x + dx, y, w, d, fill, stroke, z, to),
+    boxSvg: (x, y, z, w, d, h, top, left, right, op, stroke) =>
+      s.boxSvg(x + dx, y, z, w, d, h, top, left, right, op, stroke),
+    box: (x, y, z, w, d, h, top, left, right, key, op, stroke) =>
+      s.box(
+        x + dx,
+        y,
+        z,
+        w,
+        d,
+        h,
+        top,
+        left,
+        right,
+        key === undefined ? undefined : key + dx,
+        op,
+        stroke,
+      ),
+    add: (key, svg, bb) => s.add(key + dx, svg, bb ? [bb[0] + dx, bb[1], bb[2] + dx, bb[3]] : bb),
+  }
+}
+
 export const DEMO_QG: readonly QgAgent[] = [
   {
     id: "quartz",
@@ -120,7 +155,18 @@ export const buildQG = (
   renderAgent: AgentRenderer = defaultRenderAgent,
   opts?: QgOptions,
 ): Iso => {
-  const s = createIso()
+  const root = createIso()
+  let s = root
+  const extra = opts?.extraCols ?? { rech: 0, page: 0, oll: 0 }
+  const rechWidth = extra.rech * 2.6
+  const pageWidth = extra.page * 2.6
+  const ollWidth = extra.oll * 2.6
+  const roomsWidth = (opts?.extraRooms ?? []).reduce(
+    (sum, extraRoom) => sum + 10.2 + extraRoom.extraCols * 2.6,
+    0,
+  )
+  const upperWidth = rechWidth + pageWidth + roomsWidth
+  const lowerWidth = upperWidth + ollWidth
   const T = dark ? THEME.dark : THEME.light
   const byId = new Map(data.map((a) => [a.id, a]))
   const occupant = (id: string): QgAgent | undefined => {
@@ -129,7 +175,7 @@ export const buildQG = (
   }
   const putAgent = (id: string): void => {
     const a = occupant(id)
-    if (a) renderAgent(s, a, dark)
+    if (a) renderAgent(root, a, dark)
   }
 
   s.base.push(
@@ -147,14 +193,28 @@ export const buildQG = (
 
   // Sol jardin sous tout le bâtiment
   s.base.push(
-    s.boxSvg(-0.6, -0.6, -0.7, 27.2, 18.8, 0.3, T.grass, shade(T.grass, 0.8), shade(T.grass, 0.65)),
+    s.boxSvg(
+      -0.6,
+      -0.6,
+      -0.7,
+      27.2 + lowerWidth,
+      18.8,
+      0.3,
+      T.grass,
+      shade(T.grass, 0.8),
+      shade(T.grass, 0.65),
+    ),
   )
 
   // Dalles en L
-  s.base.push(s.boxSvg(0, 0, -0.4, 26, 9.6, 0.4, T.slab_top, T.slab, shade(T.slab, 0.85)))
-  s.base.push(s.boxSvg(6, 9.6, -0.4, 20, 8, 0.4, T.slab_top, T.slab, shade(T.slab, 0.85)))
-  s.floor(0, 0, 26, 9.6, T.corr)
-  s.floor(6, 9.6, 20, 8, T.corr)
+  s.base.push(
+    s.boxSvg(0, 0, -0.4, 26 + upperWidth, 9.6, 0.4, T.slab_top, T.slab, shade(T.slab, 0.85)),
+  )
+  s.base.push(
+    s.boxSvg(6, 9.6, -0.4, 20 + lowerWidth, 8, 0.4, T.slab_top, T.slab, shade(T.slab, 0.85)),
+  )
+  s.floor(0, 0, 26 + upperWidth, 9.6, T.corr)
+  s.floor(6, 9.6, 20 + lowerWidth, 8, T.corr)
 
   // Pierres du jardin + fleurs
   for (const [gx, gy] of GARDEN_STONES) {
@@ -178,16 +238,16 @@ export const buildQG = (
     s,
     0.6,
     7.6,
-    24.8,
+    24.8 + upperWidth,
     0.9,
     dark ? DECOR.runnerDark : DECOR.flowerRed,
     dark ? DECOR.flowerRed : DECOR.runnerBorderLight,
   )
 
   // Murs extérieurs arrière + fenêtres + cadres
-  wallX(s, 0, 26, 0, 1.6, T.wall, false, -10)
+  wallX(s, 0, 26 + upperWidth, 0, 1.6, T.wall, false, -10)
   wallY(s, 0, 9.6, 0, 1.6, T.wall, false, -10)
-  for (const x0 of [9.6, 16.4]) {
+  for (const x0 of [9.6 + rechWidth, 16.4 + rechWidth]) {
     s.add(
       -9,
       s.poly(
@@ -217,21 +277,41 @@ export const buildQG = (
       ),
     )
   }
-  wframe(s, 10.6, 0.09, 11.6, 0.09, 0.55, 0.6, DECOR.frameGold, DECOR.flowerPink)
-  wframe(s, 13.6, 0.09, 15.2, 0.09, 0.55, 0.6, THEME.light.wall, ROOM.reun.wall)
+  wframe(
+    s,
+    10.6 + rechWidth,
+    0.09,
+    11.6 + rechWidth,
+    0.09,
+    0.55,
+    0.6,
+    DECOR.frameGold,
+    DECOR.flowerPink,
+  )
+  wframe(
+    s,
+    13.6 + rechWidth,
+    0.09,
+    15.2 + rechWidth,
+    0.09,
+    0.55,
+    0.6,
+    THEME.light.wall,
+    ROOM.reun.wall,
+  )
 
   // Pièces séparées par couloirs
-  room(s, 0, 0, 8.8, 6.6, T.rech, ROOM.rech.wall, {
+  room(s, 0, 0, 8.8 + rechWidth, 6.6, T.rech, ROOM.rech.wall, {
     frontDoors: [[3.6, 5.0]],
     rightDoors: [[4.6, 5.8]],
     back: false,
     left: false,
   })
-  room(s, 10.6, 1.6, 5.2, 4.8, T.chef, ROOM.chef.wall, {
+  room(translated(s, rechWidth), 10.6, 1.6, 5.2, 4.8, T.chef, ROOM.chef.wall, {
     frontDoors: [[12.6, 13.8]],
     glass: true,
   })
-  room(s, 17.6, 0, 8.4, 6.6, T.page, ROOM.page.wall, {
+  room(translated(s, rechWidth), 17.6, 0, 8.4 + pageWidth, 6.6, T.page, ROOM.page.wall, {
     frontDoors: [[20.4, 21.8]],
     right: false,
     back: false,
@@ -240,20 +320,20 @@ export const buildQG = (
     front: false,
     right: false,
   })
-  room(s, 15.2, 10.4, 4.4, 4.0, T.reun, ROOM.reun.wall, {
+  room(translated(s, rechWidth), 15.2, 10.4, 4.4, 4.0, T.reun, ROOM.reun.wall, {
     frontDoors: [[16.8, 18]],
   })
-  room(s, 20.4, 10.4, 5.6, 7.2, T.oll, ROOM.oll.wall, {
+  room(translated(s, upperWidth), 20.4, 10.4, 5.6 + ollWidth, 7.2, T.oll, ROOM.oll.wall, {
     right: false,
     front: false,
     frontDoors: [],
   })
-  s.floor(15.2, 15.0, 4.4, 2.6, T.nook)
+  translated(s, rechWidth).floor(15.2, 15.0, 4.4, 2.6, T.nook)
 
   // Bandeaux muraux
   for (const [a, b, c] of [
-    [0, 8.8, WALL_BAND.rech],
-    [17.6, 26, WALL_BAND.page],
+    [0, 8.8 + rechWidth, WALL_BAND.rech],
+    [17.6 + rechWidth, 26 + rechWidth + pageWidth, WALL_BAND.page],
   ] as const) {
     s.add(
       -9.5,
@@ -355,12 +435,22 @@ export const buildQG = (
       T.wood,
     )
   }
+  for (let i = 0; i < extra.rech * 2; i++) {
+    const x = 9.2 + Math.floor(i / 2) * 2.6
+    const y = 1.4 + (i % 2) * 2.8
+    const id = `rech-extra-${i}`
+    const current = occupant(id)
+    chair(s, x + 0.65, y, dark, current ? DECOR.chairRech : DECOR.chairEmpty)
+    putAgent(id)
+    desk(s, x, y, dark, current ? STATE[current.state].color : DECOR.laptopBaseLight, 1.3, T.wood)
+  }
   shelf(s, 6.9, 4.6, dark)
-  plant(s, 8.3, 0.5, 1.2, dark)
+  plant(s, 8.3 + rechWidth, 0.5, 1.2, dark)
   lamp(s, 6.4, 3.2, dark)
   beanbag(s, 8.1, 6.0, DECOR.flowerPink)
 
   // Chef
+  s = translated(root, rechWidth)
   rug(s, 11.2, 3.8, 3.8, 2.2, dark ? DECOR.rugChefDark : DECOR.rugChefLight, ROOM.chef.sign)
   chair(s, 13.2, 2.4, dark, !opts || occupant("plume") ? DECOR.chairChef : DECOR.chairEmpty)
   putAgent("plume")
@@ -420,11 +510,49 @@ export const buildQG = (
     putAgent(id)
     desk(s, x, y, dark, current ? STATE[current.state].color : DECOR.laptopBaseLight, 1.3, T.wood)
   }
+  for (let i = 0; i < extra.page * 2; i++) {
+    const x = 26.4 + Math.floor(i / 2) * 2.6
+    const y = 1.4 + (i % 2) * 2.8
+    const id = `page-extra-${i}`
+    const current = occupant(id)
+    chair(s, x + 0.65, y, dark, current ? DECOR.chairPage : DECOR.chairEmpty)
+    putAgent(id)
+    desk(s, x, y, dark, current ? STATE[current.state].color : DECOR.laptopBaseLight, 1.3, T.wood)
+  }
   server(s, 18.2, 4.6, dark)
   server(s, 19.0, 4.6, dark)
-  plant(s, 25.5, 6.1, 1.1, dark)
+  plant(s, 25.5 + pageWidth, 6.1, 1.1, dark)
+
+  for (const [roomIndex, extraRoom] of (opts?.extraRooms ?? []).entries()) {
+    const r = translated(root, extraRoom.x - 17.6)
+    const color = ROOM[extraRoom.color]
+    room(r, 17.6, 0, 8.4 + extraRoom.extraCols * 2.6, 6.6, T[extraRoom.color], color.wall, {
+      frontDoors: [[20.4, 21.8]],
+      back: true,
+    })
+    const coords: [number, number, number][] = [
+      [18.2, 1.4, 1.9],
+      [21.2, 1.4, 1.3],
+      [23.8, 1.4, 1.3],
+      [21.2, 4.2, 1.3],
+      [23.8, 4.2, 1.3],
+    ]
+    for (let i = 0; i < extraRoom.extraCols * 2; i++)
+      coords.push([26.4 + Math.floor(i / 2) * 2.6, 1.4 + (i % 2) * 2.8, 1.3])
+    coords.forEach(([x, y, w], index) => {
+      const current = occupant(`extra-room-${roomIndex}-${index}`)
+      chair(r, x + w / 2, y, dark, current ? DECOR.chairPage : DECOR.chairEmpty)
+      if (current) renderAgent(root, current, dark)
+      desk(r, x, y, dark, current ? STATE[current.state].color : DECOR.laptopBaseLight, w, T.wood)
+    })
+    server(r, 18.2, 4.6, dark)
+    server(r, 19.0, 4.6, dark)
+    plant(r, 25.5 + extraRoom.extraCols * 2.6, 6.1, 1.1, dark)
+    sign(r, 24.6 + extraRoom.extraCols * 2.6, 6.1, "PÔLE", color.sign, extraRoom.subtitle)
+  }
 
   // Café
+  s = root
   rug(s, 7.6, 12.8, 4.4, 3.0, dark ? DECOR.runnerDark : DECOR.rugCafeLight, STATE.bloque.color)
   B(s, 7.2, 10.7, 0, 2.8, 0.65, 0.55, DECOR.chairChef)
   B(s, 7.5, 10.8, 0.55, 0.45, 0.4, 0.45, LABEL.light.fg)
@@ -443,6 +571,7 @@ export const buildQG = (
   plant(s, 13.8, 16.4, 1.0, dark)
 
   // Réunion
+  s = translated(root, rechWidth)
   B(s, 15.9, 11.4, 0, 2.8, 1.2, 0.42, dark ? LABEL.dark.border : THEME.light.wall)
   for (const [cx, cy, c] of REUNION_STOOLS) {
     B(s, cx - 0.2, cy - 0.2, 0, 0.4, 0.4, 0.3, c)
@@ -456,6 +585,7 @@ export const buildQG = (
   lamp(s, 15.6, 15.4, dark)
 
   // Ollama
+  s = translated(root, upperWidth)
   for (const [x, y, id, st] of [
     [20.9, 11.2, "kimi", "repos"],
     [23.6, 11.2, "mist", "bloque"],
@@ -478,10 +608,20 @@ export const buildQG = (
       T.wood,
     )
   }
+  for (let i = 0; i < extra.oll * 2; i++) {
+    const x = 26.2 + Math.floor(i / 2) * 2.6
+    const y = 11.2 + (i % 2) * 2.6
+    const id = `oll-extra-${i}`
+    const current = occupant(id)
+    chair(s, x + 0.65, y, dark, current ? DECOR.chairOll : DECOR.chairEmpty)
+    putAgent(id)
+    desk(s, x, y, dark, current ? STATE[current.state].color : DECOR.laptopBaseLight, 1.3, T.wood)
+  }
   aquarium(s, 21.0, 16.2)
-  plant(s, 25.4, 16.9, 1.1, dark)
+  plant(s, 25.4 + ollWidth, 16.9, 1.1, dark)
 
   // Jardin
+  s = root
   tree(s, 1.2, 10.8, 1.3, dark)
   tree(s, 4.6, 16.6, 1.5, dark)
   tree(s, 0.9, 15.8, 1.1, dark)
@@ -490,15 +630,22 @@ export const buildQG = (
   // Panneaux
   sign(
     s,
-    2.0,
+    2.0 + rechWidth / 2,
     6.1,
     `PÔLE RECHERCHE${opts?.overflow.rech ? ` +${opts.overflow.rech}` : ""}`,
     ROOM.rech.sign,
     opts?.subtitles.rech ?? "Antigravity",
   )
-  sign(s, 13.2, 6.1, "BUREAU DU CHEF", ROOM.chef.sign, opts?.subtitles.chef ?? "Claude")
   sign(
-    s,
+    translated(s, rechWidth),
+    13.2,
+    6.1,
+    "BUREAU DU CHEF",
+    ROOM.chef.sign,
+    opts?.subtitles.chef ?? "Claude",
+  )
+  sign(
+    translated(s, rechWidth + pageWidth),
     24.6,
     6.1,
     `PÔLE PAGE${opts?.overflow.page ? ` +${opts.overflow.page}` : ""}`,
@@ -506,9 +653,9 @@ export const buildQG = (
     opts?.subtitles.page ?? "Codex",
   )
   sign(s, 10.4, 16.6, "CAFÉ · SALON", ROOM.cafe.sign)
-  sign(s, 17.4, 14.2, "RÉUNION", ROOM.reun.sign)
+  sign(translated(s, rechWidth), 17.4, 14.2, "RÉUNION", ROOM.reun.sign)
   sign(
-    s,
+    translated(s, lowerWidth),
     23.2,
     17.2,
     `PÔLE OLLAMA${opts?.overflow.oll ? ` +${opts.overflow.oll}` : ""}`,
