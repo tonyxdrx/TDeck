@@ -1,0 +1,86 @@
+import { render } from "@novadeck/test-kit/render"
+import { act } from "react"
+import { vi } from "vitest"
+
+import { describe, expect, it } from "../../test"
+import { BureauSvg } from "./BureauSvg"
+import type { QgAgent } from "./scene-qg"
+
+describe("interactions des agents", () => {
+  it("transmet les identifiants des clics, touches et boutons au même rappel", () => {
+    const agents: QgAgent[] = [
+      { id: "blocked", name: "Bloqué", model: "Codex", state: "bloque", x: 2, y: 2 },
+      { id: "waiting", name: "Attente", model: "Claude", state: "attend", x: 5, y: 2 },
+    ]
+    const callback = vi.fn<(id: string) => void>()
+    const times = new Map(agents.map((a) => [a.id, { state: a.state, since: Date.now() }]))
+    render(<BureauSvg data={agents} onSelectTerminal={callback} stateTimes={times} />)
+    const click = (node: Element) =>
+      act(() => node.dispatchEvent(new MouseEvent("click", { bubbles: true })))
+    click(document.querySelector('[aria-label="Bloqué, Bloqué"]')!)
+    act(() =>
+      document
+        .querySelector('[aria-label="Attente, Attend"]')!
+        .dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })),
+    )
+    click(
+      [...document.querySelectorAll("button")].find((b) => b.textContent === "Voir mon terminal")!,
+    )
+    click([...document.querySelectorAll("button")].find((b) => b.textContent === "Répondre")!)
+    expect(callback.mock.calls).toEqual([["blocked"], ["waiting"], ["blocked"], ["waiting"]])
+    for (const id of ["blocked", "waiting"]) {
+      const bubble = document.querySelector(`[data-bubble-agent="${id}"]`)!
+      expect(bubble.querySelector("[data-bubble-leader]")).not.toBeNull()
+      const button = bubble.querySelector("button")!
+      expect(button.style.minHeight).toBe("24px")
+      expect(button.style.background).not.toBe("")
+      expect(button.style.outline).not.toBe("")
+    }
+  })
+
+  it("affiche la carte après 150 ms au focus, avec les détails et sans animation en mouvement réduit", () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date("2026-12-07T12:00:00Z"))
+    vi.stubGlobal("matchMedia", () => ({
+      matches: true,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }))
+    try {
+      const a: QgAgent = {
+        id: "card",
+        name: "Alex",
+        model: "Codex",
+        state: "bloque",
+        task: "Mission importante",
+        x: 2,
+        y: 2,
+      }
+      const times = new Map([[a.id, { state: a.state, since: Date.now() - 120000 }]])
+      const opts = {
+        overflow: { rech: 0, page: 0, oll: 0 },
+        subtitles: { rech: undefined, page: undefined, chef: undefined, oll: undefined },
+        walkAgents: { card: { role: "sous-chef" as const, ledBy: null, pool: "rech" } },
+      }
+      render(<BureauSvg data={[a]} opts={opts} onSelectTerminal={() => {}} stateTimes={times} />)
+      const target = document.querySelector('[aria-label^="Alex, "][role="button"]')!
+      expect(document.body.textContent).not.toContain("Mission importante")
+      act(() => target.dispatchEvent(new FocusEvent("focusin", { bubbles: true })))
+      act(() => vi.advanceTimersByTime(149))
+      expect(document.querySelector('[role="tooltip"]')).toBeNull()
+      act(() => vi.advanceTimersByTime(1))
+      const card = document.querySelector('[role="tooltip"]')!
+      expect(card.textContent).toContain("Alex")
+      expect(card.textContent).toContain("Codex")
+      expect(card.textContent).toContain("sous-chef")
+      expect(card.textContent).toContain("Bloqué")
+      expect(card.textContent).toContain("Mission importante")
+      expect(card.textContent).toContain("depuis 2 min")
+      expect(target.getAttribute("aria-describedby")).toBe(card.id)
+      expect(card.getAttribute("style")).not.toContain("animation")
+    } finally {
+      vi.unstubAllGlobals()
+      vi.useRealTimers()
+    }
+  })
+})

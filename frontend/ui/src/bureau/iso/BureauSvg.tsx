@@ -11,10 +11,12 @@ import {
   type Ref,
 } from "react"
 
+import { AgentCard } from "./AgentCard"
+import { bubbles } from "./bubbles"
 import type { QgOptions } from "./bureau-data"
 import { agent } from "./creatures"
 import { createIso, type Item } from "./iso"
-import { DECOR, FONT_FAMILY, LABEL, PAGE_BG } from "./palette"
+import { DECOR, FONT_FAMILY, LABEL, PAGE_BG, STATE } from "./palette"
 import { type AgentRenderer, buildQG, DEMO_QG, type QgAgent, roomFrames } from "./scene-qg"
 import { useWalkers, useWalkTriggers, type WalkingPosition } from "./useWalkers"
 import { makeWalkGrid } from "./walk-grid"
@@ -77,6 +79,8 @@ export type BureauSvgProps = {
   selectedRoom?: string | null
   onSelectRoom?: (id: string | null) => void
   zoomRef?: Ref<BureauZoomHandle>
+  onSelectTerminal?: (id: string) => void
+  stateTimes?: ReadonlyMap<string, { state: string; since: number }>
 }
 
 export type BureauZoomHandle = { scale: (factor: number) => void; reset: () => void }
@@ -91,6 +95,8 @@ export const BureauSvg = ({
   selectedRoom,
   onSelectRoom,
   zoomRef,
+  onSelectTerminal,
+  stateTimes,
 }: BureauSvgProps) => {
   const svgRef = useRef<SVGSVGElement>(null)
   const [paused, setPaused] = useState(() => typeof document !== "undefined" && document.hidden)
@@ -145,6 +151,45 @@ export const BureauSvg = ({
     }
   }, [])
   const positions = walking ?? walkers.positions
+  const [clock, setClock] = useState(Date.now)
+  const [hovered, setHovered] = useState<string | null>(null)
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const stopHover = () => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current)
+    setHovered(null)
+  }
+  useEffect(() => {
+    if (!stateTimes) return
+    const now = Math.max(Date.now(), clock)
+    const deadlines = [...stateTimes.values()]
+      .filter((entry) => entry.state === "fini" && entry.since + 4000 > now)
+      .map((entry) => entry.since + 4000)
+    if (!deadlines.length) return
+    const timer = window.setTimeout(
+      () => setClock(Date.now()),
+      Math.max(0, Math.min(...deadlines) - now),
+    )
+    return () => window.clearTimeout(timer)
+  }, [stateTimes, clock])
+  useEffect(() => {
+    if (!hovered) return
+    const timer = window.setInterval(() => setClock(Date.now()), 60000)
+    return () => window.clearInterval(timer)
+  }, [hovered])
+  useEffect(
+    () => () => {
+      if (hoverTimer.current) clearTimeout(hoverTimer.current)
+    },
+    [],
+  )
+  const liveAgents = data.map((a) => ({
+    ...a,
+    ...(positions[a.id] ? { x: positions[a.id]!.x, y: positions[a.id]!.y } : {}),
+  }))
+  const bubbleIds = useMemo(
+    () => new Set(stateTimes ? bubbles(data, stateTimes, clock).map((b) => b.agent.id) : []),
+    [data, stateTimes, clock],
+  )
   const prepared = useMemo(() => {
     const agents = new Map<string, { item: Item; label: ReactNode }>()
     const scene = buildQG(
@@ -153,7 +198,11 @@ export const BureauSvg = ({
       (s, a, isDark) => {
         const itemIndex = s.items.length,
           labelIndex = s.over.length
-        ;(renderAgent ?? (opts ? renderLiveAgent : defaultRenderer))(s, a, isDark)
+        ;(renderAgent ?? (opts ? renderLiveAgent : defaultRenderer))(
+          s,
+          bubbleIds.has(a.id) ? { ...a, task: "" } : a,
+          isDark,
+        )
         const item = s.items[itemIndex]
         if (item) agents.set(a.id, { item, label: s.over[labelIndex] })
       },
@@ -177,7 +226,7 @@ export const BureauSvg = ({
       return item && item.bb && item.key >= 0 ? [item] : []
     })
     return { scene, agents, children, order, keys }
-  }, [dark, data, renderAgent, opts])
+  }, [dark, data, renderAgent, opts, bubbleIds])
   const cellKey = JSON.stringify(
     Object.entries(positions).map(([id, p]) => [id, Math.round(p.x * 5), Math.round(p.y * 5)]),
   )
@@ -198,7 +247,13 @@ export const BureauSvg = ({
     const temp = createIso()
     ;(renderAgent ?? (opts ? renderLiveAgent : defaultRenderer))(
       temp,
-      { ...a, x: position.x, y: position.y, ...(!position.done && { seat: false }) },
+      {
+        ...a,
+        x: position.x,
+        y: position.y,
+        ...(bubbleIds.has(a.id) && { task: "" }),
+        ...(!position.done && { seat: false }),
+      },
       dark,
     )
     const [cx] = temp.P(position.x, position.y)
@@ -250,6 +305,14 @@ export const BureauSvg = ({
   const targetBox = room ? roomViewBox(room, data) : fullBox
   const targetKey = targetBox.join(" ")
   const [viewBox, setViewBox] = useState<ViewBox>(fullBox)
+  const visibleBubbles = stateTimes
+    ? bubbles(liveAgents, stateTimes, clock, [
+        viewBox[0],
+        viewBox[1],
+        viewBox[0] + viewBox[2],
+        viewBox[1] + viewBox[3],
+      ])
+    : []
   const [lastTarget, setLastTarget] = useState(targetKey)
   if (reduced && lastTarget !== targetKey) {
     setLastTarget(targetKey)
@@ -309,7 +372,7 @@ export const BureauSvg = ({
       height="100%"
       preserveAspectRatio="xMidYMid meet"
       fontFamily={FONT_FAMILY}
-      role="img"
+      role={onSelectTerminal ? "group" : "img"}
       aria-label={`QG en L avec couloirs entre les bureaux et jardin, thème ${dark ? "sombre" : "clair"}`}
       onClick={() => {
         if (selectedRoom) onSelectRoom?.(null)
@@ -483,6 +546,179 @@ export const BureauSvg = ({
             </g>
           )
         })}
+      {onSelectTerminal &&
+        liveAgents.map((a) => {
+          const [x, y] = createIso().P(a.x, a.y, a.seat === false ? 0 : 0.38)
+          const visible = !selectedRoom || opts?.walkAgents?.[a.id]?.pool === selectedRoom
+          if (!visible) return null
+          const start = () => {
+            if (hoverTimer.current) clearTimeout(hoverTimer.current)
+            hoverTimer.current = setTimeout(() => setHovered(a.id), 150)
+          }
+          return (
+            <g key={`hit-${a.id}`}>
+              <rect
+                x={x - 20}
+                y={y - 65}
+                width={40}
+                height={65}
+                fill="transparent"
+                role="button"
+                tabIndex={0}
+                aria-label={`${a.name}, ${STATE[a.state].label}${a.task ? `, ${a.task}` : ""}`}
+                aria-describedby={hovered === a.id ? `bureau-card-${a.id}` : undefined}
+                onMouseEnter={start}
+                onMouseLeave={stopHover}
+                onFocus={start}
+                onBlur={stopHover}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  onSelectTerminal(a.id)
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault()
+                    event.stopPropagation()
+                    onSelectTerminal(a.id)
+                  }
+                }}
+              />
+            </g>
+          )
+        })}
+      {onSelectTerminal &&
+        visibleBubbles
+          .filter(
+            ({ agent: a }) => !selectedRoom || opts?.walkAgents?.[a.id]?.pool === selectedRoom,
+          )
+          .map(({ agent: a, box }) => {
+            const colors = dark ? LABEL.dark : LABEL.light
+            const bubbleWidth = box[2] - box[0],
+              height = box[3] - box[1]
+            const [headX, headY] = createIso().P(a.x, a.y, a.seat === false ? 0 : 0.38)
+            const anchorX = box[0] + bubbleWidth / 2
+            return (
+              <g key={`bubble-${a.id}`} data-bubble-agent={a.id}>
+                <path
+                  data-bubble-leader
+                  d={`M${anchorX} ${box[3]} L${headX} ${headY - 35}`}
+                  stroke={STATE[a.state].color}
+                  strokeWidth={1.6}
+                  fill="none"
+                />
+                <path
+                  d={`M${anchorX - 6} ${box[3] - 1} L${anchorX} ${box[3] + 7} L${anchorX + 6} ${box[3] - 1} Z`}
+                  fill={colors.bg}
+                  stroke={STATE[a.state].color}
+                  strokeWidth={1.6}
+                />
+                <rect
+                  x={box[0]}
+                  y={box[1]}
+                  width={bubbleWidth}
+                  height={height}
+                  rx={10}
+                  fill={colors.bg}
+                  stroke={STATE[a.state].color}
+                  strokeWidth={1.6}
+                />
+                <text
+                  x={box[0] + bubbleWidth / 2}
+                  y={box[1] + 17}
+                  textAnchor="middle"
+                  fontSize={12}
+                  fontWeight={700}
+                  fill={colors.fg}
+                >
+                  {a.state === "bloque"
+                    ? "Je suis bloqué"
+                    : a.state === "attend"
+                      ? "J'attends ta réponse"
+                      : "Terminé ✓"}
+                </text>
+                {a.state !== "fini" && (
+                  <foreignObject x={box[0] + 4} y={box[1] + 22} width={bubbleWidth - 8} height={27}>
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        onSelectTerminal(a.id)
+                      }}
+                      style={{
+                        width: "100%",
+                        cursor: "pointer",
+                        background: STATE[a.state].color,
+                        color: DECOR.whiteShort,
+                        border: `1px solid ${colors.fg}`,
+                        borderRadius: 6,
+                        minHeight: 24,
+                        outline: `1px solid ${colors.bg}`,
+                        fontSize: 12,
+                        fontWeight: 700,
+                      }}
+                    >
+                      {a.state === "bloque" ? "Voir mon terminal" : "Répondre"}
+                    </button>
+                  </foreignObject>
+                )}
+              </g>
+            )
+          })}
+      {onSelectTerminal &&
+        liveAgents
+          .filter(
+            (a) =>
+              hovered === a.id &&
+              (!selectedRoom || opts?.walkAgents?.[a.id]?.pool === selectedRoom),
+          )
+          .map((a) => {
+            const [x, y] = createIso().P(a.x, a.y, a.seat === false ? 0 : 0.38)
+            const cardX = Math.max(viewBox[0] + 2, Math.min(viewBox[0] + viewBox[2] - 182, x - 90))
+            const cardY = Math.max(viewBox[1] + 2, Math.min(viewBox[1] + viewBox[3] - 120, y - 180))
+            const colors = dark ? LABEL.dark : LABEL.light
+            return (
+              <g key={`card-${a.id}`} pointerEvents="none">
+                <path
+                  d={`M${cardX + 90} ${cardY + 110} L${x} ${y - 35}`}
+                  stroke={colors.border}
+                  strokeWidth={1.5}
+                  fill="none"
+                />
+                <path
+                  d={`M${cardX + 84} ${cardY + 109} L${cardX + 90} ${cardY + 117} L${cardX + 96} ${cardY + 109} Z`}
+                  fill={colors.bg}
+                  stroke={colors.border}
+                />
+                <rect
+                  x={cardX + 2}
+                  y={cardY + 3}
+                  width={180}
+                  height={110}
+                  rx={10}
+                  fill={colors.fg}
+                  opacity={0.18}
+                />
+                <rect
+                  x={cardX}
+                  y={cardY}
+                  width={180}
+                  height={110}
+                  rx={10}
+                  fill={colors.bg}
+                  stroke={colors.border}
+                />
+                <foreignObject x={cardX} y={cardY} width={180} height={110}>
+                  <AgentCard
+                    agent={a}
+                    role={opts?.walkAgents?.[a.id]?.role ?? "agent"}
+                    since={stateTimes?.get(a.id)?.since ?? clock}
+                    now={clock}
+                    dark={dark}
+                  />
+                </foreignObject>
+              </g>
+            )
+          })}
     </svg>
   )
 }

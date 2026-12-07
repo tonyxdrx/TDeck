@@ -131,6 +131,50 @@ describe("Bureau", () => {
       expect(scene.textContent).toContain(handle)
   })
 
+  it("route chaque clic, Entrée et ligne de pôle vers le terminal correspondant", () => {
+    const select = vi.fn<(id: string) => void>()
+    const close = vi.fn<() => void>()
+    const overlay = openBureau({ onSelectTerminal: select, onClose: close })
+    const expected = new Map([
+      ["@raven", "t1"],
+      ["@crow", "t2"],
+      ["@owl", "t3"],
+      ["@spark", "t4"],
+      ["@kimi", "t5"],
+      ["@glm", "t6"],
+    ])
+    const click = (element: Element) =>
+      act(() => element.dispatchEvent(new MouseEvent("click", { bubbles: true })))
+    for (const [name, id] of expected) {
+      const element = overlay.querySelector(`[aria-label^="${name}, "][role="button"]`)!
+      expect(element).not.toBeNull()
+      click(element)
+      expect(select).toHaveBeenLastCalledWith(id)
+      act(() =>
+        element.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })),
+      )
+      expect(select).toHaveBeenLastCalledWith(id)
+    }
+    const seen = new Set<string>()
+    for (const name of ["Pôle Recherche", "Bureau du chef", "Pôle Page", "Pôle Ollama"]) {
+      const room = overlay.querySelector(`[aria-label="${name}"][role="button"]`)
+      if (!room) continue
+      click(room)
+      const panel = overlay.querySelector('[role="region"]')!
+      for (const button of [...panel.querySelectorAll("button")].slice(1)) {
+        const entry = [...expected].find(([handle]) => button.textContent?.includes(handle))
+        expect(entry).toBeDefined()
+        click(button)
+        expect(select).toHaveBeenLastCalledWith(entry![1])
+        seen.add(entry![0])
+      }
+      click(panel.querySelector("button")!)
+    }
+    expect(seen).toEqual(new Set(expected.keys()))
+    expect(select).toHaveBeenCalledTimes(18)
+    expect(close).not.toHaveBeenCalled()
+  })
+
   it("opens a room, selects an agent and returns by Escape, button or outside click", () => {
     const onSelectTerminal = vi.fn<(id: string) => void>()
     const onClose = vi.fn<() => void>()

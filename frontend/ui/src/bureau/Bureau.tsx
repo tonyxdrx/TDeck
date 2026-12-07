@@ -154,6 +154,8 @@ export const Bureau = ({
           opts={sceneData.opts}
           selectedRoom={selectedRoom}
           onSelectRoom={setSelectedRoom}
+          onSelectTerminal={onSelectTerminal}
+          stateTimes={stateTimes}
           zoomRef={zoomRef}
         />
         {room && (
