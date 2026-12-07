@@ -6,6 +6,11 @@ import { emptyTriggerMemory, walkTriggers, type TriggerAgent } from "./walk-trig
 import { walkFrame, type WalkFrame, type WalkPoint } from "./walker"
 
 export type WalkingPosition = WalkFrame & { opacity: number }
+export type Walkers = {
+  positions: Record<string, WalkingPosition>
+  startWalk: (id: string, origin: WalkPoint, destination: WalkPoint, slide?: boolean) => boolean
+  retain: (ids: ReadonlySet<string>) => void
+}
 type ActiveWalk = {
   path: WalkPoint[]
   destination: WalkPoint | undefined
@@ -14,7 +19,7 @@ type ActiveWalk = {
 }
 
 /** For lot 8b: startWalk(agentId, origin, destination, slide) starts a journey. */
-export const useWalkers = (grid: WalkGrid, paused: boolean, reducedMotion: boolean) => {
+export const useWalkers = (grid: WalkGrid, paused: boolean, reducedMotion: boolean): Walkers => {
   const active = useRef(new Map<string, ActiveWalk>())
   const [positions, setPositions] = useState<Record<string, WalkingPosition>>({})
   const [generation, setGeneration] = useState(0)
@@ -105,7 +110,7 @@ export const useWalkers = (grid: WalkGrid, paused: boolean, reducedMotion: boole
 
 export const useWalkTriggers = (
   agents: readonly TriggerAgent[],
-  walkers: ReturnType<typeof useWalkers>,
+  walkers: Walkers,
   paused: boolean,
   chefOffset: number,
   cafeDelay?: number,

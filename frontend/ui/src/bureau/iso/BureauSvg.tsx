@@ -18,7 +18,7 @@ import { agent } from "./creatures"
 import { createIso, type Item } from "./iso"
 import { DECOR, FONT_FAMILY, LABEL, PAGE_BG, STATE } from "./palette"
 import { type AgentRenderer, buildQG, DEMO_QG, type QgAgent, roomFrames } from "./scene-qg"
-import { useWalkers, useWalkTriggers, type WalkingPosition } from "./useWalkers"
+import { useWalkers, useWalkTriggers, type Walkers, type WalkingPosition } from "./useWalkers"
 import { makeWalkGrid } from "./walk-grid"
 import { easeInOutCubic, outsideWalls, roomViewBox, scaleViewBox, type ViewBox } from "./zoom"
 
@@ -75,7 +75,7 @@ export type BureauSvgProps = {
   renderAgent?: AgentRenderer
   opts?: QgOptions
   walking?: Readonly<Record<string, WalkingPosition>>
-  walkerRef?: Ref<Pick<ReturnType<typeof useWalkers>, "startWalk">>
+  walkerRef?: Ref<Pick<Walkers, "startWalk">>
   selectedRoom?: string | null
   onSelectRoom?: (id: string | null) => void
   zoomRef?: Ref<BureauZoomHandle>

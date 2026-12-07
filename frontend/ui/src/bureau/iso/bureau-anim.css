@@ -1,175 +1,177 @@
-.cr-arm,
-.cr-eyes,
-.cr-body,
-.cr-state,
-.cr-ring,
-.cr-question,
-.cr-check {
-  transform-box: fill-box;
-  transform-origin: center;
-}
+@layer components {
+  .cr-arm,
+  .cr-eyes,
+  .cr-body,
+  .cr-state,
+  .cr-ring,
+  .cr-question,
+  .cr-check {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
 
-.st-travaille .cr-arm-left {
-  animation: bureau-type-left 0.6s steps(1, end) infinite;
-}
-.st-travaille .cr-arm-right {
-  animation: bureau-type-right 0.6s steps(1, end) infinite;
-}
-.cr-screen {
-  animation: bureau-screen 1.2s steps(2, jump-none) infinite;
-}
-.st-attend .cr-question {
-  animation: bureau-question 2s steps(2, jump-none) infinite;
-}
-.st-repos .cr-body {
-  animation: bureau-breathe 3s steps(2, jump-none) infinite;
-  transform-origin: center bottom;
-}
-.st-fini .cr-body {
-  animation: bureau-breathe 3s steps(2, jump-none) 0.8s infinite;
-  transform-origin: center bottom;
-}
-.st-fini .cr-state {
-  animation: bureau-jump 0.8s ease-in-out 1;
-}
-.st-fini .cr-check {
-  animation: bureau-check 0.8s ease-out 1 both;
-}
-.st-bloque .cr-ring {
-  animation: bureau-pulse 0.9s ease-out 3;
-}
-.st-travaille .cr-eyes,
-.st-attend .cr-eyes,
-.st-repos .cr-eyes,
-.st-fini .cr-eyes,
-.st-bloque .cr-eyes {
-  /* Cycle propre à chaque agent (3 à 6 s, SPEC §4.2) : la durée reprend le délai. */
-  animation: bureau-blink var(--blink-delay) steps(1, end) var(--blink-delay) infinite;
-}
-.cr-ring {
-  transition:
-    fill 300ms,
-    stroke 300ms;
-}
-.cr-status-dot {
-  transition: fill 300ms;
-}
-
-@keyframes bureau-type-left {
-  0%,
-  100% {
-    transform: rotate(-8deg);
+  .st-travaille .cr-arm-left {
+    animation: bureau-type-left 0.6s steps(1, end) infinite;
   }
-  50% {
-    transform: rotate(8deg);
+  .st-travaille .cr-arm-right {
+    animation: bureau-type-right 0.6s steps(1, end) infinite;
   }
-}
-@keyframes bureau-type-right {
-  0%,
-  100% {
-    transform: rotate(8deg);
+  .cr-screen {
+    animation: bureau-screen 1.2s steps(2, jump-none) infinite;
   }
-  50% {
-    transform: rotate(-8deg);
+  .st-attend .cr-question {
+    animation: bureau-question 2s steps(2, jump-none) infinite;
   }
-}
-@keyframes bureau-screen {
-  0%,
-  100% {
-    opacity: 1;
+  .st-repos .cr-body {
+    animation: bureau-breathe 3s steps(2, jump-none) infinite;
+    transform-origin: center bottom;
   }
-  50% {
-    opacity: 0.7;
+  .st-fini .cr-body {
+    animation: bureau-breathe 3s steps(2, jump-none) 0.8s infinite;
+    transform-origin: center bottom;
   }
-}
-@keyframes bureau-question {
-  0%,
-  100% {
-    transform: translateY(0);
+  .st-fini .cr-state {
+    animation: bureau-jump 0.8s ease-in-out 1;
   }
-  50% {
-    transform: translateY(-4px);
+  .st-fini .cr-check {
+    animation: bureau-check 0.8s ease-out 1 both;
   }
-}
-@keyframes bureau-breathe {
-  0%,
-  100% {
-    transform: scale(1);
+  .st-bloque .cr-ring {
+    animation: bureau-pulse 0.9s ease-out 3;
   }
-  50% {
-    transform: scale(1.02);
-  }
-}
-@keyframes bureau-jump {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
-}
-@keyframes bureau-check {
-  0% {
-    transform: scale(0);
-  }
-  60% {
-    transform: scale(1.2);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-@keyframes bureau-pulse {
-  0% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1.35);
-    opacity: 0;
-  }
-}
-@keyframes bureau-blink {
-  0%,
-  3%,
-  100% {
-    transform: scaleY(1);
-  }
-  1.5% {
-    transform: scaleY(0.1);
-  }
-}
-
-[data-paused="true"] .cr-arm,
-[data-paused="true"] .cr-screen,
-[data-paused="true"] .cr-eyes,
-[data-paused="true"] .cr-body,
-[data-paused="true"] .cr-state,
-[data-paused="true"] .cr-ring,
-[data-paused="true"] .cr-question,
-[data-paused="true"] .cr-check {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .st-travaille .cr-arm,
-  .cr-screen,
-  .st-attend .cr-question,
-  .st-repos .cr-body,
-  .st-fini .cr-state,
-  .st-fini .cr-body,
-  .st-fini .cr-check,
-  .st-bloque .cr-ring,
   .st-travaille .cr-eyes,
   .st-attend .cr-eyes,
   .st-repos .cr-eyes,
   .st-fini .cr-eyes,
   .st-bloque .cr-eyes {
-    animation: none;
+    /* Cycle propre à chaque agent (3 à 6 s, SPEC §4.2) : la durée reprend le délai. */
+    animation: bureau-blink var(--blink-delay) steps(1, end) var(--blink-delay) infinite;
   }
-  .cr-ring,
+  .cr-ring {
+    transition:
+      fill 300ms,
+      stroke 300ms;
+  }
   .cr-status-dot {
-    transition: none;
+    transition: fill 300ms;
+  }
+
+  @keyframes bureau-type-left {
+    0%,
+    100% {
+      transform: rotate(-8deg);
+    }
+    50% {
+      transform: rotate(8deg);
+    }
+  }
+  @keyframes bureau-type-right {
+    0%,
+    100% {
+      transform: rotate(8deg);
+    }
+    50% {
+      transform: rotate(-8deg);
+    }
+  }
+  @keyframes bureau-screen {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.7;
+    }
+  }
+  @keyframes bureau-question {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-4px);
+    }
+  }
+  @keyframes bureau-breathe {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.02);
+    }
+  }
+  @keyframes bureau-jump {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+  @keyframes bureau-check {
+    0% {
+      transform: scale(0);
+    }
+    60% {
+      transform: scale(1.2);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes bureau-pulse {
+    0% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1.35);
+      opacity: 0;
+    }
+  }
+  @keyframes bureau-blink {
+    0%,
+    3%,
+    100% {
+      transform: scaleY(1);
+    }
+    1.5% {
+      transform: scaleY(0.1);
+    }
+  }
+
+  [data-paused="true"] .cr-arm,
+  [data-paused="true"] .cr-screen,
+  [data-paused="true"] .cr-eyes,
+  [data-paused="true"] .cr-body,
+  [data-paused="true"] .cr-state,
+  [data-paused="true"] .cr-ring,
+  [data-paused="true"] .cr-question,
+  [data-paused="true"] .cr-check {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .st-travaille .cr-arm,
+    .cr-screen,
+    .st-attend .cr-question,
+    .st-repos .cr-body,
+    .st-fini .cr-state,
+    .st-fini .cr-body,
+    .st-fini .cr-check,
+    .st-bloque .cr-ring,
+    .st-travaille .cr-eyes,
+    .st-attend .cr-eyes,
+    .st-repos .cr-eyes,
+    .st-fini .cr-eyes,
+    .st-bloque .cr-eyes {
+      animation: none;
+    }
+    .cr-ring,
+    .cr-status-dot {
+      transition: none;
+    }
   }
 }

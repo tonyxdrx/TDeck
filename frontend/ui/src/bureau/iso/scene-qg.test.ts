@@ -1,10 +1,17 @@
-import { createElement } from "react"
-import { renderToStaticMarkup } from "react-dom/server"
+import { render } from "@novadeck/test-kit/render"
+import { createElement, type ReactNode } from "react"
 import { describe, expect, it } from "vitest"
 
 import { BureauSvg } from "./BureauSvg"
 import { PAGE_BG } from "./palette"
 import { buildQG, DEMO_QG } from "./scene-qg"
+
+const renderToStaticMarkup = (node: ReactNode) => {
+  const view = render(createElement("svg", null, node))
+  const markup = view.container.firstElementChild!.innerHTML
+  view.unmount()
+  return markup
+}
 
 describe("scene-qg", () => {
   it("contains all 13 DEMO_QG agents with exact names and states", () => {
@@ -54,7 +61,10 @@ describe("scene-qg", () => {
     const lightMarkup = renderToStaticMarkup(createElement(BureauSvg, { dark: false }))
     const darkMarkup = renderToStaticMarkup(createElement(BureauSvg, { dark: true }))
 
-    expect(lightMarkup).toContain(PAGE_BG.light)
-    expect(darkMarkup).toContain(PAGE_BG.dark)
+    const color = document.createElement("div")
+    color.style.background = PAGE_BG.light
+    expect(lightMarkup).toContain(color.style.background)
+    color.style.background = PAGE_BG.dark
+    expect(darkMarkup).toContain(color.style.background)
   })
 })

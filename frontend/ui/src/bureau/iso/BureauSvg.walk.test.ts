@@ -19,15 +19,15 @@ describe("sortNearby", () => {
   })
 })
 import { render } from "@novadeck/test-kit/render"
-import { act, createElement, createRef } from "react"
+import { act, createElement, createRef, type ReactNode } from "react"
 import { vi } from "vitest"
 
 import { BureauSvg } from "./BureauSvg"
-import { useWalkers } from "./useWalkers"
+import type { Walkers } from "./useWalkers"
 
 it("does not start animation inside a paused Bureau", async () => {
   const raf = vi.spyOn(window, "requestAnimationFrame")
-  const ref = createRef<Pick<ReturnType<typeof useWalkers>, "startWalk">>()
+  const ref = createRef<Pick<Walkers, "startWalk">>()
   const { unmount } = render(
     createElement("div", { "data-paused": "true" }, createElement(BureauSvg, { walkerRef: ref })),
   )
@@ -41,7 +41,13 @@ it("does not start animation inside a paused Bureau", async () => {
 })
 import type { BureauDesk } from "@novadeck/core/bureau"
 import { bureauPlan } from "@novadeck/core/bureau-plan"
-import { renderToStaticMarkup } from "react-dom/server"
+
+const renderToStaticMarkup = (node: ReactNode) => {
+  const view = render(createElement("svg", null, node))
+  const markup = view.container.firstElementChild!.innerHTML
+  view.unmount()
+  return markup
+}
 
 import { bureauData } from "./bureau-data"
 import { agent } from "./creatures"
@@ -58,7 +64,7 @@ it.each([false, true])("preserves the static painter output (dark=%s)", (dark) =
 it("does not schedule animation while the document is hidden", async () => {
   const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true)
   const raf = vi.spyOn(window, "requestAnimationFrame")
-  const ref = createRef<Pick<ReturnType<typeof useWalkers>, "startWalk">>()
+  const ref = createRef<Pick<Walkers, "startWalk">>()
   const { unmount } = render(createElement(BureauSvg, { walkerRef: ref }))
   await act(async () => {})
   act(() => {

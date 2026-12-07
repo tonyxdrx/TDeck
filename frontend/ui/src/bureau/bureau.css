@@ -7,7 +7,7 @@
     --bureau-tag-fg: var(--color-ink);
     --bureau-tag-border: var(--color-line-strong);
     --bureau-tag-muted: var(--color-muted, var(--color-ink));
-    --bureau-bubble-bg: var(--color-warning, #f0c34e);
+    --bureau-bubble-bg: var(--color-warning);
     --bureau-bubble-fg: var(--color-ink);
     --bureau-cartouche-bg: var(--color-ink);
     --bureau-cartouche-fg: var(--color-paper);
@@ -157,7 +157,7 @@
     font-size: 11px;
     font-weight: 600;
     white-space: nowrap;
-    box-shadow: 0 1px 3px color-mix(in srgb, var(--color-shadow, #000) 25%, transparent);
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--color-shadow) 25%, transparent);
   }
 
   .bureau-tag-ai {

@@ -1,9 +1,17 @@
-import { renderToStaticMarkup } from "react-dom/server"
+import { render as renderNode } from "@novadeck/test-kit/render"
+import { createElement, type ReactNode } from "react"
 import { describe, expect, it } from "vitest"
 
 import { agent, creature } from "./creatures"
 import { createIso } from "./iso"
 import { icon, label } from "./label"
+
+const renderToStaticMarkup = (node: ReactNode) => {
+  const view = renderNode(createElement("svg", null, node))
+  const markup = view.container.firstElementChild!.innerHTML
+  view.unmount()
+  return markup
+}
 import { CREATURE_COLOR, STATE } from "./palette"
 import { PLANCHE_MODELS, buildPlancheCreatures, buildPlancheTilt } from "./planche-creatures"
 
@@ -76,10 +84,10 @@ describe("agent(), label(), and icon()", () => {
     const working = render("travaille")
     expect(working).toContain('class="st-travaille"')
     expect(working).toContain('class="cr-arm cr-arm-left"')
-    const delay = working.match(/--blink-delay:([\d.]+)s/)?.[1]
+    const delay = working.match(/--blink-delay:\s*([\d.]+)s/)?.[1]
     expect(Number(delay)).toBeGreaterThanOrEqual(3)
     expect(Number(delay)).toBeLessThanOrEqual(6)
-    expect(render("repos")).toContain(`--blink-delay:${delay}s`)
+    expect(render("repos")).toContain(`--blink-delay: ${delay}s`)
     expect(render("attend")).toContain('class="cr-question"')
     expect(render("bloque")).toContain('class="cr-ring"')
     expect(render("fini")).toContain('class="cr-check"')

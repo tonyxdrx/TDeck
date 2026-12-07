@@ -1,6 +1,13 @@
-import { createElement } from "react"
-import { renderToStaticMarkup } from "react-dom/server"
+import { render } from "@novadeck/test-kit/render"
+import { createElement, type ReactNode } from "react"
 import { describe, expect, it } from "vitest"
+
+const renderToStaticMarkup = (node: ReactNode) => {
+  const view = render(createElement("svg", null, node))
+  const markup = view.container.firstElementChild!.innerHTML
+  view.unmount()
+  return markup
+}
 
 import { B, createIso, round1, shade, wallX, wallY } from "./iso"
 

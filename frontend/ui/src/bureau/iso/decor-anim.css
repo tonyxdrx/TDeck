@@ -1,151 +1,152 @@
 /* Animations CSS pures du décor Bureau V3 (lot 11). */
+@layer components {
+  @keyframes decor-bulb-twinkle {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.4;
+    }
+  }
 
-@keyframes decor-bulb-twinkle {
-  0%,
-  100% {
-    opacity: 1;
+  @keyframes decor-led-blink {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    25% {
+      opacity: 0.25;
+    }
+    50% {
+      opacity: 0.9;
+    }
+    75% {
+      opacity: 0.35;
+    }
   }
-  50% {
-    opacity: 0.4;
-  }
-}
 
-@keyframes decor-led-blink {
-  0%,
-  100% {
-    opacity: 1;
+  @keyframes decor-fish-swim {
+    0%,
+    100% {
+      transform: translateX(0) scaleX(1);
+    }
+    22% {
+      transform: translateX(-6px) scaleX(1);
+    }
+    25% {
+      transform: translateX(-6px) scaleX(-1);
+    }
+    72% {
+      transform: translateX(6px) scaleX(-1);
+    }
+    75% {
+      transform: translateX(6px) scaleX(1);
+    }
   }
-  25% {
-    opacity: 0.25;
-  }
-  50% {
-    opacity: 0.9;
-  }
-  75% {
-    opacity: 0.35;
-  }
-}
 
-@keyframes decor-fish-swim {
-  0%,
-  100% {
-    transform: translateX(0) scaleX(1);
+  @keyframes decor-steam-rise {
+    0%,
+    100% {
+      opacity: 0;
+      transform: translateY(0);
+    }
+    50% {
+      opacity: 0.6;
+      transform: translateY(-5px);
+    }
   }
-  22% {
-    transform: translateX(-6px) scaleX(1);
+
+  @keyframes decor-sway {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    25% {
+      transform: rotate(1.5deg);
+    }
+    75% {
+      transform: rotate(-1.5deg);
+    }
   }
-  25% {
-    transform: translateX(-6px) scaleX(-1);
+
+  @keyframes decor-lamp-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.78;
+    }
   }
-  72% {
-    transform: translateX(6px) scaleX(-1);
+
+  @keyframes decor-screen-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.85;
+    }
   }
-  75% {
-    transform: translateX(6px) scaleX(1);
+
+  .decor-bulb {
+    animation: decor-bulb-twinkle 1.6s steps(2, jump-none) infinite;
   }
-}
 
-@keyframes decor-steam-rise {
-  0%,
-  100% {
-    opacity: 0;
-    transform: translateY(0);
+  .decor-led {
+    animation: decor-led-blink 4s steps(1, end) infinite;
   }
-  50% {
-    opacity: 0.6;
-    transform: translateY(-5px);
+
+  [data-ollama-busy="true"] .decor-led {
+    animation-duration: 1.2s;
   }
-}
 
-@keyframes decor-sway {
-  0%,
-  100% {
-    transform: rotate(0deg);
+  .decor-fish {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: decor-fish-swim 5s steps(2, jump-none) infinite;
   }
-  25% {
-    transform: rotate(1.5deg);
+
+  .decor-steam {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: decor-steam-rise 1.8s steps(2, jump-none) infinite;
   }
-  75% {
-    transform: rotate(-1.5deg);
+
+  .decor-foliage {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: decor-sway 5s steps(2, jump-none) infinite;
   }
-}
 
-@keyframes decor-lamp-pulse {
-  0%,
-  100% {
-    opacity: 1;
+  .decor-lamp-glow {
+    animation: decor-lamp-pulse 4s steps(2, jump-none) infinite;
   }
-  50% {
-    opacity: 0.78;
-  }
-}
 
-@keyframes decor-screen-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.85;
-  }
-}
-
-.decor-bulb {
-  animation: decor-bulb-twinkle 1.6s steps(2, jump-none) infinite;
-}
-
-.decor-led {
-  animation: decor-led-blink 4s steps(1, end) infinite;
-}
-
-[data-ollama-busy="true"] .decor-led {
-  animation-duration: 1.2s;
-}
-
-.decor-fish {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: decor-fish-swim 5s steps(2, jump-none) infinite;
-}
-
-.decor-steam {
-  transform-box: fill-box;
-  transform-origin: center bottom;
-  animation: decor-steam-rise 1.8s steps(2, jump-none) infinite;
-}
-
-.decor-foliage {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: decor-sway 5s steps(2, jump-none) infinite;
-}
-
-.decor-lamp-glow {
-  animation: decor-lamp-pulse 4s steps(2, jump-none) infinite;
-}
-
-.decor-screen-glow {
-  animation: decor-screen-pulse 3s steps(2, jump-none) infinite;
-}
-
-[data-paused="true"] .decor-bulb,
-[data-paused="true"] .decor-led,
-[data-paused="true"] .decor-fish,
-[data-paused="true"] .decor-steam,
-[data-paused="true"] .decor-foliage,
-[data-paused="true"] .decor-lamp-glow,
-[data-paused="true"] .decor-screen-glow {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .decor-bulb,
-  .decor-led,
-  .decor-fish,
-  .decor-steam,
-  .decor-foliage,
-  .decor-lamp-glow,
   .decor-screen-glow {
-    animation: none;
+    animation: decor-screen-pulse 3s steps(2, jump-none) infinite;
+  }
+
+  [data-paused="true"] .decor-bulb,
+  [data-paused="true"] .decor-led,
+  [data-paused="true"] .decor-fish,
+  [data-paused="true"] .decor-steam,
+  [data-paused="true"] .decor-foliage,
+  [data-paused="true"] .decor-lamp-glow,
+  [data-paused="true"] .decor-screen-glow {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .decor-bulb,
+    .decor-led,
+    .decor-fish,
+    .decor-steam,
+    .decor-foliage,
+    .decor-lamp-glow,
+    .decor-screen-glow {
+      animation: none;
+    }
   }
 }

@@ -2,7 +2,7 @@
 import { act } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { useWalkers, useWalkTriggers } from "./useWalkers"
+import { useWalkers, useWalkTriggers, type Walkers } from "./useWalkers"
 
 const grid = { width: 4, height: 4, blocked: new Uint8Array(16) }
 afterEach(() => vi.restoreAllMocks())
@@ -51,7 +51,7 @@ it("warns once in development if a cafe route cannot start", () => {
   vi.useFakeTimers()
   vi.setSystemTime(0)
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
-  const startWalk = vi.fn<ReturnType<typeof useWalkers>["startWalk"]>().mockReturnValue(false)
+  const startWalk = vi.fn<Walkers["startWalk"]>().mockReturnValue(false)
   const agents = [
     {
       id: "one",
@@ -68,7 +68,7 @@ it("warns once in development if a cafe route cannot start", () => {
   const walkers = {
     positions: {},
     startWalk,
-    retain: vi.fn<ReturnType<typeof useWalkers>["retain"]>(),
+    retain: vi.fn<Walkers["retain"]>(),
   }
   const { unmount } = renderHook(() => useWalkTriggers(agents, walkers, false, 0), null)
   vi.setSystemTime(121_000)
