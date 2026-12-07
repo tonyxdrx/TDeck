@@ -1,5 +1,7 @@
 import { Fragment, createElement, type ReactNode } from "react"
 
+import { DECOR } from "./palette"
+
 export type Point2D = [number, number]
 export type Point3D = [number, number, number?]
 export type BBox = [number, number, number, number]
@@ -388,7 +390,20 @@ export const wallX = (
   key?: number,
 ): void => {
   if (glass) {
-    s.box(x1, y - 0.04, 0, x2 - x1, 0.08, h, "#ffffff", "#bfe3f5", "#a9d6ee", key, 0.45, "#7fb7d6")
+    s.box(
+      x1,
+      y - 0.04,
+      0,
+      x2 - x1,
+      0.08,
+      h,
+      DECOR.glassTop,
+      DECOR.glassLeft,
+      DECOR.glassRight,
+      key,
+      0.45,
+      DECOR.glassStroke,
+    )
   } else {
     B(s, x1, y - 0.07, 0, x2 - x1, 0.14, h, c, key)
   }
@@ -405,7 +420,20 @@ export const wallY = (
   key?: number,
 ): void => {
   if (glass) {
-    s.box(x - 0.04, y1, 0, 0.08, y2 - y1, h, "#ffffff", "#bfe3f5", "#a9d6ee", key, 0.45, "#7fb7d6")
+    s.box(
+      x - 0.04,
+      y1,
+      0,
+      0.08,
+      y2 - y1,
+      h,
+      DECOR.glassTop,
+      DECOR.glassLeft,
+      DECOR.glassRight,
+      key,
+      0.45,
+      DECOR.glassStroke,
+    )
   } else {
     B(s, x - 0.07, y1, 0, 0.14, y2 - y1, h, c, key)
   }
