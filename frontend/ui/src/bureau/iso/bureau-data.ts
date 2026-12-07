@@ -21,6 +21,9 @@ export type QgOptions = {
     oll: string | undefined
   }
   labelBounds?: BBox
+  walkAgents?: Readonly<
+    Record<string, { role: BureauDesk["role"]; ledBy: string | null; pool: string }>
+  >
 }
 export type QgData = { agents: readonly QgAgent[]; opts: QgOptions }
 const states: Record<BureauDesk["state"], QgAgentState> = {
@@ -248,6 +251,16 @@ export const bureauData = (desks: readonly BureauDesk[], plan: BureauPlan): QgDa
     },
     extraCols,
     extraRooms,
+    walkAgents: Object.fromEntries(
+      agents.map((a) => {
+        const desk = byId.get(a.id)!
+        const pool =
+          (Object.keys(groups) as (keyof typeof groups)[]).find((key) =>
+            groups[key].includes(desk),
+          ) ?? `extra-${extraGroups.findIndex((group) => group.includes(desk))}`
+        return [a.id, { role: desk.role, ledBy: desk.ledBy, pool }]
+      }),
+    ),
     subtitles: {
       rech: leaders[0] ? modelOf(leaders[0].ai) : undefined,
       page: leaders[1] ? modelOf(leaders[1].ai) : undefined,

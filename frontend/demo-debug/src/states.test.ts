@@ -1049,6 +1049,48 @@ describe("demo states over the real agents", () => {
   beforeEach(() => vi.useFakeTimers())
   afterEach(() => vi.useRealTimers())
 
+  it("exposes the three Bureau journeys through the actual demo agents", () => {
+    const { run, workspace, viewed, rows } = openOver("plain")
+    run("Équipe de 6 (5 états)")
+    const desks = () =>
+      bureauDesks(
+        workspace
+          .getSnapshot()
+          .projects[0]!.history.find((item) => item.id === viewed.workspaceSessionId)!.state.roster,
+        { projectId: viewed.projectId, workspaceSessionId: viewed.workspaceSessionId },
+        rows(),
+        Date.now(),
+      )
+    run("Bureau : nouvelle mission")
+    const mission = desks().find((desk) => desk.handle === "crow")!
+    expect(mission.state).toBe("working")
+    expect(mission.bubble).toMatch(/^Mission /)
+    vi.advanceTimersByTime(1)
+    run("Bureau : réunion")
+    const participants = desks().filter((desk) => desk.handle === "raven" || desk.handle === "crow")
+    expect(participants.map((desk) => desk.state)).toEqual(["working", "working"])
+    expect(participants[0]!.bubble).toBe(participants[1]!.bubble)
+    expect(participants[0]!.bubble).not.toBe(mission.bubble)
+    run("Bureau : tâche finie")
+    vi.advanceTimersByTime(15_000)
+    expect(desks().find((desk) => desk.handle === "spark")?.state).toBe("done")
+  })
+
+  it("enables the shorter cafe delay only in this demo session", () => {
+    const { run } = openOver("plain")
+    const notified = vi.fn<() => void>()
+    window.addEventListener("novadeck-demo-bureau-cafe", notified)
+    try {
+      sessionStorage.removeItem("novadeck.demo.bureau.cafe")
+      run("Bureau : café")
+      expect(sessionStorage.getItem("novadeck.demo.bureau.cafe")).toBe("5s")
+      expect(notified).toHaveBeenCalledOnce()
+    } finally {
+      sessionStorage.removeItem("novadeck.demo.bureau.cafe")
+      window.removeEventListener("novadeck-demo-bureau-cafe", notified)
+    }
+  })
+
   context.each(harnesses)("with $name chosen", ({ id: harness }) => {
     const processOf = (workspace: Workspace, terminal: TerminalKey) =>
       terminalOf(workspace, terminal)?.process

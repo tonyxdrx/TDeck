@@ -1,4 +1,5 @@
 import {
+  Fragment,
   createElement,
   isValidElement,
   useEffect,
@@ -15,7 +16,7 @@ import { agent } from "./creatures"
 import { createIso, type Item } from "./iso"
 import { DECOR, FONT_FAMILY, PAGE_BG } from "./palette"
 import { type AgentRenderer, buildQG, DEMO_QG, type QgAgent } from "./scene-qg"
-import { useWalkers, type WalkingPosition } from "./useWalkers"
+import { useWalkers, useWalkTriggers, type WalkingPosition } from "./useWalkers"
 import { makeWalkGrid } from "./walk-grid"
 
 import "./bureau-anim.css"
@@ -89,8 +90,29 @@ export const BureauSvg = ({
       typeof window !== "undefined" &&
       (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false),
   )
+  const [cafeDelay, setCafeDelay] = useState<number | undefined>(() => {
+    try {
+      return window.sessionStorage.getItem("novadeck.demo.bureau.cafe") === "5s" ? 5000 : undefined
+    } catch {
+      return undefined
+    }
+  })
+  useEffect(() => {
+    const enableDemoCafe = () => setCafeDelay(5000)
+    window.addEventListener("novadeck-demo-bureau-cafe", enableDemoCafe)
+    return () => window.removeEventListener("novadeck-demo-bureau-cafe", enableDemoCafe)
+  }, [])
   const grid = useMemo(() => makeWalkGrid(opts), [opts])
   const walkers = useWalkers(grid, paused, reduced)
+  const triggerAgents = useMemo(
+    () =>
+      data.flatMap((a) => {
+        const info = opts?.walkAgents?.[a.id]
+        return info ? [{ ...a, ...info }] : []
+      }),
+    [data, opts],
+  )
+  useWalkTriggers(triggerAgents, walkers, paused, (opts?.extraCols?.rech ?? 0) * 2.6, cafeDelay)
   useImperativeHandle(walkerRef, () => ({ startWalk: walkers.startWalk }), [walkers.startWalk])
   useEffect(() => {
     const media = window.matchMedia?.("(prefers-reduced-motion: reduce)")
@@ -133,11 +155,19 @@ export const BureauSvg = ({
       ? rendered.props.children
       : []
     const bySvg = new Map(scene.items.map((item) => [item.svg, item]))
+    const keys = new Map<ReactNode, string>()
+    scene.base.forEach((node, index) => keys.set(node, `base-${index}`))
+    scene.items.forEach((item, index) => keys.set(item.svg, `item-${index}`))
+    scene.over.forEach((node, index) => keys.set(node, `overlay-${index}`))
+    for (const [id, entry] of agents) {
+      keys.set(entry.item.svg, `agent-${id}`)
+      keys.set(entry.label, `label-${id}`)
+    }
     const order = children.flatMap((child) => {
       const item = bySvg.get(child)
       return item && item.bb && item.key >= 0 ? [item] : []
     })
-    return { scene, agents, children, order }
+    return { scene, agents, children, order, keys }
   }, [dark, data, renderAgent, opts])
   const cellKey = JSON.stringify(
     Object.entries(positions).map(([id, p]) => [id, Math.round(p.x * 5), Math.round(p.y * 5)]),
@@ -177,7 +207,11 @@ export const BureauSvg = ({
   const orderedItems = new Map(prepared.order.map((item, index) => [item.svg, ordered[index]!.svg]))
   const content = prepared.children.map((child) => {
     const node = orderedItems.get(child) ?? child
-    return replacements.has(node) ? replacements.get(node) : node
+    return createElement(
+      Fragment,
+      { key: prepared.keys.get(node) },
+      replacements.has(node) ? replacements.get(node) : node,
+    )
   })
   const extra = opts?.extraCols
   const width =

@@ -1229,6 +1229,68 @@ export const createDemoStates = (
     },
     {
       section: "Agents",
+      title: "Bureau : déplacements",
+      actions: [
+        {
+          label: "Bureau : café",
+          hint: "Dans cette session de démo, les agents au repos vont au café après 5 secondes",
+          run: () => {
+            window.sessionStorage.setItem("novadeck.demo.bureau.cafe", "5s")
+            window.dispatchEvent(new Event("novadeck-demo-bureau-cafe"))
+          },
+        },
+        ...(
+          [
+            {
+              label: "Bureau : nouvelle mission",
+              hint: "Donne une nouvelle mission au sous-chef",
+              numbers: [91],
+            },
+            {
+              label: "Bureau : réunion",
+              hint: "Donne la même mission au chef et au sous-chef",
+              numbers: [90, 91],
+            },
+            { label: "Bureau : tâche finie", hint: "Termine la tâche d'un ouvrier", numbers: [93] },
+          ] as const
+        ).map(({ label, hint, numbers }): DemoAction => ({
+          label,
+          hint,
+          run: ({ selected, workspace, dispatch, note }) => {
+            const current = selected()
+            if (!current || !dispatch) return note("Select a terminal first.")
+            const target = sessionTarget(current)
+            const keys = numbers.map((number): TerminalKey => ({
+              ...target,
+              terminalId: createMockTerminal(target, number, "~").id,
+            }))
+            if (keys.some((key) => !terminalOf(workspace(), key)))
+              return note("Ajoutez d'abord l'équipe de 6 agents.")
+            if (label === "Bureau : tâche finie") {
+              const key = keys[0]!
+              verbs.finish(key, terminalOf(workspace(), key), "completed", {
+                after: 0,
+                done: doneReport,
+              })
+              return
+            }
+            const task = `Mission ${Date.now()}`
+            for (const key of keys) verbs.work(key, terminalOf(workspace(), key))
+            dispatch(
+              keys.map((key) => ({
+                type: "terminal/update" as const,
+                target,
+                terminalId: key.terminalId,
+                name: task,
+                titleSource: { kind: "murmur" as const },
+              })),
+            )
+          },
+        })),
+      ],
+    },
+    {
+      section: "Agents",
       title: "Chat: next send or Stop fails",
       actions: chat.actions,
     },

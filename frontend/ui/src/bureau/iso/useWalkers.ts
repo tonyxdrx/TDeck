@@ -2,6 +2,7 @@
 
 import type { WalkGrid } from "./walk-grid"
 import { findWalkPath } from "./walk-path"
+import { emptyTriggerMemory, walkTriggers, type TriggerAgent } from "./walk-triggers"
 import { walkFrame, type WalkFrame, type WalkPoint } from "./walker"
 
 export type WalkingPosition = WalkFrame & { opacity: number }
@@ -29,6 +30,10 @@ export const useWalkers = (grid: WalkGrid, paused: boolean, reducedMotion: boole
       }
       const fade =
         !active.current.has(id) && [...active.current.values()].filter((w) => !w.fade).length >= 6
+      setPositions((prev) => ({
+        ...prev,
+        [id]: { ...walkFrame([origin], 0), done: false, opacity: 1 },
+      }))
       active.current.set(id, {
         path,
         destination: slide ? destination : undefined,
@@ -40,6 +45,16 @@ export const useWalkers = (grid: WalkGrid, paused: boolean, reducedMotion: boole
     },
     [grid, reducedMotion],
   )
+
+  const retain = useCallback((ids: ReadonlySet<string>) => {
+    for (const id of active.current.keys()) if (!ids.has(id)) active.current.delete(id)
+    setPositions((previous) => {
+      const entries = Object.entries(previous).filter(([id]) => ids.has(id))
+      return entries.length === Object.keys(previous).length
+        ? previous
+        : Object.fromEntries(entries)
+    })
+  }, [])
 
   useEffect(() => {
     if (!generation || active.current.size === 0) return
@@ -85,5 +100,53 @@ export const useWalkers = (grid: WalkGrid, paused: boolean, reducedMotion: boole
     return () => cancelAnimationFrame(frame)
   }, [paused, reducedMotion, generation])
 
-  return { positions, startWalk }
+  return { positions, startWalk, retain }
+}
+
+export const useWalkTriggers = (
+  agents: readonly TriggerAgent[],
+  walkers: ReturnType<typeof useWalkers>,
+  paused: boolean,
+  chefOffset: number,
+  cafeDelay?: number,
+) => {
+  const previous = useRef<readonly TriggerAgent[]>([])
+  const memory = useRef(emptyTriggerMemory())
+  const failed = useRef(new Set<string>())
+  const latest = useRef({ agents, walkers, paused, chefOffset, cafeDelay })
+  useEffect(() => {
+    latest.current = { agents, walkers, paused, chefOffset, cafeDelay }
+  }, [agents, walkers, paused, chefOffset, cafeDelay])
+  useEffect(() => {
+    latest.current.walkers.retain(new Set(agents.map((agent) => agent.id)))
+    const tick = () => {
+      const {
+        agents: current,
+        walkers: motion,
+        paused: isPaused,
+        chefOffset: offset,
+        cafeDelay: delay,
+      } = latest.current
+      if (isPaused) return
+      const result = walkTriggers(previous.current, current, Date.now(), memory.current, {
+        positions: motion.positions,
+        chefOffset: offset,
+        ...(delay === undefined ? {} : { cafeDelay: delay }),
+      })
+      previous.current = current
+      memory.current = result.memory
+      for (const journey of result.journeys) {
+        if (!motion.startWalk(journey.id, journey.origin, journey.destination, journey.slide)) {
+          delete memory.current.trips[journey.id]
+          if (import.meta.env.DEV && !failed.current.has(journey.id)) {
+            console.warn("Bureau : trajet introuvable", journey)
+            failed.current.add(journey.id)
+          }
+        } else failed.current.delete(journey.id)
+      }
+    }
+    tick()
+    const timer = setInterval(tick, 200)
+    return () => clearInterval(timer)
+  }, [agents])
 }
