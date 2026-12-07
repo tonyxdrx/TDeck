@@ -10,23 +10,23 @@
 }
 
 .st-travaille .cr-arm-left {
-  animation: bureau-type-left 0.6s ease-in-out infinite;
+  animation: bureau-type-left 0.6s steps(1, end) infinite;
 }
 .st-travaille .cr-arm-right {
-  animation: bureau-type-right 0.6s ease-in-out infinite;
+  animation: bureau-type-right 0.6s steps(1, end) infinite;
 }
 .cr-screen {
-  animation: bureau-screen 1.2s ease-in-out infinite;
+  animation: bureau-screen 1.2s steps(2, jump-none) infinite;
 }
 .st-attend .cr-question {
-  animation: bureau-question 2s ease-in-out infinite;
+  animation: bureau-question 2s steps(2, jump-none) infinite;
 }
 .st-repos .cr-body {
-  animation: bureau-breathe 3s ease-in-out infinite;
+  animation: bureau-breathe 3s steps(2, jump-none) infinite;
   transform-origin: center bottom;
 }
 .st-fini .cr-body {
-  animation: bureau-breathe 3s ease-in-out 0.8s infinite;
+  animation: bureau-breathe 3s steps(2, jump-none) 0.8s infinite;
   transform-origin: center bottom;
 }
 .st-fini .cr-state {
@@ -44,7 +44,7 @@
 .st-fini .cr-eyes,
 .st-bloque .cr-eyes {
   /* Cycle propre à chaque agent (3 à 6 s, SPEC §4.2) : la durée reprend le délai. */
-  animation: bureau-blink var(--blink-delay) linear var(--blink-delay) infinite;
+  animation: bureau-blink var(--blink-delay) steps(1, end) var(--blink-delay) infinite;
 }
 .cr-ring {
   transition:

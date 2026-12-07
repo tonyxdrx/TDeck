@@ -91,11 +91,11 @@
 }
 
 .decor-bulb {
-  animation: decor-bulb-twinkle 1.6s ease-in-out infinite;
+  animation: decor-bulb-twinkle 1.6s steps(2, jump-none) infinite;
 }
 
 .decor-led {
-  animation: decor-led-blink 4s ease-in-out infinite;
+  animation: decor-led-blink 4s steps(1, end) infinite;
 }
 
 [data-ollama-busy="true"] .decor-led {
@@ -105,27 +105,27 @@
 .decor-fish {
   transform-box: fill-box;
   transform-origin: center;
-  animation: decor-fish-swim 5s ease-in-out infinite;
+  animation: decor-fish-swim 5s steps(2, jump-none) infinite;
 }
 
 .decor-steam {
   transform-box: fill-box;
   transform-origin: center bottom;
-  animation: decor-steam-rise 1.8s ease-in-out infinite;
+  animation: decor-steam-rise 1.8s steps(2, jump-none) infinite;
 }
 
 .decor-foliage {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  animation: decor-sway 5s ease-in-out infinite;
+  animation: decor-sway 5s steps(2, jump-none) infinite;
 }
 
 .decor-lamp-glow {
-  animation: decor-lamp-pulse 4s ease-in-out infinite;
+  animation: decor-lamp-pulse 4s steps(2, jump-none) infinite;
 }
 
 .decor-screen-glow {
-  animation: decor-screen-pulse 3s ease-in-out infinite;
+  animation: decor-screen-pulse 3s steps(2, jump-none) infinite;
 }
 
 [data-paused="true"] .decor-bulb,

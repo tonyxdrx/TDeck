@@ -13,6 +13,18 @@ describe("couverture des animations CSS", () => {
     ["agents", bureau],
     ["décor", decor],
   ] as const) {
+    it(`${name} : les animations continues utilisent des paliers, les ponctuelles restent fluides`, () => {
+      const animations = [...css.matchAll(/\banimation:\s*([^;]+);/g)]
+        .map((match) => match[1]!)
+        .filter((value) => value !== "none")
+      expect(animations.filter((value) => /\binfinite\b/.test(value)).length).toBeGreaterThan(0)
+      for (const animation of animations) {
+        expect(/steps\(\s*\d+\s*,\s*(?:jump-none|end)\s*\)/.test(animation)).toBe(
+          /\binfinite\b/.test(animation),
+        )
+        expect(animation).not.toMatch(/steps\(\s*1\s*,\s*jump-none\s*\)/)
+      }
+    })
     it(`${name} : chaque animation est mise en pause et neutralisée en mouvement réduit`, () => {
       const reduced = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"))
       const pause = [...css.matchAll(/([^{}]+)\{\s*animation-play-state:\s*paused\s*;/g)]
