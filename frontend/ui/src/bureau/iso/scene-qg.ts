@@ -1,0 +1,428 @@
+import { createElement } from "react"
+
+import { agent, type CreaturePose } from "./creatures"
+import { aquarium, arcade, beanbag, cups, lamp, rug, server, shelf } from "./decor"
+import { bubble, chair, desk, flowers, plant, room, sign, tree, wframe } from "./furniture"
+import { B, createIso, type Iso, shade, wallX, wallY } from "./iso"
+import { CREATURE_COLOR, DECOR, LABEL, ROOM, STATE, THEME, WALL_BAND } from "./palette"
+
+export type QgAgentState = keyof typeof STATE
+export type QgAgentModel = keyof typeof CREATURE_COLOR
+export type QgPose = Exclude<CreaturePose, null>
+
+export type QgAgent = {
+  id: string
+  name: string
+  model: QgAgentModel
+  state: QgAgentState
+  x: number
+  y: number
+  seat?: boolean
+  task?: string
+  pose?: QgPose
+  ldy?: number
+}
+
+export type AgentRenderer = (s: Iso, agent: QgAgent, dark: boolean) => void
+
+export const DEMO_QG: readonly QgAgent[] = [
+  {
+    id: "quartz",
+    name: "quartz",
+    model: "Antigravity",
+    state: "travaille",
+    x: 1.75,
+    y: 1.4,
+    task: "PRIX RAM · 7/10",
+  },
+  { id: "aster", name: "aster", model: "Claude", state: "travaille", x: 4.55, y: 1.4 },
+  { id: "thorn", name: "thorn", model: "Codex", state: "attend", x: 7.25, y: 1.4 },
+  { id: "lumen", name: "lumen", model: "Kimi", state: "travaille", x: 1.65, y: 4.2 },
+  {
+    id: "plume",
+    name: "plume",
+    model: "Claude",
+    state: "travaille",
+    x: 13.2,
+    y: 2.4,
+    task: "Relecture R1",
+  },
+  {
+    id: "cinder",
+    name: "cinder",
+    model: "Codex",
+    state: "attend",
+    x: 19.15,
+    y: 1.4,
+    task: "Attend ta réponse",
+  },
+  {
+    id: "rook",
+    name: "rook",
+    model: "Claude",
+    state: "fini",
+    x: 21.85,
+    y: 0.85,
+    seat: false,
+    pose: "armsup",
+    ldy: -12,
+  },
+  { id: "egret", name: "egret", model: "GLM", state: "bloque", x: 24.45, y: 1.4, pose: "headhand" },
+  { id: "xenon", name: "xenon", model: "MiniMax", state: "repos", x: 9.2, y: 13.9 },
+  { id: "kimi", name: "kimi", model: "Kimi", state: "repos", x: 21.55, y: 11.2 },
+  { id: "mist", name: "mist", model: "GLM", state: "bloque", x: 24.25, y: 11.2 },
+  { id: "maxi", name: "maxi", model: "MiniMax", state: "attend", x: 21.55, y: 13.8 },
+  { id: "spark", name: "spark", model: "DeepSeek", state: "repos", x: 24.25, y: 13.8 },
+]
+
+const GARDEN_STONES: readonly [number, number][] = [
+  [5.2, 10.4],
+  [4.4, 11.4],
+  [3.6, 12.5],
+  [3.0, 13.7],
+  [2.6, 15.0],
+  [2.4, 16.3],
+]
+
+const POSTIT_COLORS = [
+  DECOR.flowerYellow,
+  DECOR.postitGreen,
+  DECOR.postitPink,
+  DECOR.postitBlue,
+  DECOR.rugChefLight,
+  DECOR.rugRechLight,
+] as const
+
+const REUNION_STOOLS: readonly [number, number, string][] = [
+  [16.4, 11.0, DECOR.bookGreen],
+  [17.4, 11.0, DECOR.bookAmber],
+  [18.4, 11.0, WALL_BAND.page],
+  [16.4, 13.0, DECOR.sofaSeat],
+  [17.4, 13.0, WALL_BAND.rech],
+  [18.4, 13.0, DECOR.bookRed],
+]
+
+const defaultRenderAgent: AgentRenderer = (s, a, dark) => {
+  agent(s, a.x, a.y, a.name, a.model, a.state, {
+    seat: a.seat,
+    pose: a.pose,
+    dark,
+    task: a.task,
+    ldy: a.ldy,
+  })
+}
+
+export const buildQG = (
+  dark: boolean,
+  data: readonly QgAgent[] = DEMO_QG,
+  renderAgent: AgentRenderer = defaultRenderAgent,
+): Iso => {
+  const s = createIso()
+  const T = dark ? THEME.dark : THEME.light
+  const byId = new Map(data.map((a) => [a.id, a]))
+  const putAgent = (id: string): void => {
+    const a = byId.get(id)
+    if (a) renderAgent(s, a, dark)
+  }
+
+  s.base.push(
+    createElement(
+      "defs",
+      null,
+      createElement(
+        "radialGradient",
+        { id: "glow" },
+        createElement("stop", { offset: "0", stopColor: DECOR.frameGold, stopOpacity: "0.55" }),
+        createElement("stop", { offset: "1", stopColor: DECOR.frameGold, stopOpacity: "0" }),
+      ),
+    ),
+  )
+
+  // Sol jardin sous tout le bâtiment
+  s.base.push(
+    s.boxSvg(-0.6, -0.6, -0.7, 27.2, 18.8, 0.3, T.grass, shade(T.grass, 0.8), shade(T.grass, 0.65)),
+  )
+
+  // Dalles en L
+  s.base.push(s.boxSvg(0, 0, -0.4, 26, 9.6, 0.4, T.slab_top, T.slab, shade(T.slab, 0.85)))
+  s.base.push(s.boxSvg(6, 9.6, -0.4, 20, 8, 0.4, T.slab_top, T.slab, shade(T.slab, 0.85)))
+  s.floor(0, 0, 26, 9.6, T.corr)
+  s.floor(6, 9.6, 20, 8, T.corr)
+
+  // Pierres du jardin + fleurs
+  for (const [gx, gy] of GARDEN_STONES) {
+    s.base.push(
+      s.poly(
+        [
+          [gx, gy, -0.39],
+          [gx + 0.7, gy, -0.39],
+          [gx + 0.7, gy + 0.6, -0.39],
+          [gx, gy + 0.6, -0.39],
+        ],
+        dark ? DECOR.stoneDark : DECOR.stoneLight,
+      ),
+    )
+  }
+  flowers(s, 0.6, 10.6)
+  flowers(s, 3.8, 15.6)
+
+  // Tapis du couloir principal
+  rug(
+    s,
+    0.6,
+    7.6,
+    24.8,
+    0.9,
+    dark ? DECOR.runnerDark : DECOR.flowerRed,
+    dark ? DECOR.flowerRed : DECOR.runnerBorderLight,
+  )
+
+  // Murs extérieurs arrière + fenêtres + cadres
+  wallX(s, 0, 26, 0, 1.6, T.wall, false, -10)
+  wallY(s, 0, 9.6, 0, 1.6, T.wall, false, -10)
+  for (const x0 of [9.6, 16.4]) {
+    s.add(
+      -9,
+      s.poly(
+        [
+          [x0, 0.08, 0.5],
+          [x0 + 0.7, 0.08, 0.5],
+          [x0 + 0.7, 0.08, 1.3],
+          [x0, 0.08, 1.3],
+        ],
+        DECOR.windowFill,
+        DECOR.windowStroke,
+      ),
+    )
+  }
+  for (const y0 of [7.2]) {
+    s.add(
+      -9,
+      s.poly(
+        [
+          [0.08, y0, 0.5],
+          [0.08, y0 + 1.4, 0.5],
+          [0.08, y0 + 1.4, 1.3],
+          [0.08, y0, 1.3],
+        ],
+        DECOR.windowFill,
+        DECOR.windowStroke,
+      ),
+    )
+  }
+  wframe(s, 10.6, 0.09, 11.6, 0.09, 0.55, 0.6, DECOR.frameGold, DECOR.flowerPink)
+  wframe(s, 13.6, 0.09, 15.2, 0.09, 0.55, 0.6, THEME.light.wall, ROOM.reun.wall)
+
+  // Pièces séparées par couloirs
+  room(s, 0, 0, 8.8, 6.6, T.rech, ROOM.rech.wall, {
+    frontDoors: [[3.6, 5.0]],
+    rightDoors: [[4.6, 5.8]],
+    back: false,
+    left: false,
+  })
+  room(s, 10.6, 1.6, 5.2, 4.8, T.chef, ROOM.chef.wall, {
+    frontDoors: [[12.6, 13.8]],
+    glass: true,
+  })
+  room(s, 17.6, 0, 8.4, 6.6, T.page, ROOM.page.wall, {
+    frontDoors: [[20.4, 21.8]],
+    right: false,
+    back: false,
+  })
+  room(s, 6.8, 10.4, 7.4, 6.4, T.cafe, ROOM.cafe.wall, {
+    front: false,
+    right: false,
+  })
+  room(s, 15.2, 10.4, 4.4, 4.0, T.reun, ROOM.reun.wall, {
+    frontDoors: [[16.8, 18]],
+  })
+  room(s, 20.4, 10.4, 5.6, 7.2, T.oll, ROOM.oll.wall, {
+    right: false,
+    front: false,
+    frontDoors: [],
+  })
+  s.floor(15.2, 15.0, 4.4, 2.6, T.nook)
+
+  // Bandeaux muraux
+  for (const [a, b, c] of [
+    [0, 8.8, WALL_BAND.rech],
+    [17.6, 26, WALL_BAND.page],
+  ] as const) {
+    s.add(
+      -9.5,
+      s.poly(
+        [
+          [a, 0.08, 1.25],
+          [b, 0.08, 1.25],
+          [b, 0.08, 1.45],
+          [a, 0.08, 1.45],
+        ],
+        c,
+      ),
+    )
+  }
+  s.add(
+    -9.5,
+    s.poly(
+      [
+        [0.08, 0, 1.25],
+        [0.08, 6.6, 1.25],
+        [0.08, 6.6, 1.45],
+        [0.08, 0, 1.45],
+      ],
+      WALL_BAND.rech,
+    ),
+  )
+
+  // Recherche
+  rug(
+    s,
+    1.0,
+    3.0,
+    5.4,
+    2.6,
+    dark ? DECOR.rugRechDark : DECOR.rugRechLight,
+    dark ? ROOM.rech.wall : ROOM.rech.sign,
+  )
+  wframe(s, 2.6, 0.09, 4.8, 0.09, 0.45, 0.75, THEME.light.wall)
+  for (let i = 0; i < POSTIT_COLORS.length; i++) {
+    const col = i % 3
+    const row = Math.trunc(i / 3)
+    s.add(
+      -8.8,
+      s.poly(
+        [
+          [2.8 + col * 0.66, 0.1, 0.85 - row * 0.28],
+          [3.2 + col * 0.66, 0.1, 0.85 - row * 0.28],
+          [3.2 + col * 0.66, 0.1, 1.08 - row * 0.28],
+          [2.8 + col * 0.66, 0.1, 1.08 - row * 0.28],
+        ],
+        POSTIT_COLORS[i]!,
+      ),
+    )
+  }
+  wframe(s, 0.09, 1.0, 0.09, 2.4, 0.5, 0.7, THEME.light.wall, ROOM.reun.wall)
+  for (const [x, y, w, id, st] of [
+    [0.8, 1.4, 1.9, "quartz", "travaille"],
+    [3.9, 1.4, 1.3, "aster", "travaille"],
+    [6.6, 1.4, 1.3, "thorn", "attend"],
+  ] as const) {
+    const ax = x + w / 2
+    chair(s, ax, y, dark, DECOR.chairRech)
+    putAgent(id)
+    desk(s, x, y, dark, STATE[st].color, w, T.wood)
+  }
+  bubble(s, 7.25, 1.4, "?", STATE.attend.color)
+  for (const [x, y, id, st] of [
+    [1.0, 4.2, "lumen", "travaille"],
+    [3.9, 4.2, null, null],
+  ] as const) {
+    chair(s, x + 0.65, y, dark, id ? DECOR.chairRech : DECOR.chairEmpty)
+    if (id) putAgent(id)
+    desk(s, x, y, dark, st ? STATE[st].color : DECOR.laptopBaseLight, 1.3, T.wood)
+  }
+  shelf(s, 6.9, 4.6, dark)
+  plant(s, 8.3, 0.5, 1.2, dark)
+  lamp(s, 6.4, 3.2, dark)
+  beanbag(s, 8.1, 6.0, DECOR.flowerPink)
+
+  // Chef
+  rug(s, 11.2, 3.8, 3.8, 2.2, dark ? DECOR.rugChefDark : DECOR.rugChefLight, ROOM.chef.sign)
+  chair(s, 13.2, 2.4, dark, DECOR.chairChef)
+  putAgent("plume")
+  desk(s, 12.3, 2.4, dark, STATE.travaille.color, 1.8, DECOR.deskChefWood)
+  B(s, 11.2, 4.4, 0, 0.8, 0.8, 0.45, ROOM.chef.wall)
+  B(s, 14.0, 4.4, 0, 0.8, 0.8, 0.45, ROOM.chef.wall)
+  plant(s, 15.3, 2.0, 1.1, dark)
+
+  // Décor couloir
+  plant(s, 9.7, 0.6, 1.0, dark)
+  plant(s, 16.7, 0.6, 1.0, dark)
+  lamp(s, 9.7, 5.6, dark)
+  lamp(s, 16.7, 5.6, dark)
+
+  // Page
+  for (const [x, y, w, id, st] of [
+    [18.2, 1.4, 1.9, "cinder", "attend"],
+    [21.2, 1.4, 1.3, "rook", "fini"],
+    [23.8, 1.4, 1.3, "egret", "bloque"],
+  ] as const) {
+    const ax = x + w / 2
+    chair(s, ax, y, dark, DECOR.chairPage)
+    putAgent(id)
+    desk(s, x, y, dark, STATE[st].color, w, T.wood)
+  }
+  bubble(s, 24.45, 1.4, "!", STATE.bloque.color)
+  for (const [x, y] of [
+    [21.2, 4.2],
+    [23.8, 4.2],
+  ] as const) {
+    chair(s, x + 0.65, y, dark, DECOR.chairEmpty)
+    desk(s, x, y, dark, DECOR.laptopBaseLight, 1.3, T.wood)
+  }
+  server(s, 18.2, 4.6, dark)
+  server(s, 19.0, 4.6, dark)
+  plant(s, 25.5, 6.1, 1.1, dark)
+
+  // Café
+  rug(s, 7.6, 12.8, 4.4, 3.0, dark ? DECOR.runnerDark : DECOR.rugCafeLight, STATE.bloque.color)
+  B(s, 7.2, 10.7, 0, 2.8, 0.65, 0.55, DECOR.chairChef)
+  B(s, 7.5, 10.8, 0.55, 0.45, 0.4, 0.45, LABEL.light.fg)
+  cups(s, 8.6, 11.05, 0.55)
+  B(s, 10.3, 10.6, 0, 0.7, 0.6, 1.3, LABEL.light.border)
+  arcade(s, 13.3, 10.7)
+  B(s, 8.0, 13.2, 0, 2.4, 0.35, 0.75, ROOM.cafe.sign, 21.4)
+  B(s, 8.0, 13.55, 0, 2.4, 0.8, 0.32, DECOR.sofaSeat, 21.5)
+  putAgent("xenon")
+  B(s, 8.5, 14.8, 0, 1.4, 0.7, 0.25, dark ? DECOR.coffeeTableDark : DECOR.frameGold)
+  B(s, 12.0, 13.0, 0, 0.9, 0.9, 0.45, dark ? DECOR.chairDefault : THEME.light.wall)
+  B(s, 12.1, 12.2, 0, 0.36, 0.36, 0.32, DECOR.tableGreen)
+  B(s, 11.2, 13.1, 0, 0.36, 0.36, 0.32, WALL_BAND.page)
+  beanbag(s, 12.6, 15.6, DECOR.beanbagLime)
+  plant(s, 7.2, 16.4, 1.2, dark)
+  plant(s, 13.8, 16.4, 1.0, dark)
+
+  // Réunion
+  B(s, 15.9, 11.4, 0, 2.8, 1.2, 0.42, dark ? LABEL.dark.border : THEME.light.wall)
+  for (const [cx, cy, c] of REUNION_STOOLS) {
+    B(s, cx - 0.2, cy - 0.2, 0, 0.4, 0.4, 0.3, c)
+  }
+  wframe(s, 15.6, 10.49, 19.2, 10.49, 0.5, 0.6, DECOR.frameDark, DECOR.frameCyan)
+
+  // Coin détente
+  beanbag(s, 16.2, 16.2, DECOR.frameCyan)
+  beanbag(s, 17.6, 16.6, DECOR.flowerPink)
+  plant(s, 19.2, 15.4, 1.2, dark)
+  lamp(s, 15.6, 15.4, dark)
+
+  // Ollama
+  for (const [x, y, id, st] of [
+    [20.9, 11.2, "kimi", "repos"],
+    [23.6, 11.2, "mist", "bloque"],
+    [20.9, 13.8, "maxi", "attend"],
+    [23.6, 13.8, "spark", "repos"],
+  ] as const) {
+    chair(s, x + 0.65, y, dark, DECOR.chairOll)
+    putAgent(id)
+    desk(s, x, y, dark, STATE[st].color, 1.3, T.wood)
+  }
+  aquarium(s, 21.0, 16.2)
+  plant(s, 25.4, 16.9, 1.1, dark)
+
+  // Jardin
+  tree(s, 1.2, 10.8, 1.3, dark)
+  tree(s, 4.6, 16.6, 1.5, dark)
+  tree(s, 0.9, 15.8, 1.1, dark)
+  B(s, 2.6, 12.2, -0.4, 1.4, 0.5, 0.35, DECOR.chairChef)
+
+  // Panneaux
+  sign(s, 2.0, 6.1, "PÔLE RECHERCHE", ROOM.rech.sign, "Antigravity")
+  sign(s, 13.2, 6.1, "BUREAU DU CHEF", ROOM.chef.sign, "Claude")
+  sign(s, 24.6, 6.1, "PÔLE PAGE", ROOM.page.sign, "Codex")
+  sign(s, 10.4, 16.6, "CAFÉ · SALON", ROOM.cafe.sign)
+  sign(s, 17.4, 14.2, "RÉUNION", ROOM.reun.sign)
+  sign(s, 23.2, 17.2, "PÔLE OLLAMA", ROOM.oll.sign, "Kimi · GLM · MiniMax · DeepSeek")
+  sign(s, 1.8, 14.4, "JARDIN", ROOM.jardin.sign)
+
+  return s
+}
