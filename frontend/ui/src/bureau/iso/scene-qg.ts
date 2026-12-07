@@ -3,7 +3,17 @@ import { createElement } from "react"
 import type { QgOptions } from "./bureau-data"
 import { agent, type CreaturePose } from "./creatures"
 import { aquarium, arcade, beanbag, cups, lamp, rug, server, shelf } from "./decor"
-import { bubble, chair, desk, flowers, plant, room, sign, tree, wframe } from "./furniture"
+import {
+  bubble,
+  chair,
+  desk as drawDesk,
+  flowers,
+  plant,
+  room,
+  sign,
+  tree,
+  wframe,
+} from "./furniture"
 import { B, createIso, type Iso, shade, wallX, wallY } from "./iso"
 import { CREATURE_COLOR, DECOR, LABEL, ROOM, STATE, THEME, WALL_BAND } from "./palette"
 
@@ -156,6 +166,13 @@ export const buildQG = (
   opts?: QgOptions,
 ): Iso => {
   const root = createIso()
+  const desk = (...args: Parameters<typeof drawDesk>): void => {
+    drawDesk(...args)
+    if (opts && args[4] === STATE.travaille.color) {
+      const screen = args[0].items.at(-1)
+      if (screen) screen.svg = createElement("g", { className: "cr-screen" }, screen.svg)
+    }
+  }
   let s = root
   const extra = opts?.extraCols ?? { rech: 0, page: 0, oll: 0 }
   const rechWidth = extra.rech * 2.6

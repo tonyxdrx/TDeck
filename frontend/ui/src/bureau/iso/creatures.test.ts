@@ -66,6 +66,24 @@ describe("agent(), label(), and icon()", () => {
     expect(rendered).toContain("<path")
     expect(rendered).toContain("lumen")
   })
+
+  it("gives live agents stable blink delays and state-specific animation targets", () => {
+    const render = (state: keyof typeof STATE): string => {
+      const s = createIso()
+      agent(s, 3, 4, "pike", "Claude", state, { id: "terminal-1" })
+      return renderToStaticMarkup(s.render())
+    }
+    const working = render("travaille")
+    expect(working).toContain('class="st-travaille"')
+    expect(working).toContain('class="cr-arm cr-arm-left"')
+    const delay = working.match(/--blink-delay:([\d.]+)s/)?.[1]
+    expect(Number(delay)).toBeGreaterThanOrEqual(3)
+    expect(Number(delay)).toBeLessThanOrEqual(6)
+    expect(render("repos")).toContain(`--blink-delay:${delay}s`)
+    expect(render("attend")).toContain('class="cr-question"')
+    expect(render("bloque")).toContain('class="cr-ring"')
+    expect(render("fini")).toContain('class="cr-check"')
+  })
 })
 
 describe("buildPlancheCreatures & buildPlancheTilt", () => {

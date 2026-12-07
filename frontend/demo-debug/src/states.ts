@@ -597,6 +597,7 @@ export const createDemoStates = (
   const mentions = createStaleMentions()
   const emptyChats = createEmptyChats()
   const panelAsks: PanelAsks = new Set()
+  let bureauCycle: ReturnType<typeof setInterval> | undefined
   const waitingActions = createWaitingActions(verbs, inbox, panelAsks)
   const screens = createStore<ReadonlyMap<string, DemoScreenState>>(new Map())
   // The terminals whose next pasted file fails to save.
@@ -1124,6 +1125,104 @@ export const createDemoStates = (
               kind: "update",
               update: { type: "done", ...doneReport },
             })
+          },
+        },
+        {
+          label: "Bureau : faire tourner les états",
+          hint: "Fait tourner les cinq états de l'équipe de six toutes les trois secondes ; relancer pour arrêter",
+          run: ({ selected, workspace, dispatch, note }) => {
+            if (bureauCycle !== undefined) {
+              clearInterval(bureauCycle)
+              bureauCycle = undefined
+              return
+            }
+            const current = selected()
+            if (!current || !dispatch) return note("Select a terminal first.")
+            const target = sessionTarget(current)
+            const keys = [90, 91, 92, 93, 94, 95].map((number): TerminalKey => ({
+              ...target,
+              terminalId: createMockTerminal(target, number, "~").id,
+            }))
+            if (keys.some((key) => !terminalOf(workspace(), key))) {
+              return note("Ajoutez d'abord l'équipe de 6 agents.")
+            }
+            const own = inbox()
+            if (!isDemoInbox(own)) return note("La boîte de démonstration est indisponible.")
+            let turn = 0
+            const tick = (): void => {
+              for (const row of own.state.getSnapshot().items) {
+                if (
+                  !row.settled &&
+                  (row.id.startsWith("demo-bureau-done:") ||
+                    row.id.startsWith("demo-bureau-cycle:"))
+                ) {
+                  if (row.kind === "trouble")
+                    own.answer(row.id, { kind: "trouble", action: { type: "stop" } })
+                  else if (row.kind === "update" && !row.seen)
+                    own.answer(row.id, { kind: "update", action: "read" })
+                }
+              }
+              keys.forEach((key, index) => {
+                const terminal = terminalOf(workspace(), key)
+                if (!terminal) return
+                verbs.release(key)
+                const state = (index + turn) % 5
+                if (state === 0) verbs.work(key, terminal)
+                else if (state === 1)
+                  dispatch([
+                    {
+                      type: "terminal/status",
+                      target,
+                      terminalId: key.terminalId,
+                      status: {
+                        state: "running",
+                        agent: { working: true, attention: { kind: "question", count: 1 } },
+                      },
+                    },
+                  ])
+                else if (state === 2) verbs.rest(key, terminal)
+                else if (state === 3) {
+                  verbs.rest(key, terminal)
+                  own.add({
+                    id: `demo-bureau-cycle:${key.terminalId}:${turn}`,
+                    source: {
+                      ...target,
+                      terminalId: key.terminalId,
+                      handle: terminal.handle ?? "",
+                      agent: "claude",
+                      title: "",
+                      projectName: "",
+                    },
+                    at: Date.now(),
+                    stopped: false,
+                    seen: false,
+                    kind: "update",
+                    update: { type: "done", ...doneReport },
+                  })
+                } else {
+                  verbs.rest(key, terminal)
+                  own.add({
+                    id: `demo-bureau-cycle:${key.terminalId}:${turn}`,
+                    source: {
+                      ...target,
+                      terminalId: key.terminalId,
+                      handle: terminal.handle ?? "",
+                      agent: "claude",
+                      title: "",
+                      projectName: "",
+                    },
+                    at: Date.now(),
+                    stopped: false,
+                    seen: false,
+                    kind: "trouble",
+                    trouble: { type: "failed", error: "Erreur de démonstration" },
+                  })
+                }
+              })
+              turn++
+            }
+            tick()
+            bureauCycle = setInterval(tick, 3000)
           },
         },
       ],

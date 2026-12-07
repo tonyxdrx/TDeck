@@ -455,6 +455,7 @@ export const creature = (
   cx: number,
   cy: number,
   pose: CreaturePose = null,
+  typing = false,
 ): ReactNode => {
   const c = COLOR_MAP[model] ?? CREATURE_COLOR.Ollama
   const d = shade(c, 0.75)
@@ -488,10 +489,35 @@ export const creature = (
       break
   }
 
-  return el("g", { transform: `translate(${cx} ${cy})` }, inner)
+  return el(
+    "g",
+    { transform: `translate(${cx} ${cy})` },
+    inner,
+    typing
+      ? el(
+          "g",
+          null,
+          el("path", {
+            className: "cr-arm cr-arm-left",
+            d: "M-9 -18l-7 8",
+            stroke: c,
+            strokeWidth: 4,
+            strokeLinecap: "round",
+          }),
+          el("path", {
+            className: "cr-arm cr-arm-right",
+            d: "M9 -18l7 8",
+            stroke: c,
+            strokeWidth: 4,
+            strokeLinecap: "round",
+          }),
+        )
+      : null,
+  )
 }
 
 export type AgentOptions = {
+  id?: string | undefined
   seat?: boolean | undefined
   label?: boolean | undefined
   ldx?: number | undefined
@@ -519,6 +545,7 @@ export const agent = (
     pose = null,
     dark = false,
     task,
+    id,
   } = opts
   const sc = STATE[state].color
   const z = seat ? 0.38 : 0
@@ -527,6 +554,7 @@ export const agent = (
   const cy = seat ? rawCy : rawCy - 6
 
   const ring = el("ellipse", {
+    className: id ? "cr-ring" : undefined,
     cx: fx,
     cy: fy,
     rx: 17,
@@ -536,11 +564,55 @@ export const agent = (
     stroke: sc,
     strokeWidth: 2.2,
   })
-  const body = creature(model, cx, cy, pose)
+  const body = creature(model, cx, cy, pose, Boolean(id && state === "travaille"))
   const hx = cx
   const hy = cy - 35
 
-  s.add(x + y - 0.05, el(Fragment, null, ring, body), [x - 0.15, y - 0.15, x + 0.15, y + 0.15])
+  let hash = 0
+  for (const char of id ?? "") hash = (hash * 31 + char.charCodeAt(0)) >>> 0
+  // Brassage final : des ids voisins (…-07, …-08) donnent sinon des délais quasi égaux.
+  hash = Math.imul(hash ^ (hash >>> 16), 0x45d9f3b) >>> 0
+  hash = (hash ^ (hash >>> 16)) >>> 0
+  const content = id
+    ? el(
+        "g",
+        {
+          className: `st-${state}`,
+          style: { "--blink-delay": `${(3 + (hash % 3001) / 1000).toFixed(2)}s` },
+        },
+        ring,
+        el("g", { key: state, className: "cr-state" }, body),
+        state === "attend" || state === "bloque"
+          ? el(
+              "text",
+              {
+                className: "cr-question",
+                x: cx + 18,
+                y: cy - 55,
+                fill: sc,
+                fontSize: 16,
+                fontWeight: 700,
+              },
+              state === "attend" ? "?" : "!",
+            )
+          : null,
+        state === "fini"
+          ? el(
+              "text",
+              {
+                className: "cr-check",
+                x: cx + 18,
+                y: cy - 48,
+                fill: sc,
+                fontSize: 16,
+                fontWeight: 700,
+              },
+              "✓",
+            )
+          : null,
+      )
+    : el(Fragment, null, ring, body)
+  s.add(x + y - 0.05, content, [x - 0.15, y - 0.15, x + 0.15, y + 0.15])
   if (showLabel) {
     label(s, name, state, hx, hy, { ldx, ldy, dark, task })
   }

@@ -1,8 +1,22 @@
 import { useMemo } from "react"
 
 import type { QgOptions } from "./bureau-data"
+import { agent } from "./creatures"
 import { DECOR, FONT_FAMILY, PAGE_BG } from "./palette"
 import { type AgentRenderer, buildQG, DEMO_QG, type QgAgent } from "./scene-qg"
+
+import "./bureau-anim.css"
+
+const renderLiveAgent: AgentRenderer = (s, a, dark) => {
+  agent(s, a.x, a.y, a.name, a.model, a.state, {
+    id: a.id,
+    seat: a.state === "fini" ? false : a.seat,
+    pose: a.state === "attend" ? "tilt" : a.state === "bloque" ? "headhand" : a.pose,
+    dark,
+    task: a.task,
+    ldy: a.ldy,
+  })
+}
 
 export type BureauSvgProps = {
   dark?: boolean
@@ -13,7 +27,7 @@ export type BureauSvgProps = {
 
 export const BureauSvg = ({ dark = false, data = DEMO_QG, renderAgent, opts }: BureauSvgProps) => {
   const scene = useMemo(
-    () => buildQG(dark, data, renderAgent, opts),
+    () => buildQG(dark, data, renderAgent ?? (opts ? renderLiveAgent : undefined), opts),
     [dark, data, renderAgent, opts],
   )
   const extra = opts?.extraCols

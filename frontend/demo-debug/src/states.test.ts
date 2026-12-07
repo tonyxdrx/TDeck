@@ -1,5 +1,6 @@
 import { finishGraceMs } from "@novadeck/core/agents/finish"
 import { bureauDesks } from "@novadeck/core/bureau"
+import { bureauPlan } from "@novadeck/core/bureau-plan"
 import { harnesses, type AgentName } from "@novadeck/core/harnesses"
 import {
   inboxType,
@@ -17,6 +18,7 @@ import { isAgentProgram } from "@novadeck/core/terminals/process"
 import type { AgentStatus, AgentUsage, TerminalMetadata, Workspace } from "@novadeck/core/types"
 import type { DemoAgentVerbs } from "@novadeck/demo/agents/link"
 import { demoTurns } from "@novadeck/demo/agents/turns"
+import { createDemoInbox } from "@novadeck/demo/inbox"
 import { createMockTerminal, demoSeed, demoTerminalId, terminalSlot } from "@novadeck/demo/samples"
 import { createDemo } from "@novadeck/demo/variants"
 import { terminalOf } from "@novadeck/demo/workspace"
@@ -900,6 +902,76 @@ describe("demo states", () => {
     expect(byHandle["glm"]?.ai).toBe("ollama-glm")
     expect(byHandle["glm"]?.state).toBe("error")
     expect(byHandle["kimi"]?.state).toBe("done")
+  })
+
+  it("cycles the six Bureau states and stops on a second invocation", () => {
+    const state = createStore<InboxState>({ items: [], answering: {}, failed: {} })
+    const inbox = {
+      add: (row: InboxRow) => state.update((old) => ({ ...old, items: [...old.items, row] })),
+      answer: (rowId: string) =>
+        state.update((old) => ({
+          ...old,
+          items: old.items.map((row) =>
+            row.id === rowId
+              ? { ...row, seen: true, settled: { how: "worked", at: Date.now() } }
+              : row,
+          ),
+        })),
+      empty: () => {},
+      failNext: () => {},
+      done: () => {},
+      state,
+    } as unknown as Inbox
+    const { run, actionContext } = panel("04", { inbox })
+    run("Équipe de 6 (5 états)")
+    const states = () =>
+      bureauDesks(
+        actionContext.workspace()!.projects[0]!.history[0]!.state.roster,
+        { projectId: project.id, workspaceSessionId: session.id },
+        state.getSnapshot().items,
+        Date.now(),
+      ).map((desk) => desk.state)
+    run("Bureau : faire tourner les états")
+    const first = states()
+    expect(new Set(first)).toEqual(new Set(["working", "waiting", "idle", "done", "error"]))
+    vi.advanceTimersByTime(3000)
+    expect(states().every((value, index) => value !== first[index])).toBe(true)
+    run("Bureau : faire tourner les états")
+    const stopped = states()
+    vi.advanceTimersByTime(3000)
+    expect(states()).toEqual(stopped)
+  })
+
+  it("keeps all six agents in their rooms through five Bureau cycles", () => {
+    const inbox = createDemoInbox(Date.now(), [])
+    const { run, actionContext } = panel("04", { inbox })
+    run("Équipe de 6 (5 états)")
+    run("Bureau : faire tourner les états")
+    vi.advanceTimersByTime(600)
+    const snapshot = () => {
+      const roster = actionContext.workspace()!.projects[0]!.history[0]!.state.roster
+      const desks = bureauDesks(
+        roster,
+        { projectId: project.id, workspaceSessionId: session.id },
+        inbox.state.getSnapshot().items,
+        Date.now(),
+      )
+      return {
+        rooms: bureauPlan(desks).rooms.filter((room) => room.kind === "desk"),
+        teams: desks.map(({ terminalId, role, ledBy, ai }) => ({ terminalId, role, ledBy, ai })),
+        states: desks.map((desk) => desk.state),
+      }
+    }
+    const first = snapshot()
+    expect(first.rooms).toHaveLength(6)
+    for (let turn = 0; turn < 5; turn++) {
+      vi.advanceTimersByTime(3000)
+      const next = snapshot()
+      expect(next.rooms).toEqual(first.rooms)
+      expect(next.teams).toEqual(first.teams)
+      expect(new Set(next.states)).toEqual(new Set(["working", "waiting", "idle", "done", "error"]))
+    }
+    run("Bureau : faire tourner les états")
   })
 })
 

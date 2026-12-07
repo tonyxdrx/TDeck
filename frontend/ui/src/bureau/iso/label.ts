@@ -117,6 +117,7 @@ export const label = (
       stroke: pal.border,
     }),
     createElement("circle", {
+      className: "cr-status-dot",
       cx: lx - w / 2 + 11,
       cy: ly,
       r: 8,
