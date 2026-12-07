@@ -1,5 +1,6 @@
 import { createElement } from "react"
 
+import type { QgOptions } from "./bureau-data"
 import { agent, type CreaturePose } from "./creatures"
 import { aquarium, arcade, beanbag, cups, lamp, rug, server, shelf } from "./decor"
 import { bubble, chair, desk, flowers, plant, room, sign, tree, wframe } from "./furniture"
@@ -12,6 +13,7 @@ export type QgPose = Exclude<CreaturePose, null>
 
 export type QgAgent = {
   id: string
+  slot?: string
   name: string
   model: QgAgentModel
   state: QgAgentState
@@ -116,12 +118,17 @@ export const buildQG = (
   dark: boolean,
   data: readonly QgAgent[] = DEMO_QG,
   renderAgent: AgentRenderer = defaultRenderAgent,
+  opts?: QgOptions,
 ): Iso => {
   const s = createIso()
   const T = dark ? THEME.dark : THEME.light
   const byId = new Map(data.map((a) => [a.id, a]))
+  const occupant = (id: string): QgAgent | undefined => {
+    if (!opts) return byId.get(id)
+    return data.find((a) => a.slot === id)
+  }
   const putAgent = (id: string): void => {
-    const a = byId.get(id)
+    const a = occupant(id)
     if (a) renderAgent(s, a, dark)
   }
 
@@ -308,18 +315,45 @@ export const buildQG = (
     [6.6, 1.4, 1.3, "thorn", "attend"],
   ] as const) {
     const ax = x + w / 2
-    chair(s, ax, y, dark, DECOR.chairRech)
+    chair(s, ax, y, dark, !opts || occupant(id) ? DECOR.chairRech : DECOR.chairEmpty)
     putAgent(id)
-    desk(s, x, y, dark, STATE[st].color, w, T.wood)
+    desk(
+      s,
+      x,
+      y,
+      dark,
+      opts
+        ? occupant(id)
+          ? STATE[occupant(id)!.state].color
+          : DECOR.laptopBaseLight
+        : STATE[st].color,
+      w,
+      T.wood,
+    )
   }
-  bubble(s, 7.25, 1.4, "?", STATE.attend.color)
+  if (!opts) bubble(s, 7.25, 1.4, "?", STATE.attend.color)
   for (const [x, y, id, st] of [
     [1.0, 4.2, "lumen", "travaille"],
-    [3.9, 4.2, null, null],
+    [3.9, 4.2, "rech-empty", null],
   ] as const) {
-    chair(s, x + 0.65, y, dark, id ? DECOR.chairRech : DECOR.chairEmpty)
-    if (id) putAgent(id)
-    desk(s, x, y, dark, st ? STATE[st].color : DECOR.laptopBaseLight, 1.3, T.wood)
+    const current = occupant(id)
+    chair(s, x + 0.65, y, dark, (opts ? current : st) ? DECOR.chairRech : DECOR.chairEmpty)
+    putAgent(id)
+    desk(
+      s,
+      x,
+      y,
+      dark,
+      opts
+        ? current
+          ? STATE[current.state].color
+          : DECOR.laptopBaseLight
+        : st
+          ? STATE[st].color
+          : DECOR.laptopBaseLight,
+      1.3,
+      T.wood,
+    )
   }
   shelf(s, 6.9, 4.6, dark)
   plant(s, 8.3, 0.5, 1.2, dark)
@@ -328,9 +362,21 @@ export const buildQG = (
 
   // Chef
   rug(s, 11.2, 3.8, 3.8, 2.2, dark ? DECOR.rugChefDark : DECOR.rugChefLight, ROOM.chef.sign)
-  chair(s, 13.2, 2.4, dark, DECOR.chairChef)
+  chair(s, 13.2, 2.4, dark, !opts || occupant("plume") ? DECOR.chairChef : DECOR.chairEmpty)
   putAgent("plume")
-  desk(s, 12.3, 2.4, dark, STATE.travaille.color, 1.8, DECOR.deskChefWood)
+  desk(
+    s,
+    12.3,
+    2.4,
+    dark,
+    opts
+      ? occupant("plume")
+        ? STATE[occupant("plume")!.state].color
+        : DECOR.laptopBaseLight
+      : STATE.travaille.color,
+    1.8,
+    DECOR.deskChefWood,
+  )
   B(s, 11.2, 4.4, 0, 0.8, 0.8, 0.45, ROOM.chef.wall)
   B(s, 14.0, 4.4, 0, 0.8, 0.8, 0.45, ROOM.chef.wall)
   plant(s, 15.3, 2.0, 1.1, dark)
@@ -348,17 +394,31 @@ export const buildQG = (
     [23.8, 1.4, 1.3, "egret", "bloque"],
   ] as const) {
     const ax = x + w / 2
-    chair(s, ax, y, dark, DECOR.chairPage)
+    chair(s, ax, y, dark, !opts || occupant(id) ? DECOR.chairPage : DECOR.chairEmpty)
     putAgent(id)
-    desk(s, x, y, dark, STATE[st].color, w, T.wood)
+    desk(
+      s,
+      x,
+      y,
+      dark,
+      opts
+        ? occupant(id)
+          ? STATE[occupant(id)!.state].color
+          : DECOR.laptopBaseLight
+        : STATE[st].color,
+      w,
+      T.wood,
+    )
   }
-  bubble(s, 24.45, 1.4, "!", STATE.bloque.color)
-  for (const [x, y] of [
-    [21.2, 4.2],
-    [23.8, 4.2],
+  if (!opts) bubble(s, 24.45, 1.4, "!", STATE.bloque.color)
+  for (const [x, y, id] of [
+    [21.2, 4.2, "page-empty-1"],
+    [23.8, 4.2, "page-empty-2"],
   ] as const) {
-    chair(s, x + 0.65, y, dark, DECOR.chairEmpty)
-    desk(s, x, y, dark, DECOR.laptopBaseLight, 1.3, T.wood)
+    const current = occupant(id)
+    chair(s, x + 0.65, y, dark, current ? DECOR.chairPage : DECOR.chairEmpty)
+    putAgent(id)
+    desk(s, x, y, dark, current ? STATE[current.state].color : DECOR.laptopBaseLight, 1.3, T.wood)
   }
   server(s, 18.2, 4.6, dark)
   server(s, 19.0, 4.6, dark)
@@ -373,7 +433,7 @@ export const buildQG = (
   arcade(s, 13.3, 10.7)
   B(s, 8.0, 13.2, 0, 2.4, 0.35, 0.75, ROOM.cafe.sign, 21.4)
   B(s, 8.0, 13.55, 0, 2.4, 0.8, 0.32, DECOR.sofaSeat, 21.5)
-  putAgent("xenon")
+  if (!opts) putAgent("xenon")
   B(s, 8.5, 14.8, 0, 1.4, 0.7, 0.25, dark ? DECOR.coffeeTableDark : DECOR.frameGold)
   B(s, 12.0, 13.0, 0, 0.9, 0.9, 0.45, dark ? DECOR.chairDefault : THEME.light.wall)
   B(s, 12.1, 12.2, 0, 0.36, 0.36, 0.32, DECOR.tableGreen)
@@ -402,9 +462,21 @@ export const buildQG = (
     [20.9, 13.8, "maxi", "attend"],
     [23.6, 13.8, "spark", "repos"],
   ] as const) {
-    chair(s, x + 0.65, y, dark, DECOR.chairOll)
+    chair(s, x + 0.65, y, dark, !opts || occupant(id) ? DECOR.chairOll : DECOR.chairEmpty)
     putAgent(id)
-    desk(s, x, y, dark, STATE[st].color, 1.3, T.wood)
+    desk(
+      s,
+      x,
+      y,
+      dark,
+      opts
+        ? occupant(id)
+          ? STATE[occupant(id)!.state].color
+          : DECOR.laptopBaseLight
+        : STATE[st].color,
+      1.3,
+      T.wood,
+    )
   }
   aquarium(s, 21.0, 16.2)
   plant(s, 25.4, 16.9, 1.1, dark)
@@ -416,12 +488,33 @@ export const buildQG = (
   B(s, 2.6, 12.2, -0.4, 1.4, 0.5, 0.35, DECOR.chairChef)
 
   // Panneaux
-  sign(s, 2.0, 6.1, "PÔLE RECHERCHE", ROOM.rech.sign, "Antigravity")
-  sign(s, 13.2, 6.1, "BUREAU DU CHEF", ROOM.chef.sign, "Claude")
-  sign(s, 24.6, 6.1, "PÔLE PAGE", ROOM.page.sign, "Codex")
+  sign(
+    s,
+    2.0,
+    6.1,
+    `PÔLE RECHERCHE${opts?.overflow.rech ? ` +${opts.overflow.rech}` : ""}`,
+    ROOM.rech.sign,
+    opts?.subtitles.rech ?? "Antigravity",
+  )
+  sign(s, 13.2, 6.1, "BUREAU DU CHEF", ROOM.chef.sign, opts?.subtitles.chef ?? "Claude")
+  sign(
+    s,
+    24.6,
+    6.1,
+    `PÔLE PAGE${opts?.overflow.page ? ` +${opts.overflow.page}` : ""}`,
+    ROOM.page.sign,
+    opts?.subtitles.page ?? "Codex",
+  )
   sign(s, 10.4, 16.6, "CAFÉ · SALON", ROOM.cafe.sign)
   sign(s, 17.4, 14.2, "RÉUNION", ROOM.reun.sign)
-  sign(s, 23.2, 17.2, "PÔLE OLLAMA", ROOM.oll.sign, "Kimi · GLM · MiniMax · DeepSeek")
+  sign(
+    s,
+    23.2,
+    17.2,
+    `PÔLE OLLAMA${opts?.overflow.oll ? ` +${opts.overflow.oll}` : ""}`,
+    ROOM.oll.sign,
+    opts?.subtitles.oll ?? "Kimi · GLM · MiniMax · DeepSeek",
+  )
   sign(s, 1.8, 14.4, "JARDIN", ROOM.jardin.sign)
 
   return s

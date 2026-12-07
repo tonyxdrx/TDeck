@@ -1,5 +1,6 @@
 import { useMemo } from "react"
 
+import type { QgOptions } from "./bureau-data"
 import { DECOR, FONT_FAMILY, PAGE_BG } from "./palette"
 import { type AgentRenderer, buildQG, DEMO_QG, type QgAgent } from "./scene-qg"
 
@@ -7,10 +8,14 @@ export type BureauSvgProps = {
   dark?: boolean
   data?: readonly QgAgent[]
   renderAgent?: AgentRenderer
+  opts?: QgOptions
 }
 
-export const BureauSvg = ({ dark = false, data = DEMO_QG, renderAgent }: BureauSvgProps) => {
-  const scene = useMemo(() => buildQG(dark, data, renderAgent), [dark, data, renderAgent])
+export const BureauSvg = ({ dark = false, data = DEMO_QG, renderAgent, opts }: BureauSvgProps) => {
+  const scene = useMemo(
+    () => buildQG(dark, data, renderAgent, opts),
+    [dark, data, renderAgent, opts],
+  )
 
   return (
     <svg

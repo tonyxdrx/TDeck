@@ -1,11 +1,13 @@
-import { bureauDesks } from "@novadeck/core/bureau"
+﻿import { bureauDesks } from "@novadeck/core/bureau"
+import { bureauPlan } from "@novadeck/core/bureau-plan"
 import type { InboxRow } from "@novadeck/core/inbox"
 import type { TerminalRoster, WorkspaceTarget } from "@novadeck/core/types"
 import { X } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 
 import type { BureauSpeed } from "./bureau-settings"
-import { BureauWorld } from "./world/BureauWorld"
+import { bureauData } from "./iso/bureau-data"
+import { BureauSvg } from "./iso/BureauSvg"
 
 export type BureauProps = {
   readonly open: boolean
@@ -23,13 +25,12 @@ export const Bureau = ({
   roster,
   target,
   rows,
-  onSelectTerminal,
   onClose,
 }: BureauProps): React.JSX.Element | null => {
   const [paused, setPaused] = useState(() =>
     typeof document !== "undefined" ? document.hidden : false,
   )
-  const [zoom, setZoom] = useState(1)
+  const [, setZoom] = useState(1)
 
   useEffect(() => {
     if (!open) return undefined
@@ -51,6 +52,8 @@ export const Bureau = ({
     () => (open ? bureauDesks(roster, target, rows, now) : []),
     [open, roster, target, rows, now],
   )
+
+  const sceneData = useMemo(() => bureauData(desks, bureauPlan(desks)), [desks])
 
   if (!open) return null
 
@@ -111,12 +114,10 @@ export const Bureau = ({
       </header>
 
       <div className="bureau-viewport">
-        <BureauWorld
-          desks={desks}
-          speed={speed}
-          paused={paused}
-          zoom={zoom}
-          onSelectTerminal={onSelectTerminal}
+        <BureauSvg
+          dark={document.documentElement.dataset.scheme === "dark"}
+          data={sceneData.agents}
+          opts={sceneData.opts}
         />
       </div>
 
