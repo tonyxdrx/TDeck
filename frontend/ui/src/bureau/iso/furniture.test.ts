@@ -13,9 +13,11 @@ import {
   aquarium,
   arcade,
   beanbag,
+  coffeeMachine,
   cups,
   frame,
   fridge,
+  gardenSky,
   lamp,
   rug,
   server,
@@ -35,7 +37,7 @@ import {
   wframe,
 } from "./furniture"
 import { createIso } from "./iso"
-import { ROOM, STATE, THEME } from "./palette"
+import { DECOR, ROOM, STATE, THEME } from "./palette"
 import { buildPlancheDecor } from "./planche-decor"
 
 describe("furniture sort keys and flowers", () => {
@@ -94,6 +96,8 @@ describe("furniture sort keys and flowers", () => {
     arcade(iso, 2, 2)
     fridge(iso, 2, 2)
     cups(iso, 2, 2, 0.5)
+    coffeeMachine(iso, 7.5, 10.8, 0.55)
+    gardenSky(iso, false)
     stringLights(iso, 1, 3, 2, 1)
 
     const markup = renderToStaticMarkup(iso.render())
@@ -104,15 +108,38 @@ describe("furniture sort keys and flowers", () => {
     expect(markup).toContain("decor-steam")
     expect(markup).toContain("decor-foliage")
     expect(markup).toContain("decor-lamp-glow")
+    expect(markup).toContain("decor-lamp-shade")
+    expect(markup).toContain("decor-coffee-led")
+    expect(markup).toContain("decor-cloud")
+    expect(markup).toContain("decor-bird")
   })
 
-  it("adds screen glow class only in dark theme", () => {
+  it("adds screen glow class only in dark theme and code lines only when lit", () => {
     const lightIso = createIso()
     desk(lightIso, 1, 1, false)
-    expect(renderToStaticMarkup(lightIso.render())).not.toContain("decor-screen-glow")
+    const lightMarkup = renderToStaticMarkup(lightIso.render())
+    expect(lightMarkup).not.toContain("decor-screen-glow")
+    expect(lightMarkup).toContain("decor-screen-code")
 
     const darkIso = createIso()
     desk(darkIso, 1, 1, true)
     expect(renderToStaticMarkup(darkIso.render())).toContain("decor-screen-glow")
+
+    const offIso = createIso()
+    desk(offIso, 1, 1, false, DECOR.laptopBaseLight)
+    expect(renderToStaticMarkup(offIso.render())).not.toContain("decor-screen-code")
+  })
+
+  it("animates empty chairs and flowers without breaking static opacity=0 rule", () => {
+    const iso = createIso()
+    chair(iso, 1, 1, false, DECOR.chairEmpty)
+    flowers(iso, 0.6, 10.6)
+    coffeeMachine(iso)
+    gardenSky(iso, true)
+
+    const markup = renderToStaticMarkup(iso.render())
+    expect(markup).toContain("decor-chair-empty")
+    expect(markup).toContain("decor-flower")
+    expect(markup).toContain('opacity="0"')
   })
 })

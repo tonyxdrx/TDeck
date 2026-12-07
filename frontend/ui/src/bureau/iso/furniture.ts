@@ -1,4 +1,4 @@
-import { createElement } from "react"
+import { Fragment, createElement } from "react"
 
 import { B, type Iso, shade, wallX, wallY } from "./iso"
 import { DECOR, ROOM, STATE, THEME } from "./palette"
@@ -144,6 +144,11 @@ export const wframe = (
   }
 }
 
+const foliageTiming = (x: number, y: number) => ({
+  animationDuration: `${(4.4 + (Math.abs(Math.round(x * 7 + y * 11)) % 7) * 0.25).toFixed(2)}s`,
+  animationDelay: `${-((Math.abs(Math.round(x * 13 + y * 29)) % 17) * 0.37).toFixed(2)}s`,
+})
+
 export const tree = (s: Iso, x: number, y: number, sz: number, _dark = false): void => {
   B(s, x - 0.12, y - 0.12, 0, 0.24, 0.24, 0.9 * sz, DECOR.trunk)
   const [cx, cy] = s.P(x, y, 0.9 * sz + 0.5 * sz)
@@ -152,7 +157,7 @@ export const tree = (s: Iso, x: number, y: number, sz: number, _dark = false): v
     "g",
     {
       className: "decor-foliage",
-      style: { animationDelay: `${-(((x + y) % 5) * 0.7).toFixed(2)}s` },
+      style: foliageTiming(x, y),
     },
     createElement("circle", { cx, cy, r, fill: DECOR.treeMid }),
     createElement("circle", {
@@ -174,8 +179,18 @@ export const tree = (s: Iso, x: number, y: number, sz: number, _dark = false): v
 export const flowers = (s: Iso, x: number, y: number): void => {
   const cluster = FLOWER_CLUSTERS[`${x},${y}`]
   if (!cluster) return
-  for (const [px, py, c] of cluster) {
-    s.base.push(createElement("circle", { cx: px, cy: py, r: 2.4, fill: c }))
+  for (let idx = 0; idx < cluster.length; idx++) {
+    const [px, py, c] = cluster[idx]!
+    s.base.push(
+      createElement("circle", {
+        cx: px,
+        cy: py,
+        r: 2.4,
+        fill: c,
+        className: "decor-flower",
+        style: { animationDelay: `${-((idx % 5) * 0.55).toFixed(2)}s` },
+      }),
+    )
   }
 }
 
@@ -196,7 +211,7 @@ export const plant = (s: Iso, x: number, y: number, sz = 1.0, dark = false): voi
     "g",
     {
       className: "decor-foliage",
-      style: { animationDelay: `${-(((x + y) % 5) * 0.7).toFixed(2)}s` },
+      style: foliageTiming(x, y),
     },
     createElement("circle", { cx, cy, r, fill: DECOR.plantMid }),
     createElement("circle", {
@@ -214,6 +229,12 @@ export const plant = (s: Iso, x: number, y: number, sz = 1.0, dark = false): voi
   )
   s.add(x + y + 0.3, g, [x - 0.18 * sz, y - 0.18 * sz, x + 0.18 * sz, y + 0.18 * sz])
 }
+
+const SCREEN_CODE_LINES: readonly [x0: number, x1: number, z: number][] = [
+  [0.08, 0.42, 0.54],
+  [0.12, 0.48, 0.61],
+  [0.08, 0.36, 0.68],
+]
 
 export const desk = (
   s: Iso,
@@ -242,18 +263,36 @@ export const desk = (
   )
   const p1 = s.P(lx + 0.05, y + 0.51, 0.75)
   const p2 = s.P(lx + 0.55, y + 0.51, 0.75)
-  s.add(
-    x + wide + y + 0.96,
-    createElement("path", {
-      d: `M${p1[0]} ${p1[1]}L${p2[0]} ${p2[1]}`,
-      stroke: screen,
-      strokeWidth: 2.5,
-      strokeLinecap: "round",
-      className: dark ? "decor-screen-glow" : undefined,
-      style: dark ? { animationDelay: `${-(((x + y) % 4) * 0.6).toFixed(2)}s` } : undefined,
-    }),
-    [lx, y + 0.46, lx + 0.6, y + 0.51],
-  )
+  const screenLine = createElement("path", {
+    d: `M${p1[0]} ${p1[1]}L${p2[0]} ${p2[1]}`,
+    stroke: screen,
+    strokeWidth: 2.5,
+    strokeLinecap: "round",
+    className: dark ? "decor-screen-glow" : undefined,
+    style: dark ? { animationDelay: `${-(((x + y) % 4) * 0.6).toFixed(2)}s` } : undefined,
+  })
+  const isLit = screen !== DECOR.laptopBaseLight
+  const screenSvg = isLit
+    ? createElement(
+        Fragment,
+        null,
+        screenLine,
+        ...SCREEN_CODE_LINES.map(([dx0, dx1, z0], idx) => {
+          const c1 = s.P(lx + dx0, y + 0.51, z0)
+          const c2 = s.P(lx + dx1, y + 0.51, z0)
+          return createElement("path", {
+            d: `M${c1[0]} ${c1[1]}L${c2[0]} ${c2[1]}`,
+            stroke: screen,
+            strokeWidth: 1.1,
+            strokeLinecap: "round",
+            opacity: 0,
+            className: "decor-screen-code",
+            style: { animationDelay: `${-(idx * 0.8 + ((x + y) % 3) * 0.35).toFixed(2)}s` },
+          })
+        }),
+      )
+    : screenLine
+  s.add(x + wide + y + 0.96, screenSvg, [lx, y + 0.46, lx + 0.6, y + 0.51])
 }
 
 export const chair = (
@@ -264,6 +303,40 @@ export const chair = (
   c: string = DECOR.chairDefault,
 ): void => {
   const k = x + y - 0.3
+  if (c === DECOR.chairEmpty) {
+    const delay = `${-((Math.abs(Math.round(x * 3 + y * 5)) % 7) * 0.8).toFixed(2)}s`
+    s.add(
+      k,
+      createElement(
+        "g",
+        { className: "decor-chair-empty", style: { animationDelay: delay } },
+        s.boxSvg(
+          x - 0.25,
+          y - 0.3,
+          0,
+          0.5,
+          0.5,
+          0.3,
+          shade(c, 1.12),
+          shade(c, 0.86),
+          shade(c, 0.72),
+        ),
+        s.boxSvg(
+          x - 0.25,
+          y - 0.42,
+          0.3,
+          0.5,
+          0.1,
+          0.5,
+          shade(c, 1.12),
+          shade(c, 0.86),
+          shade(c, 0.72),
+        ),
+      ),
+      [x - 0.25, y - 0.42, x + 0.25, y + 0.2],
+    )
+    return
+  }
   B(s, x - 0.25, y - 0.3, 0, 0.5, 0.5, 0.3, c, k)
   B(s, x - 0.25, y - 0.42, 0.3, 0.5, 0.1, 0.5, c, k + 0.01)
 }

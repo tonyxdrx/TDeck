@@ -185,6 +185,8 @@ export const lamp = (s: Iso, x: number, y: number, dark: boolean): void => {
   const shadePath = createElement("path", {
     d: `M${cx - 10} ${cy + 6}l4 -14h12l4 14z`,
     fill: DECOR.frameGold,
+    className: "decor-lamp-shade",
+    style: { animationDelay: `${-((Math.abs(Math.round(x * 3 + y * 5)) % 7) * 0.5).toFixed(2)}s` },
   })
   const g = dark
     ? createElement(
@@ -377,4 +379,113 @@ export const stringLights = (s: Iso, x1: number, x2: number, y: number, z: numbe
       ),
     ),
   )
+}
+
+export const coffeeMachine = (s: Iso, x = 7.5, y = 10.8, z = 0.55): void => {
+  const [sx, sy] = s.P(x + 0.22, y + 0.2, z + 0.45)
+  const [lx, ly] = s.P(x + 0.45, y + 0.2, z + 0.3)
+  s.add(
+    x + 0.45 + y + 0.4 + 0.02,
+    createElement(
+      Fragment,
+      null,
+      createElement("circle", {
+        cx: lx,
+        cy: ly,
+        r: 1.8,
+        fill: DECOR.tableGreen,
+        opacity: 0,
+        className: "decor-coffee-led",
+      }),
+      ...[0, 1].map((idx) => {
+        const px = sx - 1.5 + idx * 3
+        return createElement("path", {
+          d: `M${px} ${sy - 2}q-1 -2 0 -4t0 -3`,
+          stroke: DECOR.whiteShort,
+          strokeWidth: 1.1,
+          strokeLinecap: "round",
+          fill: "none",
+          opacity: 0,
+          className: "decor-steam",
+          style: { animationDelay: `${(idx * 0.55).toFixed(2)}s` },
+        })
+      }),
+    ),
+    [x, y, x + 0.45, y + 0.4],
+  )
+}
+
+const GARDEN_CLOUDS: readonly [x: number, y: number, z: number, dur: number, delay: number][] = [
+  [1.2, 11.4, 2.7, 19, -4],
+  [3.4, 14.5, 2.9, 23, -11],
+  [0.6, 15.2, 3.1, 26, -17],
+]
+
+const GARDEN_BIRDS: readonly [x: number, y: number, z: number, dur: number, delay: number][] = [
+  [1.6, 12.6, 3.0, 14, -2],
+  [3.0, 15.4, 3.3, 17, -9],
+]
+
+export const gardenSky = (s: Iso, dark: boolean): void => {
+  const cloudFill = dark ? LABEL.dark.border : DECOR.whiteShort
+  const cloudOpacity = dark ? 0.35 : 0.72
+  for (const [cx0, cy0, cz0, dur, delay] of GARDEN_CLOUDS) {
+    const [px, py] = s.P(cx0, cy0, cz0)
+    s.over.push(
+      createElement(
+        "g",
+        {
+          className: "decor-cloud",
+          opacity: 0,
+          style: { animationDuration: `${dur}s`, animationDelay: `${delay}s` },
+        },
+        createElement("ellipse", {
+          cx: px,
+          cy: py,
+          rx: 14,
+          ry: 6.5,
+          fill: cloudFill,
+          fillOpacity: cloudOpacity,
+        }),
+        createElement("ellipse", {
+          cx: px - 8,
+          cy: py + 2,
+          rx: 9,
+          ry: 4.5,
+          fill: cloudFill,
+          fillOpacity: cloudOpacity,
+        }),
+        createElement("ellipse", {
+          cx: px + 9,
+          cy: py + 2,
+          rx: 10,
+          ry: 4.5,
+          fill: cloudFill,
+          fillOpacity: cloudOpacity,
+        }),
+      ),
+    )
+  }
+
+  const birdStroke = dark ? LABEL.dark.muted : LABEL.light.fg
+  for (const [bx0, by0, bz0, dur, delay] of GARDEN_BIRDS) {
+    const [px, py] = s.P(bx0, by0, bz0)
+    s.over.push(
+      createElement(
+        "g",
+        {
+          className: "decor-bird",
+          opacity: 0,
+          style: { animationDuration: `${dur}s`, animationDelay: `${delay}s` },
+        },
+        createElement("path", {
+          d: `M${px - 5} ${py + 1.5}Q${px - 2.5} ${py - 2.5} ${px} ${py}Q${px + 2.5} ${py - 2.5} ${px + 5} ${py + 1.5}`,
+          fill: "none",
+          stroke: birdStroke,
+          strokeWidth: 1.5,
+          strokeLinecap: "round",
+        }),
+      ),
+    )
+  }
 }

@@ -2,7 +2,18 @@ import { createElement } from "react"
 
 import type { QgOptions } from "./bureau-data"
 import { agent, type CreaturePose } from "./creatures"
-import { aquarium, arcade, beanbag, cups, lamp, rug, server, shelf } from "./decor"
+import {
+  aquarium,
+  arcade,
+  beanbag,
+  coffeeMachine,
+  cups,
+  gardenSky,
+  lamp,
+  rug,
+  server,
+  shelf,
+} from "./decor"
 import {
   bubble,
   chair,
@@ -652,6 +663,7 @@ export const buildQG = (
   rug(s, 7.6, 12.8, 4.4, 3.0, dark ? DECOR.runnerDark : DECOR.rugCafeLight, STATE.bloque.color)
   B(s, 7.2, 10.7, 0, 2.8, 0.65, 0.55, DECOR.chairChef)
   B(s, 7.5, 10.8, 0.55, 0.45, 0.4, 0.45, LABEL.light.fg)
+  coffeeMachine(s, 7.5, 10.8, 0.55)
   cups(s, 8.6, 11.05, 0.55)
   B(s, 10.3, 10.6, 0, 0.7, 0.6, 1.3, LABEL.light.border)
   arcade(s, 13.3, 10.7)
@@ -726,6 +738,7 @@ export const buildQG = (
   tree(s, 4.6, 16.6, 1.5, dark)
   tree(s, 0.9, 15.8, 1.1, dark)
   B(s, 2.6, 12.2, -0.4, 1.4, 0.5, 0.35, DECOR.chairChef)
+  gardenSky(s, dark)
 
   // Panneaux
   root.room = "rech"
