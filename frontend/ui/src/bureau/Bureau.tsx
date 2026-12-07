@@ -3,11 +3,13 @@ import { bureauPlan } from "@novadeck/core/bureau-plan"
 import type { InboxRow } from "@novadeck/core/inbox"
 import type { TerminalRoster, WorkspaceTarget } from "@novadeck/core/types"
 import { X } from "lucide-react"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 
 import type { BureauSpeed } from "./bureau-settings"
 import { bureauData } from "./iso/bureau-data"
-import { BureauSvg } from "./iso/BureauSvg"
+import { BureauSvg, type BureauZoomHandle } from "./iso/BureauSvg"
+import { PolePanel } from "./iso/PolePanel"
+import { roomFrames } from "./iso/scene-qg"
 
 export type BureauProps = {
   readonly open: boolean
@@ -25,18 +27,23 @@ export const Bureau = ({
   roster,
   target,
   rows,
+  onSelectTerminal,
   onClose,
 }: BureauProps): React.JSX.Element | null => {
   const [paused, setPaused] = useState(() =>
     typeof document !== "undefined" ? document.hidden : false,
   )
-  const [, setZoom] = useState(1)
+  const zoomRef = useRef<BureauZoomHandle>(null)
+  const [selectedRoom, setSelectedRoom] = useState<string | null>(null)
 
   useEffect(() => {
     if (!open) return undefined
     const onVisibility = (): void => setPaused(document.hidden)
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") onClose()
+      if (event.key === "Escape") {
+        if (selectedRoom) setSelectedRoom(null)
+        else onClose()
+      }
     }
     document.addEventListener("visibilitychange", onVisibility)
     window.addEventListener("keydown", onKeyDown)
@@ -44,7 +51,7 @@ export const Bureau = ({
       document.removeEventListener("visibilitychange", onVisibility)
       window.removeEventListener("keydown", onKeyDown)
     }
-  }, [open, onClose])
+  }, [open, onClose, selectedRoom])
 
   // Read when the Bureau opens: its parent mounts it anew at each opening.
   const [now] = useState(() => Date.now())
@@ -54,6 +61,33 @@ export const Bureau = ({
   )
 
   const sceneData = useMemo(() => bureauData(desks, bureauPlan(desks)), [desks])
+  const [stateTimes, setStateTimes] = useState(
+    () => new Map(sceneData.agents.map((a) => [a.id, { state: a.state, since: Date.now() }])),
+  )
+  useEffect(() => {
+    const timer = window.setTimeout(
+      () =>
+        setStateTimes((previous) => {
+          const time = Date.now()
+          return new Map(
+            sceneData.agents.map((a) => {
+              const old = previous.get(a.id)
+              return [a.id, old?.state === a.state ? old : { state: a.state, since: time }]
+            }),
+          )
+        }),
+      0,
+    )
+    return () => window.clearTimeout(timer)
+  }, [sceneData.agents])
+  const room = roomFrames(sceneData.opts).find((candidate) => candidate.id === selectedRoom)
+  const roomAgents = useMemo(
+    () =>
+      sceneData.agents.filter(
+        (agent) => sceneData.opts.walkAgents?.[agent.id]?.pool === selectedRoom,
+      ),
+    [sceneData, selectedRoom],
+  )
 
   if (!open) return null
 
@@ -79,7 +113,7 @@ export const Bureau = ({
               type="button"
               className="button"
               aria-label="Réduire le zoom"
-              onClick={() => setZoom((value) => Math.max(0.5, value / 1.25))}
+              onClick={() => zoomRef.current?.scale(1 / 1.25)}
             >
               −
             </button>
@@ -87,7 +121,7 @@ export const Bureau = ({
               type="button"
               className="button"
               aria-label="Ajuster le zoom"
-              onClick={() => setZoom(1)}
+              onClick={() => zoomRef.current?.reset()}
             >
               Ajuster
             </button>
@@ -95,7 +129,7 @@ export const Bureau = ({
               type="button"
               className="button"
               aria-label="Agrandir le zoom"
-              onClick={() => setZoom((value) => Math.min(2.5, value * 1.25))}
+              onClick={() => zoomRef.current?.scale(1.25)}
             >
               +
             </button>
@@ -113,12 +147,25 @@ export const Bureau = ({
         </div>
       </header>
 
-      <div className="bureau-viewport">
+      <div className="bureau-viewport" style={{ display: "flex" }}>
         <BureauSvg
           dark={document.documentElement.dataset.scheme === "dark"}
           data={sceneData.agents}
           opts={sceneData.opts}
+          selectedRoom={selectedRoom}
+          onSelectRoom={setSelectedRoom}
+          zoomRef={zoomRef}
         />
+        {room && (
+          <PolePanel
+            room={room}
+            agents={roomAgents}
+            stateTimes={stateTimes}
+            dark={document.documentElement.dataset.scheme === "dark"}
+            onSelect={onSelectTerminal}
+            onBack={() => setSelectedRoom(null)}
+          />
+        )}
       </div>
 
       <footer className="bureau-footer">

@@ -14,10 +14,11 @@ import {
 import type { QgOptions } from "./bureau-data"
 import { agent } from "./creatures"
 import { createIso, type Item } from "./iso"
-import { DECOR, FONT_FAMILY, PAGE_BG } from "./palette"
-import { type AgentRenderer, buildQG, DEMO_QG, type QgAgent } from "./scene-qg"
+import { DECOR, FONT_FAMILY, LABEL, PAGE_BG } from "./palette"
+import { type AgentRenderer, buildQG, DEMO_QG, type QgAgent, roomFrames } from "./scene-qg"
 import { useWalkers, useWalkTriggers, type WalkingPosition } from "./useWalkers"
 import { makeWalkGrid } from "./walk-grid"
+import { easeInOutCubic, outsideWalls, roomViewBox, scaleViewBox, type ViewBox } from "./zoom"
 
 import "./bureau-anim.css"
 
@@ -73,7 +74,12 @@ export type BureauSvgProps = {
   opts?: QgOptions
   walking?: Readonly<Record<string, WalkingPosition>>
   walkerRef?: Ref<Pick<ReturnType<typeof useWalkers>, "startWalk">>
+  selectedRoom?: string | null
+  onSelectRoom?: (id: string | null) => void
+  zoomRef?: Ref<BureauZoomHandle>
 }
+
+export type BureauZoomHandle = { scale: (factor: number) => void; reset: () => void }
 
 export const BureauSvg = ({
   dark = false,
@@ -82,6 +88,9 @@ export const BureauSvg = ({
   opts,
   walking,
   walkerRef,
+  selectedRoom,
+  onSelectRoom,
+  zoomRef,
 }: BureauSvgProps) => {
   const svgRef = useRef<SVGSVGElement>(null)
   const [paused, setPaused] = useState(() => typeof document !== "undefined" && document.hidden)
@@ -207,9 +216,23 @@ export const BureauSvg = ({
   const orderedItems = new Map(prepared.order.map((item, index) => [item.svg, ordered[index]!.svg]))
   const content = prepared.children.map((child) => {
     const node = orderedItems.get(child) ?? child
+    const nodeRoom = isValidElement<{ "data-room"?: string }>(node)
+      ? node.props["data-room"]
+      : undefined
+    if (!onSelectRoom)
+      return createElement(
+        Fragment,
+        { key: prepared.keys.get(node) },
+        replacements.has(node) ? replacements.get(node) : node,
+      )
     return createElement(
-      Fragment,
-      { key: prepared.keys.get(node) },
+      "g",
+      {
+        key: prepared.keys.get(node),
+        "data-zoom-room": nodeRoom ?? "outside",
+        opacity: selectedRoom && nodeRoom !== selectedRoom ? 0 : 1,
+        style: { transition: reduced ? undefined : "opacity 450ms ease-in-out" },
+      },
       replacements.has(node) ? replacements.get(node) : node,
     )
   })
@@ -222,17 +245,146 @@ export const BureauSvg = ({
   const minY = Math.min(0, bounds?.[1] ?? 0)
   const maxX = Math.max(1280 + width * 24, bounds?.[2] ?? 0)
   const maxY = Math.max(700 + width * 12, bounds?.[3] ?? 0)
+  const fullBox: ViewBox = [minX, minY, maxX - minX, maxY - minY]
+  const room = roomFrames(opts).find((r) => r.id === selectedRoom)
+  const targetBox = room ? roomViewBox(room, data) : fullBox
+  const targetKey = targetBox.join(" ")
+  const [viewBox, setViewBox] = useState<ViewBox>(fullBox)
+  const [lastTarget, setLastTarget] = useState(targetKey)
+  if (reduced && lastTarget !== targetKey) {
+    setLastTarget(targetKey)
+    setViewBox(targetBox)
+  }
+  const current = useRef(viewBox)
+  const pointers = useRef(new Map<number, [number, number]>())
+  const gesture = useRef<{ x: number; y: number; distance: number } | null>(null)
+  useEffect(() => {
+    const target = targetKey.split(" ").map(Number) as ViewBox
+    const start = current.current
+    if (reduced) {
+      current.current = target
+      return
+    }
+    let frame = 0
+    let started: number | undefined
+    const step = (time: number) => {
+      started ??= time
+      const progress = Math.min(1, (time - started) / 450)
+      const t = easeInOutCubic(progress)
+      const next =
+        progress === 1
+          ? target
+          : (start.map((value, i) => value + (target[i]! - value) * t) as ViewBox)
+      current.current = next
+      setViewBox(next)
+      if (progress < 1) frame = requestAnimationFrame(step)
+    }
+    if (start.some((v, i) => v !== target[i])) frame = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(frame)
+  }, [targetKey, reduced])
+  const setBox = (box: ViewBox) => {
+    current.current = box
+    setViewBox(box)
+  }
+  useImperativeHandle(zoomRef, () => ({
+    scale: (factor) => {
+      const box = current.current
+      setBox(scaleViewBox(box, targetBox, factor, box[0] + box[2] / 2, box[1] + box[3] / 2))
+    },
+    reset: () => setBox(targetBox),
+  }))
+  const point = (clientX: number, clientY: number): [number, number] => {
+    const rect = svgRef.current!.getBoundingClientRect()
+    return [
+      viewBox[0] + ((clientX - rect.left) / rect.width) * viewBox[2],
+      viewBox[1] + ((clientY - rect.top) / rect.height) * viewBox[3],
+    ]
+  }
 
   return (
     <svg
       ref={svgRef}
-      viewBox={`${minX} ${minY} ${maxX - minX} ${maxY - minY}`}
+      viewBox={viewBox.join(" ")}
       width="100%"
       height="100%"
+      preserveAspectRatio="xMidYMid meet"
       fontFamily={FONT_FAMILY}
-      style={{ background: dark ? PAGE_BG.dark : PAGE_BG.light }}
       role="img"
       aria-label={`QG en L avec couloirs entre les bureaux et jardin, thème ${dark ? "sombre" : "clair"}`}
+      onClick={() => {
+        if (selectedRoom) onSelectRoom?.(null)
+      }}
+      onDoubleClick={() => {
+        if (room) setBox(roomViewBox(room, data))
+      }}
+      onWheel={(event) => {
+        if (!room) return
+        event.preventDefault()
+        const [x, y] = point(event.clientX, event.clientY)
+        setBox(
+          scaleViewBox(
+            current.current,
+            roomViewBox(room, data),
+            Math.exp(-event.deltaY * 0.002),
+            x,
+            y,
+          ),
+        )
+      }}
+      onPointerDown={(event) => {
+        if (!room) return
+        event.currentTarget.setPointerCapture(event.pointerId)
+        pointers.current.set(event.pointerId, [event.clientX, event.clientY])
+        const p = [...pointers.current.values()]
+        gesture.current = {
+          x: event.clientX,
+          y: event.clientY,
+          distance: p.length > 1 ? Math.hypot(p[0]![0] - p[1]![0], p[0]![1] - p[1]![1]) : 0,
+        }
+      }}
+      onPointerMove={(event) => {
+        if (!room || !pointers.current.has(event.pointerId) || !gesture.current) return
+        pointers.current.set(event.pointerId, [event.clientX, event.clientY])
+        const p = [...pointers.current.values()]
+        if (p.length > 1) {
+          const distance = Math.hypot(p[0]![0] - p[1]![0], p[0]![1] - p[1]![1])
+          const [x, y] = point((p[0]![0] + p[1]![0]) / 2, (p[0]![1] + p[1]![1]) / 2)
+          if (gesture.current.distance)
+            setBox(
+              scaleViewBox(
+                current.current,
+                roomViewBox(room, data),
+                distance / gesture.current.distance,
+                x,
+                y,
+              ),
+            )
+          gesture.current.distance = distance
+        } else {
+          const rect = event.currentTarget.getBoundingClientRect()
+          const box = current.current
+          setBox([
+            box[0] - ((event.clientX - gesture.current.x) * box[2]) / rect.width,
+            box[1] - ((event.clientY - gesture.current.y) * box[3]) / rect.height,
+            box[2],
+            box[3],
+          ])
+        }
+        gesture.current.x = event.clientX
+        gesture.current.y = event.clientY
+      }}
+      onPointerUp={(event) => {
+        pointers.current.delete(event.pointerId)
+        gesture.current = null
+      }}
+      onPointerCancel={(event) => {
+        pointers.current.delete(event.pointerId)
+        gesture.current = null
+      }}
+      style={{
+        background: dark ? PAGE_BG.dark : room ? LABEL.light.bg : PAGE_BG.light,
+        touchAction: room ? "none" : undefined,
+      }}
     >
       <defs>
         <radialGradient id="glow">
@@ -240,7 +392,97 @@ export const BureauSvg = ({
           <stop offset="1" stopColor={DECOR.frameGold} stopOpacity="0" />
         </radialGradient>
       </defs>
+      {room && <g aria-hidden="true">{outsideWalls(room, dark)}</g>}
       {content}
+      {onSelectRoom &&
+        roomFrames(opts).map((r) => {
+          const iso = createIso()
+          const points = iso.pts([
+            iso.P(r.x, r.y),
+            iso.P(r.x + r.w, r.y),
+            iso.P(r.x + r.w, r.y + r.d),
+            iso.P(r.x, r.y + r.d),
+          ])
+          const sign =
+            r.id === "rech"
+              ? ([
+                  2 + (r.w - 8.8) / 2,
+                  6.1,
+                  "PÔLE RECHERCHE",
+                  opts?.subtitles.rech ?? "Antigravity",
+                ] as const)
+              : r.id === "chef"
+                ? ([r.x + 2.6, 6.1, "BUREAU DU CHEF", opts?.subtitles.chef ?? "Claude"] as const)
+                : r.id === "page"
+                  ? ([r.x + r.w - 1.4, 6.1, "PÔLE PAGE", opts?.subtitles.page ?? "Codex"] as const)
+                  : r.id === "oll"
+                    ? ([
+                        r.x + 2.8 + (r.w - 5.6),
+                        17.2,
+                        "PÔLE OLLAMA",
+                        opts?.subtitles.oll ?? "Kimi · GLM · MiniMax · DeepSeek",
+                      ] as const)
+                    : r.id === "cafe"
+                      ? ([10.4, 16.6, "CAFÉ · SALON", ""] as const)
+                      : r.id === "reun"
+                        ? ([r.x + 2.2, 14.2, "RÉUNION", ""] as const)
+                        : ([
+                            r.x + r.w - 1.4,
+                            6.1,
+                            "PÔLE",
+                            opts?.extraRooms?.[Number(r.id.slice(6))]?.subtitle ?? "",
+                          ] as const)
+          const [sx, sy] = iso.P(sign[0], sign[1])
+          const signWidth = sign[2].length * 7.6 + 28 + (sign[3] ? sign[3].length * 6.2 + 10 : 0)
+          return (
+            <g key={r.id}>
+              <polygon
+                points={points}
+                fill="transparent"
+                stroke="transparent"
+                strokeWidth={2}
+                tabIndex={0}
+                role="button"
+                aria-label={r.name}
+                onMouseEnter={(e) => {
+                  e.currentTarget.setAttribute("stroke", r.color)
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.setAttribute("stroke", "transparent")
+                }}
+                onFocus={(e) => {
+                  e.currentTarget.setAttribute("stroke", r.color)
+                }}
+                onBlur={(e) => {
+                  e.currentTarget.setAttribute("stroke", "transparent")
+                }}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  if (selectedRoom !== r.id) onSelectRoom(r.id)
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault()
+                    onSelectRoom(r.id)
+                  }
+                }}
+              />
+              <rect
+                x={sx - signWidth / 2}
+                y={sy - 13}
+                width={signWidth}
+                height={26}
+                fill="transparent"
+                aria-hidden="true"
+                data-room-sign={r.id}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  if (selectedRoom !== r.id) onSelectRoom(r.id)
+                }}
+              />
+            </g>
+          )
+        })}
     </svg>
   )
 }

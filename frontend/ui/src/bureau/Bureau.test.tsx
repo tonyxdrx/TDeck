@@ -131,6 +131,52 @@ describe("Bureau", () => {
       expect(scene.textContent).toContain(handle)
   })
 
+  it("opens a room, selects an agent and returns by Escape, button or outside click", () => {
+    const onSelectTerminal = vi.fn<(id: string) => void>()
+    const onClose = vi.fn<() => void>()
+    const overlay = openBureau({ onSelectTerminal, onClose })
+    const room = overlay.querySelector('[aria-label="Pôle Recherche"][role="button"]')!
+    const click = (element: Element) =>
+      act(() => element.dispatchEvent(new MouseEvent("click", { bubbles: true })))
+    click(room)
+    const panel = overlay.querySelector('[role="region"][aria-label="Pôle Recherche"]')!
+    expect(panel).not.toBeNull()
+    const agentButton = [...panel.querySelectorAll("button")].find((button) =>
+      button.textContent?.includes("@crow"),
+    )!
+    click(agentButton)
+    expect(onSelectTerminal).toHaveBeenCalledWith("t2")
+    act(() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })))
+    expect(onClose).not.toHaveBeenCalled()
+    expect(overlay.querySelector('[role="region"]')).toBeNull()
+    click(room)
+    click(overlay.querySelector('[role="region"] button')!)
+    expect(overlay.querySelector('[role="region"]')).toBeNull()
+    click(room)
+    click(overlay.querySelector(".bureau-viewport svg")!)
+    expect(overlay.querySelector('[role="region"]')).toBeNull()
+  })
+
+  it("connects zoom buttons to the scene and tracks elapsed state before the panel opens", () => {
+    vi.useFakeTimers()
+    try {
+      const overlay = openBureau()
+      const svg = overlay.querySelector(".bureau-viewport svg")!
+      const initial = svg.getAttribute("viewBox")!.split(" ").map(Number)
+      const click = (element: Element) =>
+        act(() => element.dispatchEvent(new MouseEvent("click", { bubbles: true })))
+      click(overlay.querySelector('[aria-label="Agrandir le zoom"]')!)
+      expect(Number(svg.getAttribute("viewBox")!.split(" ")[2])).toBeLessThan(initial[2]!)
+      click(overlay.querySelector('[aria-label="Ajuster le zoom"]')!)
+      expect(svg.getAttribute("viewBox")!.split(" ").map(Number)).toEqual(initial)
+      act(() => vi.advanceTimersByTime(120000))
+      click(overlay.querySelector('[aria-label="Pôle Recherche"][role="button"]')!)
+      expect(overlay.querySelector('[role="region"]')?.textContent).toContain("depuis 2 min")
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it("closes on Escape", () => {
     const onClose = vi.fn<() => void>()
     openBureau({ onClose })

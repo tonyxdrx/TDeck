@@ -1,4 +1,4 @@
-import { Fragment, createElement, type ReactNode } from "react"
+import { Fragment, cloneElement, createElement, isValidElement, type ReactNode } from "react"
 
 import { DECOR } from "./palette"
 
@@ -21,6 +21,7 @@ export type IsoOptions = {
 }
 
 export type Iso = {
+  room: string | undefined
   readonly ox: number
   readonly oy: number
   readonly tw: number
@@ -146,6 +147,17 @@ export const createIso = (opts?: IsoOptions): Iso => {
   const base: ReactNode[] = []
   const items: Item[] = []
   const over: ReactNode[] = []
+  let room: string | undefined
+  const mark = (node: ReactNode): ReactNode =>
+    !room
+      ? node
+      : isValidElement(node) && typeof node.type === "string"
+        ? cloneElement(node, { "data-room": room } as never)
+        : createElement("g", { "data-room": room }, node)
+  for (const list of [base, over]) {
+    const push = list.push.bind(list)
+    list.push = (...nodes) => push(...nodes.map(mark))
+  }
 
   const P = (x: number, y: number, z = 0): Point2D => [
     round1(ox + ((x - y) * tw) / 2),
@@ -189,7 +201,7 @@ export const createIso = (opts?: IsoOptions): Iso => {
     if (to === "base") {
       base.push(g)
     } else {
-      items.push({ key: x + y, svg: g, bb: null })
+      items.push({ key: x + y, svg: mark(g), bb: null })
     }
   }
 
@@ -260,13 +272,13 @@ export const createIso = (opts?: IsoOptions): Iso => {
   ): void => {
     items.push({
       key: key ?? x + w + y + d,
-      svg: boxSvg(x, y, z, w, d, h, top, left, right, op, stroke),
+      svg: mark(boxSvg(x, y, z, w, d, h, top, left, right, op, stroke)),
       bb: [x, y, x + w, y + d],
     })
   }
 
   const add = (key: number, svg: ReactNode, bb: BBox | null = null): void => {
-    items.push({ key, svg, bb })
+    items.push({ key, svg: mark(svg), bb })
   }
 
   const render = (): ReactNode => {
@@ -328,6 +340,12 @@ export const createIso = (opts?: IsoOptions): Iso => {
   }
 
   return {
+    get room() {
+      return room
+    },
+    set room(value: string | undefined) {
+      room = value
+    },
     ox,
     oy,
     tw,
