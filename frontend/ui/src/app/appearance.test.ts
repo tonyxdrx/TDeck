@@ -60,6 +60,7 @@ const uiWith = (appearance: PreferencesValue["appearance"]): UiStore =>
     initialUi({
       location: {
         route: {
+          screen: "workspace",
           projectId: "project",
           sessionId: "session",
           view: "focus",

@@ -55,6 +55,7 @@ const setup = (items: InboxRow[] = [], pings = true) => {
     initialUi({
       location: {
         route: {
+          screen: "workspace",
           projectId: "project",
           sessionId: "initial",
           view: "focus",

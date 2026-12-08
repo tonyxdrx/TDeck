@@ -12,6 +12,8 @@ import { EmptyWorkspace } from "../shell/EmptyWorkspace"
 import { firstFlight, flies, flightAfter } from "../shell/shell-state"
 import { useUiState, useWorkspaceServices, useWorkspaceState } from "./controller/context"
 import { Canvas, Grid, preloadViews } from "./deferred-views"
+import { HomeScreen } from "./HomeScreen"
+import { QuotasScreen } from "./QuotasScreen"
 import {
   activeTerminal,
   currentContext,
@@ -30,6 +32,7 @@ const useLayoutHidden = (hidden: Record<string, boolean>, preview: string) =>
 export const WorkspaceStage = memo(
   ({ canvas }: { readonly canvas: RefObject<CanvasHandle | null> }): React.JSX.Element => {
     const { commands, backend } = useWorkspaceServices()
+    const screen = useUiState((state) => state.location.route.screen)
     // Loads the other views once the workspace has settled after starting.
     useEffect(() => {
       if (typeof requestIdleCallback === "function") {
@@ -108,6 +111,8 @@ export const WorkspaceStage = memo(
     )
     const preview = hidden[selected] ? selected : ""
     const layoutHidden = useLayoutHidden(hidden, preview)
+    if (screen === "home") return <HomeScreen />
+    if (screen === "quotas") return <QuotasScreen />
     return (
       <section
         key={context}

@@ -213,6 +213,10 @@ http://127.0.0.1:5181 and click the Debug handle in the middle of the footer to 
 it up or back down; Escape closes it too. The runner has no panel. Its header shows the
 connection state, the crash-loop count and the terminal count, over the demo switcher.
 
+Open `/#/home` or `/#/quotas` on the preview to see the Home and Quotas screens.
+The screen shortcuts work there too. Ctrl+Shift+F7 opens Home and Ctrl+Shift+F8
+opens Quotas. On macOS, use Command instead of Ctrl.
+
 `?demo=` in the address's hash picks the variant: `showcase` (the default, with the
 sample agents' plans and artifacts), `plain`, `agents` (its seven projects each with
 an agent in a state of its own: waiting, asking, working, and two that finish done and

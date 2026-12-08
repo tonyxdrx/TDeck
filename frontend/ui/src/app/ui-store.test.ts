@@ -39,6 +39,7 @@ const initial = (): UiState =>
   initialUi({
     location: {
       route: {
+        screen: "workspace",
         projectId: "project",
         sessionId: "initial",
         view: "focus",

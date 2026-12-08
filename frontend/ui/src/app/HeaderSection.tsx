@@ -83,12 +83,14 @@ export const HeaderSection = memo((): React.JSX.Element => {
       projectAsks(workspace.projects, (context, id) => unreadEnd(unread, context, id), items, now),
     shallowEqual,
   )
-  const { zen, enabledViews, homeTo } = useUiState(
+  const { zen, enabledViews, homeTo, screen } = useUiState(
     (state) => ({
       zen: Boolean(state.shell.zen),
       enabledViews: state.preferences.enabledViews,
+      screen: state.location.route.screen,
       homeTo: routeUrl({
         ...state.location.route,
+        screen: "workspace",
         view: state.preferences.enabledViews[0]!,
         dialog: null,
       }),
@@ -132,7 +134,7 @@ export const HeaderSection = memo((): React.JSX.Element => {
         onOpenFolder={backend.pickDirectory ? () => void openFolder() : undefined}
         onProjectRemove={removeProject}
         onViewChange={(id) => {
-          if (view === id) return
+          if (screen === "workspace" && view === id) return
           const direction = viewModes.indexOf(id) > viewModes.indexOf(view) ? 1 : -1
           transitionWorkspace(() => changeView(id), direction)
         }}

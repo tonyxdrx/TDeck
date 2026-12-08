@@ -10,7 +10,7 @@ import {
   type WorkspaceNavigator,
   type WorkspaceRoute,
 } from "../routing"
-import { currentContext, currentPresentation } from "../selectors"
+import { currentContext, currentPresentation, shallowEqual } from "../selectors"
 import { updateShell, type UiLocation, type UiStore } from "../ui-store"
 
 export type NavigatorServices = {
@@ -38,7 +38,7 @@ export type RouterBinding = {
 const sameLocation = (a: UiLocation, b: UiLocation): boolean =>
   a.dialogDepth === b.dialogDepth &&
   a.navigationType === b.navigationType &&
-  routeUrl(a.route) === routeUrl(b.route)
+  shallowEqual(a.route, b.route)
 
 const writeLocation = (ui: UiStore, next: UiLocation): void =>
   void ui.update((state) =>
@@ -86,7 +86,12 @@ export const createNavigator = ({
 
   const go = (changes: Partial<WorkspaceRoute>, replace = false): void => {
     const { route, dialogDepth } = current()
-    const next = { ...route, ...changes }
+    const opensWorkspace = changes.terminal !== undefined || changes.view !== undefined
+    const next: WorkspaceRoute = {
+      ...route,
+      screen: opensWorkspace ? "workspace" : route.screen,
+      ...changes,
+    }
     const depth = !next.dialog
       ? 0
       : !route.dialog

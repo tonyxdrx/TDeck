@@ -18,6 +18,7 @@ const setup = () => {
     initialUi({
       location: {
         route: {
+          screen: "workspace",
           projectId: "project",
           sessionId: "initial",
           view: "grid",

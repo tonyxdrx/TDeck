@@ -78,6 +78,7 @@ const backgrounded = (notifyNeeds = true) => {
   const base = initialUi({
     location: {
       route: {
+        screen: "workspace",
         projectId: "project",
         sessionId: "initial",
         view: "focus",

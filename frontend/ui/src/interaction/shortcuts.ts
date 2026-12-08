@@ -21,6 +21,8 @@ export type ShortcutName =
   | "recent"
   | "previous"
   | "focus"
+  | "home"
+  | "quotas"
   | "zen"
   | "newTerminal"
   | "newSession"
@@ -71,6 +73,22 @@ export const shortcutBindings = (
       meta: mac,
       shift: !mac,
       display: mac ? ["⌘", "Enter"] : ["Ctrl", "Shift", "Enter"],
+    },
+    home: {
+      label: "Open Home",
+      key: "F7",
+      ctrl: !mac,
+      meta: mac,
+      shift: true,
+      display: [mac ? "⌘" : "Ctrl", "Shift", "F7"],
+    },
+    quotas: {
+      label: "Open Quotas",
+      key: "F8",
+      ctrl: !mac,
+      meta: mac,
+      shift: true,
+      display: [mac ? "⌘" : "Ctrl", "Shift", "F8"],
     },
     zen: {
       label: "Toggle Zen mode",

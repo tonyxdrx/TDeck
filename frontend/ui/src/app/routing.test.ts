@@ -48,6 +48,26 @@ const fixture = (): Workspace => ({
 })
 
 describe("route reconciliation", () => {
+  it.each(["home", "quotas"] as const)("opens /%s without changing the saved view", (screen) => {
+    const workspace = fixture()
+    const location = { pathname: `/${screen}`, search: "?demo=plain" }
+    const resolved = resolveRoute(workspace, location, preferences, 1, availablePanels(true))
+
+    expect(resolved.route).toMatchObject({ screen, view: "grid" })
+    expect(routeUrl(resolved.route)).toBe(location.pathname)
+    expect(resolved.workspace).toBe(workspace)
+    expect(resolved.actions).toEqual([])
+  })
+
+  it("opens the workspace from a URL saved before screens existed", () => {
+    const pathname = "/projects/project/sessions/initial/canvas"
+    const search = "?terminal="
+    const resolved = resolveRoute(fixture(), { pathname, search }, preferences, 1, [])
+
+    expect(resolved.route).toMatchObject({ screen: "workspace", view: "canvas", terminal: "" })
+    expect(routeUrl(resolved.route)).toBe(pathname + search)
+  })
+
   it("selects an undocked window the URL names, as it would a terminal", () => {
     const location = { pathname: "/projects/project/sessions/initial/grid", search: "?terminal=w1" }
     const resolved = resolveRoute(

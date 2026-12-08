@@ -11,6 +11,7 @@ import {
   panelNamed,
   sidebarPanels,
   type PreferencesValue,
+  type Screen,
   type SidebarPanel,
   type ViewMode,
   type Workspace,
@@ -20,6 +21,7 @@ import { matchPath } from "react-router"
 import { preferencesTabs, type PreferencesTab } from "../preferences/settings"
 
 export type WorkspaceRoute = {
+  screen: Screen
   projectId: string
   sessionId: string
   view: ViewMode
@@ -48,6 +50,7 @@ export type WorkspaceNavigator = {
 }
 
 export const workspaceRoute = (workspace: Workspace): WorkspaceRoute => ({
+  screen: "workspace",
   projectId: workspace.activeProjectId,
   sessionId: activeProject(workspace)!.activeSessionId,
   view: activeSession(workspace)!.state.view,
@@ -106,11 +109,15 @@ const panelOf = (name: string | null, panels: readonly SidebarPanel[]): SidebarP
 export const routeUrl = (route: WorkspaceRoute): string => {
   const search = new URLSearchParams()
   // Keep an explicit empty selection so Canvas can have no active terminal.
-  search.set("terminal", route.terminal)
+  if (route.screen === "workspace") search.set("terminal", route.terminal)
   if (route.panel !== "terminals") search.set("panel", route.panel)
   if (route.dialog) search.set("dialog", route.dialog)
   if (route.dialog === "preferences" && route.section !== null) search.set("section", route.section)
-  return `/projects/${encodeURIComponent(route.projectId)}/sessions/${encodeURIComponent(route.sessionId)}/${route.view}?${search}`
+  const path =
+    route.screen === "workspace"
+      ? `/projects/${encodeURIComponent(route.projectId)}/sessions/${encodeURIComponent(route.sessionId)}/${route.view}`
+      : `/${route.screen}`
+  return search.size ? `${path}?${search}` : path
 }
 
 export const resolveRoute = (
@@ -121,6 +128,11 @@ export const resolveRoute = (
   panels: readonly SidebarPanel[],
 ): { workspace: Workspace; route: WorkspaceRoute; actions: WorkspaceAction[] } => {
   const match = matchPath("/projects/:projectId/sessions/:sessionId/:view", location.pathname)
+  const screen = matchPath("/home", location.pathname)
+    ? "home"
+    : matchPath("/quotas", location.pathname)
+      ? "quotas"
+      : "workspace"
   const params = match?.params
   const project =
     workspace.projects.find((item) => item.id === params?.projectId) ?? activeProject(workspace)!
@@ -149,7 +161,7 @@ export const resolveRoute = (
       ? session.state.view
       : preferences.enabledViews[0]!)
   const search = new URLSearchParams(location.search)
-  const requestedTerminal = search.get("terminal")
+  const requestedTerminal = screen === "workspace" ? search.get("terminal") : null
   const terminal =
     requestedTerminal === "" || hasTile(session.state.roster, requestedTerminal ?? "")
       ? requestedTerminal!
@@ -169,6 +181,7 @@ export const resolveRoute = (
     workspace: next,
     actions,
     route: {
+      screen,
       projectId: project.id,
       sessionId: session.id,
       view,

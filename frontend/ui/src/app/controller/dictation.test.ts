@@ -31,6 +31,7 @@ const ui = (): UiStore =>
     initialUi({
       location: {
         route: {
+          screen: "workspace",
           projectId: "project",
           sessionId: "initial",
           view: "focus",

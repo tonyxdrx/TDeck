@@ -7,6 +7,7 @@ import {
 } from "@novadeck/core/inbox"
 import { createStore, createWorkspaceStore } from "@novadeck/core/store"
 import { appearance, workspaceFixture } from "@novadeck/core/testing"
+import type { Screen } from "@novadeck/core/types"
 import { afterEach, beforeEach, vi } from "vitest"
 
 import { context, describe, expect, it } from "../test"
@@ -46,7 +47,7 @@ const done = (id: string, terminalId: string): InboxRow => ({
 })
 
 // A workspace whose terminal 01 is selected, and a raw Inbox the test fills and answers.
-const setup = (initiallyWide = true) => {
+const setup = (initiallyWide = true, screen: Screen = "workspace") => {
   let wide = initiallyWide
   const widthListeners = new Set<() => void>()
   const workspace = createWorkspaceStore(workspaceFixture())
@@ -55,6 +56,7 @@ const setup = (initiallyWide = true) => {
     initialUi({
       location: {
         route: {
+          screen,
           projectId: "project",
           sessionId: "initial",
           view: "focus",
@@ -128,6 +130,13 @@ const quietly = (inbox: ReturnType<typeof setup>["inbox"], id: string): boolean 
   inbox.landedQuietly(inbox.state.getSnapshot().items.find((row) => row.id === id)!)
 
 describe("the landing rule", () => {
+  it.each(["home", "quotas"] as const)("rings for the selected terminal on %s", (screen) => {
+    const { inbox, set, stop } = setup(true, screen)
+    set([ask("a", "01")])
+    expect(quietly(inbox, "a")).toBe(false)
+    stop()
+  })
+
   context("a row of the terminal being viewed", () => {
     it("lands at once, quietly, beside one of another terminal that lands as any row does", () => {
       const { set, inbox, ids, stop } = setup()

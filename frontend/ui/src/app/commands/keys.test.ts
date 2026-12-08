@@ -101,6 +101,26 @@ const navigating = (options?: CommandsOptions) => {
 afterEach(() => void vi.useRealTimers())
 
 describe("key commands", () => {
+  context("when opening screens", () => {
+    it("opens Home and Quotas from their shortcuts and returns to a workspace view", () => {
+      const app = openKeys()
+      const screen = () => app.ui.getSnapshot().location.route.screen
+      const originalView = app.state().view
+      expect(app.keydown({ key: "F7", ctrlKey: true, shiftKey: true })).toBe("handled")
+      expect(screen()).toBe("home")
+      expect(app.keydown({ key: "F8", ctrlKey: true, shiftKey: true })).toBe("handled")
+      expect(screen()).toBe("quotas")
+      expect(app.urls).toEqual(["/home", "/quotas"])
+      expect(app.state().view).toBe(originalView)
+
+      expect(app.keydown({ key: "ArrowRight", shiftKey: true, target: { viewSwitch: true } })).toBe(
+        "handled",
+      )
+      expect(screen()).toBe("workspace")
+      expect(app.state().view).toBe("canvas")
+    })
+  })
+
   context("when pressing Escape", () => {
     it("returns Canvas to its origin before going back into the terminal, but not on repeat", () => {
       let returns = 0

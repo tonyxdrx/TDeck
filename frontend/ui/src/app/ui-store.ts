@@ -596,7 +596,11 @@ const dropStaleMove = (workspace: Store<Workspace>, ui: UiStore): void => {
 
 // The terminal the person looks at: the selected one of the session on screen, while the
 // page has their focus.
-export const viewing = (workspace: Workspace, ui: Pick<UiState, "pageFocused">): Viewing => {
+export const viewing = (
+  workspace: Workspace,
+  ui: Pick<UiState, "location" | "pageFocused">,
+): Viewing => {
+  if (!ui.pageFocused || ui.location.route.screen !== "workspace") return null
   const { selected } = currentState(workspace)
-  return ui.pageFocused && selected ? { context: currentContext(workspace), id: selected } : null
+  return selected ? { context: currentContext(workspace), id: selected } : null
 }

@@ -30,6 +30,7 @@ const ui = () =>
     initialUi({
       location: {
         route: {
+          screen: "workspace",
           projectId: workspaceFixture().activeProjectId,
           sessionId: "initial",
           view: "focus",

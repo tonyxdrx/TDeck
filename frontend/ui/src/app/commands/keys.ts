@@ -2,7 +2,7 @@ import { nearestInDirection } from "@novadeck/core/layout/spatial"
 import type { TerminalKey } from "@novadeck/core/port"
 import { hasTile, isWindow, orderedTiles, tilesOf } from "@novadeck/core/roster"
 import { viewModes } from "@novadeck/core/state"
-import type { SidebarPanel, Tile } from "@novadeck/core/types"
+import type { Screen, SidebarPanel, Tile } from "@novadeck/core/types"
 
 import {
   arrowDirections,
@@ -47,6 +47,13 @@ export const createKeyCommands = (
   { workspace, ui, navigation, canvas, effects, dictation, panelShown }: CommandContext,
 ): Record<CommandId, KeyCommand> => {
   const state = () => currentState(workspace.getSnapshot())
+  const openScreen = (screen: Screen): KeyCommand => ({
+    run: handled(() => {
+      commands.setSwitcher(null)
+      commands.setNavigate(false)
+      navigation.go({ screen })
+    }),
+  })
   const panel = () => ui.getSnapshot().location.route.panel
   const pinnedProject = (index: number) =>
     arrangeProjects(workspace.getSnapshot().projects, ui.getSnapshot().projectArrangement).pinned[
@@ -291,6 +298,8 @@ export const createKeyCommands = (
       },
     },
     "view.step": { run: (_input, args) => stepView(direction(args)) },
+    "screen.home": openScreen("home"),
+    "screen.quotas": openScreen("quotas"),
     "recent.commitHeld": {
       run: handled(() => {
         const switcher = commands.visibleSwitcher()

@@ -54,6 +54,8 @@ export type CommandId =
   | "terminal.jump"
   | "project.pinned"
   | "view.step"
+  | "screen.home"
+  | "screen.quotas"
   | "recent.commitHeld"
   | "recent.cancelHeld"
   | "voice.press"
@@ -432,6 +434,8 @@ export const keymapFor = (platform: Platform): readonly KeyBinding[] => {
     },
     { layer: "app", keys: { shortcut: chord.recent }, command: "recent.next", repeat: "run" },
     { layer: "app", keys: { shortcut: chord.previous }, command: "recent.previous", repeat: "run" },
+    { layer: "app", keys: { shortcut: chord.home }, command: "screen.home", repeat: "swallow" },
+    { layer: "app", keys: { shortcut: chord.quotas }, command: "screen.quotas", repeat: "swallow" },
     // From terminal input the chord keeps typing focus in the terminal (args 1).
     {
       layer: "app",

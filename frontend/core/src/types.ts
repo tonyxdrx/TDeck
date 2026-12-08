@@ -6,6 +6,7 @@ import type { NoticeSound } from "./sounds"
 // What the person chose for the page: a scheme, or whatever the system uses.
 export type SchemePreference = "system" | "light" | "dark"
 export type ViewMode = "focus" | "grid" | "canvas"
+export type Screen = "home" | "workspace" | "quotas"
 // The sidebar's panels, each with a toggle on the rail.
 export const sidebarPanels = [
   "terminals",
