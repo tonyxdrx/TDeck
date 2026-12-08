@@ -1,3 +1,17 @@
+/* Bundle only Latin for TDeck's theme text, headings and wordmarks to limit the offline
+   bundle size. The official Inter below keeps the character variants the UI relies on. */
+@import "@fontsource/caveat/latin-700.css";
+@import "@fontsource/chakra-petch/latin-600.css";
+@import "@fontsource/fredoka/latin-700.css";
+@import "@fontsource/monoton/latin-400.css";
+@import "@fontsource/orbitron/latin-900.css";
+@import "@fontsource/outfit/latin-400.css";
+@import "@fontsource/outfit/latin-500.css";
+@import "@fontsource/outfit/latin-600.css";
+@import "@fontsource/outfit/latin-700.css";
+@import "@fontsource/space-grotesk/latin-600.css";
+@import "@fontsource/syne/latin-800.css";
+
 /* Inter 4.1, the official build (github.com/rsms/inter, SIL Open Font License; see
    assets/fonts/LICENSE-Inter.txt). Google Fonts' build, which Fontsource serves, drops
    the character variants the UI turns on to tell I, l and 0 apart (theme/base.css), so
