@@ -55,6 +55,7 @@
 @import "@novadeck/toolkit/separator.css" layer(components);
 @import "@novadeck/toolkit/progress.css" layer(components);
 @import "@novadeck/toolkit/nova-logo.css" layer(components);
+@import "@novadeck/toolkit/tdeck-logo.css" layer(components);
 @import "@novadeck/toolkit/terminal-status.css" layer(components);
 @import "@novadeck/toolkit/handle-chip.css" layer(components);
 @import "@novadeck/toolkit/toast.css" layer(components);

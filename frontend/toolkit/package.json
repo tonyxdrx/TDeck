@@ -52,6 +52,8 @@
     "./surface.css": "./src/surface.css",
     "./Switch": "./src/Switch.tsx",
     "./Tabs": "./src/Tabs.tsx",
+    "./tdeck-logo.css": "./src/tdeck-logo.css",
+    "./TDeckLogo": "./src/TDeckLogo.tsx",
     "./terminal-status.css": "./src/terminal-status.css",
     "./TerminalStatus": "./src/TerminalStatus.tsx",
     "./Toast": "./src/Toast.tsx",

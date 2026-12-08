@@ -1,7 +1,7 @@
 import { viewModes } from "@novadeck/core/state"
 import type { Project, ViewMode } from "@novadeck/core/types"
-import { NovaMark } from "@novadeck/toolkit/NovaLogo"
 import { SegmentGroup } from "@novadeck/toolkit/SegmentGroup"
+import { TDeckLogo } from "@novadeck/toolkit/TDeckLogo"
 import { Tooltip } from "@novadeck/toolkit/Tooltip"
 import { views } from "@novadeck/toolkit/views"
 import { Scan, Search, Settings2 } from "lucide-react"
@@ -95,7 +95,7 @@ export const WorkspaceHeader = ({
     >
       <div className="header-workspace max-[701px]:gap-2 flex min-w-0 items-center gap-4">
         <Link to={homeTo} className="brand flex shrink-0 items-center" aria-label="Novadeck home">
-          <NovaMark size={28} className="brand-symbol" />
+          <TDeckLogo />
         </Link>
         <WorkspaceSwitcher
           projects={projects}

@@ -1,0 +1,53 @@
+.tdeck-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.tdeck-logo-mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-m, var(--radius-control));
+  background: var(--color-strong);
+  color: var(--color-on-strong);
+  font-weight: 700;
+  letter-spacing: normal;
+}
+
+:root:not([data-theme="bento"]) .tdeck-logo-mark::after {
+  content: none;
+}
+
+.tdeck-logo-word {
+  font-family: var(--logo-font);
+  font-size: var(--logo-size);
+  font-weight: var(--logo-weight);
+  letter-spacing: var(--logo-spacing);
+  line-height: 1;
+  color: var(--logo-fill);
+}
+
+/* The root selectors mirror --logo-effect, which cannot be used in a selector. */
+@media (forced-colors: none) {
+  :root:is([data-theme="bento"], [data-theme="prisme"], [data-theme="aurore"]) .tdeck-logo-word {
+    /* A fixed gradient keeps the text legible without repainting it on every frame. */
+    background: var(--logo-fill);
+    background-clip: text;
+    color: transparent;
+  }
+
+  :root[data-theme="neon"] .tdeck-logo-word {
+    text-shadow:
+      0 0 6px currentColor,
+      0 0 16px currentColor;
+    animation: tdeck-flick 5s infinite;
+  }
+}
+
+@media (max-width: 450px) {
+  .tdeck-logo-word {
+    display: none;
+  }
+}
