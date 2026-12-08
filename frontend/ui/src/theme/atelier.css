@@ -1,0 +1,127 @@
+/* Atelier: light pastel Canvas workspace with cobalt accent (#3b5bdb) and forest success
+   (#1d7a4f). Single light scheme; every foundation token is a literal so the contrast test
+   checks each pair. Scrim, selection, shadow, tones, syntax and ANSI are based on Coolant
+   light, tinted toward #3b5bdb. Imported into `layer(themes)`; see docs/theming.md. */
+
+:root[data-theme="atelier"] {
+  color-scheme: light;
+
+  /* Grounds */
+  --color-canvas: #eef0f6;
+  --color-shell: #f6f7fb;
+  --color-paper: #ffffff;
+  --color-soft: #eef1fb;
+  /* Text */
+  --color-ink: #1d2130;
+  --color-muted: #5d6478;
+  /* Lines */
+  --color-line: #e1e4ee;
+  /* #c9cfde from the spec measures 1.37:1 on --color-canvas (#eef0f6), below contrast.test.ts's 3:1 floor; darkened along the same cool grey hue. */
+  --color-line-strong: #868a94;
+  /* Emphasis */
+  --color-strong: #3b5bdb;
+  --color-strong-hover: #2b44a8;
+  --color-on-strong: #ffffff;
+  /* Overlays: Coolant light tinted toward #3b5bdb */
+  --color-scrim: rgb(29 33 48 / 0.2);
+  --color-selection: #d4defc;
+  --color-shadow: rgb(29 33 48);
+  /* Tones: soft tints with dark text of the same hue */
+  --color-success: #d7f5e6;
+  --color-success-fg: #1d7a4f;
+  --color-warning: #f5e6be;
+  --color-warning-fg: #6b4e0a;
+  --color-danger: #fcdbd7;
+  --color-danger-fg: #8a2a22;
+  --color-note: #e6ebfa;
+  --color-note-fg: #2b44a8;
+  /* Syntax */
+  --color-syntax-keyword: #8b3a8f;
+  --color-syntax-string: #1d7a4f;
+  --color-syntax-number: #a1460f;
+  --color-syntax-property: #1f5fa8;
+  --color-syntax-definition: #3b5bdb;
+  --color-syntax-type: #8a5300;
+  --color-syntax-comment: var(--color-muted);
+  /* Terminal */
+  --terminal-bg: var(--color-paper);
+  --terminal-fg: var(--color-ink);
+  --terminal-cursor: var(--color-ink);
+  --terminal-selection: var(--color-selection);
+  --terminal-ansi-black: #1d2130;
+  --terminal-ansi-red: #b02a22;
+  --terminal-ansi-green: #1d7a4f;
+  --terminal-ansi-yellow: #7a5700;
+  --terminal-ansi-blue: #1f5fa8;
+  --terminal-ansi-magenta: #8a3596;
+  --terminal-ansi-cyan: #0b6b75;
+  --terminal-ansi-white: #5d6478;
+  --terminal-ansi-black-bright: #5d6478;
+  --terminal-ansi-red-bright: #c0352b;
+  --terminal-ansi-green-bright: #248a5b;
+  --terminal-ansi-yellow-bright: #876200;
+  --terminal-ansi-blue-bright: #2b44a8;
+  --terminal-ansi-magenta-bright: #9940a6;
+  --terminal-ansi-cyan-bright: #0e727c;
+  --terminal-ansi-white-bright: #757d94;
+  /* Depth */
+  --shadow-control: 0 1px 2px color-mix(in srgb, var(--color-shadow) 7%, transparent);
+  --shadow-panel:
+    0 1px 2px color-mix(in srgb, var(--color-shadow) 5%, transparent),
+    0 3px 8px -2px color-mix(in srgb, var(--color-shadow) 7%, transparent),
+    0 14px 28px -14px color-mix(in srgb, var(--color-shadow) 14%, transparent);
+  --shadow-floating:
+    0 2px 4px -1px color-mix(in srgb, var(--color-shadow) 8%, transparent),
+    0 10px 22px -6px color-mix(in srgb, var(--color-shadow) 14%, transparent),
+    0 28px 52px -22px color-mix(in srgb, var(--color-shadow) 18%, transparent);
+  --shadow-modal:
+    0 4px 8px -2px color-mix(in srgb, var(--color-shadow) 8%, transparent),
+    0 18px 40px -12px color-mix(in srgb, var(--color-shadow) 20%, transparent),
+    0 44px 88px -28px color-mix(in srgb, var(--color-shadow) 26%, transparent);
+  /* Shape & Type */
+  --radius-s: 8px;
+  --radius-m: 10px;
+  --radius-l: 14px;
+  --radius-control: var(--radius-s);
+  --radius-panel: var(--radius-m);
+  --radius-popover: var(--radius-l);
+  --font-sans: "InterVariable", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-head: "Space Grotesk", var(--font-sans);
+
+  /* TDeck */
+  --color-track: #e1e4ee;
+  --color-graph-line: #b8c0d6;
+  --quota-ok: var(--color-success-fg);
+  --quota-warn: #ffb45e;
+  --quota-danger: #ff6b8b;
+  --agent-claude: #b5531a;
+  --agent-deepseek: #1d7a4f;
+  --agent-codex: #1f5fa8;
+  --agent-gemini: #a8327a;
+  --agent-claude-soft: #ffe4d1;
+  --agent-deepseek-soft: #d7f5e6;
+  --agent-codex-soft: #dcebff;
+  --agent-gemini-soft: #fbe0ef;
+  --tdeck-strip: linear-gradient(90deg, #3b5bdb, #8bb8f5, #b9a2f5, #ffb48a, #3b5bdb);
+  --logo-font: "Caveat", var(--font-head);
+  --logo-size: 30px;
+  --logo-weight: 700;
+  --logo-spacing: 0;
+  --logo-fill: #3b5bdb;
+  --logo-effect: none;
+
+  /* Chrome & Workspace */
+  --region-header-bg: #f6f7fb;
+  --region-footer-bg: var(--region-header-bg);
+  --region-sidebar-bg: #f6f7fb;
+  --region-rail-bg: var(--region-sidebar-bg);
+  --region-header-border-color: #e1e4ee;
+  --region-sidebar-border-color: #e1e4ee;
+  --region-rail-border-color: var(--region-sidebar-border-color);
+  --region-footer-border-color: var(--region-sidebar-border-color);
+  --workspace-bg: #f6f7fb;
+  --workspace-glow-bg: #ffffff;
+  --workspace-edge-bg: #eef0f6;
+  --workspace-dots-fg: #d5d9e6;
+  --canvas-dots-opacity: 0.8;
+}
