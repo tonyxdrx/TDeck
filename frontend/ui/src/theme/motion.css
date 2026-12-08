@@ -1,0 +1,153 @@
+/* Shared TDeck motion recipes. The accessibility layer stills them for reduced motion. */
+
+@keyframes tdeck-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.75);
+  }
+}
+
+@keyframes tdeck-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes tdeck-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes tdeck-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes tdeck-dash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+/* Move a double-width gradient layer inside a clipping box (5s for the top strip). */
+@keyframes tdeck-slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes tdeck-flick {
+  0%,
+  92%,
+  96%,
+  100% {
+    opacity: 1;
+  }
+  94% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes tdeck-glow {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes tdeck-halo {
+  0%,
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+  50% {
+    opacity: 0;
+    scale: 1.15;
+  }
+}
+
+.is-live {
+  animation: tdeck-pulse 1.6s ease-in-out infinite;
+}
+
+.has-cursor::after {
+  content: "▋" / "";
+  animation: tdeck-blink 1s steps(1) infinite;
+}
+
+.enter > * {
+  animation: tdeck-rise 0.5s ease-out backwards;
+  animation-delay: calc((sibling-index() - 1) * 80ms);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lift {
+    transition: translate 0.2s ease-out;
+  }
+
+  .lift:hover {
+    translate: 0 -3px;
+  }
+}
+
+.bob {
+  animation: tdeck-float 4s ease-in-out infinite;
+}
+
+/* Offsetting an SVG dash repaints its path, so move it once and leave the dashes visible. */
+.flow {
+  stroke-dasharray: 4 4;
+  animation: tdeck-dash 1.2s linear;
+}
+
+.glow,
+.halo {
+  position: relative;
+}
+
+.glow::before,
+.glow::after,
+.halo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.glow::before {
+  box-shadow: 0 0 0 1px var(--color-line-strong);
+  animation: tdeck-glow 2.8s ease-in-out -1.4s infinite;
+}
+
+.glow::after {
+  box-shadow: 0 0 22px 1px color-mix(in srgb, var(--color-strong) 35%, transparent);
+  opacity: 0;
+  animation: tdeck-glow 2.8s ease-in-out infinite;
+}
+
+.halo::after {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-strong) 45%, transparent);
+  opacity: 0;
+  animation: tdeck-halo 2s ease-in-out infinite;
+}

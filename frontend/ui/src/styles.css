@@ -39,6 +39,7 @@
 
 /* Recipes, each beside its component. Feature CSS that a lazily loaded view imports
    itself wraps its own rules in `@layer components`. */
+@import "./theme/motion.css" layer(components);
 @import "@novadeck/toolkit/button.css" layer(components);
 @import "@novadeck/toolkit/icon-button.css" layer(components);
 @import "@novadeck/toolkit/badge.css" layer(components);
