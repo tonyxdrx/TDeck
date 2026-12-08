@@ -71,6 +71,12 @@ export const themes = [
     schemes: ["light"],
     sound: "felt",
   },
+  {
+    id: "bento",
+    name: "Bento",
+    schemes: ["dark"],
+    sound: "felt",
+  },
 ] as const satisfies ThemeManifest
 
 export type ThemeId = (typeof themes)[number]["id"]

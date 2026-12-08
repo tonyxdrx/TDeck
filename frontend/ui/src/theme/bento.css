@@ -1,0 +1,126 @@
+/* Bento: warm dark Home workspace with amber-gold accent (#ffd166) and mint success
+   (#7ee2b8). Single dark scheme; every foundation token is a literal so the contrast test
+   checks each pair. Scrim, selection, shadow and tones are tinted toward #ffd166.
+   Imported into `layer(themes)`; see docs/theming.md. */
+
+:root[data-theme="bento"] {
+  color-scheme: dark;
+
+  /* Grounds */
+  --color-canvas: #111318;
+  --color-shell: #14161c;
+  --color-paper: #1a1d24;
+  --color-soft: #262a34;
+  /* Text */
+  --color-ink: #eef0f6;
+  --color-muted: #a3a8b8;
+  /* Lines */
+  --color-line: #2c303b;
+  /* #3a3f4c from the spec measures below contrast.test.ts's 3:1 floor on --color-soft (#262a34); raised along the same slate hue. */
+  --color-line-strong: #6a738a;
+  /* Emphasis */
+  --color-strong: #ffd166;
+  --color-strong-hover: #ffe29a;
+  --color-on-strong: #111318;
+  /* Overlays: tinted toward #ffd166 */
+  --color-scrim: rgb(10 11 15 / 0.55);
+  --color-selection: #3d3524;
+  --color-shadow: rgb(6 7 10);
+  /* Tones: deep tints with light text of the same hue */
+  --color-success: #1b2a24;
+  --color-success-fg: #7ee2b8;
+  --color-warning: #2e2a1a;
+  --color-warning-fg: #ffd166;
+  --color-danger: #3a2028;
+  --color-danger-fg: #f7a6b8;
+  --color-note: #2a2135;
+  --color-note-fg: #d9c2ff;
+  /* Syntax */
+  --color-syntax-keyword: #f09bc4;
+  --color-syntax-string: #7ee2b8;
+  --color-syntax-number: #ffd166;
+  --color-syntax-property: #8ac4f0;
+  --color-syntax-definition: #ff9f6b;
+  --color-syntax-type: #ffe29a;
+  --color-syntax-comment: var(--color-muted);
+  /* Terminal */
+  --terminal-bg: var(--color-paper);
+  --terminal-fg: var(--color-ink);
+  --terminal-cursor: var(--color-strong);
+  --terminal-selection: var(--color-selection);
+  --terminal-ansi-black: #484d5c;
+  --terminal-ansi-red: #f07c8e;
+  --terminal-ansi-green: #7ee2b8;
+  --terminal-ansi-yellow: #ffd166;
+  --terminal-ansi-blue: #7ab3eb;
+  --terminal-ansi-magenta: #e096c8;
+  --terminal-ansi-cyan: #72d6cf;
+  --terminal-ansi-white: #d2d6e0;
+  --terminal-ansi-black-bright: #808699;
+  --terminal-ansi-red-bright: #f7a6b2;
+  --terminal-ansi-green-bright: #a6edd0;
+  --terminal-ansi-yellow-bright: #ffe29a;
+  --terminal-ansi-blue-bright: #a3ccf5;
+  --terminal-ansi-magenta-bright: #edb8dc;
+  --terminal-ansi-cyan-bright: #9ee6e0;
+  --terminal-ansi-white-bright: #f4f6fa;
+  /* Depth */
+  --shadow-control:
+    0 1px 2px color-mix(in srgb, var(--color-shadow) 45%, transparent),
+    inset 0 1px 0 rgb(255 209 102 / 0.05);
+  --shadow-panel:
+    0 1px 2px color-mix(in srgb, var(--color-shadow) 40%, transparent),
+    0 4px 12px -4px color-mix(in srgb, var(--color-shadow) 50%, transparent),
+    0 16px 32px -16px color-mix(in srgb, var(--color-shadow) 65%, transparent),
+    inset 0 1px 0 rgb(255 209 102 / 0.05);
+  --shadow-floating:
+    0 2px 6px -2px color-mix(in srgb, var(--color-shadow) 50%, transparent),
+    0 12px 28px -8px color-mix(in srgb, var(--color-shadow) 65%, transparent),
+    0 32px 56px -24px color-mix(in srgb, var(--color-shadow) 70%, transparent),
+    inset 0 1px 0 rgb(255 209 102 / 0.07);
+  --shadow-modal:
+    0 4px 10px -4px color-mix(in srgb, var(--color-shadow) 55%, transparent),
+    0 24px 64px -16px color-mix(in srgb, var(--color-shadow) 75%, transparent),
+    inset 0 1px 0 rgb(255 209 102 / 0.08);
+  /* Shape & Type */
+  --radius-s: 10px;
+  --radius-m: 12px;
+  --radius-l: 16px;
+  --radius-control: var(--radius-s);
+  --radius-panel: var(--radius-m);
+  --radius-popover: var(--radius-l);
+  --font-sans: "Outfit", "InterVariable", "Inter", "Helvetica Neue", Arial, sans-serif;
+
+  /* TDeck */
+  --color-track: #2c303b;
+  --color-graph-line: #4a5d80;
+  --quota-ok: var(--color-success-fg);
+  --quota-warn: #ffb45e;
+  --quota-danger: #ff6b8b;
+  --agent-claude: #f0a46c;
+  --agent-deepseek: #7be0a8;
+  --agent-codex: #6cc4f0;
+  --agent-gemini: #f07cb4;
+  --tdeck-strip: linear-gradient(90deg, #ffd166, #ff9f6b, #ff6fa8, #7ee2b8, #ffd166);
+  --logo-font: "Fredoka", var(--font-head);
+  --logo-size: 24px;
+  --logo-weight: 700;
+  --logo-spacing: 0;
+  --logo-fill: linear-gradient(90deg, #ffd166, #ff9f6b, #ff6fa8);
+  --logo-effect: gradient;
+
+  /* Chrome & Workspace */
+  --region-header-bg: #14161c;
+  --region-footer-bg: var(--region-header-bg);
+  --region-sidebar-bg: #14161c;
+  --region-rail-bg: var(--region-sidebar-bg);
+  --region-header-border-color: #2c303b;
+  --region-sidebar-border-color: #2c303b;
+  --region-rail-border-color: var(--region-sidebar-border-color);
+  --region-footer-border-color: var(--region-sidebar-border-color);
+  --workspace-bg: #111318;
+  --workspace-glow-bg: #1e1b18;
+  --workspace-edge-bg: #0c0e12;
+  --workspace-dots-fg: var(--color-strong);
+  --canvas-dots-opacity: 0.08;
+}
