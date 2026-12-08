@@ -90,6 +90,29 @@
   --radius-panel: var(--radius-m);
   --radius-popover: var(--radius-l);
   --font-sans: "InterVariable", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-head: var(--font-sans);
+
+  /* TDeck */
+  --color-track: #2a2a36;
+  --color-graph-line: #4a3f66;
+  --quota-ok: var(--color-success-fg);
+  --quota-warn: #ffb45e;
+  --quota-danger: #ff6b8b;
+  --agent-claude: #f0a46c;
+  --agent-deepseek: #7be0a8;
+  --agent-codex: #6cc4f0;
+  --agent-gemini: #f07cb4;
+  --agent-claude-soft: color-mix(in srgb, var(--agent-claude) 18%, var(--color-paper));
+  --agent-deepseek-soft: color-mix(in srgb, var(--agent-deepseek) 18%, var(--color-paper));
+  --agent-codex-soft: color-mix(in srgb, var(--agent-codex) 18%, var(--color-paper));
+  --agent-gemini-soft: color-mix(in srgb, var(--agent-gemini) 18%, var(--color-paper));
+  --tdeck-strip: linear-gradient(90deg, #a88bfa, #f07cb4, #6cc4f0, #a88bfa);
+  --logo-font: "Syne", var(--font-head);
+  --logo-size: 20px;
+  --logo-weight: 800;
+  --logo-spacing: -0.5px;
+  --logo-fill: linear-gradient(90deg, #a88bfa, #f07cb4, #6cc4f0);
+  --logo-effect: gradient;
 
   /* Chrome & Workspace */
   --region-header-bg: #16161d;

@@ -114,6 +114,7 @@
 @import "./theme/phosphor.css" layer(themes);
 @import "./theme/qg.css" layer(themes);
 @import "./theme/prisme.css" layer(themes);
+@import "./theme/neon.css" layer(themes);
 @import "./theme/accessibility.css" layer(accessibility);
 
 /* Only utilities the TSX arranges with: unit tests name utilities without using them,

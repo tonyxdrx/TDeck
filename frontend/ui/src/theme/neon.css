@@ -1,0 +1,133 @@
+/* Néon: dark HUD-inspired Focus workspace with cyan accent (#5ee7ff) and lime success
+   (#b8ff5e). Single dark scheme; every foundation token is a literal so the contrast test
+   checks each pair. Scrim, selection, shadow and tones are tinted toward #5ee7ff.
+   Imported into `layer(themes)`; see docs/theming.md. */
+
+:root[data-theme="neon"] {
+  color-scheme: dark;
+
+  /* Grounds */
+  --color-canvas: #0b0f1e;
+  --color-shell: #080c18;
+  --color-paper: #0e1326;
+  --color-soft: #141c36;
+  /* Text */
+  --color-ink: #d8e1ff;
+  --color-muted: #8a96c2;
+  /* Lines */
+  --color-line: #1c2440;
+  /* #2a3866 from the spec measures 1.49:1 on --color-soft (#141c36), below contrast.test.ts's 3:1 floor; raised along the same blue hue. */
+  --color-line-strong: #4b64b6;
+  /* Emphasis */
+  --color-strong: #5ee7ff;
+  --color-strong-hover: #a8f3ff;
+  --color-on-strong: #070a14;
+  /* Overlays: tinted toward #5ee7ff */
+  --color-scrim: rgb(4 10 20 / 0.55);
+  --color-selection: #1a3552;
+  --color-shadow: rgb(2 5 12);
+  /* Tones: deep tints with light text of the same hue */
+  --color-success: #163022;
+  --color-success-fg: #b8ff5e;
+  --color-warning: #332712;
+  --color-warning-fg: #ffc65e;
+  --color-danger: #3a1a2c;
+  --color-danger-fg: #ff8fb8;
+  --color-note: #152b3d;
+  --color-note-fg: #8cecff;
+  /* Syntax */
+  --color-syntax-keyword: #ff85df;
+  --color-syntax-string: #b8ff5e;
+  --color-syntax-number: #ffc65e;
+  --color-syntax-property: #5ee7ff;
+  --color-syntax-definition: #8fb4ff;
+  --color-syntax-type: #ffd97d;
+  --color-syntax-comment: var(--color-muted);
+  /* Terminal */
+  --terminal-bg: #070a14;
+  --terminal-fg: var(--color-ink);
+  --terminal-cursor: var(--color-strong);
+  --terminal-selection: var(--color-selection);
+  --terminal-ansi-black: #3b466b;
+  --terminal-ansi-red: #ff6b8b;
+  --terminal-ansi-green: #b8ff5e;
+  --terminal-ansi-yellow: #ffc65e;
+  --terminal-ansi-blue: #6aaeff;
+  --terminal-ansi-magenta: #ff6bd6;
+  --terminal-ansi-cyan: #5ee7ff;
+  --terminal-ansi-white: #c8d3f5;
+  --terminal-ansi-black-bright: #7482b0;
+  --terminal-ansi-red-bright: #ff99b0;
+  --terminal-ansi-green-bright: #d0ff8f;
+  --terminal-ansi-yellow-bright: #ffd98f;
+  --terminal-ansi-blue-bright: #99caff;
+  --terminal-ansi-magenta-bright: #ff9ee3;
+  --terminal-ansi-cyan-bright: #a8f3ff;
+  --terminal-ansi-white-bright: #eef3ff;
+  /* Depth */
+  --shadow-control:
+    0 1px 2px color-mix(in srgb, var(--color-shadow) 45%, transparent),
+    inset 0 1px 0 rgb(94 231 255 / 0.05);
+  --shadow-panel:
+    0 1px 2px color-mix(in srgb, var(--color-shadow) 40%, transparent),
+    0 4px 12px -4px color-mix(in srgb, var(--color-shadow) 50%, transparent),
+    0 16px 32px -16px color-mix(in srgb, var(--color-shadow) 65%, transparent),
+    inset 0 1px 0 rgb(94 231 255 / 0.05);
+  --shadow-floating:
+    0 2px 6px -2px color-mix(in srgb, var(--color-shadow) 50%, transparent),
+    0 12px 28px -8px color-mix(in srgb, var(--color-shadow) 65%, transparent),
+    0 32px 56px -24px color-mix(in srgb, var(--color-shadow) 70%, transparent),
+    inset 0 1px 0 rgb(94 231 255 / 0.07);
+  --shadow-modal:
+    0 4px 10px -4px color-mix(in srgb, var(--color-shadow) 55%, transparent),
+    0 24px 64px -16px color-mix(in srgb, var(--color-shadow) 75%, transparent),
+    inset 0 1px 0 rgb(94 231 255 / 0.08);
+  /* Shape & Type */
+  --radius-s: 2px;
+  --radius-m: 2px;
+  --radius-l: 2px;
+  --radius-control: var(--radius-s);
+  --radius-panel: var(--radius-m);
+  --radius-popover: var(--radius-l);
+  --font-sans:
+    "JetBrains Mono Variable", "Symbols Nerd Font Mono", "Symbols Nerd Font", "SFMono-Regular",
+    Consolas, "Liberation Mono", monospace;
+  --font-head: "Chakra Petch", var(--font-sans);
+
+  /* TDeck */
+  --color-track: #1c2440;
+  --color-graph-line: #24305a;
+  --quota-ok: var(--color-success-fg);
+  --quota-warn: #ffb45e;
+  --quota-danger: #ff6b8b;
+  --agent-claude: #f0a46c;
+  --agent-deepseek: #7be0a8;
+  --agent-codex: #6cc4f0;
+  --agent-gemini: #f07cb4;
+  --agent-claude-soft: color-mix(in srgb, var(--agent-claude) 18%, var(--color-paper));
+  --agent-deepseek-soft: color-mix(in srgb, var(--agent-deepseek) 18%, var(--color-paper));
+  --agent-codex-soft: color-mix(in srgb, var(--agent-codex) 18%, var(--color-paper));
+  --agent-gemini-soft: color-mix(in srgb, var(--agent-gemini) 18%, var(--color-paper));
+  --tdeck-strip: linear-gradient(90deg, #5ee7ff, #ff6bd6, #b8ff5e, #5ee7ff);
+  --logo-font: "Monoton", var(--font-head);
+  --logo-size: 22px;
+  --logo-weight: 400;
+  --logo-spacing: 2px;
+  --logo-fill: #5ee7ff;
+  --logo-effect: neon;
+
+  /* Chrome & Workspace */
+  --region-header-bg: #0b0f1e;
+  --region-footer-bg: var(--region-header-bg);
+  --region-sidebar-bg: #080c18;
+  --region-rail-bg: var(--region-sidebar-bg);
+  --region-header-border-color: #1c2440;
+  --region-sidebar-border-color: #1c2440;
+  --region-rail-border-color: var(--region-sidebar-border-color);
+  --region-footer-border-color: var(--region-sidebar-border-color);
+  --workspace-bg: #090d1a;
+  --workspace-glow-bg: #111b33;
+  --workspace-edge-bg: #060914;
+  --workspace-dots-fg: var(--color-strong);
+  --canvas-dots-opacity: 0.09;
+}
