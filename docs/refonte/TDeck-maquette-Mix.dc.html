@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>TDeck — Mix, le thème suit la vue</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Chakra+Petch:wght@500;600;700&amp;family=Outfit:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Fredoka:wght@600;700&amp;family=Syne:wght@800&amp;family=Monoton&amp;family=Caveat:wght@700&amp;family=Orbitron:wght@700;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}
+.mono{font-family:'JetBrains Mono',monospace}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.75)}}
+@keyframes blink{50%{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes dash{to{stroke-dashoffset:-24}}
+@keyframes slide{to{background-position:200% 0}}
+@keyframes flick{0%,92%,100%{opacity:1}94%{opacity:.55}96%{opacity:1}}
+.live{display:inline-block;animation:pulse 1.6s ease-in-out infinite}
+.cursor::after{content:'▋';margin-left:3px;animation:blink 1s steps(1) infinite}
+.in>*{animation:rise .5s backwards}.in>*:nth-child(2){animation-delay:.08s}.in>*:nth-child(3){animation-delay:.16s}.in>*:nth-child(4){animation-delay:.24s}.in>*:nth-child(5){animation-delay:.32s}.in>*:nth-child(6){animation-delay:.4s}.in>*:nth-child(7){animation-delay:.48s}
+.lift{transition:transform .2s ease}.lift:hover{transform:translateY(-3px)}
+.bob{animation:float 4s ease-in-out infinite}
+.flow{stroke-dasharray:4 4;animation:dash 1.2s linear infinite}
+.node{animation:pulse 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.rainbow{background-size:200% 100%;animation:slide 5s linear infinite}
+.wm{background-size:200% 100%;-webkit-background-clip:text;background-clip:text;animation:slide 6s linear infinite}
+.ring{display:flex;align-items:center;justify-content:center;border-radius:50%}
+.bar>span{display:block}
+.neon{text-shadow:0 0 6px currentColor,0 0 16px currentColor;animation:flick 5s infinite}
+.skin{transition:background-color .45s ease,color .45s ease,border-color .45s ease}
+button{cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="skin" style="min-height: 900px; display: flex; flex-direction: column; background: {{t.bg}}; color: {{t.text}}; font-family: {{t.font}}; font-size: 13px">
+  <div class="rainbow" aria-hidden="true" style="height: 4px; background-image: {{t.grad}}; box-shadow: 0 0 14px {{t.accent}}, 0 0 4px {{t.accent}}"></div>
+
+  <!-- barre du haut -->
+  <header class="skin" style="height: 52px; display: flex; align-items: center; gap: 14px; padding: 0 14px; border-bottom: 1px solid {{t.border}}; background: {{t.sunk}}; flex-wrap: wrap">
+    <div style="display: flex; align-items: center; gap: 9px">
+      <div class="skin" style="width: 28px; height: 28px; border-radius: {{t.r8}}; background: {{t.accent}}; color: {{t.onAccent}}; display: flex; align-items: center; justify-content: center; font-weight: 700">T</div>
+      <span class="{{t.logoFx}}" style="font-family: {{t.logoFont}}; font-weight: {{t.logoWeight}}; font-size: {{t.logoSize}}; letter-spacing: {{t.logoSpacing}}; font-style: {{t.logoItalic}}; line-height: 1; color: {{t.logoColor}}; background-image: {{t.logoBg}}">TDeck</span>
+      <span style="color: {{t.muted}}">/ projet-kpi</span>
+    </div>
+    <nav aria-label="Vues" class="skin" style="display: flex; gap: 3px; padding: 3px; border-radius: {{t.r8}}; background: {{t.panel}}; border: 1px solid {{t.border}}; margin-left: 10px">
+      <sc-for list="{{views}}" as="v" hint-placeholder-count="4">
+        <button onClick="{{v.pick}}" class="skin" style="border: 0; border-radius: {{t.r6}}; padding: 6px 12px; font: inherit; font-weight: 600; background: {{v.bg}}; color: {{v.fg}}">{{v.label}}</button>
+      </sc-for>
+    </nav>
+    <div style="flex: 1"></div>
+    <button class="skin" style="height: 32px; min-width: 300px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; border-radius: {{t.r8}}; border: 1px solid {{t.border}}; background: {{t.panel}}; color: {{t.muted}}; font: inherit">
+      <span>Session, fichier, skill, commande…</span><span class="mono" style="font-size: 11px">Ctrl K</span>
+    </button>
+    <div style="display: flex; align-items: center; gap: 6px">
+      <button onClick="{{toggleAuto}}" class="skin" style="height: 28px; padding: 0 10px; border-radius: 99px; border: 1px solid {{t.border}}; background: {{autoBg}}; color: {{autoFg}}; font: inherit; font-size: 12px">Thème auto</button>
+      <sc-for list="{{swatches}}" as="sw" hint-placeholder-count="4">
+        <button onClick="{{sw.pick}}" aria-label="{{sw.label}}" title="{{sw.label}}" style="width: 18px; height: 18px; border-radius: 50%; border: 2px solid {{sw.ring}}; background: {{sw.color}}; padding: 0"></button>
+      </sc-for>
+    </div>
+  </header>
+
+  <div style="flex: 1; display: flex; min-height: 0">
+    <!-- ruban d'icônes -->
+    <nav aria-label="Outils" class="skin" style="width: 52px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 0; border-right: 1px solid {{t.border}}; background: {{t.sunk}}">
+      <button aria-label="Sessions" style="width: 36px; height: 36px; border-radius: {{t.r8}}; border: 0; background: {{t.soft}}; color: {{t.accent}}; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg></button>
+      <button aria-label="Fichiers" style="width: 36px; height: 36px; border-radius: {{t.r8}}; border: 0; background: transparent; color: {{t.muted}}; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+      <button aria-label="Graphe Graphify" style="width: 36px; height: 36px; border-radius: {{t.r8}}; border: 0; background: transparent; color: {{t.muted}}; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="10" cy="18" r="2.5"/><path d="M8 7l7.5 1M7 8l2 7.5M16.5 10l-5 6"/></svg></button>
+      <button aria-label="Skills" style="width: 36px; height: 36px; border-radius: {{t.r8}}; border: 0; background: transparent; color: {{t.muted}}; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg></button>
+      <button aria-label="Jetons et coûts" style="width: 36px; height: 36px; border-radius: {{t.r8}}; border: 0; background: transparent; color: {{t.muted}}; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></button>
+      <button aria-label="Dictée vocale" style="width: 36px; height: 36px; border-radius: {{t.r8}}; border: 0; background: transparent; color: {{t.muted}}; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    </nav>
+
+    <!-- sessions -->
+    <aside class="skin" style="width: 220px; border-right: 1px solid {{t.border}}; background: {{t.panel}}; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="font-family: {{t.head}}; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: {{t.muted}}">Agents</span>
+        <button aria-label="Nouvel agent" style="width: 24px; height: 24px; border: 0; border-radius: {{t.r6}}; background: {{t.soft}}; color: {{t.accent}}; font: inherit">+</button>
+      </div>
+      <sc-for list="{{agents}}" as="a" hint-placeholder-count="4">
+        <button onClick="{{a.open}}" class="skin lift" style="text-align: left; display: flex; flex-direction: column; gap: 5px; padding: 8px 9px; border-radius: {{t.r8}}; border: 1px solid {{a.rowBorder}}; background: {{a.rowBg}}; color: {{t.text}}; font: inherit">
+          <span style="display: flex; align-items: center; gap: 7px; width: 100%"><span class="{{a.dotFx}}" style="width: 8px; height: 8px; border-radius: 50%; background: {{a.color}}"></span><b style="font-weight: 600">{{a.name}}</b><span style="margin-left: auto; font-size: 11px; color: {{a.color}}">{{a.status}}</span></span>
+          <span style="font-size: 12px; color: {{t.muted}}">{{a.task}}</span>
+          <span style="height: 4px; width: 100%; border-radius: 99px; background: {{t.track}}"><span style="display: block; height: 4px; width: {{a.ctx}}%; border-radius: 99px; background: {{a.color}}"></span></span>
+          <span class="mono" style="font-size: 10px; color: {{t.muted}}">contexte {{a.ctx}} % · {{a.tok}} jetons</span>
+        </button>
+      </sc-for>
+      <div style="flex: 1"></div>
+      <span style="font-family: {{t.head}}; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: {{t.muted}}">Skills épinglés</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 5px">
+        <span style="padding: 3px 8px; border-radius: 99px; background: {{t.soft}}; font-size: 11px">ponytail</span>
+        <span style="padding: 3px 8px; border-radius: 99px; background: {{t.soft}}; font-size: 11px">review</span>
+        <span style="padding: 3px 8px; border-radius: 99px; background: {{t.soft}}; font-size: 11px">import-sql</span>
+        <span style="padding: 3px 8px; border-radius: 99px; background: {{t.soft}}; font-size: 11px">caveman</span>
+      </div>
+    </aside>
+
+    <!-- zone centrale -->
+    <main style="flex: 1; min-width: 0; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+
+      <!-- ACCUEIL : style Bento -->
+      <sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; align-items: flex-end; gap: 12px">
+          <div><div style="color: {{t.muted}}">Mardi 8 décembre</div><h1 style="margin: 0; font-family: {{t.head}}; font-size: 30px">Bonjour Tony</h1></div>
+          <span style="margin-left: auto; color: {{t.muted}}">1 agent attend ta réponse</span>
+        </div>
+        <div class="in" style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 12px">
+          <section class="lift" style="position: relative; grid-column: span 2; grid-row: span 2; border-radius: 22px; background: #1d2030; padding: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 0 0 2px rgba(255,209,102,.35)">
+            <span style="display: flex; gap: 8px; align-items: center"><span style="padding: 4px 10px; border-radius: 99px; background: #3a2a1c; color: #ffb27a; font-size: 12px">Claude</span><span class="live" style="color: #ffb27a">●</span><span style="color: #a3a8b8">attend ta réponse</span></span>
+            <span style="font-size: 22px; font-weight: 600">Import SQL KPI_PAG</span>
+            <div class="mono" style="flex: 1; border-radius: 14px; background: #12141c; padding: 12px; font-size: 12px; line-height: 1.8; color: #c8ccd8">✓ 14 colonnes reconnues<br>◆ conversion des dates au format ISO<br><span class="cursor">? Valider l'insertion ?</span></div>
+            <div style="display: flex; gap: 8px"><button onClick="{{goFocus}}" style="height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: #ffd166; color: #111318; font: inherit; font-weight: 600">Reprendre en Focus</button><button style="height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid #2c303b; background: transparent; color: #eef0f6; font: inherit">Valider sans ouvrir</button></div>
+          </section>
+          <section class="lift" style="border-radius: 22px; background: #2e2a1a; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+            <b style="color: #ffd166">Lancer</b>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px"><button style="height: 44px; border-radius: 12px; border: 0; background: #3d3722; color: #eef0f6; font: inherit">Claude</button><button style="height: 44px; border-radius: 12px; border: 0; background: #3d3722; color: #eef0f6; font: inherit">DeepSeek</button><button style="height: 44px; border-radius: 12px; border: 0; background: #3d3722; color: #eef0f6; font: inherit">Codex</button><button style="height: 44px; border-radius: 12px; border: 0; background: #3d3722; color: #eef0f6; font: inherit">Équipe</button></div>
+          </section>
+          <section class="lift" style="border-radius: 22px; background: #2a2135; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+            <b style="color: #d6a6ff">Suggestion</b>
+            <span style="color: #c8ccd8">Codex a fini : lancer le skill <b>review</b> sur ses changements ?</span>
+            <button style="align-self: flex-start; height: 34px; padding: 0 12px; border-radius: 10px; border: 0; background: #3a2d4a; color: #eef0f6; font: inherit">Lancer la revue</button>
+          </section>
+          <section class="lift" style="grid-column: span 2; border-radius: 22px; background: #1b2a24; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+            <b style="color: #7ee2b8">Fil de la journée</b>
+            <span style="color: #c8ccd8">10:21 · DeepSeek a modifié 2 fichiers du thème</span>
+            <span style="color: #c8ccd8">10:19 · Codex : 3 tests réussis</span>
+            <span style="color: #c8ccd8">10:17 · Gemini a démarré le README animé</span>
+          </section>
+          <section class="lift" style="grid-column: span 4; border-radius: 22px; background: #1a1d24; padding: 16px; display: flex; gap: 24px; align-items: center">
+            <b>Fichiers récents</b>
+            <span class="mono" style="font-size: 12px; color: #c8ccd8">theme/mix.css</span><span class="mono" style="font-size: 12px; color: #c8ccd8">import_theia.py</span><span class="mono" style="font-size: 12px; color: #c8ccd8">theme/themes.ts</span><span class="mono" style="font-size: 12px; color: #c8ccd8">README.md</span>
+          </section>
+        </div>
+      </sc-if>
+
+      <!-- GRILLE : style Prisme -->
+      <sc-if value="{{isGrid}}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+          <sc-for list="{{agents}}" as="a" hint-placeholder-count="4">
+            <section class="lift" style="border: 1px solid {{a.cardBorder}}; border-radius: 10px; background: #121218; display: flex; flex-direction: column; overflow: hidden; box-shadow: {{a.glow}}">
+              <div style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid #2a2a36; background: #1c1c25"><span class="{{a.dotFx}}" style="width: 8px; height: 8px; border-radius: 50%; background: {{a.color}}"></span><b style="font-weight: 600">{{a.task}}</b><span style="margin-left: auto; font-size: 11px; color: {{a.color}}">{{a.status}}</span></div>
+              <div class="mono in" style="flex: 1; padding: 10px 12px; font-size: 12px; line-height: 1.75; color: #c9c6d8">
+                <sc-for list="{{a.lines}}" as="l" hint-placeholder-count="4"><div class="{{l.cls}}"><span style="color: {{a.color}}">{{l.sym}}</span> {{l.text}}</div></sc-for>
+              </div>
+              <div class="mono" style="padding: 6px 12px; border-top: 1px solid #2a2a36; font-size: 10px; color: #9b98ad; display: flex; gap: 12px"><span>{{a.name}}</span><span>contexte {{a.ctx}} %</span><span style="margin-left: auto">{{a.tok}} jetons</span></div>
+            </section>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <!-- FOCUS : style Néon -->
+      <sc-if value="{{isFocus}}" hint-placeholder-val="{{ false }}">
+        <section style="flex: 1; position: relative; border: 1px solid #1c2440; background: #070a14; display: flex; flex-direction: column">
+          <span aria-hidden="true" class="live" style="position: absolute; left: -1px; top: -1px; width: 16px; height: 16px; border-left: 2px solid {{f.color}}; border-top: 2px solid {{f.color}}"></span>
+          <span aria-hidden="true" class="live" style="position: absolute; right: -1px; top: -1px; width: 16px; height: 16px; border-right: 2px solid {{f.color}}; border-top: 2px solid {{f.color}}"></span>
+          <span aria-hidden="true" class="live" style="position: absolute; left: -1px; bottom: -1px; width: 16px; height: 16px; border-left: 2px solid {{f.color}}; border-bottom: 2px solid {{f.color}}"></span>
+          <span aria-hidden="true" class="live" style="position: absolute; right: -1px; bottom: -1px; width: 16px; height: 16px; border-right: 2px solid {{f.color}}; border-bottom: 2px solid {{f.color}}"></span>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid #1c2440">
+            <span class="neon" style="font-family: 'Chakra Petch', sans-serif; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600; color: {{f.color}}">{{f.name}} // {{f.task}}</span>
+            <span style="margin-left: auto; color: #8a96c2">contexte {{f.ctx}} % · {{f.tok}} jetons</span>
+          </div>
+          <div class="in mono" style="flex: 1; padding: 16px 18px; font-size: 13px; line-height: 2">
+            <sc-for list="{{f.lines}}" as="l" hint-placeholder-count="4"><div class="{{l.cls}}"><span style="color: #8a96c2">{{l.n}}</span>  <span style="color: {{f.color}}">{{l.sym}}</span> {{l.text}}</div></sc-for>
+          </div>
+          <label style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-top: 1px solid #1c2440">
+            <span style="color: {{f.color}}">❯</span>
+            <input type="text" aria-label="Consigne pour l'agent" placeholder="Écris ou dicte une consigne…" style="flex: 1; background: transparent; border: 0; color: #d8e1ff; font: inherit; font-family: 'JetBrains Mono', monospace">
+            <span style="border: 1px solid #ff6bd6; padding: 3px 8px; color: #ff6bd6"><span class="live">●</span> micro</span>
+          </label>
+        </section>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+          <sc-for list="{{agents}}" as="a" hint-placeholder-count="4">
+            <button onClick="{{a.focus}}" class="lift mono" style="text-align: left; border: 1px solid {{a.thumbBorder}}; border-top: 2px solid {{a.color}}; background: #0b0f1e; color: #8a96c2; padding: 8px 10px; font-size: 11px"><span style="color: {{a.color}}">{{a.name}}</span> · {{a.status}}</button>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <!-- CANVAS : style Atelier -->
+      <sc-if value="{{isCanvas}}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; position: relative; overflow: hidden; border-radius: 16px; border: 1px solid #e1e4ee; background-color: #f6f7fb; background-image: radial-gradient(#d5d9e6 1px, transparent 1px); background-size: 18px 18px">
+          <svg style="position: absolute; left: 0; top: 0" width="880" height="620" aria-hidden="true"><path class="flow" d="M360 110 C390 110 390 100 420 100" stroke="#9aa6c8" stroke-width="2" fill="none"/><path class="flow" d="M560 200 C560 250 620 260 640 300" stroke="#9aa6c8" stroke-width="2" fill="none"/><path class="flow" d="M200 210 C200 260 240 280 260 320" stroke="#9aa6c8" stroke-width="2" fill="none"/></svg>
+          <sc-for list="{{agents}}" as="a" hint-placeholder-count="4">
+            <div class="bob" style="animation-delay: {{a.delay}}s; position: absolute; left: {{a.x}}px; top: {{a.y}}px; width: 300px; background: #ffffff; border-radius: 14px; border: 1px solid {{a.pastelBorder}}; box-shadow: 0 6px 20px rgba(20,30,60,.08)">
+              <div style="padding: 10px 12px; background: {{a.pastel}}; border-radius: 13px 13px 0 0; display: flex; justify-content: space-between"><b style="color: {{a.ink}}">{{a.name}} · {{a.short}}</b><span style="font-size: 11px; color: {{a.ink}}"><span class="{{a.dotFx}}">●</span> {{a.status}}</span></div>
+              <div class="mono" style="padding: 12px; font-size: 12px; line-height: 1.7; color: #3a3f52"><sc-for list="{{a.lines}}" as="l" hint-placeholder-count="3"><div class="{{l.cls}}">{{l.sym}} {{l.text}}</div></sc-for></div>
+            </div>
+          </sc-for>
+          <div style="position: absolute; left: 14px; bottom: 14px; display: flex; gap: 4px; align-items: center; background: #fff; border: 1px solid #e1e4ee; border-radius: 10px; padding: 4px; color: #5d6478"><button aria-label="Zoom arrière" style="width: 30px; height: 30px; border: 0; background: transparent; font: inherit">−</button><span style="font-size: 12px">100 %</span><button aria-label="Zoom avant" style="width: 30px; height: 30px; border: 0; background: transparent; font: inherit">+</button></div>
+        </div>
+      </sc-if>
+      <!-- QUOTAS : vue détaillée, thème Aurore -->
+      <sc-if value="{{isQuota}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+          <h1 style="margin: 0; font-family: 'Orbitron', sans-serif; font-size: 20px; letter-spacing: 1px">Quotas &amp; jetons</h1>
+          <span style="color: {{t.muted}}">vue détaillée, mise à jour en direct</span>
+          <div style="margin-left: auto; display: flex; gap: 4px">
+            <sc-for list="{{ranges}}" as="r" hint-placeholder-count="3"><button onClick="{{r.pick}}" style="border: 1px solid {{t.border}}; border-radius: 99px; padding: 4px 12px; font: inherit; font-size: 12px; background: {{r.bg}}; color: {{r.fg}}">{{r.label}}</button></sc-for>
+          </div>
+        </div>
+        <div class="in" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px">
+          <sc-for list="{{quotas}}" as="q" hint-placeholder-count="5">
+            <section class="lift" style="border: 1px solid {{t.border}}; border-top: 3px solid {{q.brand}}; border-radius: 12px; background: {{t.panel}}; padding: 12px; display: flex; flex-direction: column; gap: 7px">
+              <div style="display: flex; justify-content: space-between; align-items: center"><b style="color: {{q.brand}}">{{q.who}}</b><span style="font-size: 11px; color: {{t.muted}}">{{q.window}}</span></div>
+              <div style="display: flex; align-items: center; gap: 10px">
+                <div class="ring" style="width: 64px; height: 64px; background: conic-gradient({{q.color}} {{q.pct}}%, {{t.track}} 0)"><div class="ring" style="width: 50px; height: 50px; background: {{t.panel}}; font-weight: 700; font-size: 15px">{{q.pct}}%</div></div>
+                <div style="display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: {{t.muted}}"><span>utilisé</span><b class="mono" style="color: {{t.text}}; font-size: 12px">{{q.used}}</b><span>sur {{q.cap}}</span></div>
+              </div>
+              <span class="mono" style="font-size: 10px; color: {{t.accent}}">⟳ {{q.left}}</span>
+              <span style="font-size: 11px; color: {{q.paceColor}}">{{q.pace}}</span>
+            </section>
+          </sc-for>
+        </div>
+        <div style="display: flex; gap: 10px">
+          <section style="flex: 2; min-width: 0; border: 1px solid {{t.border}}; border-radius: 12px; background: {{t.panel}}; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap"><b style="font-family: {{t.head}}">Jetons par heure</b>
+              <sc-for list="{{agents}}" as="a" hint-placeholder-count="4"><span style="font-size: 11px; color: {{t.muted}}"><span style="color: {{a.color}}">■</span> {{a.name}}</span></sc-for>
+            </div>
+            <div style="height: 150px; display: flex; align-items: flex-end; gap: 4px; border-bottom: 1px solid {{t.border}}">
+              <sc-for list="{{hours}}" as="h" hint-placeholder-count="24">
+                <div title="{{h.tip}}" class="bar" style="flex: 1; display: flex; flex-direction: column-reverse; border-radius: 3px 3px 0 0; overflow: hidden; opacity: {{h.op}}">
+                  <sc-for list="{{h.seg}}" as="g" hint-placeholder-count="4"><span style="height: {{g.h}}px; background: {{g.c}}"></span></sc-for>
+                </div>
+              </sc-for>
+            </div>
+            <div class="mono" style="display: flex; justify-content: space-between; font-size: 10px; color: {{t.muted}}"><span>il y a 24 h</span><span>18 h</span><span>12 h</span><span>6 h</span><span>maintenant</span></div>
+          </section>
+          <section style="flex: 1; min-width: 0; border: 1px solid {{t.border}}; border-radius: 12px; background: {{t.panel}}; padding: 12px; display: flex; flex-direction: column; gap: 9px">
+            <b style="font-family: {{t.head}}">Entrée · sortie · cache</b>
+            <sc-for list="{{agents}}" as="a" hint-placeholder-count="4">
+              <div style="display: flex; flex-direction: column; gap: 3px">
+                <div style="display: flex; justify-content: space-between; font-size: 12px"><span style="color: {{a.color}}">{{a.name}}</span><span class="mono" style="color: {{t.muted}}">{{a.tok}}</span></div>
+                <span style="display: flex; height: 8px; border-radius: 99px; overflow: hidden; background: {{t.track}}"><span style="width: {{a.inW}}%; background: {{a.color}}"></span><span style="width: {{a.outW}}%; background: {{a.color}}; opacity: .55"></span><span style="width: {{a.cacheW}}%; background: {{a.color}}; opacity: .25"></span></span>
+              </div>
+            </sc-for>
+            <span style="font-size: 11px; color: {{t.muted}}">plein = entrée · moyen = sortie · pâle = cache</span>
+          </section>
+        </div>
+        <section style="border: 1px solid {{t.border}}; border-radius: 12px; background: {{t.panel}}; padding: 4px 12px; overflow-x: auto">
+          <table style="width: 100%; border-collapse: collapse; font-size: 12px">
+            <thead><tr style="color: {{t.muted}}; text-align: left"><th style="padding: 8px 6px; font-weight: 500">Agent</th><th style="padding: 8px 6px; font-weight: 500">Tâche</th><th style="padding: 8px 6px; font-weight: 500">Entrée</th><th style="padding: 8px 6px; font-weight: 500">Sortie</th><th style="padding: 8px 6px; font-weight: 500">Cache</th><th style="padding: 8px 6px; font-weight: 500">Contexte</th><th style="padding: 8px 6px; font-weight: 500">Coût estimé</th></tr></thead>
+            <tbody>
+              <sc-for list="{{agents}}" as="a" hint-placeholder-count="4">
+                <tr style="border-top: 1px solid {{t.border}}"><td style="padding: 7px 6px; color: {{a.color}}; font-weight: 600">{{a.name}}</td><td style="padding: 7px 6px">{{a.task}}</td><td class="mono" style="padding: 7px 6px">{{a.tin}}</td><td class="mono" style="padding: 7px 6px">{{a.tout}}</td><td class="mono" style="padding: 7px 6px">{{a.tcache}}</td><td style="padding: 7px 6px"><span style="display: inline-block; width: 60px; height: 5px; border-radius: 99px; background: {{t.track}}; vertical-align: middle"><span style="display: block; height: 5px; width: {{a.ctx}}%; border-radius: 99px; background: {{a.color}}"></span></span> {{a.ctx}} %</td><td class="mono" style="padding: 7px 6px">{{a.cost}}</td></tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </section>
+      </sc-if>
+    </main>
+
+    <!-- panneau droit : quotas + jetons + Graphify -->
+    <aside class="skin" style="width: 280px; border-left: 1px solid {{t.border}}; background: {{t.panel}}; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+      <section class="skin" style="border: 1px solid {{t.border}}; border-radius: {{t.r10}}; background: {{t.sunk}}; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between"><b style="font-family: {{t.head}}">Quotas</b><button onClick="{{goQuota}}" style="border: 0; background: transparent; color: {{t.accent}}; font: inherit; font-size: 12px; padding: 0">Détails ›</button></div>
+        <sc-for list="{{quotasShort}}" as="q" hint-placeholder-count="2">
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <div style="display: flex; justify-content: space-between; font-size: 12px"><span>{{q.label}}</span><b style="color: {{q.color}}">{{q.pct}} %</b></div>
+            <span style="height: 6px; border-radius: 99px; background: {{t.track}}"><span style="display: block; height: 6px; width: {{q.pct}}%; border-radius: 99px; background: {{q.color}}"></span></span>
+            <span class="mono" style="font-size: 10px; color: {{t.muted}}">⟳ réinitialisation dans {{q.left}}</span>
+          </div>
+        </sc-for>
+      </section>
+      <section class="skin" style="border: 1px solid {{t.border}}; border-radius: {{t.r10}}; background: {{t.sunk}}; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between"><b style="font-family: {{t.head}}">Jetons du jour</b><span class="mono" style="color: {{t.accent}}">452 k</span></div>
+        <span style="height: 8px; border-radius: 99px; background: {{t.track}}; display: flex; overflow: hidden">
+          <sc-for list="{{agents}}" as="a" hint-placeholder-count="4"><span style="height: 8px; width: {{a.share}}%; background: {{a.color}}"></span></sc-for>
+        </span>
+        <span style="font-size: 11px; color: {{t.muted}}">45 % du budget quotidien (1 M jetons)</span>
+        <svg width="254" height="46" viewBox="0 0 254 46" aria-hidden="true"><polyline points="0,40 25,36 50,38 75,26 100,30 125,18 150,22 175,12 200,18 225,8 254,10" fill="none" stroke="{{t.accent}}" stroke-width="2"/></svg>
+      </section>
+      <section class="skin" style="border: 1px solid {{t.border}}; border-radius: {{t.r10}}; background: {{t.sunk}}; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; align-items: center"><b style="font-family: {{t.head}}">Graphify</b><span style="font-size: 11px; color: {{t.good}}"><span class="live">●</span> connecté</span></div>
+        <svg width="254" height="80" viewBox="0 6 254 84" aria-hidden="true"><g class="flow" stroke="{{t.line}}"><line x1="127" y1="48" x2="50" y2="20"/><line x1="127" y1="48" x2="205" y2="24"/><line x1="127" y1="48" x2="70" y2="80"/><line x1="127" y1="48" x2="195" y2="78"/><line x1="205" y1="24" x2="240" y2="60"/></g><circle class="node" cx="127" cy="48" r="8" fill="{{t.accent}}"/><circle class="node" style="animation-delay:.5s" cx="50" cy="20" r="5" fill="#f0a46c"/><circle class="node" style="animation-delay:1s" cx="205" cy="24" r="5" fill="#7be0a8"/><circle cx="70" cy="80" r="4" fill="#6cc4f0"/><circle class="node" style="animation-delay:1.5s" cx="195" cy="78" r="5" fill="#f07cb4"/><circle cx="240" cy="60" r="3" fill="{{t.muted}}"/></svg>
+        <span class="mono" style="font-size: 11px; color: {{t.muted}}">tonyxdrx/TDeck · 28 509 nœuds · 83 300 liens</span>
+        <span style="font-size: 12px">Impact des changements en cours : <b>3 fichiers</b>, <b>2 tests</b> liés</span>
+        <div style="display: flex; gap: 6px"><a href="#graphe" style="flex: 1; text-align: center; padding: 7px 0; border-radius: {{t.r8}}; background: {{t.accent}}; color: {{t.onAccent}}; text-decoration: none; font-weight: 600">Ouvrir le graphe</a><button style="padding: 0 10px; border-radius: {{t.r8}}; border: 1px solid {{t.border}}; background: transparent; color: {{t.text}}; font: inherit">Réindexer</button></div>
+      </section>
+      <section class="skin in" style="border: 1px solid {{t.border}}; border-radius: {{t.r10}}; background: {{t.sunk}}; padding: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 12px">
+        <b style="font-family: {{t.head}}">Notifications</b>
+        <span><span class="live" style="color: #f0a46c">●</span> Claude attend une validation</span>
+        <span style="color: {{t.muted}}">Codex : tests réussis</span>
+      </section>
+    </aside>
+  </div>
+
+  <!-- barre d'état -->
+  <footer class="mono skin" style="height: 28px; display: flex; align-items: center; gap: 16px; padding: 0 12px; border-top: 1px solid {{t.border}}; background: {{t.sunk}}; color: {{t.muted}}; font-size: 11px">
+    <span style="color: {{t.accent}}">⎇ main</span><span>4 agents · 3 actifs</span><span>452 k jetons</span><span>Claude 5 h : 50 % · ⟳ {{claudeLeft}}</span><span>Graphify à jour</span>
+    <span style="margin-left: auto">Vue {{viewName}} · thème {{t.name}}{{autoLabel}}</span>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { view: 'home', auto: true, fixed: 'prisme', focus: 'claude', tick: 0, range: '24h' };
+  }
+  componentDidMount() { this.timer = setInterval(() => this.setState({ tick: this.state.tick + 1 }), 1000); }
+  componentWillUnmount() { clearInterval(this.timer); }
+  renderVals() {
+    const T = {
+      bento:   { name: 'Bento', grad: 'linear-gradient(90deg,#ffd166,#ff9f6b,#ff6fa8,#7ee2b8,#ffd166)', logoFont: 'Fredoka, sans-serif', logoWeight: '700', logoSize: '24px', logoSpacing: '0', logoItalic: 'normal', logoBg: 'linear-gradient(90deg,#ffd166,#ff9f6b,#ff6fa8,#ffd166)',    bg: '#111318', panel: '#1a1d24', sunk: '#14161c', soft: '#262a34', track: '#2c303b', border: '#2c303b', text: '#eef0f6', muted: '#a3a8b8', accent: '#ffd166', onAccent: '#111318', good: '#7ee2b8', line: '#4a5d80', font: 'Outfit, sans-serif', head: 'Outfit, sans-serif', r6: '10px', r8: '12px', r10: '16px', light: false, logoFx: 'wm', logoColor: 'transparent' },
+      prisme:  { name: 'Prisme', grad: 'linear-gradient(90deg,#a88bfa,#f07cb4,#6cc4f0,#a88bfa)', logoFont: 'Syne, sans-serif', logoWeight: '800', logoSize: '20px', logoSpacing: '-0.5px', logoItalic: 'normal', logoBg: 'linear-gradient(90deg,#a88bfa,#f07cb4,#6cc4f0,#a88bfa)',   bg: '#16161d', panel: '#1a1a22', sunk: '#121218', soft: '#262233', track: '#2a2a36', border: '#2a2a36', text: '#e6e4f0', muted: '#9b98ad', accent: '#a88bfa', onAccent: '#16161d', good: '#7be0a8', line: '#4a3f66', font: 'Inter, sans-serif', head: 'Inter, sans-serif', r6: '6px', r8: '8px', r10: '10px', light: false, logoFx: 'wm', logoColor: 'transparent' },
+      neon:    { name: 'Néon', grad: 'linear-gradient(90deg,#5ee7ff,#ff6bd6,#b8ff5e,#5ee7ff)', logoFont: 'Monoton, sans-serif', logoWeight: '400', logoSize: '22px', logoSpacing: '2px', logoItalic: 'normal', logoBg: 'none',     bg: '#0b0f1e', panel: '#0e1326', sunk: '#080c18', soft: '#141c36', track: '#1c2440', border: '#1c2440', text: '#d8e1ff', muted: '#8a96c2', accent: '#5ee7ff', onAccent: '#070a14', good: '#b8ff5e', line: '#24305a', font: "'JetBrains Mono', monospace", head: "'Chakra Petch', sans-serif", r6: '2px', r8: '2px', r10: '2px', light: false, logoFx: 'neon', logoColor: '#5ee7ff' },
+      atelier: { name: 'Atelier', grad: 'linear-gradient(90deg,#3b5bdb,#8bb8f5,#b9a2f5,#ffb48a,#3b5bdb)', logoFont: 'Caveat, cursive', logoWeight: '700', logoSize: '30px', logoSpacing: '0', logoItalic: 'normal', logoBg: 'none',  bg: '#eef0f6', panel: '#ffffff', sunk: '#f6f7fb', soft: '#eef1fb', track: '#e1e4ee', border: '#e1e4ee', text: '#1d2130', muted: '#5d6478', accent: '#3b5bdb', onAccent: '#ffffff', good: '#1d7a4f', line: '#b8c0d6', font: 'Inter, sans-serif', head: "'Space Grotesk', sans-serif", r6: '8px', r8: '10px', r10: '14px', light: true, logoFx: '', logoColor: '#3b5bdb' },
+      aurore:  { name: 'Aurore',  grad: 'linear-gradient(90deg,#4ff0c8,#4fa8ff,#a98bff,#ff7eb6,#4ff0c8)', logoFont: 'Orbitron, sans-serif', logoWeight: '900', logoSize: '18px', logoSpacing: '3px', logoItalic: 'normal', logoBg: 'linear-gradient(90deg,#4ff0c8,#4fa8ff,#a98bff,#4ff0c8)', bg: '#0a1020', panel: '#0f172c', sunk: '#0b1224', soft: '#16213d', track: '#1e2a48', border: '#1e2a48', text: '#e3ecff', muted: '#8fa0c8', accent: '#4ff0c8', onAccent: '#0a1020', good: '#4ff0c8', line: '#2a3a66', font: 'Inter, sans-serif', head: "'Space Grotesk', sans-serif", r6: '8px', r8: '10px', r10: '12px', light: false, logoFx: 'wm', logoColor: 'transparent' }
+    };
+    const byView = { home: 'bento', grid: 'prisme', focus: 'neon', canvas: 'atelier', quota: 'aurore' };
+    const key = this.state.auto ? byView[this.state.view] : this.state.fixed;
+    const t = T[key];
+    const V = [['home', 'Accueil'], ['grid', 'Grille'], ['focus', 'Focus'], ['canvas', 'Canvas'], ['quota', 'Quotas']];
+    const views = V.map(([id, label]) => ({
+      label,
+      bg: this.state.view === id ? t.accent : 'transparent',
+      fg: this.state.view === id ? t.onAccent : t.muted,
+      pick: () => this.setState({ view: id })
+    }));
+    const swatches = Object.keys(T).map((k) => ({
+      label: 'Thème ' + T[k].name,
+      color: T[k].accent,
+      ring: (!this.state.auto && this.state.fixed === k) ? t.text : 'transparent',
+      pick: () => this.setState({ auto: false, fixed: k })
+    }));
+    const A = [
+      { id: 'claude', tin: '121 k', tout: '38 k', tcache: '23 k', cost: '≈ 1,90 €', inW: 52, outW: 21, cacheW: 13,  name: 'Claude', task: 'Import SQL KPI_PAG', short: 'Import SQL', status: 'attend ta réponse', live: true, ctx: 68, tok: '182 k', share: 40, dark: '#f0a46c', light: '#b5531a', pastel: '#ffe4d1', x: 40, y: 30,
+        lines: [['❯', 'analyse du fichier THEIA.csv'], ['✓', '14 colonnes reconnues'], ['◆', 'conversion des dates au format ISO'], ['?', "Valider l'insertion ?"]] },
+      { id: 'deepseek', tin: '70 k', tout: '18 k', tcache: '8 k', cost: '≈ 0,04 €', inW: 28, outW: 8, cacheW: 4,  name: 'DeepSeek', task: 'Refonte du thème', short: 'Thème', status: 'écrit', live: true, ctx: 41, tok: '96 k', share: 21, dark: '#7be0a8', light: '#1d7a4f', pastel: '#d7f5e6', x: 420, y: 60,
+        lines: [['❯', 'lecture de themes.ts'], ['+', 'ajout du thème « mix »'], ['+', 'un accent par vue']] },
+      { id: 'codex', tin: '38 k', tout: '11 k', tcache: '5 k', cost: 'forfait', inW: 15, outW: 5, cacheW: 3,  name: 'Codex', task: "Tests de l'adaptateur", short: 'Tests', status: 'terminé', live: false, ctx: 23, tok: '54 k', share: 12, dark: '#6cc4f0', light: '#1f5fa8', pastel: '#dcebff', x: 110, y: 320,
+        lines: [['❯', 'pnpm test runner-adapter'], ['✓', 'reprise après coupure'], ['✓', "profils d'IA multiples"]] },
+      { id: 'gemini', tin: '84 k', tout: '26 k', tcache: '10 k', cost: '≈ 0,30 €', inW: 36, outW: 11, cacheW: 5,  name: 'Gemini', task: 'README animé', short: 'README', status: 'écrit', live: true, ctx: 55, tok: '120 k', share: 27, dark: '#f07cb4', light: '#a8327a', pastel: '#fbe0ef', x: 500, y: 300,
+        lines: [['❯', 'génération de la bannière TDeck'], ['◆', 'section « Connexion multi-IA »'], ['◆', 'section « Graphify intégré »']] }
+    ];
+    const agents = A.map((a, i) => {
+      const color = t.light ? a.light : a.dark;
+      const selected = this.state.focus === a.id;
+      const lines = a.lines.map((l, j) => ({ sym: l[0], text: l[1], n: String(j + 1).padStart(2, '0'), cls: (a.live && j === a.lines.length - 1) ? 'cursor' : '' }));
+      return {
+        ...a, color, lines,
+        ink: a.light, pastelBorder: a.light + '44', delay: i * 0.8,
+        dotFx: a.live ? 'live' : '',
+        rowBg: selected ? t.soft : 'transparent',
+        rowBorder: selected ? color : 'transparent',
+        cardBorder: a.id === 'claude' ? '#4a3f66' : '#2a2a36',
+        glow: a.id === 'claude' ? '0 0 22px rgba(168,139,250,.3)' : 'none',
+        thumbBorder: selected ? a.dark : '#1c2440',
+        open: () => this.setState({ focus: a.id }),
+        focus: () => this.setState({ focus: a.id })
+      };
+    });
+    const el = this.state.tick;
+    const fmt = (sec) => { sec = Math.max(0, sec); const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60;
+      return d > 0 ? d + ' j ' + h + ' h ' + String(m).padStart(2, '0') + ' min' : h + ' h ' + String(m).padStart(2, '0') + ' min ' + String(x).padStart(2, '0') + ' s'; };
+    const lvl = (p) => p < 60 ? t.good : (p < 80 ? '#ffb45e' : '#ff6b8b');
+    const Q = [
+      { who: 'Claude', window: 'fenêtre 5 h', pct: 50, used: '50 %', cap: 'la session', base: 8040, brand: '#f0a46c', pace: 'au rythme actuel : tient jusqu\'à la remise', ok: true },
+      { who: 'Claude', window: 'semaine', pct: 38, used: '38 %', cap: 'la semaine', base: 508740, brand: '#f0a46c', pace: 'large marge', ok: true },
+      { who: 'Codex', window: 'fenêtre 5 h', pct: 22, used: '22 %', cap: 'la session', base: 13200, brand: '#6cc4f0', pace: 'large marge', ok: true },
+      { who: 'Gemini', window: 'jour', pct: 61, used: '61 %', cap: 'la journée', base: 44340, brand: '#f07cb4', pace: 'au rythme actuel : plein dans 4 h 10', ok: false },
+      { who: 'DeepSeek', window: 'crédit', pct: 32, used: '32 %', cap: 'le crédit', base: -1, brand: '#7be0a8', pace: 'pas de remise à zéro', ok: true }
+    ];
+    const quotas = Q.map((q) => ({ ...q, color: lvl(q.pct), left: q.base < 0 ? 'crédit prépayé' : 'dans ' + fmt(q.base - el), paceColor: q.ok ? t.muted : '#ffb45e' }));
+    const quotasShort = [quotas[0], quotas[1]].map((q) => ({ label: q.who + ' · ' + q.window, pct: q.pct, color: q.color, left: fmt(q.base - el) }));
+    const hours = Array.from({ length: 24 }, (_, i) => {
+      const seg = A.map((a, k) => ({ c: t.light ? a.light : a.dark, h: Math.round(6 + 24 * Math.abs(Math.sin(i * 0.45 + k * 1.3)) * (i > 8 ? 1 : 0.35)) }));
+      return { seg, op: i === 23 ? 1 : 0.85, tip: (24 - i) + ' h : ' + seg.reduce((s2, g) => s2 + g.h, 0) + ' k jetons' };
+    });
+    const ranges = [['24h', '24 h'], ['7j', '7 jours'], ['30j', '30 jours']].map(([id, label]) => ({ label, bg: this.state.range === id ? t.accent : 'transparent', fg: this.state.range === id ? t.onAccent : t.muted, pick: () => this.setState({ range: id }) }));
+    const fa = agents.find((a) => a.id === this.state.focus) || agents[0];
+    const f = { ...fa, color: fa.dark };
+    return {
+      t, views, swatches, agents, f,
+      isHome: this.state.view === 'home',
+      isGrid: this.state.view === 'grid',
+      isFocus: this.state.view === 'focus',
+      isCanvas: this.state.view === 'canvas',
+      isQuota: this.state.view === 'quota',
+      quotas, quotasShort, hours, ranges, claudeLeft: fmt(8040 - el),
+      goQuota: () => this.setState({ view: 'quota' }),
+      viewName: V.find((v) => v[0] === this.state.view)[1],
+      autoLabel: this.state.auto ? ' (auto)' : ' (fixe)',
+      autoBg: this.state.auto ? t.accent : 'transparent',
+      autoFg: this.state.auto ? t.onAccent : t.muted,
+      toggleAuto: () => this.setState({ auto: !this.state.auto }),
+      goFocus: () => this.setState({ view: 'focus', focus: 'claude' })
+    };
+  }
+}
+</script>
+</body>
+</html>
