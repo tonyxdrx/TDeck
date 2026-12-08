@@ -88,7 +88,9 @@ on `:root` in the `base` layer, never in Tailwind's `@theme`, which would turn t
 back into utilities. An optional token whose default reads other tokens
 (`--focus-ring-color`, `--brand-tile-bg`, `--brand-tile-fg`) has no `:root` default:
 each recipe that reads it carries the default as its fallback, so it resolves on the
-element and follows a restyled region.
+element and follows a restyled region. The TDeck group is the exception: its defaults
+read other tokens on `:root`, for the themes that predate it; every TDeck theme sets
+them itself.
 
 ### Foundation tokens
 
@@ -106,17 +108,17 @@ Required in every scheme:
 | Terminal | `--terminal-{bg,fg,cursor,selection}`; `--terminal-ansi-{black,red,green,yellow,blue,magenta,cyan,white}`, and each again as `--terminal-ansi-{black,red,green,yellow,blue,magenta,cyan,white}-bright` |
 | Depth    | `--shadow-control`, `--shadow-panel`, `--shadow-floating`, `--shadow-modal`                                                                                                                            |
 
-Optional, with defaults in `theme/base.css` or, for those that read other tokens, in
-each recipe's fallback:
+Optional, with defaults in `theme/base.css` or in each recipe's fallback:
 
-| Group   | Tokens                                                                                                                 |
-| ------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Shape   | `--radius-control`, `--radius-panel`, `--radius-popover`, `--border-width`                                             |
-| Type    | `--font-sans`, `--font-mono`                                                                                           |
-| Focus   | `--focus-ring-color`, `--focus-ring-width`, `--focus-ring-offset`                                                      |
-| Motion  | `--motion-feedback`, `--motion-state`, `--motion-layout`, `--motion-view`, `--ease-interface`                          |
-| Texture | `--canvas-grain-opacity`, `--canvas-dots-opacity`, `--terminal-idle-opacity`, `--terminal-hover-opacity`               |
-| Brand   | `--brand-tile-bg`, `--brand-tile-fg`, `--brand-tile-border-color` (the welcome start button and the choice-card tiles) |
+| Group   | Tokens                                                                                                                                                                                                                  |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shape   | `--radius-control`, `--radius-panel`, `--radius-popover`, `--border-width`                                                                                                                                              |
+| Type    | `--font-sans`, `--font-mono`                                                                                                                                                                                            |
+| Focus   | `--focus-ring-color`, `--focus-ring-width`, `--focus-ring-offset`                                                                                                                                                       |
+| Motion  | `--motion-feedback`, `--motion-state`, `--motion-layout`, `--motion-view`, `--ease-interface`                                                                                                                           |
+| Texture | `--canvas-grain-opacity`, `--canvas-dots-opacity`, `--terminal-idle-opacity`, `--terminal-hover-opacity`                                                                                                                |
+| Brand   | `--brand-tile-bg`, `--brand-tile-fg`, `--brand-tile-border-color` (the welcome start button and the choice-card tiles)                                                                                                  |
+| TDeck   | `--color-track`, `--color-graph-line`, `--quota-{ok,warn,danger}`, `--agent-{claude,deepseek,codex,gemini}` and their `-soft` variants, `--tdeck-strip`, `--font-head`, `--logo-{font,size,weight,spacing,fill,effect}` |
 
 Don't register colour tokens with `@property`: a registered token given a value of the
 wrong type silently falls back to its initial value.

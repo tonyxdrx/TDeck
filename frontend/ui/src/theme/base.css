@@ -36,6 +36,34 @@
   --terminal-hover-opacity: 0.75;
   /* Brand: the welcome start button and the choice-card tiles. */
   --brand-tile-border-color: transparent;
+  /* TDeck */
+  --color-track: var(--color-line);
+  --color-graph-line: var(--color-line-strong);
+  --quota-ok: var(--color-success-fg);
+  --quota-warn: var(--color-warning-fg);
+  --quota-danger: var(--color-danger-fg);
+  /* Reuse the theme's warm, green, blue and purple tones, with paper tints for Canvas cards. */
+  --agent-claude: var(--color-note-fg);
+  --agent-deepseek: var(--color-success-fg);
+  --agent-codex: var(--color-syntax-property);
+  --agent-gemini: var(--color-syntax-keyword);
+  --agent-claude-soft: color-mix(in srgb, var(--agent-claude) 18%, var(--color-paper));
+  --agent-deepseek-soft: color-mix(in srgb, var(--agent-deepseek) 18%, var(--color-paper));
+  --agent-codex-soft: color-mix(in srgb, var(--agent-codex) 18%, var(--color-paper));
+  --agent-gemini-soft: color-mix(in srgb, var(--agent-gemini) 18%, var(--color-paper));
+  --tdeck-strip: linear-gradient(
+    90deg,
+    var(--color-strong),
+    var(--color-strong-hover),
+    var(--color-strong)
+  );
+  --font-head: var(--font-sans);
+  --logo-font: var(--font-sans);
+  --logo-size: 20px;
+  --logo-weight: 700;
+  --logo-spacing: 0;
+  --logo-fill: var(--color-ink);
+  --logo-effect: none;
 }
 
 /* While the scheme changes, nothing fades: the whole page changes at once. `!important`,
