@@ -8,6 +8,7 @@ import { createPinDrop, PinDropContext } from "../projects/pin-drop"
 import { PinsBar } from "../projects/PinsBar"
 import { arrangeProjects } from "../projects/project-arrangement"
 import { nextStatusChange, projectAsks, projectStatuses } from "../projects/project-status"
+import { GlowStrip } from "../shell/GlowStrip"
 import { WorkspaceHeader } from "../shell/WorkspaceHeader"
 import { unreadEnd } from "../terminals/unread-state"
 import { useUiState, useWorkspaceServices, useWorkspaceState } from "./controller/context"
@@ -112,6 +113,7 @@ export const HeaderSection = memo((): React.JSX.Element => {
   }
   return (
     <PinDropContext value={pinDrop}>
+      {!zen && <GlowStrip />}
       <WorkspaceHeader
         hidden={zen}
         onZen={enterZen}

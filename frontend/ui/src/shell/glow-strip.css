@@ -1,0 +1,19 @@
+.glow-strip {
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+  height: 4px;
+  overflow: clip;
+  box-shadow:
+    0 0 14px var(--color-strong),
+    0 0 4px var(--color-strong);
+}
+
+.glow-strip::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 200%;
+  background: var(--tdeck-strip) 0 0 / 50% 100% repeat-x;
+  animation: tdeck-slide 5s linear infinite;
+}
