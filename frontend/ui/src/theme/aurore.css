@@ -1,0 +1,127 @@
+/* Aurore: dark Quotas workspace with aurora-teal accent (#4ff0c8). Single dark scheme;
+   every foundation token is a literal so the contrast test checks each pair. Scrim,
+   selection, shadow and tones are tinted toward #4ff0c8. Imported into `layer(themes)`;
+   see docs/theming.md. */
+
+:root[data-theme="aurore"] {
+  color-scheme: dark;
+
+  /* Grounds */
+  --color-canvas: #0a1020;
+  --color-shell: #0b1224;
+  --color-paper: #0f172c;
+  --color-soft: #16213d;
+  /* Text */
+  --color-ink: #e3ecff;
+  --color-muted: #8fa0c8;
+  /* Lines */
+  --color-line: #1e2a48;
+  /* #2a3a66 from the spec measures below contrast.test.ts's 3:1 floor on --color-soft (#16213d); raised along the same blue hue. */
+  --color-line-strong: #4c68b8;
+  /* Emphasis */
+  --color-strong: #4ff0c8;
+  --color-strong-hover: #8af5da;
+  --color-on-strong: #0a1020;
+  /* Overlays: tinted toward #4ff0c8 */
+  --color-scrim: rgb(5 10 22 / 0.55);
+  --color-selection: #173a4a;
+  --color-shadow: rgb(3 6 14);
+  /* Tones: deep tints with light text of the same hue */
+  --color-success: #103230;
+  --color-success-fg: #4ff0c8;
+  --color-warning: #322814;
+  --color-warning-fg: #f2cf7e;
+  --color-danger: #3c1e2e;
+  --color-danger-fg: #ff94b2;
+  --color-note: #1a284a;
+  --color-note-fg: #a98bff;
+  /* Syntax */
+  --color-syntax-keyword: #a98bff;
+  --color-syntax-string: #4ff0c8;
+  --color-syntax-number: #ff9ec4;
+  --color-syntax-property: #4fa8ff;
+  --color-syntax-definition: #8af5da;
+  --color-syntax-type: #f2cf7e;
+  --color-syntax-comment: var(--color-muted);
+  /* Terminal */
+  --terminal-bg: var(--color-paper);
+  --terminal-fg: var(--color-ink);
+  --terminal-cursor: var(--color-strong);
+  --terminal-selection: var(--color-selection);
+  --terminal-ansi-black: #3a4970;
+  --terminal-ansi-red: #ff6b8b;
+  --terminal-ansi-green: #4ff0c8;
+  --terminal-ansi-yellow: #f2cf7e;
+  --terminal-ansi-blue: #4fa8ff;
+  --terminal-ansi-magenta: #a98bff;
+  --terminal-ansi-cyan: #72e8e0;
+  --terminal-ansi-white: #cdd8f5;
+  --terminal-ansi-black-bright: #7082ad;
+  --terminal-ansi-red-bright: #ff99b0;
+  --terminal-ansi-green-bright: #8af5da;
+  --terminal-ansi-yellow-bright: #fae0a2;
+  --terminal-ansi-blue-bright: #8ac4ff;
+  --terminal-ansi-magenta-bright: #c7b3ff;
+  --terminal-ansi-cyan-bright: #a3f2ed;
+  --terminal-ansi-white-bright: #eef4ff;
+  /* Depth */
+  --shadow-control:
+    0 1px 2px color-mix(in srgb, var(--color-shadow) 45%, transparent),
+    inset 0 1px 0 rgb(79 240 200 / 0.05);
+  --shadow-panel:
+    0 1px 2px color-mix(in srgb, var(--color-shadow) 40%, transparent),
+    0 4px 12px -4px color-mix(in srgb, var(--color-shadow) 50%, transparent),
+    0 16px 32px -16px color-mix(in srgb, var(--color-shadow) 65%, transparent),
+    inset 0 1px 0 rgb(79 240 200 / 0.05);
+  --shadow-floating:
+    0 2px 6px -2px color-mix(in srgb, var(--color-shadow) 50%, transparent),
+    0 12px 28px -8px color-mix(in srgb, var(--color-shadow) 65%, transparent),
+    0 32px 56px -24px color-mix(in srgb, var(--color-shadow) 70%, transparent),
+    inset 0 1px 0 rgb(79 240 200 / 0.07);
+  --shadow-modal:
+    0 4px 10px -4px color-mix(in srgb, var(--color-shadow) 55%, transparent),
+    0 24px 64px -16px color-mix(in srgb, var(--color-shadow) 75%, transparent),
+    inset 0 1px 0 rgb(79 240 200 / 0.08);
+  /* Shape & Type */
+  --radius-s: 8px;
+  --radius-m: 10px;
+  --radius-l: 12px;
+  --radius-control: var(--radius-s);
+  --radius-panel: var(--radius-m);
+  --radius-popover: var(--radius-l);
+  --font-sans: "InterVariable", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-head: "Space Grotesk", var(--font-sans);
+
+  /* TDeck */
+  --color-track: #1e2a48;
+  --color-graph-line: #2a3a66;
+  --quota-ok: var(--color-success-fg);
+  --quota-warn: #ffb45e;
+  --quota-danger: #ff6b8b;
+  --agent-claude: #f0a46c;
+  --agent-deepseek: #7be0a8;
+  --agent-codex: #6cc4f0;
+  --agent-gemini: #f07cb4;
+  --tdeck-strip: linear-gradient(90deg, #4ff0c8, #4fa8ff, #a98bff, #ff7eb6, #4ff0c8);
+  --logo-font: "Orbitron", var(--font-head);
+  --logo-size: 18px;
+  --logo-weight: 900;
+  --logo-spacing: 3px;
+  --logo-fill: linear-gradient(90deg, #4ff0c8, #4fa8ff, #a98bff);
+  --logo-effect: gradient;
+
+  /* Chrome & Workspace */
+  --region-header-bg: #0b1224;
+  --region-footer-bg: var(--region-header-bg);
+  --region-sidebar-bg: #0b1224;
+  --region-rail-bg: var(--region-sidebar-bg);
+  --region-header-border-color: #1e2a48;
+  --region-sidebar-border-color: #1e2a48;
+  --region-rail-border-color: var(--region-sidebar-border-color);
+  --region-footer-border-color: var(--region-sidebar-border-color);
+  --workspace-bg: #0a1020;
+  --workspace-glow-bg: #11223d;
+  --workspace-edge-bg: #070c18;
+  --workspace-dots-fg: var(--color-strong);
+  --canvas-dots-opacity: 0.08;
+}
