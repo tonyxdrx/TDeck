@@ -1,0 +1,108 @@
+/* Prisme: dark Obsidian-like workspace with violet accent (#a88bfa) and mint success
+   (#7be0a8). Single dark scheme; every foundation token is a literal so the contrast test
+   checks each pair. Scrim, selection, shadow and tones are tinted from Coolant dark toward
+   #a88bfa. Imported into `layer(themes)`; see docs/theming.md. */
+
+:root[data-theme="prisme"] {
+  color-scheme: dark;
+
+  /* Grounds */
+  --color-canvas: #16161d;
+  --color-shell: #121218;
+  --color-paper: #1a1a22;
+  --color-soft: #262233;
+  /* Text */
+  --color-ink: #e6e4f0;
+  --color-muted: #9b98ad;
+  /* Lines */
+  --color-line: #2a2a36;
+  /* #3a3150 from the spec measures 1.28:1 on --color-soft (#262233), below contrast.test.ts's 3:1 floor; raised along the same violet hue. */
+  --color-line-strong: #7c7296;
+  /* Emphasis */
+  --color-strong: #a88bfa;
+  --color-strong-hover: #c4b5fd;
+  --color-on-strong: #16161d;
+  /* Overlays: Coolant dark tinted toward #a88bfa */
+  --color-scrim: rgb(8 6 16 / 0.55);
+  --color-selection: #382e54;
+  --color-shadow: rgb(4 3 10);
+  /* Tones: deep tints with light text of the same hue */
+  --color-success: #193026;
+  --color-success-fg: #7be0a8;
+  --color-warning: #342915;
+  --color-warning-fg: #ecd592;
+  --color-danger: #3f222a;
+  --color-danger-fg: #f1b8b1;
+  --color-note: #302442;
+  --color-note-fg: #d2c2ff;
+  /* Syntax */
+  --color-syntax-keyword: #d7a5e8;
+  --color-syntax-string: #a6d4ac;
+  --color-syntax-number: #efb27f;
+  --color-syntax-property: #8fc3f0;
+  --color-syntax-definition: #adb3f5;
+  --color-syntax-type: #e4c07a;
+  --color-syntax-comment: var(--color-muted);
+  /* Terminal */
+  --terminal-bg: var(--color-paper);
+  --terminal-fg: var(--color-ink);
+  --terminal-cursor: var(--color-strong);
+  --terminal-selection: var(--color-selection);
+  --terminal-ansi-black: #4f4b63;
+  --terminal-ansi-red: #e5807a;
+  --terminal-ansi-green: #8cc796;
+  --terminal-ansi-yellow: #e0c070;
+  --terminal-ansi-blue: #82b1e8;
+  --terminal-ansi-magenta: #cf9ae0;
+  --terminal-ansi-cyan: #7cc6cf;
+  --terminal-ansi-white: #ccced3;
+  --terminal-ansi-black-bright: #87829c;
+  --terminal-ansi-red-bright: #f1a39d;
+  --terminal-ansi-green-bright: #aedbb5;
+  --terminal-ansi-yellow-bright: #ecd592;
+  --terminal-ansi-blue-bright: #a7c8f0;
+  --terminal-ansi-magenta-bright: #dfb6ec;
+  --terminal-ansi-cyan-bright: #a3dbe2;
+  --terminal-ansi-white-bright: #f2f3f5;
+  /* Depth */
+  --shadow-control:
+    0 1px 2px color-mix(in srgb, var(--color-shadow) 45%, transparent),
+    inset 0 1px 0 rgb(168 139 250 / 0.05);
+  --shadow-panel:
+    0 1px 2px color-mix(in srgb, var(--color-shadow) 40%, transparent),
+    0 4px 12px -4px color-mix(in srgb, var(--color-shadow) 50%, transparent),
+    0 16px 32px -16px color-mix(in srgb, var(--color-shadow) 65%, transparent),
+    inset 0 1px 0 rgb(168 139 250 / 0.05);
+  --shadow-floating:
+    0 2px 6px -2px color-mix(in srgb, var(--color-shadow) 50%, transparent),
+    0 12px 28px -8px color-mix(in srgb, var(--color-shadow) 65%, transparent),
+    0 32px 56px -24px color-mix(in srgb, var(--color-shadow) 70%, transparent),
+    inset 0 1px 0 rgb(168 139 250 / 0.07);
+  --shadow-modal:
+    0 4px 10px -4px color-mix(in srgb, var(--color-shadow) 55%, transparent),
+    0 24px 64px -16px color-mix(in srgb, var(--color-shadow) 75%, transparent),
+    inset 0 1px 0 rgb(168 139 250 / 0.08);
+  /* Shape & Type */
+  --radius-s: 6px;
+  --radius-m: 8px;
+  --radius-l: 10px;
+  --radius-control: var(--radius-s);
+  --radius-panel: var(--radius-m);
+  --radius-popover: var(--radius-l);
+  --font-sans: "InterVariable", "Inter", "Helvetica Neue", Arial, sans-serif;
+
+  /* Chrome & Workspace */
+  --region-header-bg: #16161d;
+  --region-footer-bg: var(--region-header-bg);
+  --region-sidebar-bg: #121218;
+  --region-rail-bg: var(--region-sidebar-bg);
+  --region-header-border-color: #2a2a36;
+  --region-sidebar-border-color: #2a2a36;
+  --region-rail-border-color: var(--region-sidebar-border-color);
+  --region-footer-border-color: var(--region-sidebar-border-color);
+  --workspace-bg: #14141b;
+  --workspace-glow-bg: #1c1a28;
+  --workspace-edge-bg: #0f0f15;
+  --workspace-dots-fg: var(--color-strong);
+  --canvas-dots-opacity: 0.09;
+}
