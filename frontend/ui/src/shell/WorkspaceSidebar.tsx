@@ -133,7 +133,7 @@ export const WorkspaceSidebar = ({
 }: Props): React.JSX.Element => (
   <aside
     id="terminal-sidebar"
-    className="sidebar relative flex shrink-0 flex-col overflow-hidden"
+    className="sidebar skin relative flex shrink-0 flex-col overflow-hidden"
     aria-label={panelLabels[sidebarPanel]}
     aria-hidden={!sidebarVisible}
     inert={!sidebarVisible}

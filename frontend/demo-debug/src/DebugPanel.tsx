@@ -108,6 +108,7 @@ type DebugPanelProps = {
   readonly startFresh: () => void
   readonly selected: () => TerminalKey | undefined
   readonly select: (key: TerminalKey) => void
+  readonly toggleFollowView: () => boolean
 }
 
 export type DebugPanel = ComponentType<DebugPanelProps>
@@ -133,6 +134,7 @@ export const createDebugPanel = ({
     startFresh,
     selected,
     select,
+    toggleFollowView,
   }: DebugPanelProps): React.JSX.Element => {
     const [open, setOpen] = useState(false)
     const [terminals, setTerminals] = useState(shell.terminals)
@@ -185,7 +187,7 @@ export const createDebugPanel = ({
       crash: () => setCrashed(true),
     })
     const groups = [
-      ...shellGroups({ launch, shell, states }),
+      ...shellGroups({ launch, shell, states, toggleFollowView }),
       portableGroup(launch),
       uninstallGroup(launch),
       ...states.groups,

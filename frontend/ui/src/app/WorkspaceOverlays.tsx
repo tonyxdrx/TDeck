@@ -457,7 +457,7 @@ export const WorkspaceOverlays = memo((): React.JSX.Element => {
                     const current = ui.getSnapshot().preferences
                     updatePreferences({
                       ...current,
-                      appearance: { ...current.appearance, scheme },
+                      appearance: { ...current.appearance, scheme, followView: false },
                     })
                   },
                 },

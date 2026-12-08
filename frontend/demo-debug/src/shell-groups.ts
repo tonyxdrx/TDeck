@@ -26,13 +26,26 @@ export const shellGroups = ({
   launch,
   shell,
   states,
+  toggleFollowView,
 }: {
   readonly launch: DemoLaunch
   readonly shell: DemoShell
   readonly states: DemoStates
+  readonly toggleFollowView: () => boolean
 }): readonly DemoActionGroup[] => {
   const { rehearsals } = launch
   return [
+    {
+      section: "App",
+      title: "Appearance",
+      actions: [
+        {
+          label: "Toggle auto theme",
+          hint: "Switches between the screen's theme and the theme chosen in Preferences",
+          run: ({ note }) => note(toggleFollowView() ? "Auto theme on" : "Auto theme off"),
+        },
+      ],
+    },
     {
       section: "App",
       title: "Startup",

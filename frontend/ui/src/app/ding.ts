@@ -2,6 +2,7 @@ import type { Backend } from "@novadeck/core/port"
 import { defaultNoticeSound, type NoticeSound } from "@novadeck/core/sounds"
 
 import { soundInEffect, soundUrl } from "../sounds"
+import { appearanceForView } from "../theme/view-theme"
 import type { UiStore } from "./ui-store"
 
 // Novadeck's own sound for ringing the person, the same on every system: the desktop app's
@@ -129,11 +130,15 @@ export const dingOf = (backend: Backend, ui: UiStore): Ding => {
   }
   const ding = createDing({
     sound: () => {
-      const { preferences } = ui.getSnapshot()
+      const { preferences, location } = ui.getSnapshot()
+      const { screen, view } = location.route
       return {
         on: preferences.sound,
         volume: preferences.soundVolume,
-        name: soundInEffect(preferences),
+        name: soundInEffect({
+          soundChoice: preferences.soundChoice,
+          appearance: appearanceForView(preferences.appearance, screen, view),
+        }),
       }
     },
     quiet: async () => (await backend.notices?.quiet?.()) ?? false,

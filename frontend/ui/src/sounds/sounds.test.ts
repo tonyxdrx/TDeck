@@ -4,7 +4,7 @@ import { soundChoiceOf, soundInEffect, soundName, soundUrl, sounds } from "."
 import { describe, expect, it } from "../test"
 import { themes } from "../theme/themes"
 
-const appearance = (theme: string) => ({ theme, scheme: "dark" as const })
+const appearance = (theme: string) => ({ theme, scheme: "dark" as const, followView: false })
 
 describe("the sounds", () => {
   it("has a file for each sound the protocol lists, and offers them in its order", () => {

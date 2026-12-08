@@ -115,7 +115,11 @@ export const parseBootRecord = <Id extends string>(
 // Shows an appearance on the page: `data-theme` and `data-scheme` on the root element.
 // Changing a theme or scheme already shown stills transitions while it changes, so the
 // page changes at once; every change is announced on the window.
-export const applyAppearance = (root: HTMLElement, appearance: Appearance): void => {
+export const applyAppearance = (
+  root: HTMLElement,
+  appearance: Appearance,
+  { animateSkin = false }: { readonly animateSkin?: boolean } = {},
+): void => {
   // The boot script's color-scheme and ground only stand in until the theme's stylesheet
   // sets them.
   root.style.removeProperty("color-scheme")
@@ -123,7 +127,7 @@ export const applyAppearance = (root: HTMLElement, appearance: Appearance): void
   const { theme, scheme } = root.dataset
   if (theme === appearance.theme && scheme === appearance.scheme) return
   const view = root.ownerDocument.defaultView
-  const switching = scheme !== undefined && view !== null
+  const switching = !animateSkin && scheme !== undefined && view !== null
   if (switching) root.dataset.schemeSwitching = ""
   root.dataset.theme = appearance.theme
   root.dataset.scheme = appearance.scheme

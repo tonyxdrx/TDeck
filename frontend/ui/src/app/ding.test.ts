@@ -184,16 +184,17 @@ describe("the ding on a backend", () => {
   })
 
   it("names the sound in effect: the person's choice, else the theme's, else the default's", () => {
-    const sounds = (theme: string, soundChoice: string = "theme") =>
+    const sounds = (theme: string, soundChoice: string = "theme", followView = false) =>
       dingOf(
         { notices: {} } as never,
         {
           getSnapshot: () => ({
+            location: { route: { screen: "workspace", view: "grid" } },
             preferences: {
               sound: true,
               soundVolume: 1,
               soundChoice,
-              appearance: { theme, scheme: "dark" },
+              appearance: { theme, scheme: "dark", followView },
             },
           }),
         } as never,
@@ -206,5 +207,6 @@ describe("the ding on a backend", () => {
     expect(sounds("coolant", "beam")).toBe("beam")
     expect(sounds("phosphor-green", "settle")).toBe("settle")
     expect(sounds("phosphor-green", "removed-sound")).toBe("afterglow")
+    expect(sounds("phosphor-green", "theme", true)).toBe("felt")
   })
 })

@@ -393,7 +393,7 @@ describe("the General tab", () => {
       notices: true,
       value: {
         ...readPreferences(),
-        appearance: { theme: "phosphor-green", scheme: "dark" },
+        appearance: { theme: "phosphor-green", scheme: "dark", followView: false },
       },
     })
 

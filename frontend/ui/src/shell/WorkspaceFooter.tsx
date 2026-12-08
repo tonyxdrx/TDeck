@@ -121,7 +121,7 @@ export const WorkspaceFooter = ({
   return (
     <footer
       hidden={hidden}
-      className="app-footer max-[701px]:px-3 max-[701px]:text-[8px] max-[701px]:leading-3 h-7 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-x-4 px-4 text-caption"
+      className="app-footer skin max-[701px]:px-3 max-[701px]:text-[8px] max-[701px]:leading-3 h-7 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-x-4 px-4 text-caption"
     >
       <span className="flex items-center gap-2 justify-self-start whitespace-nowrap">
         <span>

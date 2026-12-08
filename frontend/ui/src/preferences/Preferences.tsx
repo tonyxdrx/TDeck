@@ -464,7 +464,10 @@ export const Preferences = ({
                   onValueChange={(id) => {
                     const chosen = themes.find((entry) => entry.id === id)
                     if (chosen)
-                      onChange({ ...value, appearance: { ...appearance, theme: chosen.id } })
+                      onChange({
+                        ...value,
+                        appearance: { ...appearance, theme: chosen.id, followView: false },
+                      })
                   }}
                   open={open && shown === "appearance" && openSelect === "theme"}
                   onOpenChange={(expanded) => setOpenSelect(expanded ? "theme" : null)}
@@ -496,7 +499,11 @@ export const Preferences = ({
                     value={onlyScheme ?? appearance.scheme}
                     onValueChange={(next) => {
                       const scheme = schemeItems.find((item) => item.value === next)?.value
-                      if (scheme) onChange({ ...value, appearance: { ...appearance, scheme } })
+                      if (scheme)
+                        onChange({
+                          ...value,
+                          appearance: { ...appearance, scheme, followView: false },
+                        })
                     }}
                     className="flex shrink-0 gap-1"
                     itemClassName="flex h-7 min-w-14 items-center justify-center px-2.5 text-control data-disabled:cursor-not-allowed"

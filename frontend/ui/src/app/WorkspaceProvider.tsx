@@ -17,7 +17,7 @@ import { readStoredProjectArrangement } from "../projects/project-arrangement-st
 import { readSidebarCollapsed, readWindowedView } from "../shell/shell-storage"
 import { readFoldedTeams } from "../terminals/team-fold"
 import { createTeamNews, TeamNewsContext } from "../terminals/team-news"
-import { followSavedPreferences, watchAppearance } from "./appearance"
+import { followSavedPreferences } from "./appearance"
 import { createNavigator, type NavigatorServices, type RouterBinding } from "./commands/navigator"
 import { createWorkspaceCommands } from "./commands/workspace"
 import { connectBackend } from "./controller/backend-connection"
@@ -159,7 +159,6 @@ export const WorkspaceProvider = ({
     return itemStore && backend.messages ? followMessages(workspace, backend.messages) : undefined
   }, [services])
   useEffect(() => persistUi(services.ui, services.workspace), [services])
-  useEffect(() => watchAppearance(services.ui, window, services.backend.showAppearance), [services])
   useEffect(
     () => followSavedPreferences(services.ui, window, services.commands.updatePreferences),
     [services],

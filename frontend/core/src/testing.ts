@@ -10,7 +10,11 @@ export const refusing =
     texts.includes(text)
 
 // The appearance a fresh install starts with.
-export const appearance: PreferencesValue["appearance"] = { theme: "coolant", scheme: "system" }
+export const appearance: PreferencesValue["appearance"] = {
+  theme: "coolant",
+  scheme: "system",
+  followView: false,
+}
 
 // The words a fresh session gives its terminals, in order.
 const handles = ["moth", "fox", "owl", "crow", "kite", "raven"]

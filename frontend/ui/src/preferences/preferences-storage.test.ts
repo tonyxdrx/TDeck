@@ -12,13 +12,34 @@ const save = (theme: unknown): void =>
   )
 
 describe("readPreferences", () => {
+  it("enables auto theme for a new profile", () => {
+    expect(readPreferences().appearance.followView).toBe(true)
+  })
+
+  it("keeps an existing profile's theme fixed when followView is absent", () => {
+    save("phosphor-amber")
+
+    expect(readPreferences().appearance).toEqual({
+      theme: "phosphor-amber",
+      scheme: "dark",
+      followView: false,
+    })
+  })
+
+  it.each([true, false])("keeps an explicit followView of %s through a save", (followView) => {
+    const preferences = readPreferences()
+    writePreferences({ ...preferences, appearance: { ...preferences.appearance, followView } })
+
+    expect(readPreferences().appearance.followView).toBe(followView)
+  })
+
   it("keeps the id of a theme the app does not know through a read and a save", () => {
     save("ember")
 
     writePreferences({ ...readPreferences(), fontSize: 15 })
 
     const saved = JSON.parse(localStorage.getItem(preferencesStorageKey)!)
-    expect(saved.appearance).toEqual({ theme: "ember", scheme: "dark" })
+    expect(saved.appearance).toEqual({ theme: "ember", scheme: "dark", followView: false })
     expect(readPreferences().appearance.theme).toBe("ember")
   })
 
@@ -26,7 +47,11 @@ describe("readPreferences", () => {
     for (const theme of ["Ember", "ember!", "", 3, null]) {
       save(theme)
 
-      expect(readPreferences().appearance).toEqual({ theme: "coolant", scheme: "dark" })
+      expect(readPreferences().appearance).toEqual({
+        theme: "coolant",
+        scheme: "dark",
+        followView: false,
+      })
     }
   })
 

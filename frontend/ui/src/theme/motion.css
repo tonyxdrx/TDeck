@@ -86,6 +86,13 @@
   }
 }
 
+.skin {
+  transition:
+    background-color 0.45s,
+    color 0.45s,
+    border-color 0.45s;
+}
+
 .is-live {
   animation: tdeck-pulse 1.6s ease-in-out infinite;
 }

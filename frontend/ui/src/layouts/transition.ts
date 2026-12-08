@@ -41,8 +41,18 @@ const waitForLayout = (id?: string): Promise<void> =>
 
 const nextTick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0))
 
-const transitionView = (update: () => void, id?: string, direction: 1 | -1 = 1): void => {
+const transitionView = (
+  update: () => void,
+  id?: string,
+  direction: 1 | -1 = 1,
+  keepUpdate = false,
+): void => {
   const pending = active
+  // The theme can change as a workspace or terminal transition commits its destination.
+  if (keepUpdate && pending) {
+    update()
+    return
+  }
   cancelTerminalTransition()
   if (pending || !document.startViewTransition || prefersReducedMotion()) {
     update()
@@ -80,7 +90,10 @@ const transitionView = (update: () => void, id?: string, direction: 1 | -1 = 1):
   mark(workspaceArea(), id ? "terminal-workspace" : "workspace-mode")
   markTerminal()
   const transition = document.startViewTransition(async () => {
-    if (version !== revision) return
+    if (version !== revision) {
+      if (keepUpdate) update()
+      return
+    }
     flushSync(update)
     // A terminal's flight needs its settled place; a view switch waits only one tick for
     // the new view's own measuring, since the screen stays frozen until this resolves.
@@ -103,5 +116,8 @@ const transitionView = (update: () => void, id?: string, direction: 1 | -1 = 1):
 export const transitionTerminal = (id: string, update: () => void): void =>
   transitionView(update, id)
 
-export const transitionWorkspace = (update: () => void, direction: 1 | -1): void =>
-  transitionView(update, undefined, direction)
+export const transitionWorkspace = (
+  update: () => void,
+  direction: 1 | -1,
+  { keepUpdate = false }: { readonly keepUpdate?: boolean } = {},
+): void => transitionView(update, undefined, direction, keepUpdate)

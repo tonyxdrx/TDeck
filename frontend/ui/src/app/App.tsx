@@ -30,6 +30,7 @@ import { panelLabels } from "../sidebar/panel-labels"
 import { createTabListStore, TabListContext, type TabListStore } from "../terminals/tab-list"
 import { TeamWire } from "../terminals/TeamWire"
 import { DictationOverlay } from "../voice/DictationOverlay"
+import { useViewTheme } from "./appearance"
 import { BackendGate } from "./BackendGate"
 import { BootReporter } from "./BootReporter"
 import { useUiState, useWorkspaceServices, useWorkspaceState } from "./controller/context"
@@ -64,6 +65,7 @@ export type WorkspacePanel = ComponentType<{
   readonly selected: () => TerminalKey | undefined
   // Brings a terminal of the session on screen into view selected, as its sidebar row does.
   readonly select: (key: TerminalKey) => void
+  readonly toggleFollowView: () => boolean
 }>
 
 export type AppProps = (
@@ -125,7 +127,7 @@ export const App = ({
 
 // The panel the entry made with this backend, where it made one.
 const PanelSection = ({ panel }: Pick<AppProps, "panel">): React.JSX.Element | null => {
-  const { backend, commands, workspace } = useWorkspaceServices()
+  const { backend, commands, ui, workspace } = useWorkspaceServices()
   const Panel = panel?.(backend)
   if (!Panel) return null
   return (
@@ -142,6 +144,15 @@ const PanelSection = ({ panel }: Pick<AppProps, "panel">): React.JSX.Element | n
         return terminalId ? { ...currentTarget(snapshot), terminalId } : undefined
       }}
       select={({ terminalId }) => commands.select(terminalId)}
+      toggleFollowView={() => {
+        const preferences = ui.getSnapshot().preferences
+        const followView = !preferences.appearance.followView
+        commands.updatePreferences({
+          ...preferences,
+          appearance: { ...preferences.appearance, followView },
+        })
+        return followView
+      }}
     />
   )
 }
@@ -254,6 +265,7 @@ const ZenDockWithBadge = (
 )
 
 export const WorkspaceApp = ({ panel }: Pick<AppProps, "panel"> = {}): React.JSX.Element => {
+  useViewTheme()
   const services = useWorkspaceServices()
   const { commands, canvas } = services
   const { hideSidebar, toggleSidebar, exitZen, changeView, add } = commands

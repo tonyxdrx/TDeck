@@ -1,5 +1,5 @@
 import type { WindowAppearance } from "@novadeck/core/port"
-import type { PreferencesValue } from "@novadeck/core/types"
+import type { PreferencesValue, Screen, ViewMode } from "@novadeck/core/types"
 import { afterEach, vi } from "vitest"
 
 import { context, describe, expect, it } from "../test"
@@ -8,6 +8,9 @@ import { releaseMs, watchAppearance } from "./appearance"
 import { createUiStore, initialUi, type UiStore } from "./ui-store"
 
 const root = document.documentElement
+type TestAppearance = Pick<PreferencesValue["appearance"], "theme" | "scheme"> & {
+  readonly followView?: boolean
+}
 
 // The system's colour scheme, as `matchMedia` reports it, and a way to change it.
 const system = (dark: boolean) => {
@@ -55,7 +58,7 @@ const resolvesPaper = (): void => {
   })
 }
 
-const uiWith = (appearance: PreferencesValue["appearance"]): UiStore =>
+const uiWith = (appearance: TestAppearance): UiStore =>
   createUiStore(
     initialUi({
       location: {
@@ -75,7 +78,7 @@ const uiWith = (appearance: PreferencesValue["appearance"]): UiStore =>
       preferences: {
         fontSize: 13,
         enabledViews: ["focus"],
-        appearance,
+        appearance: { followView: false, ...appearance },
         notifyNeeds: true,
         notifyFinished: true,
         sound: true,
@@ -88,8 +91,17 @@ const uiWith = (appearance: PreferencesValue["appearance"]): UiStore =>
     }),
   )
 
-const choose = (ui: UiStore, appearance: PreferencesValue["appearance"]): void =>
-  void ui.update((state) => ({ ...state, preferences: { ...state.preferences, appearance } }))
+const choose = (ui: UiStore, appearance: TestAppearance): void =>
+  void ui.update((state) => ({
+    ...state,
+    preferences: { ...state.preferences, appearance: { followView: false, ...appearance } },
+  }))
+
+const navigate = (ui: UiStore, screen: Screen, view: ViewMode): void =>
+  void ui.update((state) => ({
+    ...state,
+    location: { ...state.location, route: { ...state.location.route, screen, view } },
+  }))
 
 const shown = () => ({ theme: root.dataset.theme, scheme: root.dataset.scheme })
 
@@ -107,6 +119,40 @@ afterEach(() => {
 })
 
 describe("watchAppearance", () => {
+  it("applies every screen's theme and keeps the configured fixed theme", () => {
+    system(false)
+    const ui = uiWith({ theme: "coolant", scheme: "light", followView: true })
+    watch(ui)
+
+    expect(shown()).toEqual({ theme: "neon", scheme: "dark" })
+    navigate(ui, "home", "focus")
+    expect(shown()).toEqual({ theme: "bento", scheme: "dark" })
+    navigate(ui, "workspace", "grid")
+    expect(shown()).toEqual({ theme: "prisme", scheme: "dark" })
+    navigate(ui, "workspace", "canvas")
+    expect(shown()).toEqual({ theme: "atelier", scheme: "light" })
+    navigate(ui, "quotas", "canvas")
+    expect(shown()).toEqual({ theme: "aurore", scheme: "dark" })
+    expect(ui.getSnapshot().preferences.appearance).toEqual({
+      theme: "coolant",
+      scheme: "light",
+      followView: true,
+    })
+  })
+
+  it("keeps the fixed theme after navigating with auto theme switched off", () => {
+    system(true)
+    const ui = uiWith({ theme: "coolant", scheme: "light", followView: true })
+    watch(ui)
+    choose(ui, { theme: "coolant", scheme: "light", followView: false })
+    expect(shown()).toEqual({ theme: "coolant", scheme: "light" })
+
+    navigate(ui, "home", "focus")
+    navigate(ui, "workspace", "canvas")
+    navigate(ui, "quotas", "canvas")
+    expect(shown()).toEqual({ theme: "coolant", scheme: "light" })
+  })
+
   it("saves the shown theme's ground in the boot record", () => {
     system(false)
     resolvesPaper()

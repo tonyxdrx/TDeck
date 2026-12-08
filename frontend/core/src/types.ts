@@ -34,7 +34,11 @@ export type PreferencesValue = {
   enabledViews: ViewMode[]
   // The theme and the scheme chosen for it; the theme is a plain id the app may not know.
   // See docs/theming.md.
-  appearance: { readonly theme: string; readonly scheme: SchemePreference }
+  appearance: {
+    readonly theme: string
+    readonly scheme: SchemePreference
+    readonly followView: boolean
+  }
   // Whether the desktop app notifies the person when an agent needs them (an Inbox row that
   // waits on them) while Novadeck is in the background.
   notifyNeeds: boolean

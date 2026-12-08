@@ -217,6 +217,9 @@ Open `/#/home` or `/#/quotas` on the preview to see the Home and Quotas screens.
 The screen shortcuts work there too. Ctrl+Shift+F7 opens Home and Ctrl+Shift+F8
 opens Quotas. On macOS, use Command instead of Ctrl.
 
+Under App → Appearance, **Toggle auto theme** switches between the screen's theme
+and the fixed theme in Preferences.
+
 `?demo=` in the address's hash picks the variant: `showcase` (the default, with the
 sample agents' plans and artifacts), `plain`, `agents` (its seven projects each with
 an agent in a state of its own: waiting, asking, working, and two that finish done and

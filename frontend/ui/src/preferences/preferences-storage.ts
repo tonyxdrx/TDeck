@@ -11,7 +11,7 @@ export const readPreferences = (): PreferencesValue => {
   const defaults: PreferencesValue = {
     fontSize: 13,
     enabledViews: [...viewModes],
-    appearance: defaultPreference(themes),
+    appearance: { ...defaultPreference(themes), followView: true },
     notifyNeeds: true,
     notifyFinished: true,
     sound: true,
@@ -21,17 +21,21 @@ export const readPreferences = (): PreferencesValue => {
     chatView: false,
     agentAvatars: false,
   }
+  let raw: string | null = null
   try {
-    const saved = JSON.parse(
-      localStorage.getItem(preferencesStorageKey) ?? "null",
-    ) as Partial<PreferencesValue> | null
+    raw = localStorage.getItem(preferencesStorageKey)
+    if (raw === null) return defaults
+    const saved = JSON.parse(raw) as Partial<PreferencesValue> | null
     const enabledViews = Array.isArray(saved?.enabledViews)
       ? viewModes.filter((mode) => saved.enabledViews!.includes(mode))
       : defaults.enabledViews
     return {
       enabledViews: enabledViews.length ? enabledViews : defaults.enabledViews,
       fontSize: [12, 13, 15].includes(saved?.fontSize ?? 0) ? saved!.fontSize! : defaults.fontSize,
-      appearance: appearancePreferenceOf(saved?.appearance, themes),
+      appearance: {
+        ...appearancePreferenceOf(saved?.appearance, themes),
+        followView: saved?.appearance?.followView === true,
+      },
       notifyNeeds:
         typeof saved?.notifyNeeds === "boolean" ? saved.notifyNeeds : defaults.notifyNeeds,
       notifyFinished:
@@ -48,7 +52,9 @@ export const readPreferences = (): PreferencesValue => {
         typeof saved?.agentAvatars === "boolean" ? saved.agentAvatars : defaults.agentAvatars,
     }
   } catch {
-    return defaults
+    return raw === null
+      ? defaults
+      : { ...defaults, appearance: { ...defaults.appearance, followView: false } }
   }
 }
 
