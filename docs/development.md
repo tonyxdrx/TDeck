@@ -217,6 +217,12 @@ Open `/#/home` or `/#/quotas` on the preview to see the Home and Quotas screens.
 The screen shortcuts work there too. Ctrl+Shift+F7 opens Home and Ctrl+Shift+F8
 opens Quotas. On macOS, use Command instead of Ctrl.
 
+Under Agents → Agent fixtures, **Context and model limits** adds scoped quota
+windows. **Quota alerts** adds a warning window that expires in a minute and a
+critical window whose reset is unknown. Use the three **Quota trend** actions on
+the same terminal, at least 30 seconds apart, to see a projection for its weekly
+window. **Quota unavailable** shows the corresponding provider's empty card.
+
 Under App → Appearance, **Toggle auto theme** switches between the screen's theme
 and the fixed theme in Preferences.
 

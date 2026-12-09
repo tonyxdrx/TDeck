@@ -288,6 +288,26 @@ export const withModelLimits = (now: number): AgentUsage => {
   }
 }
 
+export const withQuotaAlerts = (now: number): AgentUsage => ({
+  ...withUsage(now),
+  limits: [
+    { minutes: 15, used: 0.64, resetsAt: now + 60_000 },
+    { minutes: 720, used: 0.93, resetsAt: null },
+  ],
+})
+
+export const withQuotaTrend = (now: number, used: number): AgentUsage => ({
+  ...withUsage(now),
+  limits: [
+    {
+      minutes: 10_080,
+      used,
+      resetsAt: (Math.floor(now / 86_400_000) + 2) * 86_400_000,
+      scope: "Sonnet",
+    },
+  ],
+})
+
 // How much its context holds, where its harness doesn't say of how much.
 export const contextOnly: AgentUsage = {
   context: { occupied: 84_000, capacity: null },

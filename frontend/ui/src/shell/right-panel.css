@@ -1,0 +1,130 @@
+.workspace-right {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: 20;
+  flex: none;
+  max-width: 100%;
+}
+
+.workspace-right:not([hidden]) {
+  display: flex;
+}
+
+.workspace-right-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  background: var(--color-shell);
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.workspace-right-content {
+  width: 280px;
+  max-width: 100vw;
+}
+
+@media (min-width: 1100px) {
+  .workspace-right {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+  }
+}
+
+.right-panel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  overflow: auto;
+  padding: 26px 12px 12px;
+  border-inline-start: 1px solid var(--color-line);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: 12px;
+}
+
+.right-panel-card {
+  padding: 11px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-popover);
+  background: var(--color-shell);
+}
+
+.right-panel-card header,
+.right-panel-quota-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.right-panel-card h2 {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.right-panel-card a {
+  color: var(--color-strong);
+}
+
+.right-panel-quota {
+  margin-top: 6px;
+}
+
+.right-panel-quota-label strong {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.right-panel-quota-track {
+  height: 6px;
+  margin-block: 3px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-soft);
+}
+
+.right-panel-quota-track div {
+  width: var(--quota-used);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--quota-fill);
+}
+
+.quota-countdown {
+  color: var(--color-muted);
+  font: 10px/1.35 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.right-panel-quota .quota-countdown {
+  font-size: 9px;
+}
+
+.right-panel-card li {
+  margin-top: 4px;
+}
+
+.right-panel-card li button {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.right-panel-card a:hover,
+.right-panel-card li button:hover {
+  text-decoration: underline;
+}

@@ -1,6 +1,7 @@
 import { Dialog } from "@novadeck/toolkit/Dialog"
 import { Allotment, LayoutPriority, type AllotmentHandle } from "allotment"
-import { useRef, useState, type ReactNode } from "react"
+import { PanelRightClose, PanelRightOpen } from "lucide-react"
+import { useRef, useState, useSyncExternalStore, type ReactNode } from "react"
 
 import { useDesktop } from "./desktop"
 
@@ -8,6 +9,45 @@ const storageKey = "novadeck.sidebar-width"
 const defaultWidth = 220
 const minWidth = 180
 const maxWidth = 400
+const rightQuery = "(min-width: 1100px)"
+const rightFits = (): boolean => window.matchMedia(rightQuery).matches
+const subscribeRightFits = (notify: () => void): (() => void) => {
+  const media = window.matchMedia(rightQuery)
+  media.addEventListener("change", notify)
+  return () => media.removeEventListener("change", notify)
+}
+
+const WorkspaceRight = ({
+  children,
+  hidden,
+}: {
+  children: ReactNode
+  hidden: boolean
+}): React.JSX.Element => {
+  const fits = useSyncExternalStore(subscribeRightFits, rightFits)
+  const [picked, setPicked] = useState<boolean>()
+  const open = picked ?? fits
+  const Icon = open ? PanelRightClose : PanelRightOpen
+  const label = open ? "Replier le panneau droit" : "Afficher le panneau droit"
+  return (
+    <div className="workspace-right" hidden={hidden}>
+      <button
+        type="button"
+        className="workspace-right-toggle"
+        aria-controls="workspace-right-content"
+        aria-expanded={open}
+        aria-label={label}
+        title={label}
+        onClick={() => setPicked(!open)}
+      >
+        <Icon size={14} aria-hidden="true" />
+      </button>
+      <div className="workspace-right-content" id="workspace-right-content" hidden={!open}>
+        {open && !hidden && children}
+      </div>
+    </div>
+  )
+}
 
 const readWidth = (): number => {
   try {
@@ -20,7 +60,7 @@ const readWidth = (): number => {
   }
 }
 
-export const WorkspacePanels = ({
+const WorkspaceLeft = ({
   sidebar,
   collapsed,
   mobileOpen,
@@ -155,3 +195,17 @@ export const WorkspacePanels = ({
     </div>
   )
 }
+
+export const WorkspacePanels = ({
+  right,
+  rightHidden = false,
+  ...left
+}: React.ComponentProps<typeof WorkspaceLeft> & {
+  right?: ReactNode
+  rightHidden?: boolean
+}): React.JSX.Element => (
+  <>
+    <WorkspaceLeft {...left} />
+    {right && <WorkspaceRight hidden={rightHidden}>{right}</WorkspaceRight>}
+  </>
+)

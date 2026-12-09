@@ -209,6 +209,20 @@ for (const theme of themes) {
 }
 
 describe("contrast targets", () => {
+  it.each(["--quota-warn", "--quota-danger"])(
+    "Atelier %s stays legible on light grounds",
+    (name) => {
+      const atelier = themes.find(({ id }) => id === "atelier")!
+      const tokens = tokensOf(atelier, "light")
+      for (const ground of grounds) {
+        expect(
+          contrast(colourOf(tokens, name), colourOf(tokens, ground)),
+          ground,
+        ).toBeGreaterThanOrEqual(4.5)
+      }
+    },
+  )
+
   it("measures a pair for every theme and scheme", () => {
     for (const theme of themes) {
       for (const scheme of theme.schemes) {

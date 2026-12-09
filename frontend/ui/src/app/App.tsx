@@ -44,6 +44,7 @@ import { HeaderSection } from "./HeaderSection"
 import { dropWords } from "./history-drops"
 import { InboxHost } from "./InboxHost"
 import { MoveSessionsProvider } from "./move-to"
+import { RightPanelSection } from "./RightPanelSection"
 import { historyShown, filesShown } from "./routing"
 import {
   currentContext,
@@ -373,6 +374,8 @@ export const WorkspaceApp = ({ panel }: Pick<AppProps, "panel"> = {}): React.JSX
                     mobileWide={sidebarPanel === "inbox"}
                     mobileFinalFocusEl={() => sidebarToggle(sidebarPanel)}
                     sidebar={<SidebarSection />}
+                    right={<RightPanelSection />}
+                    rightHidden={zen}
                   >
                     <WorkspaceStage canvas={canvas} />
                   </WorkspacePanels>

@@ -48,6 +48,8 @@ import {
   waking,
   unheardAgent,
   withModelLimits,
+  withQuotaAlerts,
+  withQuotaTrend,
   withUsage,
 } from "./terminals"
 import type { DemoAction, DemoActionContext, DemoActionGroup, DemoStates } from "./types"
@@ -1014,6 +1016,28 @@ export const createDemoStates = (
           "Context and model limits",
           "Usage with a model's own weekly windows (Fable, Third-party) beside the account's; all else stays",
           (key, context) => usageOf(verbs, key, context, withModelLimits(Date.now())),
+        ),
+        onSelected(
+          "Quota alerts",
+          "Warning window with a one-minute countdown and critical window with an unknown reset",
+          (key, context) => usageOf(verbs, key, context, withQuotaAlerts(Date.now())),
+        ),
+        ...[40, 50, 60].map((used) =>
+          onSelected(
+            `Quota trend · ${used} %`,
+            "Weekly quota sample for the projection on the Quotas screen",
+            (key, context) => usageOf(verbs, key, context, withQuotaTrend(Date.now(), used / 100)),
+          ),
+        ),
+        ...["gemini", "deepseek"].map((program) =>
+          onSelected(
+            `Quota unavailable · ${program}`,
+            "An unavailable quota card for a provider known from its terminal",
+            (key, { dispatch }) => {
+              verbs.release(key)
+              dispatch?.(runProgram(key, program))
+            },
+          ),
         ),
         onSelected("Context, no size", "Tokens only, no limits; all else stays", (key, context) =>
           usageOf(verbs, key, context, contextOnly),

@@ -5,7 +5,7 @@ import { ChartNoAxesColumn, House } from "lucide-react"
 
 import type { ViewKey } from "../theme/view-theme"
 
-const screens = {
+export const screens = {
   home: { label: "Accueil", icon: House },
   grid: { ...views.grid, label: "Grille" },
   focus: views.focus,

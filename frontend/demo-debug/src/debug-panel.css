@@ -179,6 +179,12 @@
   body:has(.footer-middle .footer-update) .debug-handle[aria-expanded="false"] {
     translate: 0 -1.75rem;
   }
+
+  @media (min-width: 1300px) {
+    body:has(.app-footer:not([hidden]) .footer-quota) .debug-handle[aria-expanded="false"] {
+      translate: 0 -1.75rem;
+    }
+  }
   /* Narrow, the footer's chips reach its middle; the handle keeps to its icons. */
   @media (width < 36rem) {
     .debug-handle-label {

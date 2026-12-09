@@ -1,5 +1,5 @@
 import type { UpdateOffer } from "@novadeck/core/desktop/update"
-import { RotateCcw } from "lucide-react"
+import { GitBranch, RotateCcw } from "lucide-react"
 import { useCallback, useState, type ReactNode } from "react"
 
 import { AgentChatOffer, type AgentChatOfferProps } from "./AgentChatOffer"
@@ -33,6 +33,10 @@ export const WorkspaceFooter = ({
   waiting = 0,
   asleep = 0,
   navigate = false,
+  branch,
+  activity,
+  quota,
+  viewTheme,
   onRetry,
   portable,
   restart,
@@ -52,6 +56,10 @@ export const WorkspaceFooter = ({
   readonly navigate?: boolean
   readonly count: number
   readonly running: number
+  readonly branch?: string | null | undefined
+  readonly activity?: string | undefined
+  readonly quota?: ReactNode
+  readonly viewTheme?: string
   // Agents that ended their turn to wait on something, counted apart from those at work.
   readonly waiting?: number
   // Agents with a saved session and no process, counted apart from those that run.
@@ -123,7 +131,13 @@ export const WorkspaceFooter = ({
       hidden={hidden}
       className="app-footer skin max-[701px]:px-3 max-[701px]:text-[8px] max-[701px]:leading-3 h-7 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-x-4 px-4 text-caption"
     >
-      <span className="flex items-center gap-2 justify-self-start whitespace-nowrap">
+      <span className="footer-start flex min-w-0 items-center gap-2 whitespace-nowrap">
+        {branch && (
+          <span className="footer-status footer-branch" title={branch}>
+            <GitBranch size={12} aria-hidden="true" />
+            <span>{branch}</span>
+          </span>
+        )}
         <span>
           {count} {count === 1 ? "terminal" : "terminals"}
         </span>
@@ -140,6 +154,8 @@ export const WorkspaceFooter = ({
             <span className="max-[701px]:hidden">· arrows move · Enter to type</span>
           </span>
         )}
+        {activity && <span className="footer-status footer-activity">{activity}</span>}
+        {quota && <span className="footer-status footer-quota">{quota}</span>}
       </span>
       {/* The middle: what the person should notice whichever end they look at. It spans the
           bar's height, so the sandbox notice it anchors rises from the bar's top edge. */}
@@ -149,6 +165,11 @@ export const WorkspaceFooter = ({
       {/* Two groups: the subscriptions, then the buttons and chips (`.footer-misc`), set
           apart only while both show something (region.css). */}
       <span className="footer-end flex items-center justify-self-end">
+        {viewTheme && (
+          <span className="footer-status footer-view" title={viewTheme}>
+            {viewTheme}
+          </span>
+        )}
         {usage}
         <span className="footer-misc flex items-center gap-1">
           {/* Most pressing first, nearest the middle: the crash loop's restart, Murmur's

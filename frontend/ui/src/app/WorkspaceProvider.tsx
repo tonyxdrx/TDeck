@@ -31,6 +31,7 @@ import { noticeBoard, watchBellRings, watchInboxPings } from "./inbox-pings"
 import { nameFinished, watchFinishes } from "./murmur-offer"
 import { watchPageFocus } from "./page-focus"
 import { pullRequestsOf } from "./pull-requests"
+import { QuotaUsageProvider } from "./QuotaUsageProvider"
 import { availablePanels, historyShown, resolveRoute, filesShown, reportsWorks } from "./routing"
 import { currentContext } from "./selectors"
 import {
@@ -232,7 +233,9 @@ export const WorkspaceProvider = ({
     <WorkspaceServicesContext value={services}>
       <DragSessionContext value={services.drag}>
         <PullRequestsContext value={pullRequests}>
-          <TeamNewsContext value={teamNews}>{children}</TeamNewsContext>
+          <TeamNewsContext value={teamNews}>
+            <QuotaUsageProvider>{children}</QuotaUsageProvider>
+          </TeamNewsContext>
         </PullRequestsContext>
       </DragSessionContext>
     </WorkspaceServicesContext>
