@@ -134,8 +134,178 @@
   }
 }
 /* Focus's window sits inset from the stage, except in Zen. */
-:where(.focus-stage > .terminal-visibility) {
+:where(.focus-stage .focus-frame > .terminal-visibility) {
   @apply inset-3 max-[701px]:inset-1.5;
+}
+.workspace[data-zen="true"] .focus-stage .focus-frame > .terminal-visibility {
+  inset: 0;
+}
+.workspace[data-zen="true"] .focus-vignettes {
+  display: none;
+}
+
+/* Focus Neon HUD: agent accent mapping, 4 luminous corners, Chakra Petch header,
+   magenta dictation button, and bottom agent vignettes. Scoped to .focus-stage. */
+.focus-stage [data-agent="claude"] {
+  --_agent: var(--agent-claude);
+}
+.focus-stage [data-agent="deepseek"] {
+  --_agent: var(--agent-deepseek);
+}
+.focus-stage [data-agent="codex"] {
+  --_agent: var(--agent-codex);
+}
+.focus-stage [data-agent="gemini"] {
+  --_agent: var(--agent-gemini);
+}
+.focus-corner {
+  position: absolute;
+  z-index: 2;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+  border-color: var(--_agent, var(--color-strong));
+  border-style: solid;
+  border-width: 0;
+  filter: drop-shadow(
+    0 0 6px color-mix(in srgb, var(--_agent, var(--color-strong)) 65%, transparent)
+  );
+}
+.focus-corner-tl {
+  top: 12px;
+  left: 12px;
+  border-top-width: 2px;
+  border-left-width: 2px;
+}
+.focus-corner-tr {
+  top: 12px;
+  right: 12px;
+  border-top-width: 2px;
+  border-right-width: 2px;
+}
+.focus-corner-bl {
+  bottom: 12px;
+  left: 12px;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+}
+.focus-corner-br {
+  bottom: 12px;
+  right: 12px;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+}
+@media (max-width: 701px) {
+  .focus-corner-tl {
+    top: 6px;
+    left: 6px;
+  }
+  .focus-corner-tr {
+    top: 6px;
+    right: 6px;
+  }
+  .focus-corner-bl {
+    bottom: 6px;
+    left: 6px;
+  }
+  .focus-corner-br {
+    bottom: 6px;
+    right: 6px;
+  }
+}
+.workspace[data-zen="true"] .focus-corner {
+  display: none;
+}
+.focus-stage .terminal-window {
+  --window-bg: var(--terminal-bg, var(--color-paper));
+  --window-header-bg: var(--terminal-bg, var(--color-paper));
+  --window-selected-header-bg: var(--terminal-bg, var(--color-paper));
+}
+.focus-stage .terminal-title-text [data-terminal-name] {
+  font-family: var(--font-head);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--_agent, var(--color-strong));
+  text-shadow: 0 0 12px color-mix(in srgb, var(--_agent, var(--color-strong)) 45%, transparent);
+}
+.focus-stage [data-agent-prefix="claude"] .terminal-title-text [data-terminal-name]::before {
+  content: "CLAUDE // ";
+}
+.focus-stage [data-agent-prefix="deepseek"] .terminal-title-text [data-terminal-name]::before {
+  content: "DEEPSEEK // ";
+}
+.focus-stage [data-agent-prefix="codex"] .terminal-title-text [data-terminal-name]::before {
+  content: "CODEX // ";
+}
+.focus-stage [data-agent-prefix="gemini"] .terminal-title-text [data-terminal-name]::before {
+  content: "GEMINI // ";
+}
+.focus-stage .dictation-action {
+  color: var(--terminal-ansi-magenta);
+  border: var(--border-width) solid
+    color-mix(in srgb, var(--terminal-ansi-magenta) 50%, transparent);
+  background-color: color-mix(in srgb, var(--terminal-ansi-magenta) 14%, transparent);
+  border-radius: var(--radius-s);
+}
+.focus-stage .dictation-action.dictation-active {
+  background-color: color-mix(in srgb, var(--terminal-ansi-magenta) 28%, transparent);
+  border-color: var(--terminal-ansi-magenta);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--terminal-ansi-magenta) 45%, transparent);
+}
+.focus-vignettes {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+  padding: 0 12px 12px;
+  overflow-x: auto;
+}
+.focus-vignette {
+  flex: 1 1 0;
+  min-width: 140px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border: var(--border-width) solid var(--color-line);
+  border-top: 2px solid var(--_agent, var(--color-strong));
+  border-radius: var(--radius-s);
+  background-color: var(--color-paper);
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--motion-state) var(--ease-interface),
+    background-color var(--motion-state) var(--ease-interface);
+}
+.focus-vignette:hover {
+  border-color: var(--color-line-strong);
+  border-top-color: var(--_agent, var(--color-strong));
+}
+.focus-vignette[data-selected="true"] {
+  border-color: var(--_agent, var(--color-strong));
+  background-color: var(--color-soft);
+  color: var(--color-ink);
+}
+.focus-vignette-name {
+  color: var(--_agent, var(--color-strong));
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.focus-vignette-sep {
+  flex-shrink: 0;
+  color: var(--color-muted);
+}
+.focus-vignette-status {
+  color: var(--color-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 /* How far it recedes (canvas.css). */
 .canvas-node:not(.selected):hover {
