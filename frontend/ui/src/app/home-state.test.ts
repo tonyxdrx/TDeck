@@ -271,7 +271,7 @@ describe("home-state", () => {
         ],
         "storefront",
       ),
-    ).toEqual(["theme/mix.css"])
+    ).toEqual(["theme/mix.css", "deleted.css"])
 
     const feed = deriveDayFeed([], [waitingRow()], [work], [], "storefront", now)
     expect(feed).toHaveLength(2)

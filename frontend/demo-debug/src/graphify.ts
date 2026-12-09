@@ -26,8 +26,9 @@ const setState = (client: GraphifyClient, next: GraphifyState): void => {
   }
 }
 
-export const createDemoGraphify = (): GraphifyClient => {
+export const createDemoGraphify = (): GraphifyClient & { failReindex: (fail: boolean) => void } => {
   const state = createStore<GraphifyState>({ status: "unconfigured" })
+  let reindexFails = false
 
   return {
     state,
@@ -45,7 +46,11 @@ export const createDemoGraphify = (): GraphifyClient => {
       )
       return impact
     },
+    failReindex: (fail) => {
+      reindexFails = fail
+    },
     reindex: async () => {
+      if (reindexFails) throw new Error("Réindexation refusée par le serveur Graphify")
       state.update((prev) => ({
         status: "connected",
         stats: { ...demoStats, indexedAt: Date.now() },
@@ -57,7 +62,9 @@ export const createDemoGraphify = (): GraphifyClient => {
 
 // The debug panel's group for switching the Graphify right-panel section between
 // unconfigured, connecting, connected, and error states.
-export const graphifyGroups = (client: GraphifyClient): readonly DemoActionGroup[] => [
+export const graphifyGroups = (
+  client: ReturnType<typeof createDemoGraphify>,
+): readonly DemoActionGroup[] => [
   {
     section: "App",
     title: "Graphify",
@@ -66,6 +73,7 @@ export const graphifyGroups = (client: GraphifyClient): readonly DemoActionGroup
         label: "Connected",
         hint: "Graphify card shows ● connecté, mini-graph, stats and impact",
         run: () => {
+          client.failReindex(false)
           void client.stats()
         },
       },
@@ -91,6 +99,14 @@ export const graphifyGroups = (client: GraphifyClient): readonly DemoActionGroup
             status: "error",
             message: "Serveur Graphify injoignable",
           })
+        },
+      },
+      {
+        label: "Reindex fails",
+        hint: "Connected; the next Réindexer is refused and its error shows in the card",
+        run: () => {
+          client.failReindex(true)
+          void client.stats()
         },
       },
     ],

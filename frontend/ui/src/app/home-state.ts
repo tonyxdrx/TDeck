@@ -194,12 +194,13 @@ const resolveWrotePath = (
   return projectDirectory ? relativeToRoot(projectDirectory, wrote) : undefined
 }
 
-const workFiles = (works: readonly Work[]): Map<string, number> => {
+// A deleted file can't be opened, but its removal still changes the code graph.
+const workFiles = (works: readonly Work[], withDeleted = false): Map<string, number> => {
   const files = new Map<string, number>()
   for (const { folder, files: changes } of works) {
     if (!folder) continue
     for (const file of changes) {
-      if (file.status === "deleted") continue
+      if (file.status === "deleted" && !withDeleted) continue
       const path = projectPath(folder, file.path)
       if (path && !files.has(path)) files.set(path, file.changedAt)
     }
@@ -213,7 +214,7 @@ const worksInProject = (works: readonly Work[], projectId: string): readonly Wor
 export const deriveChangedFiles = (
   works: readonly Work[],
   projectId: string,
-): readonly string[] => [...workFiles(worksInProject(works, projectId)).keys()]
+): readonly string[] => [...workFiles(worksInProject(works, projectId), true).keys()]
 
 export const deriveRecentFiles = (
   works: readonly Work[],

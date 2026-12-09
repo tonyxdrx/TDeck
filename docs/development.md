@@ -228,8 +228,10 @@ the list, Grid and Focus, and update the right panel's daily total.
 Under App → Appearance, **Toggle auto theme** switches between the screen's theme
 and the fixed theme in Preferences.
 
-Under App → Graphify, **Connected**, **Disconnected** and **Error** switch the
-Graphify right-panel section between its connected, unconfigured and error states.
+Under App → Graphify, **Connected**, **Connecting**, **Disconnected** and **Error**
+switch the Graphify right-panel section between its connected, connecting,
+unconfigured and error states. **Reindex fails** connects it and makes the next
+**Réindexer** fail, to show its error in the card.
 
 `?demo=` in the address's hash picks the variant: `showcase` (the default, with the
 sample agents' plans and artifacts), `plain`, `agents` (its seven projects each with
