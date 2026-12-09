@@ -93,4 +93,46 @@ describe("GraphifySection", () => {
     expect(page.container.textContent).toContain("erreur")
     expect(page.container.textContent).toContain("Serveur Graphify hors ligne")
   })
+
+  it("shows a visible error and re-enables Réindexer when reindex rejects", async () => {
+    const { client, reindex } = connectedClient({ withReindex: true })
+    reindex.mockRejectedValueOnce(new Error("Indexation impossible"))
+    const page = render(<GraphifySection client={client} />)
+
+    const button = [...page.container.querySelectorAll("button")].find(
+      (b) => b.textContent === "Réindexer",
+    )
+    expect(button).toBeDefined()
+
+    await act(async () => {
+      button?.click()
+      await Promise.resolve()
+    })
+
+    expect(page.container.querySelector(".graphify-error")?.textContent).toBe(
+      "Indexation impossible",
+    )
+    expect(button?.disabled).toBe(false)
+    expect(button?.textContent).toBe("Réindexer")
+  })
+
+  it("omits the impact line when changedFiles is empty and updates it when files change", async () => {
+    const { client } = connectedClient({ withReindex: true })
+    const page = render(<GraphifySection client={client} changedFiles={[]} />)
+    expect(page.container.querySelector(".graphify-impact")).toBeNull()
+
+    await act(async () => {
+      page.rerender(<GraphifySection client={client} changedFiles={["a.ts", "b.ts"]} />)
+      await Promise.resolve()
+    })
+    expect(page.container.querySelector(".graphify-impact")?.textContent).toContain(
+      "4 fichiers, 2 tests liés",
+    )
+
+    await act(async () => {
+      page.rerender(<GraphifySection client={client} changedFiles={[]} />)
+      await Promise.resolve()
+    })
+    expect(page.container.querySelector(".graphify-impact")).toBeNull()
+  })
 })

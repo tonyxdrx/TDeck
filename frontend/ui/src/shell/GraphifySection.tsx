@@ -52,9 +52,12 @@ export const GraphifySection = ({
   const state = useSyncExternalStore(client.state.subscribe, client.state.getSnapshot)
   const [liveImpact, setLiveImpact] = useState<GraphifyImpact | null>(null)
   const [reindexing, setReindexing] = useState(false)
+  const [reindexError, setReindexError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (state.status !== "connected" || changedFiles === undefined) return
+    if (state.status !== "connected" || changedFiles === undefined || changedFiles.length === 0) {
+      return
+    }
     let cancelled = false
     void client.impact(changedFiles).then(
       (next) => {
@@ -81,12 +84,31 @@ export const GraphifySection = ({
   const handleReindex = (): void => {
     if (!client.reindex || reindexing) return
     setReindexing(true)
-    void client.reindex().finally(() => {
-      setReindexing(false)
-    })
+    setReindexError(null)
+    void client
+      .reindex()
+      .then(
+        () => {
+          setReindexError(null)
+        },
+        (error: unknown) => {
+          const message =
+            error instanceof Error && error.message
+              ? error.message
+              : typeof error === "string" && error
+                ? error
+                : "Échec de la réindexation"
+          setReindexError(message)
+        },
+      )
+      .finally(() => {
+        setReindexing(false)
+      })
   }
 
-  const impact = state.status === "connected" ? (liveImpact ?? state.impact) : null
+  const hasNoChangedFiles = changedFiles !== undefined && changedFiles.length === 0
+  const impact =
+    state.status === "connected" && !hasNoChangedFiles ? (liveImpact ?? state.impact) : null
 
   return (
     <section className="right-panel-card graphify-section" aria-labelledby={headingId}>
@@ -111,7 +133,7 @@ export const GraphifySection = ({
 
       {state.status === "error" && (
         <>
-          <p className="graphify-error">{state.message}</p>
+          <p className="graphify-error">{reindexError ?? state.message}</p>
           {client.reindex && (
             <div className="graphify-actions">
               <button
@@ -139,6 +161,7 @@ export const GraphifySection = ({
               Impact des changements en cours : <strong>{impactSummary(impact)}</strong>
             </p>
           )}
+          {reindexError !== null && <p className="graphify-error">{reindexError}</p>}
           <div className="graphify-actions">
             <button
               type="button"

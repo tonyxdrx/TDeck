@@ -15,10 +15,16 @@ const demoStats: GraphifyStats = {
   indexedAt: Date.now(),
 }
 
-const defaultImpact: GraphifyImpact = { files: 3, tests: 2 }
+const impactFor = (files: readonly string[]): GraphifyImpact => ({
+  files: files.length * 2,
+  tests: files.length,
+})
 
-const impactFor = (files: readonly string[]): GraphifyImpact =>
-  files.length === 0 ? defaultImpact : { files: files.length * 2, tests: files.length }
+const setState = (client: GraphifyClient, next: GraphifyState): void => {
+  if ("update" in client.state && typeof client.state.update === "function") {
+    ;(client.state as ReturnType<typeof createStore<GraphifyState>>).update(() => next)
+  }
+}
 
 export const createDemoGraphify = (): GraphifyClient => {
   const state = createStore<GraphifyState>({ status: "unconfigured" })
@@ -27,26 +33,30 @@ export const createDemoGraphify = (): GraphifyClient => {
     state,
     graphUrl: "http://127.0.0.1:7420/graph",
     stats: async () => {
-      state.update(() => ({ status: "connected", stats: demoStats, impact: defaultImpact }))
+      state.update(() => ({ status: "connected", stats: demoStats, impact: null }))
       return demoStats
     },
     impact: async (files) => {
       const impact = impactFor(files)
-      state.update((prev) => (prev.status === "connected" ? { ...prev, impact } : prev))
+      state.update((prev) =>
+        prev.status === "connected"
+          ? { ...prev, impact: files.length === 0 ? null : impact }
+          : prev,
+      )
       return impact
     },
     reindex: async () => {
-      state.update(() => ({
+      state.update((prev) => ({
         status: "connected",
         stats: { ...demoStats, indexedAt: Date.now() },
-        impact: defaultImpact,
+        impact: prev.status === "connected" ? prev.impact : null,
       }))
     },
   }
 }
 
 // The debug panel's group for switching the Graphify right-panel section between
-// unconfigured, connected, and error states.
+// unconfigured, connecting, connected, and error states.
 export const graphifyGroups = (client: GraphifyClient): readonly DemoActionGroup[] => [
   {
     section: "App",
@@ -60,26 +70,27 @@ export const graphifyGroups = (client: GraphifyClient): readonly DemoActionGroup
         },
       },
       {
+        label: "Connecting",
+        hint: "Graphify card shows ● connexion… and connecting message",
+        run: () => {
+          setState(client, { status: "connecting" })
+        },
+      },
+      {
         label: "Disconnected",
         hint: "Graphify card shows Graphify non connecté",
         run: () => {
-          if ("update" in client.state && typeof client.state.update === "function") {
-            ;(client.state as ReturnType<typeof createStore<GraphifyState>>).update(() => ({
-              status: "unconfigured",
-            }))
-          }
+          setState(client, { status: "unconfigured" })
         },
       },
       {
         label: "Error",
         hint: "Graphify card shows ● erreur and the error message",
         run: () => {
-          if ("update" in client.state && typeof client.state.update === "function") {
-            ;(client.state as ReturnType<typeof createStore<GraphifyState>>).update(() => ({
-              status: "error",
-              message: "Serveur Graphify injoignable",
-            }))
-          }
+          setState(client, {
+            status: "error",
+            message: "Serveur Graphify injoignable",
+          })
         },
       },
     ],
