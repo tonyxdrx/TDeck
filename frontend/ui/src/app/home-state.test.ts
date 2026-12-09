@@ -218,8 +218,11 @@ describe("home-state", () => {
         wrote: "/tmp/scratch.txt",
       },
     })
-    const files = deriveRecentFiles([], [running, external], "storefront", "/repo/storefront")
-    expect(files).toEqual([{ path: "src/index.ts", label: "src/index.ts", at: 0 }])
+    const now = 1_700_000_100_000
+    const files = deriveRecentFiles([], [running, external], "storefront", "/repo/storefront", now)
+    expect(files).toEqual([{ path: "src/index.ts", label: "src/index.ts", at: now }])
+    // Written before the agent's first turn ended: today's, so it still suggests opening it.
+    expect(deriveSuggestion([], [], files, "storefront", now)?.kind).toBe("file")
   })
 
   it("derives recent files and day feed from real works and inbox rows", () => {

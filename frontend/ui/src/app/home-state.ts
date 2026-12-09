@@ -199,6 +199,7 @@ export const deriveRecentFiles = (
   terminals: readonly TerminalMetadata[],
   projectId: string,
   projectDirectory?: string,
+  now: number = Date.now(),
 ): readonly RecentFile[] => {
   const seen = new Set<string>()
   const collected: { path: string; label: string; at: number }[] = []
@@ -229,7 +230,8 @@ export const deriveRecentFiles = (
     collected.push({
       path,
       label: path,
-      at: (terminal.state === "running" ? terminal.agent?.lastTurn?.at : undefined) ?? 0,
+      // A file the agent writes before its first turn ends is being written now.
+      at: (terminal.state === "running" ? terminal.agent?.lastTurn?.at : undefined) ?? now,
     })
   }
 

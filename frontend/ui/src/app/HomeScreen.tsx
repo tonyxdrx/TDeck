@@ -5,10 +5,9 @@ import type { AgentConnection } from "@novadeck/core/port"
 import { activeProject } from "@novadeck/core/state"
 import { createStore } from "@novadeck/core/store"
 import type { CSSProperties } from "react"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 
 import { teamCommand, teamPresets } from "../shell/teams"
-import { useRenderAt } from "../terminals/useRenderAt"
 import { useUiState, useWorkspaceServices, useWorkspaceState } from "./controller/context"
 import { useStoreSelector } from "./controller/useStoreSelector"
 import { copyOf, noWorks, sameWorks } from "./files-feed"
@@ -47,16 +46,18 @@ export const HomeScreen = (): React.JSX.Element => {
   const historyRows = useStoreSelector(backend.history?.state ?? noHistory, (state) => state.rows)
   const agentConnections = useStoreSelector(backend.agents?.state ?? noAgents, (state) => state)
 
-  // Re-evaluated on each render so useRenderAt advances the date and feed at midnight.
-  // oxlint-disable-next-line react/purity
-  const now = Date.now()
-  useRenderAt(nextMidnight(now))
+  // The day the screen shows, read again at midnight so the date and feed move on.
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const timer = setTimeout(() => setNow(Date.now()), nextMidnight(now) - Date.now() + 50)
+    return () => clearTimeout(timer)
+  }, [now])
   const today = formatHomeDate(now)
   const [fileError, setFileError] = useState<string | null>(null)
   const waiting = useMemo(() => selectWaitingAgents(inboxRows, projectId), [inboxRows, projectId])
   const recentFiles = useMemo(
-    () => deriveRecentFiles(works, terminals, projectId, projectDirectory),
-    [works, terminals, projectId, projectDirectory],
+    () => deriveRecentFiles(works, terminals, projectId, projectDirectory, now),
+    [works, terminals, projectId, projectDirectory, now],
   )
   const suggestion = useMemo(
     () => deriveSuggestion(terminals, inboxRows, recentFiles, projectId, now),
