@@ -221,10 +221,10 @@ export const frontendUtilities: readonly ScannedUtility[] = [
   { folder: "frontend/demo-debug/", utility: ["h-[min(760px,", "calc(100vh-80px))]"].join("") },
   { folder: "frontend/demo/", utility: ["under", "line"].join("") },
   { folder: "frontend/toolkit/", utility: ["cursor-[", "inherit]"].join("") },
-  // The workspace header's.
+  // The workspace footer's.
   {
     folder: "frontend/ui/",
-    utility: ["grid-cols-[minmax(0,1fr)_auto", "_minmax(0,1fr)]"].join(""),
+    utility: ["max-[701px]:text-", "[8px]"].join(""),
   },
 ]
 
