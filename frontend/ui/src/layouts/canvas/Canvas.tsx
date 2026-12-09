@@ -33,7 +33,7 @@ import { prefersReducedMotion } from "../../interaction/reduced-motion"
 import { workspaceOverlayOpen, workspaceShortcutTarget } from "../../interaction/shortcuts"
 import { backgroundPointerHandlers } from "../background"
 import { createTileVisibility } from "../tileVisibility"
-import { legibleZoom } from "../useSeen"
+import { legibleZoom, usePageVisible } from "../useSeen"
 import { useTerminalVisibility } from "../useTerminalVisibility"
 import { CanvasTeamWire } from "./CanvasTeamWire"
 import {
@@ -128,6 +128,8 @@ const TerminalCanvas = ({
   )
   // Whether a node's text can be read at the zoom; the selector changes only as it crosses.
   const legible = useStore((state) => state.transform[2] >= legibleZoom)
+  const zoomPercent = useStore((state) => Math.round(state.transform[2] * 100))
+  const pageVisible = usePageVisible()
   // The stay it opens as it was left with, if it does: only then does it keep that camera.
   const [kept] = useState(() => (revealOnMount ? held.kept(reordered) : undefined))
   const initialViewport = kept?.camera
@@ -545,6 +547,7 @@ const TerminalCanvas = ({
       }
       aria-label="Terminal canvas"
       data-has-selection={Boolean(selected)}
+      data-page-hidden={!pageVisible || undefined}
       tabIndex={0}
       {...backgroundPointerHandlers}
       onKeyDown={(event) => {
@@ -655,6 +658,38 @@ const TerminalCanvas = ({
               )}
             </ReactFlow>
           )}
+          <div className="canvas-zoom" role="group" aria-label="Canvas zoom">
+            <button
+              type="button"
+              className="canvas-zoom-button"
+              aria-label="Zoom out"
+              onClick={() => {
+                visit.clear()
+                void zoomOut()
+              }}
+            >
+              −
+            </button>
+            <button
+              type="button"
+              className="canvas-zoom-value"
+              aria-label="Fit all terminals"
+              onClick={fitAll}
+            >
+              {zoomPercent} %
+            </button>
+            <button
+              type="button"
+              className="canvas-zoom-button"
+              aria-label="Zoom in"
+              onClick={() => {
+                visit.clear()
+                void zoomIn()
+              }}
+            >
+              +
+            </button>
+          </div>
         </TerminalContent.Provider>
       </NodeVisibilityContext.Provider>
     </div>

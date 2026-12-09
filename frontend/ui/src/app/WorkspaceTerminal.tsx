@@ -289,25 +289,32 @@ export const WorkspaceTerminal = memo(
           state.preferences.appearance.followView ||
           state.preferences.appearance.theme === "prisme",
       ) && view === "grid"
+    const atelier =
+      useUiState(
+        (state) =>
+          state.preferences.appearance.followView ||
+          state.preferences.appearance.theme === "atelier",
+      ) && view === "canvas"
     const { icon: Icon } = terminalProfile(terminal)
     // Agent avatars (experimental): the handle's critter in the program's place.
     const avatar = useUiState(agentAvatarsOn) ? terminal.handle : undefined
     const processWindow = presentedProgram(terminal)
     const mic = useMicButton(terminal, terminalKey)
     const windowFrame = useWindowFrame(terminal, controls)
-    const glance = prisme
-      ? terminalGlance(
-          terminal,
-          {
-            need: windowFrame.need,
-            ...(windowFrame.needSnoozed ? { snoozed: true } : {}),
-            ...(windowFrame.needSnoozedRequests
-              ? { snoozedRequests: windowFrame.needSnoozedRequests }
-              : {}),
-          },
-          windowFrame.unread,
-        )
-      : undefined
+    const glance =
+      prisme || atelier
+        ? terminalGlance(
+            terminal,
+            {
+              need: windowFrame.need,
+              ...(windowFrame.needSnoozed ? { snoozed: true } : {}),
+              ...(windowFrame.needSnoozedRequests
+                ? { snoozedRequests: windowFrame.needSnoozedRequests }
+                : {}),
+            },
+            windowFrame.unread,
+          )
+        : undefined
     useRenderAt(glance?.phase === "waiting" ? nextWaitingChange(terminal) : undefined)
     const nameChip =
       terminal.state === "running" && terminal.agent && plainTitle(terminal) ? (

@@ -94,7 +94,7 @@
   --quota-ok: var(--color-success-fg);
   --quota-warn: #ffb45e;
   --quota-danger: #ff6b8b;
-  --agent-claude: #b5531a;
+  --agent-claude: #aa4c16;
   --agent-deepseek: #1d7a4f;
   --agent-codex: #1f5fa8;
   --agent-gemini: #a8327a;

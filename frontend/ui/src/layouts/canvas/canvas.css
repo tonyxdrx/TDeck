@@ -229,4 +229,126 @@
       transition: none;
     }
   }
+
+  /* Atelier theme: flat light paper ground, pastel agent card headers, floating motion,
+     dashed team wires, and bottom-left zoom pill. */
+  :root[data-theme="atelier"] .canvas-viewport {
+    background-color: var(--workspace-bg);
+    background-image: none;
+    box-shadow: none;
+  }
+  :root[data-theme="atelier"] .canvas-viewport::before {
+    display: none;
+  }
+  :root[data-theme="atelier"] .canvas-node {
+    --_recede: 1;
+    --_agent: var(--color-ink);
+    --_agent-soft: var(--color-soft);
+  }
+  :root[data-theme="atelier"] .canvas-node[data-preview="true"] {
+    --_recede: 0.5;
+  }
+  :root[data-theme="atelier"] .canvas-node:has(.terminal-window[data-process-window="claude"]) {
+    --_agent: var(--agent-claude);
+    --_agent-soft: var(--agent-claude-soft);
+  }
+  :root[data-theme="atelier"] .canvas-node:has(.terminal-window[data-process-window="codex"]) {
+    --_agent: var(--agent-codex);
+    --_agent-soft: var(--agent-codex-soft);
+  }
+  :root[data-theme="atelier"] .canvas-node:has(.terminal-window[data-process-window="agy"]),
+  :root[data-theme="atelier"] .canvas-node:has(.terminal-window[data-process-window="gemini"]) {
+    --_agent: var(--agent-gemini);
+    --_agent-soft: var(--agent-gemini-soft);
+  }
+  :root[data-theme="atelier"] .canvas-node:has(.terminal-window[data-process-window="deepseek"]) {
+    --_agent: var(--agent-deepseek);
+    --_agent-soft: var(--agent-deepseek-soft);
+  }
+  :root[data-theme="atelier"] .canvas-node .terminal-window {
+    border-radius: var(--radius-l);
+    background-color: var(--color-paper);
+    box-shadow: var(--shadow-panel);
+  }
+  :root[data-theme="atelier"] .canvas-node.selected .terminal-window,
+  :root[data-theme="atelier"] .canvas-node .terminal-window[data-terminal-need] {
+    --_border-color: var(--_agent);
+  }
+  :root[data-theme="atelier"] .canvas-node .terminal-header {
+    background-color: var(--_agent-soft);
+    border-bottom-color: color-mix(in srgb, var(--_agent) 18%, transparent);
+    color: var(--_agent);
+    font-family: var(--font-head);
+    font-weight: 600;
+  }
+  :root[data-theme="atelier"] .canvas-node .terminal-header svg,
+  :root[data-theme="atelier"] .canvas-node .terminal-title,
+  :root[data-theme="atelier"] .canvas-node .grid-terminal-status {
+    color: var(--_agent);
+  }
+  :root[data-theme="atelier"] .canvas-node .grid-terminal-status::before {
+    content: "• ";
+  }
+  :root[data-theme="atelier"] .canvas-node > .terminal-visibility {
+    animation: tdeck-float 4s ease-in-out infinite;
+  }
+  :root[data-theme="atelier"] .react-flow__node:nth-child(2) .canvas-node > .terminal-visibility {
+    animation-delay: 0.8s;
+  }
+  :root[data-theme="atelier"] .react-flow__node:nth-child(3) .canvas-node > .terminal-visibility {
+    animation-delay: 1.6s;
+  }
+  :root[data-theme="atelier"] .react-flow__node:nth-child(4) .canvas-node > .terminal-visibility {
+    animation-delay: 2.4s;
+  }
+  :root[data-theme="atelier"] .react-flow__node:nth-child(5) .canvas-node > .terminal-visibility {
+    animation-delay: 3.2s;
+  }
+  .canvas-viewport[data-page-hidden] .canvas-node > .terminal-visibility {
+    animation-play-state: paused;
+  }
+  :root[data-theme="atelier"] .canvas-team-wire-line {
+    background-color: transparent;
+    background-image: repeating-linear-gradient(
+      90deg,
+      var(--color-graph-line) 0 4px,
+      transparent 4px 8px
+    );
+  }
+  .canvas-zoom {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 6px;
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-m);
+    background-color: var(--color-paper);
+    box-shadow: var(--shadow-control);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1;
+  }
+  .canvas-zoom-button,
+  .canvas-zoom-value {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: var(--radius-s);
+    background: transparent;
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+  .canvas-zoom-button:hover,
+  .canvas-zoom-value:hover {
+    background-color: var(--color-soft);
+  }
 }
