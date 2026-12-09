@@ -60,6 +60,7 @@ import { useUiState, useWorkspaceServices, useWorkspaceState } from "./controlle
 import { DictationContext, useMicButton } from "./controller/dictation"
 import { useDockTarget } from "./dock-target"
 import { FilePreviewHost } from "./FilePreviewHost"
+import { FocusTelemetry } from "./FocusTelemetry"
 import { GridTerminalFooter, GridTerminalStatus } from "./GridTerminalDetails"
 import { closeTip } from "./history-drops"
 import { useMessageLinks } from "./message-links"
@@ -320,6 +321,7 @@ export const WorkspaceTerminal = memo(
       terminal.state === "running" && terminal.agent && plainTitle(terminal) ? (
         <NameChip terminalId={terminalId} context={chatContext} />
       ) : null
+    const focusTelemetry = view === "focus" ? <FocusTelemetry terminalId={terminalId} /> : null
     const frame: Omit<WindowShellProps, "children"> = {
       ...windowFrame,
       ...(lead ? { lead } : {}),
@@ -329,6 +331,11 @@ export const WorkspaceTerminal = memo(
         <>
           {nameChip}
           <GridTerminalStatus {...glance} />
+        </>
+      ) : focusTelemetry ? (
+        <>
+          {nameChip}
+          {focusTelemetry}
         </>
       ) : (
         nameChip

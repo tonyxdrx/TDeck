@@ -241,14 +241,8 @@
   content: "GEMINI // ";
 }
 .focus-header-telemetry {
-  position: absolute;
-  top: 12px;
-  right: 136px;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  height: 48px;
-  pointer-events: none;
+  margin-left: auto;
+  flex-shrink: 0;
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--color-muted);
@@ -256,13 +250,8 @@
 }
 @media (max-width: 701px) {
   .focus-header-telemetry {
-    top: 6px;
-    right: 130px;
+    display: none;
   }
-}
-.workspace[data-zen="true"] .focus-header-telemetry {
-  top: 0;
-  right: 124px;
 }
 .focus-stage .dictation-action {
   color: var(--terminal-ansi-magenta);
