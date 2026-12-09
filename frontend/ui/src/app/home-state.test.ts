@@ -4,6 +4,7 @@ import type { Work } from "@novadeck/core/works"
 
 import { describe, expect, it } from "../test"
 import {
+  deriveChangedFiles,
   deriveDayFeed,
   deriveRecentFiles,
   deriveSuggestion,
@@ -258,6 +259,19 @@ describe("home-state", () => {
     }
     const files = deriveRecentFiles([work], [], "storefront")
     expect(files.map((f) => f.label)).toEqual(["theme/mix.css"])
+    expect(
+      deriveChangedFiles(
+        [
+          work,
+          {
+            ...work,
+            files: [work.files[0]!, { ...work.files[0]!, path: "deleted.css", status: "deleted" }],
+          },
+          { ...work, projectId: "other", files: [{ ...work.files[0]!, path: "elsewhere.css" }] },
+        ],
+        "storefront",
+      ),
+    ).toEqual(["theme/mix.css"])
 
     const feed = deriveDayFeed([], [waitingRow()], [work], [], "storefront", now)
     expect(feed).toHaveLength(2)

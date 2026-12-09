@@ -1,9 +1,12 @@
+import { stat } from "node:fs/promises"
+
 import { callId, versionName } from "@novadeck/harness-core/decode"
 import type { ActivityEvent, EventBase, TelemetryObserved } from "@novadeck/harness-core/events"
-import { parseFields } from "@novadeck/harness-core/fields"
+import { parseFields, splitTokenUsage } from "@novadeck/harness-core/fields"
 import { followLines } from "@novadeck/harness-core/follow"
 import type { Harness, Run, WrittenPlan } from "@novadeck/harness-core/harness"
 import { at } from "@novadeck/harness-core/items"
+import { addTokenUsage, tokenDay, type TokenUsage } from "@novadeck/protocol"
 
 import { presentedPlan, shellOutputs, shellsEnded } from "./decode.js"
 import { interruptions, mentionsInterruption } from "./interruption.js"
@@ -34,6 +37,29 @@ const loosely: ReadonlySet<string> = new Set(["ExitPlanMode"])
 const tokens = (value: unknown): number =>
   typeof value === "number" && Number.isFinite(value) && value > 0 ? value : 0
 
+const requestUsage = (
+  id: unknown,
+  usage: unknown,
+  requests: Map<string, TokenUsage>,
+): TokenUsage | undefined => {
+  if (typeof id !== "string" || !id) return undefined
+  const measured = splitTokenUsage(usage)
+  if (!measured) return undefined
+  const previous = requests.get(id) ?? {}
+  const next = { ...previous }
+  const delta: TokenUsage = {}
+  // Several blocks can carry the same request, including an earlier streaming count.
+  for (const key of ["input", "output", "cacheRead", "cacheWrite"] as const) {
+    const count = measured[key]
+    const held = previous[key]
+    if (count === undefined || (held !== undefined && count <= held)) continue
+    next[key] = count
+    delta[key] = count - (held ?? 0)
+  }
+  requests.set(id, next)
+  return Object.keys(delta).length > 0 ? delta : undefined
+}
+
 /**
  * What one line of Claude Code's session transcript says that its hooks do not.
  *
@@ -56,6 +82,7 @@ export const transcriptEvents = (
   line: string,
   { sessionId, instance }: Pick<Run, "sessionId" | "instance">,
   calls: Calls = new Map(),
+  requests: Map<string, TokenUsage> = new Map(),
 ): readonly (ActivityEvent | TelemetryObserved)[] => {
   // Most lines are long tool results; only these kinds need parsing.
   const interrupting = mentionsInterruption(line)
@@ -107,8 +134,19 @@ export const transcriptEvents = (
       cache_read_input_tokens: read,
     } = usage as Record<string, unknown>
     const occupied = Math.round(tokens(input) + tokens(written) + tokens(read))
-    return occupied > 0
-      ? [{ type: "telemetry-observed", ...base, context: { occupied, capacity: null } }]
+    const measured =
+      fields.sessionId === undefined || fields.sessionId === sessionId
+        ? requestUsage(fields.requestId, usage, requests)
+        : undefined
+    return occupied > 0 || measured
+      ? [
+          {
+            type: "telemetry-observed",
+            ...base,
+            ...(occupied > 0 && { context: { occupied, capacity: null } }),
+            ...(measured && { usage: measured }),
+          },
+        ]
       : []
   }
   if (type !== "user" || !interrupting) return settled
@@ -195,24 +233,65 @@ export const transcriptVersion = (line: string): string | undefined =>
  */
 export const followTranscript: NonNullable<Harness["watch"]> = async (run, signal, emit) => {
   const calls: Calls = new Map()
+  const requests = new Map<string, TokenUsage>()
+  const days = new Map<number, TelemetryObserved>()
+  let context: TelemetryObserved | undefined
+  let backlog = true
   let version: string | undefined
   // Where the session writes it, which a resume in another folder doesn't report.
   const path = await transcripts.locate(run.transcript, run.sessionId, null)
-  return followLines(path ?? run.transcript, signal, (line) => {
-    const written = transcriptVersion(line)
-    if (written !== undefined && written !== version) {
-      version = written
-      emit({
-        type: "telemetry-observed",
-        agent: "claude",
-        sessionId: run.sessionId,
-        instance: run.instance,
-        startedAt: Date.now(),
-        version,
-      })
-    }
-    for (const event of transcriptEvents(line, run, calls)) emit(event)
-  })
+  const file = path ?? run.transcript
+  const initialEnd = await stat(file).then(
+    ({ size }) => size,
+    () => 0,
+  )
+  return followLines(
+    file,
+    signal,
+    (line, end) => {
+      const written = transcriptVersion(line)
+      if (written !== undefined && written !== version) {
+        version = written
+        emit({
+          type: "telemetry-observed",
+          agent: "claude",
+          sessionId: run.sessionId,
+          instance: run.instance,
+          startedAt: Date.now(),
+          version,
+        })
+      }
+      for (const event of transcriptEvents(line, run, calls, requests)) {
+        if (!backlog || (end > initialEnd && event.type !== "telemetry-observed")) emit(event)
+        else if (event.type === "telemetry-observed") {
+          const { usage, context: occupied, ...telemetry } = event
+          if (occupied) context = { ...telemetry, context: occupied }
+          if (usage) {
+            const day = tokenDay(event.startedAt)
+            days.set(day, { ...telemetry, usage: addTokenUsage(days.get(day)?.usage, usage) })
+          }
+        }
+      }
+    },
+    {
+      fromStart: true,
+      onReset: () => {
+        if (!backlog) return
+        calls.clear()
+        requests.clear()
+        days.clear()
+        context = undefined
+      },
+      onIdle: (found) => {
+        if (!found || !backlog) return
+        for (const event of days.values()) emit(event)
+        if (context) emit(context)
+        days.clear()
+        context = undefined
+        backlog = false
+      },
+    },
+  )
 }
 
 // The calls a line's tool results name, as Claude Code writes them, unspaced.

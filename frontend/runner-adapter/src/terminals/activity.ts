@@ -66,14 +66,21 @@ const scoped = <T extends { readonly scope?: string | undefined }>({ scope, ...r
   scope === undefined ? rest : { ...rest, scope }
 
 // The usage an agent's telemetry holds, if it holds any.
-const usageOf = (telemetry: AgentTelemetry | null): AgentUsage | undefined =>
+const usageOf = (telemetry: AgentTelemetry | null, profile?: string): AgentUsage | undefined =>
   telemetry &&
-  (telemetry.context || telemetry.limits.length > 0 || telemetry.model || telemetry.effort)
+  (telemetry.context ||
+    telemetry.limits.length > 0 ||
+    telemetry.model ||
+    telemetry.effort ||
+    telemetry.usage)
     ? {
         context: telemetry.context,
         limits: telemetry.limits.map(scoped),
         model: telemetry.model,
         effort: telemetry.effort,
+        ...(telemetry.usage && { usage: telemetry.usage }),
+        ...(telemetry.dailyUsage && { dailyUsage: telemetry.dailyUsage }),
+        ...(profile !== undefined && { profile }),
       }
     : undefined
 
@@ -165,7 +172,8 @@ export const terminalActivity = (
           : undefined
   // A shell command shows even where no agent object would stand.
   const agent = base || summary.shellCommand ? { working: false, ...base, ...shell } : undefined
-  const usage = summary.agent && summary.activity ? usageOf(summary.telemetry) : undefined
+  const usage =
+    summary.agent && summary.activity ? usageOf(summary.telemetry, summary.profile) : undefined
   return {
     status: { state: "running", ...(agent ? { agent } : {}) },
     process: program,

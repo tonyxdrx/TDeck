@@ -51,7 +51,7 @@ export const GridTerminalFooter = ({
     <footer className="grid-terminal-footer" data-agent={agent?.id}>
       <span>{agent?.shortName ?? "—"}</span>
       <span>Context {share == null ? "—" : stats?.context?.label}</span>
-      <span className="grid-terminal-tokens">— tokens</span>
+      <span className="grid-terminal-tokens">{stats?.tokenUsage ?? "—"} tokens</span>
     </footer>
   )
 }

@@ -902,6 +902,7 @@ export class Terminals {
           ...noAgent,
         },
         ...started,
+        profileProvider: profiled?.provider,
         terminal,
         closed: false,
         foreground: undefined,
@@ -1246,6 +1247,7 @@ export class Terminals {
                 }
                 forgetPrompts(record)
                 Object.assign(record, started, {
+                  profileProvider: profiled?.provider,
                   summary: {
                     ...record.summary,
                     cwd,

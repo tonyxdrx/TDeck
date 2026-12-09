@@ -189,8 +189,12 @@ describe("the runner's process", () => {
   })
 
   context("given the AI profiles (personal build)", () => {
-    const first = { deepseek: { ANTHROPIC_AUTH_TOKEN: "fake" } }
-    const changed = { glm: { ANTHROPIC_AUTH_TOKEN: "fake-2" } }
+    const first: AiProfileEnvs = {
+      deepseek: { provider: "deepseek", env: { ANTHROPIC_AUTH_TOKEN: "fake" } },
+    }
+    const changed: AiProfileEnvs = {
+      glm: { provider: "glm", env: { ANTHROPIC_AUTH_TOKEN: "fake-2" } },
+    }
 
     it("sends them at the start, each change, and the latest to a runner started again", async () => {
       const { runner, workers } = start({ aiProfiles: Promise.resolve(first) })

@@ -582,10 +582,25 @@ export class Bindings {
     if (fact.type === "telemetry-observed") {
       // Personal build: an AI profile's session is no subscription's, whatever it says: it
       // shows no limits, and none are asked for it.
-      const told = this.host.profiled?.(record.summary.id) ? { ...fact, limits: [] } : fact
+      const { usage } = fact
+      let measured = usage
+      if (record.profileProvider === "deepseek" && usage?.cacheWrite === 0) {
+        const { cacheWrite: _fallback, ...known } = usage
+        measured = Object.keys(known).length > 0 ? known : undefined
+      }
+      const told =
+        record.summary.profile !== undefined || this.host.profiled?.(record.summary.id)
+          ? { ...fact, limits: [], usage: measured }
+          : fact
       // Which release wrote the session is kept with the binding, and changes nothing else.
       const versioned = withVersion(binding, told)
-      const next = observeTelemetry(bound.telemetry, versioned, told)
+      const lastTurn = bound.activity.lastTurn
+      const next = observeTelemetry(
+        bound.telemetry,
+        versioned,
+        told,
+        lastTurn?.outcome === "completed" ? lastTurn.from : undefined,
+      )
       if (versioned !== binding || next)
         record.bound = { ...bound, binding: versioned, ...(next && { telemetry: next }) }
       if (next) this.latchLimit(record)

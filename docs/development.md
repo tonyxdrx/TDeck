@@ -222,6 +222,8 @@ windows. **Quota alerts** adds a warning window that expires in a minute and a
 critical window whose reset is unknown. Use the three **Quota trend** actions on
 the same terminal, at least 30 seconds apart, to see a projection for its weekly
 window. **Quota unavailable** shows the corresponding provider's empty card.
+**Known tokens** and **Unknown tokens** change the selected agent's token totals in
+the list, Grid and Focus, and update the right panel's daily total.
 
 Under App → Appearance, **Toggle auto theme** switches between the screen's theme
 and the fixed theme in Preferences.

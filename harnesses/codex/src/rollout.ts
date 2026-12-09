@@ -10,10 +10,17 @@ import {
   versionName,
 } from "@novadeck/harness-core/decode"
 import type { EventBase, HarnessEvent } from "@novadeck/harness-core/events"
-import { isFields, parseFields, type Fields } from "@novadeck/harness-core/fields"
+import { isFields, parseFields, tokenCount, type Fields } from "@novadeck/harness-core/fields"
 import { followLines } from "@novadeck/harness-core/follow"
 import type { Harness, Run, WrittenPlan } from "@novadeck/harness-core/harness"
-import { agentLimits, telemetryLimits, type AgentTelemetry } from "@novadeck/protocol"
+import {
+  addTokenUsage,
+  agentLimits,
+  telemetryLimits,
+  tokenDay,
+  type AgentTelemetry,
+  type TokenUsage,
+} from "@novadeck/protocol"
 
 import { callOf } from "./decode.js"
 import { commandRanIn, mcpTool, scriptOf } from "./tools.js"
@@ -36,6 +43,50 @@ type Limit = AgentTelemetry["limits"][number]
 
 const number = (value: unknown): number | undefined =>
   typeof value === "number" && Number.isFinite(value) ? value : undefined
+
+type TokenCounts = { total?: TokenUsage; last?: string | undefined }
+
+const counters = (value: unknown): TokenUsage | undefined => {
+  if (!isFields(value)) return undefined
+  const input = tokenCount(value.input_tokens)
+  const output = tokenCount(value.output_tokens)
+  const cacheRead = tokenCount(value.cached_input_tokens)
+  const cacheWrite = tokenCount(value.cache_write_input_tokens)
+  return { input, output, cacheRead, cacheWrite }
+}
+
+const tokenDelta = (info: unknown, counts: TokenCounts): TokenUsage | undefined => {
+  if (!isFields(info)) return undefined
+  const total = counters(info.total_token_usage)
+  if (!total) return undefined
+  const last = counters(info.last_token_usage)
+  const lastKey = JSON.stringify(last)
+  const previous = counts.total
+  const keys = ["input", "output", "cacheRead", "cacheWrite"] as const
+  const reset = keys.some((key) => (total[key] ?? Infinity) < (previous?.[key] ?? 0))
+  const delta: TokenUsage = {}
+  for (const key of keys) {
+    const count = total[key]
+    if (count === undefined) continue
+    const held = previous?.[key]
+    const measured = reset
+      ? counts.last !== lastKey
+        ? last?.[key]
+        : undefined
+      : count - (held ?? 0)
+    if (measured === undefined || (held !== undefined && measured === 0)) continue
+    // Codex can serialize an absent cache counter as zero.
+    if ((key === "cacheRead" || key === "cacheWrite") && measured === 0) continue
+    delta[key] = measured
+  }
+  counts.total = reset ? {} : { ...previous }
+  for (const key of keys) if (total[key] !== undefined) counts.total[key] = total[key]
+  counts.last = lastKey
+  // Both cache counters describe input already counted by Codex.
+  if (delta.input !== undefined)
+    delta.input = Math.max(0, delta.input - (delta.cacheRead ?? 0) - (delta.cacheWrite ?? 0))
+  return Object.keys(delta).length > 0 ? delta : undefined
+}
 
 // A rate-limit window as Codex reports it: the percentage used, the window's length in
 // minutes, and when it resets in epoch seconds.
@@ -70,6 +121,8 @@ export const rolloutEvents = (
   line: string,
   { sessionId, instance }: Pick<Run, "sessionId" | "instance">,
   commands: Commands = new Map(),
+  counts: TokenCounts = {},
+  after = Number.NEGATIVE_INFINITY,
 ): readonly HarnessEvent[] => {
   // A response item is read only for a command's call and for a result that says it goes on:
   // most are long outputs.
@@ -85,7 +138,7 @@ export const rolloutEvents = (
   if (typeof timestamp !== "string") return []
   const fields = (payload ?? {}) as Fields
   const startedAt = Date.parse(timestamp)
-  if (!Number.isFinite(startedAt)) return []
+  if (!Number.isFinite(startedAt) || startedAt <= after) return []
   const base: EventBase<"codex"> = { agent: "codex", sessionId, instance, startedAt }
   if (type === "response_item") return shellStarted(base, fields, commands)
   // The rollout's first record names the release that wrote it (a session resumed by a
@@ -112,7 +165,7 @@ export const rolloutEvents = (
   if (type !== "event_msg") return []
   switch (fields.type) {
     case "token_count":
-      return [telemetry(base, fields)]
+      return [telemetry(base, fields, counts)]
     case "task_started":
       return typeof fields.collaboration_mode_kind === "string"
         ? [{ type: "mode-observed", ...base, planning: fields.collaboration_mode_kind === "plan" }]
@@ -329,8 +382,10 @@ export const rolloutPlans = (line: string): readonly WrittenPlan[] =>
 const telemetry = (
   base: EventBase<"codex">,
   { info, rate_limits: limits }: Fields,
+  counts: TokenCounts,
 ): HarnessEvent => {
   const usage = (info as { last_token_usage?: { total_tokens?: unknown } } | null)?.last_token_usage
+  const measured = tokenDelta(info, counts)
   const occupied = number(usage?.total_tokens)
   const capacity = number((info as { model_context_window?: unknown } | null)?.model_context_window)
   const windows = (limits ?? {}) as {
@@ -353,6 +408,7 @@ const telemetry = (
   return {
     type: "telemetry-observed",
     ...base,
+    ...(measured && { usage: measured }),
     ...(occupied !== undefined && {
       context: {
         occupied: Math.max(0, Math.round(occupied)),
@@ -396,6 +452,7 @@ const backlogKind = (event: HarnessEvent): string =>
 export const followRollout: NonNullable<Harness["watch"]> = async (run, signal, emit) => {
   // The latest of each kind the backlog held, until it has all been read.
   let backlog: Map<string, HarnessEvent> | undefined = new Map()
+  let counts: TokenCounts = {}
   // When the latest record read was written, and, once the file was rewritten, the time
   // a record of the rewritten file must be past to count.
   let latest = Number.NEGATIVE_INFINITY
@@ -410,8 +467,7 @@ export const followRollout: NonNullable<Harness["watch"]> = async (run, signal, 
     path ?? run.transcript,
     signal,
     (line) => {
-      for (const event of rolloutEvents(line, run, commands)) {
-        if (event.startedAt <= after) continue
+      for (const event of rolloutEvents(line, run, commands, counts, after)) {
         if (
           (event.type === "shell-started" || event.type === "shell-ended") &&
           event.startedAt < began
@@ -419,9 +475,27 @@ export const followRollout: NonNullable<Harness["watch"]> = async (run, signal, 
           continue
         latest = Math.max(latest, event.startedAt)
         if (backlog) {
-          const key = backlogKind(event)
+          let current = event
+          if (event.type === "telemetry-observed" && event.usage) {
+            const { usage, ...snapshot } = event
+            const dayKey = `usage:${tokenDay(event.startedAt)}`
+            const previous = backlog.get(dayKey)
+            backlog.set(dayKey, {
+              type: event.type,
+              agent: event.agent,
+              sessionId: event.sessionId,
+              instance: event.instance,
+              startedAt: event.startedAt,
+              usage: addTokenUsage(
+                previous?.type === event.type ? previous.usage : undefined,
+                usage,
+              ),
+            })
+            current = snapshot
+          }
+          const key = backlogKind(current)
           backlog.delete(key)
-          backlog.set(key, event)
+          backlog.set(key, current)
           // The runner can hold this many requests. Keep their separate settlements
           // without retaining every command ever completed in a long conversation.
           if (event.type === "attention-resolved") {
@@ -435,8 +509,10 @@ export const followRollout: NonNullable<Harness["watch"]> = async (run, signal, 
       fromStart: true,
       onReset: () => {
         // Rewritten while its backlog was still being read: nothing was told yet.
-        if (backlog) backlog = new Map()
-        else after = latest
+        if (backlog) {
+          backlog = new Map()
+          counts = {}
+        } else after = latest
       },
       // Only once the file was there to read: one not written yet holds a backlog still.
       onIdle: (found) => {

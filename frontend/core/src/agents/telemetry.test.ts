@@ -2,11 +2,15 @@ import { describe, expect, it } from "../test"
 import type { AgentUsage } from "../types"
 import {
   createTelemetryStore,
+  dailyTokenTotal,
+  dailyTokenTotals,
   dropContext,
   dropProject,
   dropTerminal,
   noTelemetry,
   setUsage,
+  tokenDay,
+  tokenTotal,
 } from "./telemetry"
 
 const usage = (occupied: number): AgentUsage => ({
@@ -17,6 +21,33 @@ const usage = (occupied: number): AgentUsage => ({
 })
 
 describe("agent telemetry", () => {
+  it("keeps measured zero distinct from unknown usage and groups today's tokens by profile", () => {
+    const today = tokenDay(new Date(2026, 11, 9, 14).getTime())
+    const yesterday = tokenDay(new Date(2026, 11, 8, 14).getTime())
+    const reported = (day: number, input: number, profile?: string): AgentUsage => ({
+      ...usage(100),
+      ...(profile !== undefined && { profile }),
+      usage: { input, output: 0 },
+      dailyUsage: { day, usage: { input, output: 0 } },
+    })
+    let telemetry = setUsage(noTelemetry, "p/s", "claude", reported(today, 100))
+    telemetry = setUsage(telemetry, "p/s", "kimi", reported(today, 200, "kimi"))
+    telemetry = setUsage(telemetry, "p/t", "kimi2", reported(today, 50, "kimi"))
+    telemetry = setUsage(telemetry, "p/t", "glm", reported(today, 0, "glm"))
+    telemetry = setUsage(telemetry, "p/s", "deepseek", reported(yesterday, 300, "deepseek"))
+    expect(tokenTotal(telemetry["p/t"]?.["glm"]?.usage)).toBe(0)
+    expect(tokenTotal({})).toBeUndefined()
+    expect(dailyTokenTotals(telemetry, today)).toEqual(
+      new Map([
+        [undefined, 100],
+        ["kimi", 250],
+        ["glm", 0],
+      ]),
+    )
+    expect(dailyTokenTotal(telemetry, today)).toBe(350)
+    expect(dailyTokenTotal(noTelemetry, today)).toBeUndefined()
+  })
+
   it("holds a terminal's usage under its session", () => {
     expect(setUsage(noTelemetry, "p/s", "1", usage(1))).toEqual({ "p/s": { "1": usage(1) } })
   })

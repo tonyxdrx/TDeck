@@ -1,5 +1,5 @@
 import type { LimitsCover, TelemetryObserved } from "@novadeck/harness-core/events"
-import { telemetryLimits, type AgentTelemetry } from "@novadeck/protocol"
+import { addTokenUsage, telemetryLimits, tokenDay, type AgentTelemetry } from "@novadeck/protocol"
 
 import { bound, type LastTurn } from "./activity.js"
 import type { Binding } from "./bindings.js"
@@ -13,6 +13,7 @@ export type Telemetry = AgentTelemetry & {
   readonly at: number
   readonly modelAt: number
   readonly scopedAt?: number
+  readonly usageSample?: { readonly fingerprint: string; readonly at: number }
 }
 
 type Window = AgentTelemetry["limits"][number]
@@ -62,6 +63,33 @@ const scopedReading = (
   }
 }
 
+const tokenTotals = (telemetry: Telemetry | null, event: TelemetryObserved) => {
+  const { usage, dailyUsage, usageSample } = telemetry ?? {}
+  if (!event.usage)
+    return {
+      ...(usage && { usage }),
+      ...(dailyUsage && { dailyUsage }),
+      ...(usageSample && { usageSample }),
+    }
+  const day = tokenDay(event.startedAt)
+  return {
+    usage: addTokenUsage(usage, event.usage),
+    ...(event.usageSample !== undefined && {
+      usageSample: { fingerprint: event.usageSample, at: event.startedAt },
+    }),
+    dailyUsage:
+      dailyUsage && day < dailyUsage.day
+        ? dailyUsage
+        : {
+            day,
+            usage: addTokenUsage(
+              day === dailyUsage?.day ? dailyUsage.usage : undefined,
+              event.usage,
+            ),
+          },
+  }
+}
+
 /**
  * The telemetry after a record, or undefined when it changes nothing: another session's,
  * or older than what is shown. A record names only what it knows; the rest stays, the
@@ -73,15 +101,28 @@ export const observeTelemetry = (
   telemetry: Telemetry | null,
   binding: Binding,
   event: TelemetryObserved,
+  completedTurnFrom?: number,
 ): Telemetry | undefined => {
   if (!bound(binding, event)) return undefined
+  const previous = telemetry?.usageSample
+  const nextTurn =
+    completedTurnFrom !== undefined &&
+    completedTurnFrom > (previous?.at ?? -Infinity) &&
+    completedTurnFrom <= event.startedAt
+  if (
+    event.usageSample !== undefined &&
+    previous &&
+    (event.startedAt <= previous.at || (event.usageSample === previous.fingerprint && !nextTurn))
+  )
+    event = { ...event, usage: undefined }
   const naming = event.model !== undefined || event.effort !== undefined
   // A record of the harness's version alone says nothing of tokens, quotas or model.
   if (
     event.version !== undefined &&
     !naming &&
     event.context === undefined &&
-    event.limits === undefined
+    event.limits === undefined &&
+    event.usage === undefined
   )
     return undefined
   const cover = event.limitsCover ?? "all"
@@ -90,16 +131,20 @@ export const observeTelemetry = (
     event.context === undefined &&
     !naming &&
     (cover === "scoped" || typeof cover === "object")
-  )
-    return scopedReading(telemetry, event.limits, cover, event.startedAt)
-  const modelOnly = naming && event.context === undefined && event.limits === undefined
+  ) {
+    const reading = scopedReading(telemetry, event.limits, cover, event.startedAt)
+    if (reading) return { ...reading, ...tokenTotals(telemetry, event) }
+    return telemetry && event.usage ? { ...telemetry, ...tokenTotals(telemetry, event) } : undefined
+  }
+  const snapshot = event.context !== undefined || event.limits !== undefined
   const usageAt = telemetry?.at ?? Number.NEGATIVE_INFINITY
   const modelAt = telemetry?.modelAt ?? Number.NEGATIVE_INFINITY
-  const freshUsage = !modelOnly && event.startedAt >= usageAt
+  const freshUsage = (snapshot || (!naming && !event.usage)) && event.startedAt >= usageAt
   const freshModel = naming && event.startedAt >= modelAt
   // A record older than the tokens and quotas shown may still name a newer model.
-  if (!freshUsage && !freshModel) return undefined
+  if (!freshUsage && !freshModel && !event.usage) return undefined
   return {
+    ...tokenTotals(telemetry, event),
     context: !freshUsage
       ? (telemetry?.context ?? null)
       : event.context === undefined
@@ -125,11 +170,15 @@ export const telemetrySummary = ({
   limits,
   model,
   effort,
+  usage,
+  dailyUsage,
 }: Telemetry): AgentTelemetry => ({
   context,
   limits,
   model,
   effort,
+  ...(usage && { usage }),
+  ...(dailyUsage && { dailyUsage }),
 })
 
 /**

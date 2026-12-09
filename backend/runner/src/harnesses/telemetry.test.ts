@@ -1,4 +1,5 @@
 import type { TelemetryObserved } from "@novadeck/harness-core/events"
+import { tokenDay } from "@novadeck/protocol"
 
 import { describe, expect, it } from "../test.js"
 import type { LastTurn } from "./activity.js"
@@ -23,6 +24,65 @@ const context = { occupied: 1_000, capacity: 200_000 }
 const limit = { minutes: 300, used: 0.25, resetsAt: 5_000 }
 
 describe("observing telemetry", () => {
+  it("keeps total usage and the latest day's usage independently of context and quota times", () => {
+    const before = new Date(2026, 11, 8, 23, 59).getTime()
+    const after = new Date(2026, 11, 9, 0, 1).getTime()
+    const snapshot = observeTelemetry(null, binding, seen({ startedAt: after, context }))!
+    const first = observeTelemetry(
+      snapshot,
+      binding,
+      seen({ startedAt: before, usage: { input: 10 } }),
+    )!
+    const second = observeTelemetry(
+      first,
+      binding,
+      seen({ startedAt: after, usage: { cacheRead: 30, output: 0 } }),
+    )!
+    const scoped = observeTelemetry(
+      second,
+      binding,
+      seen({ startedAt: after + 1, limits: [], limitsCover: "scoped" }),
+    )!
+    expect(telemetrySummary(scoped)).toMatchObject({
+      context,
+      usage: { input: 10, cacheRead: 30, output: 0 },
+      dailyUsage: { day: tokenDay(after), usage: { cacheRead: 30, output: 0 } },
+    })
+  })
+
+  it("counts a status-line redraw once and accepts identical counters for a known later turn", () => {
+    const sample = { usage: { input: 10 }, usageSample: "status-line-reading" }
+    const first = observeTelemetry(null, binding, seen(sample))!
+    const repeated = observeTelemetry(first, binding, seen({ ...sample, startedAt: 12 }))!
+    expect(repeated.usage).toEqual({ input: 10 })
+    const distinct = observeTelemetry(repeated, binding, seen({ ...sample, startedAt: 30 }), 20)
+    expect(distinct?.usage).toEqual({ input: 20 })
+  })
+
+  it("adds tokens from a reading whose scoped quota is older than the displayed one", () => {
+    const newest = { ...limit, scope: "Spark" }
+    const cover = { scope: "Spark" }
+    const first = observeTelemetry(
+      null,
+      binding,
+      seen({
+        startedAt: 20,
+        limits: [newest],
+        limitsCover: cover,
+      }),
+    )!
+    const older = observeTelemetry(
+      first,
+      binding,
+      seen({
+        limits: [{ ...newest, used: 0.1 }],
+        limitsCover: cover,
+        usage: { output: 8 },
+      }),
+    )
+    expect(older).toMatchObject({ limits: [newest], usage: { output: 8 } })
+  })
+
   it("changes nothing for a record that names only the harness's version", () => {
     const first = observeTelemetry(null, binding, seen({ context, limits: [limit] }))!
     expect(

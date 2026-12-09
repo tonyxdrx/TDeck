@@ -3,6 +3,7 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 
 import { errors, protocolVersion } from "@novadeck/protocol"
+import type { AiProfileLaunch } from "@novadeck/protocol/ai-profiles"
 import { TerminalError } from "@novadeck/terminal"
 import { terminalPriorities, userScopes } from "@novadeck/terminal/pty"
 import { createSessions, type Sessions } from "@novadeck/wire/server"
@@ -64,7 +65,7 @@ export type RunnerOptions = {
    */
   aiProfiles?: {
     readonly folder: string
-    readonly envs: () => Promise<Readonly<Record<string, NodeJS.ProcessEnv>>>
+    readonly envs: () => Promise<Readonly<Record<string, AiProfileLaunch>>>
   }
   /**
    * Where files pasted into terminals are saved, such as an `uploads` folder beside the
@@ -378,7 +379,7 @@ const assemble = (store: WorkspaceStore, options: RunnerOptions, started: Starte
     ...(options.shellChoice && { shellChoice: options.shellChoice }),
     ...(aiProfiles && {
       profiles: {
-        env: async (profile: string) => {
+        launch: async (profile: string) => {
           const envs = await aiProfiles.envs()
           return Object.hasOwn(envs, profile) ? envs[profile] : undefined
         },

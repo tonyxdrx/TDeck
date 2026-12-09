@@ -4,6 +4,7 @@ import { activeProject } from "@novadeck/core/state"
 import { createStore } from "@novadeck/core/store"
 import type { WorksMade } from "@novadeck/core/works"
 import {
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -38,13 +39,13 @@ import { DictationContext, useDictationController, useMicButton } from "./contro
 import { useKeyboard } from "./controller/useKeyboard"
 import { useStoreSelector } from "./controller/useStoreSelector"
 import { useWorkspaceEffects } from "./controller/useWorkspaceEffects"
+import { RightPanelSection } from "./deferred-views"
 import { announceShown, EmbeddedContext, heldInput, holdInputUntilEngaged } from "./embedded"
 import { FooterSection } from "./FooterSection"
 import { HeaderSection } from "./HeaderSection"
 import { dropWords } from "./history-drops"
 import { InboxHost } from "./InboxHost"
 import { MoveSessionsProvider } from "./move-to"
-import { RightPanelSection } from "./RightPanelSection"
 import { historyShown, filesShown } from "./routing"
 import {
   currentContext,
@@ -374,7 +375,11 @@ export const WorkspaceApp = ({ panel }: Pick<AppProps, "panel"> = {}): React.JSX
                     mobileWide={sidebarPanel === "inbox"}
                     mobileFinalFocusEl={() => sidebarToggle(sidebarPanel)}
                     sidebar={<SidebarSection />}
-                    right={<RightPanelSection />}
+                    right={
+                      <Suspense fallback={null}>
+                        <RightPanelSection />
+                      </Suspense>
+                    }
                     rightHidden={zen}
                   >
                     <WorkspaceStage canvas={canvas} />

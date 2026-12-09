@@ -37,3 +37,9 @@ export const Preferences = lazy(() =>
 export const TerminalSearch = lazy(() =>
   import("../search/TerminalSearch").then((module) => ({ default: module.TerminalSearch })),
 )
+export const RightPanelSection = lazy(() =>
+  import("./RightPanelSection").then((module) => ({ default: module.RightPanelSection })),
+)
+export const HomeScreen = lazy(() =>
+  import("./HomeScreen").then((module) => ({ default: module.HomeScreen })),
+)

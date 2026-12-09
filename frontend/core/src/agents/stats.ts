@@ -1,4 +1,5 @@
 import type { AgentUsage } from "../types"
+import { tokenTotal } from "./telemetry"
 
 const percent = (fraction: number): string => `${Math.round(fraction * 100)}%`
 
@@ -16,6 +17,7 @@ const tokens = (count: number): string =>
 // known, with the tokens it holds of how many, and all of it in words. Undefined without
 // any.
 export type AgentStats = {
+  readonly tokenUsage?: string
   readonly model: string | null
   readonly effort: string | null
   readonly context: {
@@ -26,11 +28,16 @@ export type AgentStats = {
   } | null
 }
 
+export const formatTokenTotal = (count: number | undefined): string =>
+  count === undefined ? "—" : tokens(count).replace(/([kM])$/, " $1")
+
 export const agentStats = (usage: AgentUsage | undefined): AgentStats | undefined => {
   if (!usage) return undefined
   const { model, effort, context } = usage
-  if (!model && !effort && !context) return undefined
+  const total = tokenTotal(usage.usage)
+  if (!model && !effort && !context && total === undefined) return undefined
   return {
+    ...(total !== undefined && { tokenUsage: formatTokenTotal(total) }),
     model,
     effort,
     context: context && {

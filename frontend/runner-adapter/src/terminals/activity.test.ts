@@ -454,6 +454,36 @@ describe("terminal activity", () => {
       expect(activity(null)).not.toHaveProperty("usage")
     })
 
+    it("carries a profile's token counts even when it reports neither context nor quotas", () => {
+      const usage = { input: 24, output: 0, cacheRead: 180 }
+      const telemetry = {
+        context: null,
+        limits: [],
+        model: null,
+        effort: null,
+        usage,
+        dailyUsage: { day: 0, usage },
+      }
+      const reported = terminalActivity(
+        summary({
+          process: { name: "claude", argv: null },
+          agent: "claude",
+          profile: "alternate-api",
+          activity: {
+            state: "idle",
+            attention: { pending: 0, kind: null },
+            subagents: [],
+            planning: false,
+            background: null,
+            waiting: null,
+            lastTurn: null,
+          },
+          telemetry,
+        }),
+      )
+      expect(reported.usage).toEqual({ ...telemetry, profile: "alternate-api" })
+    })
+
     it("works on while what its turn left running runs, counting it", () => {
       const waiting = {
         state: "working" as const,

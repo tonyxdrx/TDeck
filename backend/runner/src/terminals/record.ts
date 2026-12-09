@@ -1,5 +1,6 @@
 import type { IMarker } from "@novadeck/emulator/headless"
 import type { AgentName, StartupScreen } from "@novadeck/protocol"
+import type { AiProviderId } from "@novadeck/protocol/ai-profiles"
 import type { Terminal } from "@novadeck/terminal/host"
 import type { Foreground } from "@novadeck/terminal/pty"
 import type { Line } from "@novadeck/terminal/shell"
@@ -46,6 +47,7 @@ export type Bound = {
 export type Record = {
   /** The agent layer's half of its summary; `summaryOf` composes the whole with the host's. */
   summary: AgentSummary
+  profileProvider?: AiProviderId | undefined
   /** Its run, its screen, its events and who reads them. */
   terminal: Terminal
   /** Closed by the person or an agent, and forgotten: nothing saves it again. */

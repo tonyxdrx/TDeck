@@ -1,5 +1,6 @@
 import { absolute, sessionId, shortName, text, versionName } from "@novadeck/harness-core/decode"
 import type { EventBase, HarnessEvent, PromptShown } from "@novadeck/harness-core/events"
+import { isFields, splitTokenUsage, tokenCount } from "@novadeck/harness-core/fields"
 import type { Report } from "@novadeck/harness-core/report"
 import { telemetryLimits, type StartupScreen } from "@novadeck/protocol"
 
@@ -131,9 +132,10 @@ export const statusLine = ({
   // tasks running, so is one that no Stop saw and the count cannot account for.
   if (payload.agent_state === "idle")
     events.push(...abandoned(base, count(payload.task_count) ?? 0))
-  const window = (payload.context_window ?? {}) as Record<string, unknown>
+  const window = isFields(payload.context_window) ? payload.context_window : {}
   const capacity = count(window.context_window_size)
   const percent = count(window.used_percentage)
+  const usage = payload.agent_state === "idle" ? splitTokenUsage(window.current_usage) : undefined
   const quota = payload.quota
   const limits =
     typeof quota === "object" && quota !== null
@@ -171,6 +173,14 @@ export const statusLine = ({
         },
       }),
     ...(limits !== undefined && { limits: limits.slice(0, telemetryLimits.windows) }),
+    ...(usage && {
+      usage,
+      usageSample: JSON.stringify([
+        tokenCount(window.total_input_tokens),
+        tokenCount(window.total_output_tokens),
+        usage,
+      ]),
+    }),
     ...(version !== undefined && { version }),
   })
   return events

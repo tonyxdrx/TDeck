@@ -152,7 +152,14 @@ export const keepAiProfiles = (host: {
       return Object.fromEntries(
         kept.flatMap(({ profile }, index) => {
           const key = keys[index]
-          return key === undefined ? [] : [[profile.id, aiProfileEnv(profile, key, folder)]]
+          return key === undefined
+            ? []
+            : [
+                [
+                  profile.id,
+                  { provider: profile.provider, env: aiProfileEnv(profile, key, folder) },
+                ],
+              ]
         }),
       )
     },

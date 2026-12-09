@@ -1,4 +1,5 @@
 import { finishGraceMs } from "@novadeck/core/agents/finish"
+import { tokenDay } from "@novadeck/core/agents/telemetry"
 import type { AgentName } from "@novadeck/core/harnesses"
 import type { Inbox, InboxRow } from "@novadeck/core/inbox"
 import type { BackendAction, TerminalKey } from "@novadeck/core/port"
@@ -1016,6 +1017,24 @@ export const createDemoStates = (
           "Context and model limits",
           "Usage with a model's own weekly windows (Fable, Third-party) beside the account's; all else stays",
           (key, context) => usageOf(verbs, key, context, withModelLimits(Date.now())),
+        ),
+        onSelected(
+          "Known tokens",
+          "Token totals in the agent views and the right panel",
+          (key, context) => {
+            const now = Date.now()
+            const usage = { input: 41_000, output: 13_000, cacheRead: 120_000, cacheWrite: 8_000 }
+            return usageOf(verbs, key, context, {
+              ...withUsage(now),
+              usage,
+              dailyUsage: { day: tokenDay(now), usage },
+            })
+          },
+        ),
+        onSelected(
+          "Unknown tokens",
+          "Dashes for the selected agent's token totals",
+          (key, context) => usageOf(verbs, key, context, withUsage(Date.now())),
         ),
         onSelected(
           "Quota alerts",

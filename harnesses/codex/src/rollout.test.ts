@@ -29,6 +29,52 @@ const ended = (turn: string, at: string) =>
 const turns = (told: readonly HarnessEvent[]) =>
   told.flatMap((event) => (event.type === "turn-ended" && event.turn ? [event.turn] : []))
 
+describe("Codex's token counts", () => {
+  it("takes differences between cumulative snapshots and keeps only measured cache fields", () => {
+    const counts = {}
+    const read = (total: object, last?: object) =>
+      rolloutEvents(
+        JSON.stringify({
+          timestamp: "2026-09-30T00:00:00.000Z",
+          type: "event_msg",
+          payload: {
+            type: "token_count",
+            info: { total_token_usage: total, last_token_usage: last },
+          },
+        }),
+        session,
+        new Map(),
+        counts,
+      )[0]
+    const first = {
+      input_tokens: 50,
+      output_tokens: 3,
+      cached_input_tokens: 25,
+      cache_write_input_tokens: 0,
+    }
+    const next = {
+      input_tokens: 100,
+      output_tokens: 6,
+      cached_input_tokens: 50,
+      cache_write_input_tokens: 5,
+    }
+    expect(read(first, first)).toHaveProperty("usage", { input: 25, output: 3, cacheRead: 25 })
+    expect(read(first, first)).not.toHaveProperty("usage")
+    expect(read(next, { ...first, cache_write_input_tokens: 5 })).toHaveProperty("usage", {
+      input: 20,
+      output: 3,
+      cacheRead: 25,
+      cacheWrite: 5,
+    })
+    const reset = { input_tokens: 10, output_tokens: 1, cached_input_tokens: 0 }
+    expect(read(reset, { ...first, cache_write_input_tokens: 5 })).not.toHaveProperty("usage")
+    expect(read({ ...reset, input_tokens: 18, output_tokens: 2 })).toHaveProperty("usage", {
+      input: 8,
+      output: 1,
+    })
+  })
+})
+
 describe("a yielded command's permission", () => {
   const capture = JSON.parse(
     readFileSync(new URL("./fixtures/yielded-permission.probe.json", import.meta.url), "utf8"),

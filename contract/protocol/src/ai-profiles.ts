@@ -30,6 +30,11 @@ export type AiProfile = {
 }
 export type AiProfileView = AiProfile & { keyHint: string | null }
 
+export type AiProfileLaunch = {
+  readonly provider: AiProviderId
+  readonly env: Readonly<Record<string, string>>
+}
+
 export const aiProfileId = (name: string): string =>
   name
     .normalize("NFD")

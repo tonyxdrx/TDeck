@@ -25,10 +25,11 @@ export const FocusTelemetry = ({
     () => (services ? services.backend.telemetry.entry({ context, terminalId }) : emptyUsage),
     [services, context, terminalId],
   )
-  const stats = agentStats(useSyncExternalStore(usage.subscribe, usage.getSnapshot))?.context
+  const stats = agentStats(useSyncExternalStore(usage.subscribe, usage.getSnapshot))
+  const window = stats?.context
   return (
     <span className="focus-header-telemetry">
-      contexte {stats?.share == null ? "—" : stats.label} · — jetons
+      contexte {window?.share == null ? "—" : window.label} · {stats?.tokenUsage ?? "—"} jetons
     </span>
   )
 }

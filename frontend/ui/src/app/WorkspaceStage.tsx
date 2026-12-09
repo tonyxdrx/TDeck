@@ -11,8 +11,7 @@ import { Focus } from "../layouts/focus/Focus"
 import { EmptyWorkspace } from "../shell/EmptyWorkspace"
 import { firstFlight, flies, flightAfter } from "../shell/shell-state"
 import { useUiState, useWorkspaceServices, useWorkspaceState } from "./controller/context"
-import { Canvas, Grid, preloadViews } from "./deferred-views"
-import { HomeScreen } from "./HomeScreen"
+import { Canvas, Grid, HomeScreen, preloadViews } from "./deferred-views"
 import { QuotasScreen } from "./QuotasScreen"
 import {
   activeTerminal,
@@ -111,7 +110,12 @@ export const WorkspaceStage = memo(
     )
     const preview = hidden[selected] ? selected : ""
     const layoutHidden = useLayoutHidden(hidden, preview)
-    if (screen === "home") return <HomeScreen />
+    if (screen === "home")
+      return (
+        <Suspense fallback={null}>
+          <HomeScreen />
+        </Suspense>
+      )
     if (screen === "quotas") return <QuotasScreen />
     return (
       <section

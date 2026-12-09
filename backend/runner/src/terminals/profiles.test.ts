@@ -20,9 +20,12 @@ const profileEnv = {
 }
 
 // The profiles as the app sent them, and the terminals' profiles as the store keeps them.
-const wiring = (envs: Record<string, NodeJS.ProcessEnv>, kept = new Map<string, string>()) =>
+const wiring = (envs: Record<string, Record<string, string>>, kept = new Map<string, string>()) =>
   ({
-    env: async (profile) => envs[profile],
+    launch: async (profile) => {
+      const env = envs[profile]
+      return env && { provider: "deepseek", env }
+    },
     list: async () => Object.keys(envs),
     of: (terminalId) => kept.get(terminalId),
     keep: (terminalId, profile) => void kept.set(terminalId, profile),

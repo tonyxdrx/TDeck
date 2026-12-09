@@ -46,6 +46,34 @@ const usageOf = (
   )
 
 describe("the account's subscription usage", () => {
+  it("keeps Claude Code subscription windows apart from both forms of profile attribution", () => {
+    const reading: AgentUsage = {
+      context: null,
+      model: null,
+      effort: null,
+      limits: [{ minutes: 300, used: 0.2, resetsAt: hour }],
+    }
+    const profileReading = { ...reading, limits: [{ minutes: 300, used: 0.99, resetsAt: hour }] }
+    const seats = [
+      { context: "p/s", id: "claude", program: "claude" },
+      { context: "p/s", id: "kimi", program: "claude", profile: "kimi" },
+      { context: "p/s", id: "other", program: "claude" },
+    ]
+    const accounts = accountUsage(
+      seats,
+      {
+        "p/s": {
+          claude: reading,
+          kimi: profileReading,
+          other: { ...profileReading, profile: "deepseek" },
+        },
+      },
+      0,
+    )
+    expect(accounts).toHaveLength(1)
+    expect(accounts[0]?.busiest.used).toBe(0.2)
+  })
+
   it("says each agent's windows once, shortest first, in a steady order of agents", () => {
     const accounts = usageOf(
       [

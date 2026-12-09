@@ -194,6 +194,27 @@ const resolveWrotePath = (
   return projectDirectory ? relativeToRoot(projectDirectory, wrote) : undefined
 }
 
+const workFiles = (works: readonly Work[]): Map<string, number> => {
+  const files = new Map<string, number>()
+  for (const { folder, files: changes } of works) {
+    if (!folder) continue
+    for (const file of changes) {
+      if (file.status === "deleted") continue
+      const path = projectPath(folder, file.path)
+      if (path && !files.has(path)) files.set(path, file.changedAt)
+    }
+  }
+  return files
+}
+
+const worksInProject = (works: readonly Work[], projectId: string): readonly Work[] =>
+  works.filter((work) => work.projectId === projectId && work.folder !== undefined)
+
+export const deriveChangedFiles = (
+  works: readonly Work[],
+  projectId: string,
+): readonly string[] => [...workFiles(worksInProject(works, projectId)).keys()]
+
 export const deriveRecentFiles = (
   works: readonly Work[],
   terminals: readonly TerminalMetadata[],
@@ -201,41 +222,24 @@ export const deriveRecentFiles = (
   projectDirectory?: string,
   now: number = Date.now(),
 ): readonly RecentFile[] => {
-  const seen = new Set<string>()
-  const collected: { path: string; label: string; at: number }[] = []
-
-  const projectWorks = works.filter(
-    (work) => work.projectId === projectId && work.folder !== undefined,
-  )
-  for (const work of projectWorks) {
-    for (const file of work.files) {
-      if (file.status === "deleted") continue
-      const path = projectPath(work.folder!, file.path)
-      if (!path || seen.has(path)) continue
-      seen.add(path)
-      collected.push({
-        path,
-        label: path,
-        at: file.changedAt,
-      })
-    }
-  }
-
+  const projectWorks = worksInProject(works, projectId)
+  const files = workFiles(projectWorks)
   for (const terminal of terminals) {
     const wrote = terminal.state === "running" ? terminal.agent?.wrote : undefined
     if (!wrote) continue
     const path = resolveWrotePath(wrote, projectWorks, projectDirectory)
-    if (!path || seen.has(path)) continue
-    seen.add(path)
-    collected.push({
+    if (!path || files.has(path)) continue
+    // A file the agent writes before its first turn ends is being written now.
+    files.set(
       path,
-      label: path,
-      // A file the agent writes before its first turn ends is being written now.
-      at: (terminal.state === "running" ? terminal.agent?.lastTurn?.at : undefined) ?? now,
-    })
+      (terminal.state === "running" ? terminal.agent?.lastTurn?.at : undefined) ?? now,
+    )
   }
 
-  return collected.toSorted((a, b) => b.at - a.at).slice(0, 4)
+  return [...files]
+    .map(([path, at]) => ({ path, label: path, at }))
+    .toSorted((a, b) => b.at - a.at)
+    .slice(0, 4)
 }
 
 export const deriveSuggestion = (

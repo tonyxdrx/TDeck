@@ -1,3 +1,5 @@
+import type { AiProfileLaunch } from "@novadeck/protocol/ai-profiles"
+
 export const apiUrlArgumentPrefix = "--novadeck-api-url="
 export const databaseArgumentPrefix = "--novadeck-database="
 /** The relay agents start for Novadeck's MCP server and hooks, as the app ships it. */
@@ -85,7 +87,7 @@ export const deleteAiProfileChannel = "novadeck:delete-ai-profile"
 export const testAiProfileChannel = "novadeck:test-ai-profile"
 
 /** Each AI profile's variables by its id, as the runner starts its terminals with them. */
-export type AiProfileEnvs = Readonly<Record<string, Readonly<Record<string, string>>>>
+export type AiProfileEnvs = Readonly<Record<string, AiProfileLaunch>>
 
 /**
  * Renderer-to-main question whether the system holds notifications back (Do Not Disturb,

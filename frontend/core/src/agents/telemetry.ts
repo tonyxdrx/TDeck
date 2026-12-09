@@ -1,4 +1,5 @@
 import { createKeyedStore, type KeyedStore, type Store } from "../store"
+import type { TokenUsage } from "../tokens"
 import type { AgentUsage } from "../types"
 
 // What the agents in every session say of their tokens and quotas, apart from their
@@ -9,6 +10,37 @@ import type { AgentUsage } from "../types"
 export type Telemetry = Readonly<Record<string, Readonly<Record<string, AgentUsage>>>>
 
 export const noTelemetry: Telemetry = {}
+
+export { tokenDay } from "../tokens"
+
+export const tokenTotal = (usage: TokenUsage | undefined): number | undefined => {
+  const counts = [usage?.input, usage?.output, usage?.cacheRead, usage?.cacheWrite]
+  if (counts.every((count) => count === undefined)) return undefined
+  return counts.reduce<number>((total, count) => total + (count ?? 0), 0)
+}
+
+/** Daily totals by profile id; the undefined key holds unprofiled agents. */
+export const dailyTokenTotals = (
+  telemetry: Telemetry,
+  day: number,
+): ReadonlyMap<string | undefined, number> => {
+  const totals = new Map<string | undefined, number>()
+  for (const terminals of Object.values(telemetry)) {
+    for (const { profile, dailyUsage } of Object.values(terminals)) {
+      if (dailyUsage?.day !== day) continue
+      const count = tokenTotal(dailyUsage.usage)
+      if (count !== undefined) totals.set(profile, (totals.get(profile) ?? 0) + count)
+    }
+  }
+  return totals
+}
+
+export const dailyTokenTotal = (telemetry: Telemetry, day: number): number | undefined => {
+  const totals = dailyTokenTotals(telemetry, day)
+  return totals.size > 0
+    ? [...totals.values()].reduce((total, count) => total + count, 0)
+    : undefined
+}
 
 // One terminal's place in the telemetry.
 export type TelemetryKey = { readonly context: string; readonly terminalId: string }

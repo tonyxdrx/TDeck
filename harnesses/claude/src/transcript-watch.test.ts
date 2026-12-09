@@ -65,6 +65,38 @@ describe("Claude Code's context, as its transcript records it", () => {
       },
     })
   })
+
+  it("counts a request once across its content blocks and keeps a later output correction", () => {
+    const calls: Calls = new Map()
+    const requests = new Map()
+    const read = (requestId: string, usage: object) =>
+      transcriptEvents(
+        JSON.stringify({
+          type: "assistant",
+          timestamp: "2026-09-30T00:00:00.000Z",
+          requestId,
+          message: { usage },
+        }),
+        session,
+        calls,
+        requests,
+      )[0]
+    const counters = {
+      input_tokens: 4,
+      output_tokens: 1,
+      cache_read_input_tokens: 12,
+      cache_creation_input_tokens: 0,
+    }
+    expect(read("req1", counters)).toMatchObject({
+      usage: { input: 4, output: 1, cacheRead: 12, cacheWrite: 0 },
+    })
+    expect(read("req1", counters)).not.toHaveProperty("usage")
+    expect(read("req1", { ...counters, output_tokens: 9 })).toHaveProperty("usage", { output: 8 })
+    expect(read("req2", { input_tokens: 4, output_tokens: "9" })).toHaveProperty("usage", {
+      input: 4,
+    })
+    expect(read("", counters)).not.toHaveProperty("usage")
+  })
 })
 
 describe("a transcript line", () => {

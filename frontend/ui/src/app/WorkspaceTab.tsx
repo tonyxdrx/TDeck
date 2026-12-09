@@ -41,15 +41,18 @@ const AgentContext = ({
     () => telemetry.entry({ context, terminalId }),
     [telemetry, context, terminalId],
   )
-  const stats = agentStats(useSyncExternalStore(usage.subscribe, usage.getSnapshot))?.context
+  const stats = agentStats(useSyncExternalStore(usage.subscribe, usage.getSnapshot))
+  const window = stats?.context
   return (
     <span id={id} className="agent-card-context">
-      {stats?.share != null && (
+      {window?.share != null && (
         <span className="agent-card-track" aria-hidden="true">
-          <span style={{ width: `${stats.share * 100}%` }} />
+          <span style={{ width: `${window.share * 100}%` }} />
         </span>
       )}
-      <span>Context {stats?.share == null ? "—" : stats.label} · — tokens</span>
+      <span>
+        Context {window?.share == null ? "—" : window.label} · {stats?.tokenUsage ?? "—"} tokens
+      </span>
     </span>
   )
 }

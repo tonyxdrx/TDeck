@@ -20,6 +20,7 @@ const protocolData: Record<string, string> = {
   "items/pages.ts": "@novadeck/protocol/pages",
   "command-text.ts": "@novadeck/protocol/text",
   "sounds.ts": "@novadeck/protocol/sounds",
+  "tokens.ts": "@novadeck/protocol/token-usage",
   "desktop/update.ts": "@novadeck/protocol/release-notes",
   // Personal build: the AI profiles' presets and checks, data and pure functions alone.
   "desktop/ai-profiles.ts": "@novadeck/protocol/ai-profiles",

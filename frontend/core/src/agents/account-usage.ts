@@ -60,6 +60,7 @@ export type AgentSeat = {
   readonly context: string
   readonly id: string
   readonly program: string
+  readonly profile?: string
 }
 
 // Every running terminal in every session: subscriptions are the account's, whichever
@@ -69,7 +70,14 @@ export const runningSeats = (workspace: Workspace): readonly AgentSeat[] =>
     project.history.flatMap((session) =>
       session.state.roster.terminals.flatMap((terminal) =>
         terminal.state === "running"
-          ? [{ context: `${project.id}/${session.id}`, id: terminal.id, program: terminal.process }]
+          ? [
+              {
+                context: `${project.id}/${session.id}`,
+                id: terminal.id,
+                program: terminal.process,
+                ...(terminal.profile !== undefined && { profile: terminal.profile }),
+              },
+            ]
           : [],
       ),
     ),
@@ -81,7 +89,8 @@ export const sameSeats = (a: readonly AgentSeat[], b: readonly AgentSeat[]): boo
     (seat, index) =>
       seat.context === b[index]!.context &&
       seat.id === b[index]!.id &&
-      seat.program === b[index]!.program,
+      seat.program === b[index]!.program &&
+      seat.profile === b[index]!.profile,
   )
 
 // Where an agent's subscription stands among the others until the person moves it: in
@@ -113,12 +122,13 @@ export const accountUsage = (
   const byAgent = new Map<string, Map<string, UsageWindow>>()
   // The models each agent's terminals run, as their records name them.
   const models = new Map<string, string[]>()
-  for (const { context, id, program } of seats) {
-    if (!agentNames[program]) continue
-    const model = telemetry[context]?.[id]?.model
+  for (const { context, id, program, profile } of seats) {
+    const reading = telemetry[context]?.[id]
+    if (!agentNames[program] || profile !== undefined || reading?.profile !== undefined) continue
+    const model = reading?.model
     if (model) models.set(program, [...(models.get(program) ?? []), model.toLowerCase()])
     const seen = new Map<string, number>()
-    for (const limit of telemetry[context]?.[id]?.limits ?? []) {
+    for (const limit of reading?.limits ?? []) {
       const name = windowName(limit.minutes)
       const label = limit.scope === undefined ? name : `${name} ${limit.scope}`
       const nth = seen.get(label) ?? 0

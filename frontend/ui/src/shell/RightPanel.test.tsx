@@ -31,6 +31,13 @@ const notification = (id: string, at: number): InboxRow => ({
 })
 
 describe("the right panel", () => {
+  it("formats the daily token total in thousands", () => {
+    const page = render(
+      <RightPanel accounts={[]} tokens={182_000} details={null} notifications={[]} />,
+    )
+    expect(page.container.textContent).toContain("Jetons du jour182 k")
+  })
+
   it("shows the two busiest accounts, tokens awaiting data and newest notifications first", () => {
     const open = vi.fn<(id: string) => void>()
     const page = render(

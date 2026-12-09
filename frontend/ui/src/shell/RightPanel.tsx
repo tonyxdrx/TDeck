@@ -1,4 +1,5 @@
 import type { AgentAccount } from "@novadeck/core/agents/account-usage"
+import { formatTokenTotal } from "@novadeck/core/agents/stats"
 import type { InboxRow } from "@novadeck/core/inbox"
 import type { ReactNode } from "react"
 
@@ -13,12 +14,14 @@ import {
 
 export const RightPanel = ({
   accounts,
+  tokens,
   details,
   notifications,
   openNotification,
   graphify,
 }: {
   accounts: readonly AgentAccount[]
+  tokens?: number | undefined
   details: ReactNode
   notifications: readonly InboxRow[]
   openNotification?: ((id: string) => void) | null
@@ -56,7 +59,7 @@ export const RightPanel = ({
       <section className="right-panel-card" aria-labelledby="right-panel-tokens">
         <header>
           <h2 id="right-panel-tokens">Jetons du jour</h2>
-          <span>—</span>
+          <span>{formatTokenTotal(tokens)}</span>
         </header>
       </section>
       {graphify}

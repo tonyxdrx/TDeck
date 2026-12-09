@@ -1,4 +1,4 @@
-import { noTelemetry, setUsage, type Telemetry } from "@novadeck/core/agents/telemetry"
+import { noTelemetry, setUsage, tokenDay, type Telemetry } from "@novadeck/core/agents/telemetry"
 import type { WorkspaceSeed } from "@novadeck/core/seed"
 import { sessionName } from "@novadeck/core/session-name"
 import type {
@@ -333,9 +333,12 @@ export const demoTelemetry = (now: number): Telemetry =>
   [...showcased].reduce((all, projectId) => {
     const session = { projectId, workspaceSessionId: initialSession }
     const context = `${projectId}/${initialSession}`
+    const usage = { input: 41_000, output: 13_000, cacheRead: 120_000, cacheWrite: 8_000 }
     return setUsage(
       setUsage(all, context, demoTerminalId(session, 1), {
         context: { occupied: 124_000, capacity: 200_000 },
+        usage,
+        dailyUsage: { day: tokenDay(now), usage },
         limits: [
           { minutes: 300, used: 0.42, resetsAt: now + (2 * 60 + 14) * 60_000 },
           { minutes: 10_080, used: 0.18, resetsAt: now + 3 * 86_400_000 },

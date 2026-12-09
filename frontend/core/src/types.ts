@@ -2,6 +2,7 @@ import type { AgentName } from "./harnesses"
 import type { Item, ItemId } from "./items"
 import type { Bar } from "./items/companion-bar"
 import type { NoticeSound } from "./sounds"
+import type { DailyTokenUsage, TokenUsage } from "./tokens"
 
 // What the person chose for the page: a scheme, or whatever the system uses.
 export type SchemePreference = "system" | "light" | "dark"
@@ -163,6 +164,9 @@ export type AgentTurnEnd = {
 // holds, of how many where known, and each rate-limit window's used fraction with when it
 // resets, in epoch milliseconds, and the models it covers where not all of them ("Fable").
 export type AgentUsage = {
+  readonly usage?: TokenUsage
+  readonly dailyUsage?: DailyTokenUsage
+  readonly profile?: string
   readonly context: { readonly occupied: number; readonly capacity: number | null } | null
   readonly limits: readonly {
     readonly minutes: number | null

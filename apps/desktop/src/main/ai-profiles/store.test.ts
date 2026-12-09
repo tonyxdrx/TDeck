@@ -67,8 +67,8 @@ describe("the AI profiles kept by the main process", () => {
     const { profiles } = kept()
     await profiles.save(draft, key)
     expect((await profiles.envs("/profiles")).deepseek).toMatchObject({
-      ANTHROPIC_AUTH_TOKEN: key,
-      CLAUDE_CONFIG_DIR: "/profiles",
+      provider: draft.provider,
+      env: { ANTHROPIC_AUTH_TOKEN: key, CLAUDE_CONFIG_DIR: "/profiles" },
     })
     await profiles.remove("deepseek")
     expect(await profiles.envs("/profiles")).toEqual({})

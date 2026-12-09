@@ -86,6 +86,19 @@ const statusLine = (startedAt: number) =>
   }) satisfies TelemetryObserved
 
 describe("an AI profile's Claude Code session (personal build)", () => {
+  it("keeps measured usage and omits the DeepSeek cache-write fallback", () => {
+    const bindings = new Bindings({} as BindingsHost)
+    const each = record()
+    each.summary = { ...each.summary, profile: "alternate-api" }
+    each.profileProvider = "deepseek"
+    bindings.appliedFact(each, {
+      ...statusLine(Date.now()),
+      usage: { input: 36, output: 0, cacheRead: 12, cacheWrite: 0 },
+    })
+    expect(each.bound?.telemetry?.limits).toEqual([])
+    expect(each.bound?.telemetry?.usage).toEqual({ input: 36, output: 0, cacheRead: 12 })
+  })
+
   it("shows no limits and asks none, so the person's own account is never read for it", async () => {
     const install = await fakeClaude()
     const bindings = new Bindings({

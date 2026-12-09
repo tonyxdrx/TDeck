@@ -2,6 +2,8 @@ import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { homedir } from "node:os"
 import { isAbsolute, join, relative, resolve } from "node:path"
 
+import type { AiProfileLaunch } from "@novadeck/protocol/ai-profiles"
+
 /**
  * Personal build: AI profiles, Claude Code started on another model through an
  * Anthropic-compatible API. They are Claude Code's alone, an exception to the repository's
@@ -15,7 +17,7 @@ export type ProfileWiring = {
    * The variables the profile's terminals start with, once the app has sent them;
    * undefined for a profile that is gone or whose key can't be read.
    */
-  readonly env: (profile: string) => Promise<NodeJS.ProcessEnv | undefined>
+  readonly launch: (profile: string) => Promise<AiProfileLaunch | undefined>
   /** Every profile's id that has variables to start with, once the app has sent them. */
   readonly list: () => Promise<readonly string[]>
   /** The profile the terminal started with, kept so a resume or restore takes the same. */
@@ -37,15 +39,15 @@ export const profileOf = async (
   profiles: ProfileWiring | undefined,
   terminalId: string,
   asked: string | undefined,
-): Promise<{ readonly profile: string; readonly env?: NodeJS.ProcessEnv } | undefined> => {
+): Promise<({ readonly profile: string } & Partial<AiProfileLaunch>) | undefined> => {
   const profile = asked ?? profiles?.of(terminalId)
   if (profile === undefined) return undefined
   if (asked !== undefined) profiles?.keep(terminalId, profile)
-  const env = await profiles?.env(profile)
-  if (!env) return { profile }
+  const launch = await profiles?.launch(profile)
+  if (!launch) return { profile }
   // Its folder made ready, Novadeck's plugin in it; it starts unintegrated otherwise.
   await profiles?.ready?.().catch(() => false)
-  return { profile, env }
+  return { profile, ...launch }
 }
 
 /** What a terminal whose profile is gone shows over its plain shell. */

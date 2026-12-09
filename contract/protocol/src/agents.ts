@@ -182,6 +182,14 @@ export const agentActivity = z.strictObject({
 // a fraction, with the instant the window resets in epoch milliseconds where known, and
 // `scope`, the models it covers where it doesn't cover all of the account's. Every
 // harness reports limits this way; none reports the limit itself.
+const tokenCount = z.number().int().nonnegative()
+const tokenUsage = z.strictObject({
+  input: tokenCount.optional(),
+  output: tokenCount.optional(),
+  cacheRead: tokenCount.optional(),
+  cacheWrite: tokenCount.optional(),
+})
+
 export const agentTelemetry = z.strictObject({
   context: z
     .strictObject({
@@ -203,6 +211,8 @@ export const agentTelemetry = z.strictObject({
   // the reasoning effort it was set to; null where its harness doesn't say.
   model: z.string().min(1).max(telemetryLimits.model).nullable(),
   effort: z.string().min(1).max(telemetryLimits.effort).nullable(),
+  usage: tokenUsage.optional(),
+  dailyUsage: z.strictObject({ day: z.number().int(), usage: tokenUsage }).optional(),
 })
 
 // A runner-issued reference to an agent's actor or request: clients compare it, and
