@@ -15,6 +15,13 @@ import {
 const ids = (count: number): string[] => Array.from({ length: count }, (_, index) => `t${index}`)
 
 describe("the columns Grid has", () => {
+  it("lays out two columns with 10 px gaps in the reference workspace", () => {
+    const { boxes, columns } = arrangeGrid(ids(4), 810)
+    expect(columns).toBe(2)
+    expect(boxes[1]).toMatchObject({ left: 410, width: 400 })
+    expect(boxes[2]).toMatchObject({ top: gridTileHeight + 10 })
+  })
+
   it("fit as many tiles of at least the narrowest width as the Grid's width holds", () => {
     expect(gridColumnCount(gridTileMinWidth * 2 + gridGap)).toBe(2)
     expect(gridColumnCount(gridTileMinWidth * 2 + gridGap - 1)).toBe(1)

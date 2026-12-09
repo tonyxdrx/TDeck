@@ -50,6 +50,7 @@ export type WindowShellProps = {
   // A terminal, or a window undocked from a companion, which runs nothing.
   terminal: Tile
   children?: ReactNode
+  footer?: ReactNode
   // The header's icon, which also opens the terminal switcher.
   icon: ReactNode
   // Names the program the window presents as, for its styles and tests.
@@ -96,6 +97,7 @@ export type WindowShellProps = {
 export const WindowShell = ({
   terminal,
   children,
+  footer,
   icon,
   processWindow,
   onFocus,
@@ -439,6 +441,7 @@ export const WindowShell = ({
         <span className="terminal-sweep" aria-hidden="true" />
       </div>
       <WindowPhaseProvider value={windowPhase}>{children}</WindowPhaseProvider>
+      {footer}
     </section>
   )
 }

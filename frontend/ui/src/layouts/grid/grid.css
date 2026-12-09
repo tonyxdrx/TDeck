@@ -80,4 +80,104 @@
   .terminal-grid .grid-terminal-body[data-off-screen] {
     content-visibility: hidden;
   }
+
+  :root[data-theme="prisme"] .grid-viewport {
+    background: var(--color-canvas);
+  }
+  :root[data-theme="prisme"] .grid-viewport > .workspace-dots {
+    display: none;
+  }
+  :root[data-theme="prisme"] .grid-stage {
+    padding: 14px;
+  }
+  :root[data-theme="prisme"] .grid-terminal {
+    --_agent-accent: var(--color-muted);
+  }
+  :root[data-theme="prisme"] .grid-terminal:has(.grid-terminal-footer[data-agent="claude"]) {
+    --_agent-accent: var(--agent-claude);
+  }
+  :root[data-theme="prisme"] .grid-terminal:has(.grid-terminal-footer[data-agent="codex"]) {
+    --_agent-accent: var(--agent-codex);
+  }
+  :root[data-theme="prisme"] .grid-terminal:has(.grid-terminal-footer[data-agent="agy"]) {
+    --_agent-accent: var(--agent-gemini);
+  }
+  :root[data-theme="prisme"] .grid-terminal .terminal-window {
+    border-radius: var(--radius-l);
+    box-shadow: none;
+  }
+  :root[data-theme="prisme"] .grid-terminal .terminal-header {
+    height: 33px;
+    gap: 6px;
+    padding-inline: 8px;
+    font-family: var(--font-sans);
+  }
+  :root[data-theme="prisme"] .grid-terminal .terminal-title {
+    gap: 6px;
+  }
+  :root[data-theme="prisme"] .grid-terminal .terminal-switch:has(.grid-terminal-dot) {
+    inline-size: 12px;
+    min-inline-size: 12px;
+    padding-inline: 0;
+  }
+  .grid-terminal-dot {
+    flex: none;
+    inline-size: 7px;
+    block-size: 7px;
+    border-radius: var(--radius-s);
+    background: var(--_agent-accent);
+  }
+  .grid-terminal-status {
+    margin-inline-start: auto;
+    flex: none;
+    color: var(--color-muted);
+    font-size: 11px;
+  }
+  :root[data-theme="prisme"]
+    .grid-terminal
+    .terminal-window:is(
+      [data-terminal-phase="running"],
+      [data-terminal-phase="done"],
+      [data-terminal-need]
+    )
+    .grid-terminal-status {
+    color: var(--_agent-accent);
+  }
+  .grid-terminal-footer {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    min-block-size: 26px;
+    padding-inline: 12px 28px;
+    border-block-start: var(--border-width) solid var(--color-line);
+    background: var(--color-shell);
+    color: var(--color-muted);
+    font: 10px / 1.4 var(--font-mono);
+  }
+  .grid-terminal-tokens {
+    margin-inline-start: auto;
+  }
+  .grid-terminal > .grid-terminal-halo {
+    display: none;
+  }
+  :root[data-theme="prisme"]
+    .grid-terminal:has(.terminal-window[data-terminal-need])
+    > .grid-terminal-halo {
+    display: block;
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-l);
+    pointer-events: none;
+  }
+  :root[data-theme="prisme"]
+    .grid-terminal
+    .terminal-window[data-terminal-need]:not(:focus-within) {
+    --_border-color: var(--color-graph-line);
+  }
+  .grid-viewport[data-page-hidden] .grid-terminal-dot,
+  .grid-viewport[data-page-hidden] .grid-terminal-halo::before,
+  .grid-viewport[data-page-hidden] .grid-terminal-halo::after {
+    animation-play-state: paused;
+  }
 }

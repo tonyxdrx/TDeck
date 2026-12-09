@@ -9,18 +9,20 @@ import type { TileBox } from "./team-route"
 // from the Grid's width, the rows from the tiles, and the Grid scrolls.
 
 // The space between tiles, in pixels.
-export const gridGap = 16
+export const gridGap = 10
 
-// A cell's height, the same a new tile had before Grid laid itself out.
-export const gridTileHeight = 416
+// A cell's height, kept stable when the number of tiles changes.
+export const gridTileHeight = 388
 
 // The narrowest a cell gets: as many columns fit as leave each cell this wide, and the cells
 // then stretch to fill the row. Below it, which is a phone's width, one column takes the
 // whole width.
-export const gridTileMinWidth = 480
+export const gridTileMinWidth = 396
 
 export const gridColumnCount = (width: number): number =>
-  Math.max(1, Math.floor((width + gridGap) / (gridTileMinWidth + gridGap)))
+  width < gridTileMinWidth * 2 + gridGap
+    ? 1
+    : Math.max(2, Math.floor((width + gridGap) / (480 + gridGap)))
 
 export type GridArrangement = {
   readonly columns: number

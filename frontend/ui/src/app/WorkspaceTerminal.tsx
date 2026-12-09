@@ -20,6 +20,8 @@ import {
 } from "@novadeck/core/derivations"
 import { isWindow } from "@novadeck/core/roster"
 import { createStore } from "@novadeck/core/store"
+import { terminalGlance } from "@novadeck/core/terminals/ending"
+import { nextWaitingChange } from "@novadeck/core/terminals/waiting"
 import type { CompanionWindowMeta, TerminalMetadata, Tile } from "@novadeck/core/types"
 import { Avatar } from "@novadeck/items/Avatar"
 import { ProjectWindow } from "@novadeck/items/ProjectWindow"
@@ -42,6 +44,7 @@ import { shortcutBindings } from "../interaction/shortcuts"
 import { presentedProgram, terminalProfile, windowProfile } from "../terminals/processes/profiles"
 import { renameView } from "../terminals/rename-state"
 import { unreadEnd } from "../terminals/unread-state"
+import { useRenderAt } from "../terminals/useRenderAt"
 import { windowMenu } from "../terminals/window-menu"
 import {
   WindowShell,
@@ -57,6 +60,7 @@ import { useUiState, useWorkspaceServices, useWorkspaceState } from "./controlle
 import { DictationContext, useMicButton } from "./controller/dictation"
 import { useDockTarget } from "./dock-target"
 import { FilePreviewHost } from "./FilePreviewHost"
+import { GridTerminalFooter, GridTerminalStatus } from "./GridTerminalDetails"
 import { closeTip } from "./history-drops"
 import { useMessageLinks } from "./message-links"
 import { MountedTerminal } from "./MountedTerminal"
@@ -279,24 +283,64 @@ export const WorkspaceTerminal = memo(
     const messageLinks = useMessageLinks()
     const onInputFocused = useCallback(() => setKeyboardFocus(null), [setKeyboardFocus])
     const { bar, items, fresh } = useTerminalBar(terminalId)
+    const prisme =
+      useUiState(
+        (state) =>
+          state.preferences.appearance.followView ||
+          state.preferences.appearance.theme === "prisme",
+      ) && view === "grid"
     const { icon: Icon } = terminalProfile(terminal)
     // Agent avatars (experimental): the handle's critter in the program's place.
     const avatar = useUiState(agentAvatarsOn) ? terminal.handle : undefined
     const processWindow = presentedProgram(terminal)
     const mic = useMicButton(terminal, terminalKey)
+    const windowFrame = useWindowFrame(terminal, controls)
+    const glance = prisme
+      ? terminalGlance(
+          terminal,
+          {
+            need: windowFrame.need,
+            ...(windowFrame.needSnoozed ? { snoozed: true } : {}),
+            ...(windowFrame.needSnoozedRequests
+              ? { snoozedRequests: windowFrame.needSnoozedRequests }
+              : {}),
+          },
+          windowFrame.unread,
+        )
+      : undefined
+    useRenderAt(glance?.phase === "waiting" ? nextWaitingChange(terminal) : undefined)
+    const nameChip =
+      terminal.state === "running" && terminal.agent && plainTitle(terminal) ? (
+        <NameChip terminalId={terminalId} context={chatContext} />
+      ) : null
     const frame: Omit<WindowShellProps, "children"> = {
-      ...useWindowFrame(terminal, controls),
+      ...windowFrame,
       ...(lead ? { lead } : {}),
       ...(leads ? { leads } : {}),
       ...(mic ? { dictation: mic } : {}),
-      ...(terminal.state === "running" && terminal.agent && plainTitle(terminal)
-        ? { titleExtra: <NameChip terminalId={terminalId} context={chatContext} /> }
-        : {}),
-      icon: avatar ? (
-        <Avatar handle={avatar} live={critterLive(terminal)} size={24} />
+      titleExtra: glance ? (
+        <>
+          {nameChip}
+          <GridTerminalStatus {...glance} />
+        </>
       ) : (
-        <Icon size={14} strokeWidth={1.5} />
+        nameChip
       ),
+      footer: prisme ? <GridTerminalFooter terminal={terminal} context={chatContext} /> : null,
+      icon:
+        prisme && !avatar ? (
+          <span
+            className={
+              glance?.phase === "running" && !glance.need
+                ? "grid-terminal-dot is-live"
+                : "grid-terminal-dot"
+            }
+          />
+        ) : avatar ? (
+          <Avatar handle={avatar} live={critterLive(terminal)} size={24} />
+        ) : (
+          <Icon size={14} strokeWidth={1.5} />
+        ),
       ...(processWindow ? { processWindow } : {}),
     }
     // Chat is drawn over the mounted content, whose hidden terminal gets extra height for

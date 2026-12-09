@@ -24,6 +24,7 @@ import { prefersReducedMotion } from "../../interaction/reduced-motion"
 import type { TerminalLayoutControls } from "../../terminals/WindowShell"
 import { backgroundPointerHandlers } from "../background"
 import { createTileVisibility, useTileOnScreen, type TileVisibility } from "../tileVisibility"
+import { usePageVisible } from "../useSeen"
 import { useTerminalVisibility } from "../useTerminalVisibility"
 import { GridTeamWire } from "./GridTeamWire"
 import { arrangeGrid, gridGap, orderAfterDrag, slotAt, spanAt } from "./layout"
@@ -281,6 +282,7 @@ const GridTile = memo(
         >
           {content}
         </div>
+        <div className="grid-terminal-halo glow" aria-hidden="true" />
         <ResizeCorner
           id={terminal.id}
           name={terminalLabel(terminal.name, isWindow(terminal) ? undefined : terminal.handle)}
@@ -350,6 +352,7 @@ export const Grid = ({
   render,
 }: Props): React.JSX.Element => {
   const { ref: containerRef, width } = useWidth()
+  const pageVisible = usePageVisible()
   const removed = useTerminalVisibility(hidden)
   const stageRef = useRef<HTMLDivElement>(null)
   const [visibility] = useState(() =>
@@ -640,6 +643,7 @@ export const Grid = ({
   const grid = (
     <div
       data-workspace-viewport
+      data-page-hidden={!pageVisible || undefined}
       className="grid-viewport relative flex min-h-0 flex-1 overflow-clip workspace-background"
       aria-label="Terminal grid"
       tabIndex={-1}

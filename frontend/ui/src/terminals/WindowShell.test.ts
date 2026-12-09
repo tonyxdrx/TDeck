@@ -32,6 +32,19 @@ const renderFrame = (terminal: Tile, extra: Partial<WindowShellProps> = {}): HTM
 }
 
 describe("terminal frame header", () => {
+  it("adds a footer only when the view supplies one", () => {
+    const terminal = terminalFixture(1, "~/project")
+    const children = createElement("article", null, "Terminal content")
+    const frame = renderFrame(terminal, { children })
+    expect(frame.querySelector("section")?.lastElementChild?.tagName).toBe("ARTICLE")
+
+    const footer = createElement("footer", null, "Terminal telemetry")
+    const withFooter = renderFrame(terminal, { children, footer })
+    expect(withFooter.querySelector("section > article + footer")?.textContent).toBe(
+      "Terminal telemetry",
+    )
+  })
+
   context("when the shell ended", () => {
     it("leaves how it ended to the terminal's own bar and names only the terminal", () => {
       const frame = renderFrame({
