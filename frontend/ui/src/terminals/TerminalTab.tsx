@@ -1,6 +1,7 @@
 import { useSortable } from "@dnd-kit/react/sortable"
 import { subagentMarks, subagentsBadge, subagentsDetail } from "@novadeck/core/agents/subagents"
 import { nextTurnAge, turnAge } from "@novadeck/core/agents/turn-age"
+import type { AgentName } from "@novadeck/core/harnesses"
 import { messageBadgeLabel, type MessageBadge } from "@novadeck/core/messages"
 import { isWindow } from "@novadeck/core/roster"
 import {
@@ -10,6 +11,7 @@ import {
   terminalEnding,
   terminalNote,
   type NeedDialog,
+  type TerminalPhase,
 } from "@novadeck/core/terminals/ending"
 import { showsHandle, terminalLabel } from "@novadeck/core/terminals/handle"
 import {
@@ -62,8 +64,22 @@ const actionClasses = "terminal-tab-action icon-button small dim quiet"
 // Hide and Rename wait for the pointer or keyboard focus; Close stays.
 const revealedActionClasses = `${actionClasses} terminal-tab-revealed`
 
+const agentStatus: Record<TerminalPhase, string> = {
+  starting: "Starting",
+  waking: "Waking",
+  sleeping: "Sleeping",
+  idle: "Idle",
+  done: "Done",
+  running: "Working",
+  waiting: "Waiting",
+  paused: "Paused",
+  unheard: "Unheard",
+  ended: "Ended",
+}
+
 export const TerminalTab = ({
   terminal,
+  agentCard,
   icon: Icon,
   avatar,
   index,
@@ -101,6 +117,9 @@ export const TerminalTab = ({
 }: {
   // A terminal, or a window undocked from a companion, which runs nothing.
   terminal: Tile
+  agentCard?:
+    | { id: AgentName; name: string; context: ReactNode; contextLabelId: string }
+    | undefined
   // What it presents as: its program, or what the window shows.
   icon: LucideIcon
   // The critter that stands in the icon's place (Agent avatars, experimental): its handle,
@@ -196,6 +215,7 @@ export const TerminalTab = ({
   const waits = phase === "waiting" && shell ? waitingOf(shell) : undefined
   const passed = shell && (phase === "idle" || phase === "done") ? wakePassed(shell) : undefined
   const note = ended ?? text
+  const status = need ? "Needs reply" : snoozed ? "Snoozed" : failed ? "Failed" : agentStatus[phase]
   const messages = messageBadge ? messageBadgeLabel(messageBadge) : undefined
   // The subagents its agent runs: marked on its line, their kinds under it while selected,
   // and counted in words wherever it marks them.
@@ -216,7 +236,11 @@ export const TerminalTab = ({
   const folded = foldTeam?.folded
     ? `${foldTeam.count === 1 ? "its teammate is" : `its ${foldTeam.count} teammates are`} folded out of this list`
     : undefined
-  const description = [[note, messages, kinds].filter(Boolean).join(", "), teamWords, folded]
+  const description = [
+    [agentCard && status, note, messages, kinds].filter(Boolean).join(", "),
+    teamWords,
+    folded,
+  ]
     .filter(Boolean)
     .map((part) => capital(part!))
     .join(". ")
@@ -260,63 +284,83 @@ export const TerminalTab = ({
       <SidebarItem
         ref={ref}
         handleRef={handleRef}
-        name={terminal.name}
-        icon={icon}
+        name={agentCard?.name ?? terminal.name}
+        icon={
+          agentCard && !avatar ? (
+            <span className={phase === "running" ? "agent-card-dot is-live" : "agent-card-dot"} />
+          ) : (
+            icon
+          )
+        }
         wideIcon={Boolean(avatar)}
         detail={
-          <>
-            {/* One glyph wide in every phase, so the text beside it never shifts. */}
-            <span
-              aria-hidden
-              className={`terminal-glyph inline-block w-[1ch] shrink-0 text-center${waits ? " terminal-tab-wait" : ""}`}
-              {...(waits && shell
-                ? {
-                    "data-wait": waits.jobs.length > 0 ? "job" : "wake",
-                    "data-wake-fill": wakeFill(shell),
-                  }
-                : {})}
-            />
-            {phase === "starting" ? (
-              <span className="terminal-tab-starting truncate italic">starting…</span>
-            ) : phase === "waking" ? (
-              // The agent is on its way back; hard-blinking cursor in the glyph's place.
-              <>
-                <span className="terminal-tab-waking truncate">waking…</span>
-                {needMark}
-              </>
-            ) : phase === "done" ? (
-              // How its turn ended is its glyph's (tabs.css), in words its description's;
-              // beside its program, how long ago, set apart by colour alone, as the line
-              // fits "claude" and "now" but no dot between.
-              <>
-                <span className="terminal-tab-process truncate">{process}</span>
-                {needMark}
-                {age && <span className="terminal-tab-age shrink-0">{age}</span>}
-              </>
-            ) : (
-              <>
-                <span className="terminal-tab-process truncate">{process}</span>
-                {needMark}
-                {/* Paused, when its usage limit resets, in the age's place. */}
-                {resets !== undefined && (
-                  <span className="terminal-tab-age shrink-0">{clockTime(resets)}</span>
-                )}
-                {marks && <SubagentLine marks={marks} />}
-              </>
-            )}
-            {/* After the program, so the program comes first; where a pointer hovers it
+          agentCard ? (
+            <>
+              <span className="agent-card-task truncate" title={terminal.name}>
+                {terminal.name}
+              </span>
+              {needMark}
+              <HandleChip
+                handle={shell && showsHandle(shell) ? shell.handle : undefined}
+                className="handle-plain terminal-tab-handle"
+              />
+            </>
+          ) : (
+            <>
+              {/* One glyph wide in every phase, so the text beside it never shifts. */}
+              <span
+                aria-hidden
+                className={`terminal-glyph inline-block w-[1ch] shrink-0 text-center${waits ? " terminal-tab-wait" : ""}`}
+                {...(waits && shell
+                  ? {
+                      "data-wait": waits.jobs.length > 0 ? "job" : "wake",
+                      "data-wake-fill": wakeFill(shell),
+                    }
+                  : {})}
+              />
+              {phase === "starting" ? (
+                <span className="terminal-tab-starting truncate italic">starting…</span>
+              ) : phase === "waking" ? (
+                // The agent is on its way back; hard-blinking cursor in the glyph's place.
+                <>
+                  <span className="terminal-tab-waking truncate">waking…</span>
+                  {needMark}
+                </>
+              ) : phase === "done" ? (
+                // How its turn ended is its glyph's (tabs.css), in words its description's;
+                // beside its program, how long ago, set apart by colour alone, as the line
+                // fits "claude" and "now" but no dot between.
+                <>
+                  <span className="terminal-tab-process truncate">{process}</span>
+                  {needMark}
+                  {age && <span className="terminal-tab-age shrink-0">{age}</span>}
+                </>
+              ) : (
+                <>
+                  <span className="terminal-tab-process truncate">{process}</span>
+                  {needMark}
+                  {/* Paused, when its usage limit resets, in the age's place. */}
+                  {resets !== undefined && (
+                    <span className="terminal-tab-age shrink-0">{clockTime(resets)}</span>
+                  )}
+                  {marks && <SubagentLine marks={marks} />}
+                </>
+              )}
+              {/* After the program, so the program comes first; where a pointer hovers it
                 waits in the slot Hide and Rename slide into (tabs.css). Only on a terminal
                 agents name by its handle (core/terminals/handle.ts). */}
-            <HandleChip
-              handle={shell && showsHandle(shell) ? shell.handle : undefined}
-              className="handle-plain terminal-tab-handle"
-            />
-          </>
+              <HandleChip
+                handle={shell && showsHandle(shell) ? shell.handle : undefined}
+                className="handle-plain terminal-tab-handle"
+              />
+            </>
+          )
         }
-        {...((marks || waits || passed || foldedRows) && !editing
+        {...((agentCard || marks || waits || passed || foldedRows) && !editing
           ? {
               below: (
                 <>
+                  {agentCard?.context}
                   {foldedRows}
                   {marks && <SubagentBranches marks={marks} />}
                   <Suspense fallback={null}>
@@ -328,14 +372,32 @@ export const TerminalTab = ({
             }
           : {})}
         selected={selected}
-        emphasized={phase === "done" && (shell?.state === "sleeping" ? "soft" : true)}
+        emphasized={
+          agentCard ? true : phase === "done" && (shell?.state === "sleeping" ? "soft" : true)
+        }
         selectLabel={`Select ${label}${hidden ? " (hidden)" : ""}`}
         {...(description ? { description } : {})}
-        {...(companion ? { badge: companion } : {})}
-        describedBy={tabInstructionsId}
+        {...(agentCard
+          ? {
+              badge: (
+                <>
+                  <span className="agent-card-status truncate" title={note || status}>
+                    {status}
+                  </span>
+                  {companion}
+                </>
+              ),
+            }
+          : companion
+            ? { badge: companion }
+            : {})}
+        describedBy={
+          agentCard ? `${tabInstructionsId} ${agentCard.contextLabelId}` : tabInstructionsId
+        }
         onSelect={onSelect}
         data-terminal-tab-id={terminal.id}
         data-terminal-phase={phase}
+        data-sidebar-agent={agentCard?.id}
         {...(shell?.state === "sleeping" ? { "data-terminal-sleeping": true } : {})}
         {...(phase === "done" && failed ? { "data-terminal-failed": true } : {})}
         {...(need ? { "data-terminal-need": need } : {})}

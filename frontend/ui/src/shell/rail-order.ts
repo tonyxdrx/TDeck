@@ -1,5 +1,11 @@
 import { panelNamed, sidebarPanels, type SidebarPanel } from "@novadeck/core/types"
 
+export const defaultRailOrder: readonly SidebarPanel[] = [
+  "terminals",
+  "files",
+  ...sidebarPanels.filter((panel) => panel !== "terminals" && panel !== "files"),
+]
+
 // The rail's panels in the order the person left them, from what was stored: the ones they
 // placed, as they placed them (a panel stored under a former id in its place), then any never
 // placed (one new to the rail), in its own order.
@@ -9,7 +15,7 @@ export const railOrder = (stored: readonly string[]): readonly SidebarPanel[] =>
     .filter(
       (each, index, all): each is SidebarPanel => each !== undefined && all.indexOf(each) === index,
     )
-  return [...placed, ...sidebarPanels.filter((panel) => !placed.includes(panel))]
+  return [...placed, ...defaultRailOrder.filter((panel) => !placed.includes(panel))]
 }
 
 // The order with the panel shown at `from` moved to `to` among those shown; a panel this

@@ -34,7 +34,7 @@ import { useViewTheme } from "./appearance"
 import { BackendGate } from "./BackendGate"
 import { BootReporter } from "./BootReporter"
 import { useUiState, useWorkspaceServices, useWorkspaceState } from "./controller/context"
-import { DictationContext, useDictationController } from "./controller/dictation"
+import { DictationContext, useDictationController, useMicButton } from "./controller/dictation"
 import { useKeyboard } from "./controller/useKeyboard"
 import { useStoreSelector } from "./controller/useStoreSelector"
 import { useWorkspaceEffects } from "./controller/useWorkspaceEffects"
@@ -45,7 +45,14 @@ import { dropWords } from "./history-drops"
 import { InboxHost } from "./InboxHost"
 import { MoveSessionsProvider } from "./move-to"
 import { historyShown, filesShown } from "./routing"
-import { currentContext, currentState, currentTarget, sameItems, shallowEqual } from "./selectors"
+import {
+  currentContext,
+  currentState,
+  currentTarget,
+  sameItems,
+  sameTarget,
+  shallowEqual,
+} from "./selectors"
 import { SidebarSection } from "./SidebarSection"
 import { previewTeamFold, toggleTeamFold, useFoldedLeads } from "./team-fold"
 import { TourProvider } from "./TourProvider"
@@ -226,7 +233,7 @@ const noneMade = createStore<WorksMade>(new Map())
 const RailWithBadge = (
   props: Omit<
     ComponentProps<typeof SidebarRail>,
-    "badge" | "bellRings" | "historyDrops" | "lastDrop" | "sessionsAsk" | "worksMade"
+    "badge" | "bellRings" | "historyDrops" | "lastDrop" | "sessionsAsk" | "worksMade" | "dictation"
   >,
 ): React.JSX.Element => {
   const { backend } = useWorkspaceServices()
@@ -237,6 +244,12 @@ const RailWithBadge = (
   const madeIn = useCallback((counts: WorksMade) => counts.get(projectId) ?? 0, [projectId])
   const made = useStoreSelector(backend.works?.made ?? noneMade, madeIn)
   const worksMade = useMemo(() => ({ count: made, projectId }), [made, projectId])
+  const selection = useWorkspaceState((workspace) => {
+    const { roster, selected } = currentState(workspace)
+    return roster.terminals.find(({ id }) => id === selected)
+  })
+  const target = useWorkspaceState(currentTarget, sameTarget)
+  const dictation = useMicButton(selection, { ...target, terminalId: selection?.id ?? "" })
   return (
     <SidebarRail
       {...props}
@@ -246,6 +259,7 @@ const RailWithBadge = (
       lastDrop={lastDrop ? dropWords(lastDrop) : undefined}
       sessionsAsk={elsewhereSessionsText(marks, openId)}
       worksMade={worksMade}
+      dictation={dictation}
     />
   )
 }

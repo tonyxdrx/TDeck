@@ -9,6 +9,105 @@
 
    Tokens, each optional (its fallback in brackets):
    --sidebar-create-border-color (line): the create button's edge, at rest and hovered. */
+.sidebar-tools .rail-button {
+  --segmented-radius: var(--radius-m, var(--radius-control));
+  --segmented-active-bg: var(--color-soft);
+  --segmented-active-fg: var(--color-strong);
+  --segmented-active-border-color: transparent;
+  --segmented-active-shadow: none;
+}
+
+#terminals-panel .agent-create {
+  background-color: var(--color-soft);
+  color: var(--color-strong);
+  border-radius: var(--radius-pill);
+}
+
+#terminals-panel [data-sidebar-agent] {
+  --agent-card-ink: var(--agent-gemini);
+  --agent-card-soft: var(--agent-gemini-soft);
+  --item-selected-bg: var(--agent-card-soft);
+  --item-selected-border-color: var(--agent-card-ink);
+  border-radius: var(--radius-m, var(--radius-control));
+}
+
+#terminals-panel [data-sidebar-agent="claude"] {
+  --agent-card-ink: var(--agent-claude);
+  --agent-card-soft: var(--agent-claude-soft);
+}
+
+#terminals-panel [data-sidebar-agent="codex"] {
+  --agent-card-ink: var(--agent-codex);
+  --agent-card-soft: var(--agent-codex-soft);
+}
+
+#terminals-panel [data-sidebar-agent]:not(.editing) .sidebar-item-select {
+  display: block;
+}
+
+#terminals-panel [data-sidebar-agent] .sidebar-item-select > .sidebar-item-icon {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+}
+
+#terminals-panel [data-sidebar-agent] .sidebar-item-copy > :first-child {
+  padding-inline-start: 16px;
+}
+
+#terminals-panel
+  [data-sidebar-agent]
+  .sidebar-item-select
+  > .sidebar-item-icon:has(svg, canvas)
+  + .sidebar-item-copy
+  > :first-child {
+  padding-inline-start: 28px;
+}
+
+#terminals-panel [data-sidebar-agent] .sidebar-item-detail {
+  height: 18px;
+  font-size: 12px;
+}
+
+#terminals-panel [data-sidebar-agent] .sidebar-item-actions {
+  top: 26px;
+  bottom: auto;
+}
+
+.agent-card-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--agent-card-ink);
+}
+
+.agent-card-status {
+  margin-inline-start: auto;
+  color: color-mix(in srgb, var(--agent-card-ink) 70%, var(--color-ink));
+  font-family: var(--font-sans);
+  font-size: 10px;
+}
+
+.agent-card-context {
+  display: grid;
+  gap: 4px;
+  color: var(--color-muted);
+  font: 10px / 1.4 var(--font-mono);
+}
+
+.agent-card-track {
+  display: flex;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-track);
+}
+
+.agent-card-track > span {
+  border-radius: inherit;
+  background-color: var(--agent-card-ink);
+}
+
 .sidebar-panel {
   transition:
     opacity var(--motion-feedback) ease-out,

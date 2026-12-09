@@ -5,10 +5,10 @@ describe("the rail's order", () => {
   it("is the rail's own until the person moves a panel", () => {
     expect(railOrder([])).toEqual([
       "terminals",
+      "files",
       "inbox",
       "sessions",
       "worktrees",
-      "files",
       "history",
     ])
   })
@@ -17,9 +17,9 @@ describe("the rail's order", () => {
     expect(railOrder(["inbox", "terminals"])).toEqual([
       "inbox",
       "terminals",
+      "files",
       "sessions",
       "worktrees",
-      "files",
       "history",
     ])
   })
@@ -29,8 +29,8 @@ describe("the rail's order", () => {
       "inbox",
       "sessions",
       "terminals",
-      "worktrees",
       "files",
+      "worktrees",
       "history",
     ])
   })
@@ -75,7 +75,7 @@ describe("the rail's order", () => {
 
   it("moves a panel among those shown", () => {
     const order = railOrder([])
-    expect(movedPanel(order, order, 4, 0)).toEqual([
+    expect(movedPanel(order, order, 1, 0)).toEqual([
       "files",
       "terminals",
       "inbox",
@@ -84,11 +84,11 @@ describe("the rail's order", () => {
       "history",
     ])
     expect(movedPanel(order, order, 0, 2)).toEqual([
-      "inbox",
-      "sessions",
-      "terminals",
-      "worktrees",
       "files",
+      "inbox",
+      "terminals",
+      "sessions",
+      "worktrees",
       "history",
     ])
   })
@@ -100,10 +100,10 @@ describe("the rail's order", () => {
     )
     expect(movedPanel(order, shown, 2, 0)).toEqual([
       "sessions",
+      "files",
       "terminals",
       "inbox",
       "worktrees",
-      "files",
       "history",
     ])
   })

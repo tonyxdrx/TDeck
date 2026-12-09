@@ -22,6 +22,37 @@ const rail = (badge: InboxBadge | undefined, bellRings: number, sessionsAsk?: st
     toggleSidebar: () => {},
   })
 
+it("offers dictation on the rail when a terminal supports it", () => {
+  let toggled = 0
+  const { container, unmount } = render(
+    createElement(SidebarRail, {
+      sidebarVisible: true,
+      sidebarPanel: "terminals",
+      zen: false,
+      badge: undefined,
+      bellRings: 0,
+      hasFiles: true,
+      dictation: {
+        recording: true,
+        onToggle: () => {
+          toggled += 1
+        },
+      },
+      toggleSidebar: () => {},
+    }),
+  )
+  unmounts.push(unmount)
+  const buttons = container.querySelectorAll<HTMLButtonElement>(".sidebar-tools button")
+  expect(Array.from(buttons, (button) => button.id).slice(0, 2)).toEqual([
+    "terminals-toggle",
+    "files-toggle",
+  ])
+  const mic = container.querySelector<HTMLButtonElement>('button[aria-label="Dictation"]')!
+  expect(mic.getAttribute("aria-pressed")).toBe("true")
+  mic.click()
+  expect(toggled).toBe(1)
+})
+
 describe("the rail's Inbox dot", () => {
   it("rings for a new item, and not again when the Inbox empties and the dot comes back", () => {
     const { container, rerender, unmount } = render(rail(undefined, 0))

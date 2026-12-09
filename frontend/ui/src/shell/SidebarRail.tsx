@@ -11,12 +11,14 @@ import { DragDropProvider } from "@dnd-kit/react"
 import { isSortable, useSortable } from "@dnd-kit/react/sortable"
 import { sidebarPanels, type SidebarPanel } from "@novadeck/core/types"
 import { ToggleGroup, ToggleGroupItem } from "@novadeck/toolkit/ToggleGroup"
+import { Tooltip } from "@novadeck/toolkit/Tooltip"
 import {
-  FolderGit2,
+  Folder,
   GitCompare,
   History,
   Inbox,
   Layers2,
+  Mic,
   Terminal as TerminalIcon,
 } from "lucide-react"
 import { useCallback, useLayoutEffect, useRef, useState, type ComponentProps } from "react"
@@ -26,7 +28,7 @@ import { panelLabels } from "../sidebar/panel-labels"
 import { BellDot } from "./BellDot"
 import { FlareDot, recentDropMs, useRecentDrop } from "./HistoryDot"
 import type { InboxBadge } from "./inbox-badge"
-import { movedPanel } from "./rail-order"
+import { defaultRailOrder, movedPanel } from "./rail-order"
 import { stepBack, type SidebarStep } from "./shell-state"
 
 const panelIcons = {
@@ -34,7 +36,7 @@ const panelIcons = {
   inbox: Inbox,
   sessions: Layers2,
   worktrees: GitCompare,
-  files: FolderGit2,
+  files: Folder,
   history: History,
 } as const satisfies Record<SidebarPanel, unknown>
 
@@ -47,6 +49,9 @@ const panelShortcuts: Readonly<Record<SidebarPanel, ShortcutName>> = {
   files: "files",
   history: "history",
 }
+
+const railButtonClasses =
+  "segment rail-button relative inline-flex size-9 shrink-0 items-center justify-center [&>svg]:shrink-0"
 
 // A toggle's tooltip: its panel, what it holds for the person, and, while its panel is open,
 // where a click takes the sidebar: back to the panel shown before it, or hidden.
@@ -118,8 +123,9 @@ export const SidebarRail = ({
   hasFiles = false,
   hasHistory = false,
   hasWorktrees = false,
-  order = sidebarPanels,
+  order = defaultRailOrder,
   onOrder,
+  dictation,
   toggleSidebar,
 }: {
   mobile?: boolean
@@ -150,6 +156,7 @@ export const SidebarRail = ({
   // Every panel, the ones this backend doesn't show included, in the person's order.
   order?: readonly SidebarPanel[]
   onOrder?: (order: readonly SidebarPanel[]) => void
+  dictation?: { recording: boolean; onToggle: () => void } | undefined
   toggleSidebar: (panel: SidebarPanel) => void
 }): React.JSX.Element => {
   const shown = order.filter(
@@ -183,7 +190,7 @@ export const SidebarRail = ({
       }}
     >
       <ToggleGroup
-        className="sidebar-tools skin z-30 w-11 shrink-0 flex-col items-center gap-1 px-1.5 py-3"
+        className="sidebar-tools skin z-30 w-[52px] shrink-0 flex-col items-center gap-1.5 py-2.5"
         aria-label="Sidebar actions"
         aria-hidden={Boolean(zen)}
         orientation="vertical"
@@ -217,6 +224,19 @@ export const SidebarRail = ({
             }}
           />
         ))}
+        {dictation && (
+          <Tooltip content="Dictation">
+            <button
+              type="button"
+              className={railButtonClasses}
+              aria-label="Dictation"
+              aria-pressed={dictation.recording}
+              onClick={dictation.onToggle}
+            >
+              <Mic size={16} strokeWidth={2} />
+            </button>
+          </Tooltip>
+        )}
       </ToggleGroup>
     </DragDropProvider>
   )
@@ -304,7 +324,7 @@ const RailToggle = ({
       tooltipDisabled={dragging}
       value={value}
       id={id}
-      className="segment relative inline-flex size-8 shrink-0 items-center justify-center p-2 [&>svg]:shrink-0"
+      className={railButtonClasses}
       aria-label={badge?.label ?? label}
       // The Sessions toggle keeps its name, so it is found by it; what the other sessions ask
       // is its description.
@@ -324,7 +344,7 @@ const RailToggle = ({
         onStep(by)
       }}
     >
-      <Icon size={16} />
+      <Icon size={16} strokeWidth={2} />
       {badge && <BellDot rings={bellRings} />}
       {sessionsAsk && <BellDot rings={0} />}
       {drops && !open && <FlareDot drops={drops.count} />}

@@ -150,7 +150,7 @@ const never = (): (() => void) => () => {}
 // doesn't show: not an agent, no voice input on this machine, or the person turned it
 // off or said no thanks. Until voice input is ready the button offers to install it.
 export const useMicButton = (
-  terminal: TerminalMetadata,
+  terminal: TerminalMetadata | undefined,
   key: TerminalKey,
 ): DictationControls | undefined => {
   const { backend } = useWorkspaceServices()
@@ -163,7 +163,8 @@ export const useMicButton = (
     controller?.view.subscribe ?? never,
     () => controller?.view.getSnapshot() ?? null,
   )
-  if (!controller || !state || !voiceClaimed(state) || !isAgentTerminal(terminal)) return undefined
+  if (!controller || !state || !terminal || !voiceClaimed(state) || !isAgentTerminal(terminal))
+    return undefined
   if (!voiceReady(state))
     return { recording: false, ready: false, onToggle: () => controller.dictation.toggle(key) }
   return {

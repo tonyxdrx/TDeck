@@ -207,19 +207,26 @@ export const WorkspaceSidebar = ({
       }
       active={sidebarPanel === "terminals"}
       onClose={onHide}
+      actions={
+        <button
+          type="button"
+          className="icon-button agent-create size-6"
+          aria-label="New terminal"
+          title={`New terminal · ${shortcutBindings().newTerminal.display.join(" ")}`}
+          data-terminals-create
+          onClick={onCreate}
+        >
+          <Plus size={14} />
+        </button>
+      }
     >
-      <button
-        className={sidebarCreateClasses}
-        aria-label="New terminal"
-        data-terminals-create
-        onClick={onCreate}
-      >
-        <Plus size={14} className="shrink-0" />
-        <span className="min-w-0 truncate">Terminal</span>
-        <kbd className="hint mb-[-2px] ml-auto shrink-0 whitespace-nowrap">
-          {shortcutBindings().newTerminal.display.join(" ")}
-        </kbd>
-      </button>
+      <TerminalTabs
+        key={`${projectId}/${workspaceSessionId}`}
+        terminals={ordered}
+        renderTab={renderTab}
+        onReorder={onReorder}
+        away={away}
+      />
       {onCreateTeam && (
         <TeamMenu
           onCreate={onCreateTeam}
@@ -239,13 +246,6 @@ export const WorkspaceSidebar = ({
           <span className="min-w-0 truncate">Bureau</span>
         </button>
       )}
-      <TerminalTabs
-        key={`${projectId}/${workspaceSessionId}`}
-        terminals={ordered}
-        renderTab={renderTab}
-        onReorder={onReorder}
-        away={away}
-      />
     </SidebarPanel>
     {worktrees && (
       <WorktreesPanel
