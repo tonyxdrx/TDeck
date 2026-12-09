@@ -21,6 +21,7 @@ import type { UpdateChannel, UpdateOffer, WhatsNew } from "./desktop/update"
 import type { Feedback } from "./feedback"
 import type { ProjectFiles } from "./files"
 import type { Forges } from "./forges"
+import type { GraphifyClient } from "./graphify/client"
 import type { AgentName } from "./harnesses"
 import type { History } from "./history"
 import type { Inbox } from "./inbox"
@@ -409,6 +410,9 @@ export type BackendFields = {
   // demo's build it from the app's workspace (`bind`) and their own facts (see core's
   // `inbox/rows`). Absent where the backend has none: the Inbox then lists nothing.
   readonly inbox?: Inbox
+  // Optional. Graphify code-graph client, when configured by the user. Absent where
+  // unconfigured.
+  readonly graphify?: GraphifyClient
   // Optional. Keeps how the person arranged the switcher: the projects' ids in their order,
   // and the pinned ones. The seed carries it back at the next load (`ProjectSeed.pinned`,
   // and the seed's order); no other client hears of it meanwhile. Resolves once kept, and

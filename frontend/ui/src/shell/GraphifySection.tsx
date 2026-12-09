@@ -1,0 +1,166 @@
+import {
+  unconfiguredGraphifyClient,
+  type GraphifyClient,
+  type GraphifyImpact,
+} from "@novadeck/core/graphify/client"
+import { useEffect, useId, useState, useSyncExternalStore } from "react"
+
+export type GraphifySectionProps = {
+  readonly client?: GraphifyClient
+  readonly changedFiles?: readonly string[]
+  readonly onOpenGraph?: (url: string) => void
+}
+
+const countFormat = new Intl.NumberFormat("fr-FR")
+
+const impactSummary = (impact: GraphifyImpact): string => {
+  const files = impact.files === 1 ? "1 fichier" : `${countFormat.format(impact.files)} fichiers`
+  const tests = impact.tests === 1 ? "1 test lié" : `${countFormat.format(impact.tests)} tests liés`
+  return `${files}, ${tests}`
+}
+
+const statusLabel = {
+  connected: "connecté",
+  connecting: "connexion…",
+  error: "erreur",
+} as const
+
+const MiniGraph = (): React.JSX.Element => (
+  <svg className="graphify-graph" viewBox="0 0 240 68" aria-hidden="true">
+    <line className="graphify-edge" x1="120" y1="34" x2="42" y2="20" />
+    <line className="graphify-edge" x1="120" y1="34" x2="72" y2="54" />
+    <line className="graphify-edge" x1="120" y1="34" x2="170" y2="16" />
+    <line className="graphify-edge" x1="120" y1="34" x2="202" y2="46" />
+    <line className="graphify-edge" x1="120" y1="34" x2="156" y2="56" />
+    <line className="graphify-edge" x1="42" y1="20" x2="72" y2="54" />
+    <line className="graphify-edge" x1="170" y1="16" x2="202" y2="46" />
+    <circle className="graphify-node" data-node="hub" cx="120" cy="34" r="5" />
+    <circle className="graphify-node" data-node="a" cx="42" cy="20" r="3.5" />
+    <circle className="graphify-node" data-node="b" cx="72" cy="54" r="3" />
+    <circle className="graphify-node" data-node="c" cx="170" cy="16" r="3.5" />
+    <circle className="graphify-node" data-node="d" cx="202" cy="46" r="3" />
+    <circle className="graphify-node" data-node="e" cx="156" cy="56" r="2.5" />
+  </svg>
+)
+
+export const GraphifySection = ({
+  client = unconfiguredGraphifyClient,
+  changedFiles,
+  onOpenGraph,
+}: GraphifySectionProps): React.JSX.Element => {
+  const headingId = useId()
+  const state = useSyncExternalStore(client.state.subscribe, client.state.getSnapshot)
+  const [liveImpact, setLiveImpact] = useState<GraphifyImpact | null>(null)
+  const [reindexing, setReindexing] = useState(false)
+
+  useEffect(() => {
+    if (state.status !== "connected" || changedFiles === undefined) return
+    let cancelled = false
+    void client.impact(changedFiles).then(
+      (next) => {
+        if (!cancelled) setLiveImpact(next)
+      },
+      () => {
+        if (!cancelled) setLiveImpact(null)
+      },
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [client, state.status, changedFiles])
+
+  const handleOpenGraph = (): void => {
+    if (client.graphUrl === null) return
+    if (onOpenGraph) {
+      onOpenGraph(client.graphUrl)
+      return
+    }
+    window.open(client.graphUrl, "_blank", "noopener,noreferrer")
+  }
+
+  const handleReindex = (): void => {
+    if (!client.reindex || reindexing) return
+    setReindexing(true)
+    void client.reindex().finally(() => {
+      setReindexing(false)
+    })
+  }
+
+  const impact = state.status === "connected" ? (liveImpact ?? state.impact) : null
+
+  return (
+    <section className="right-panel-card graphify-section" aria-labelledby={headingId}>
+      <header>
+        <h2 id={headingId}>Graphify</h2>
+        {state.status !== "unconfigured" && (
+          <span className="graphify-status" data-status={state.status}>
+            <span
+              className={state.status === "connected" ? "graphify-dot is-live" : "graphify-dot"}
+              aria-hidden="true"
+            />
+            {statusLabel[state.status]}
+          </span>
+        )}
+      </header>
+
+      {state.status === "unconfigured" && <p className="graphify-empty">Graphify non connecté</p>}
+
+      {state.status === "connecting" && (
+        <p className="graphify-empty">Connexion au serveur Graphify…</p>
+      )}
+
+      {state.status === "error" && (
+        <>
+          <p className="graphify-error">{state.message}</p>
+          {client.reindex && (
+            <div className="graphify-actions">
+              <button
+                type="button"
+                className="graphify-btn"
+                disabled={reindexing}
+                onClick={handleReindex}
+              >
+                {reindexing ? "Réindexation…" : "Réindexer"}
+              </button>
+            </div>
+          )}
+        </>
+      )}
+
+      {state.status === "connected" && (
+        <>
+          <MiniGraph />
+          <p className="graphify-stats">
+            {state.stats.repo} · {countFormat.format(state.stats.nodes)} nœuds ·{" "}
+            {countFormat.format(state.stats.edges)} liens
+          </p>
+          {impact !== null && (
+            <p className="graphify-impact">
+              Impact des changements en cours : <strong>{impactSummary(impact)}</strong>
+            </p>
+          )}
+          <div className="graphify-actions">
+            <button
+              type="button"
+              className="graphify-btn graphify-btn-primary"
+              disabled={client.graphUrl === null}
+              onClick={handleOpenGraph}
+            >
+              Ouvrir le graphe
+            </button>
+            {client.reindex && (
+              <button
+                type="button"
+                className="graphify-btn"
+                disabled={reindexing}
+                onClick={handleReindex}
+              >
+                {reindexing ? "Réindexation…" : "Réindexer"}
+              </button>
+            )}
+          </div>
+        </>
+      )}
+    </section>
+  )
+}

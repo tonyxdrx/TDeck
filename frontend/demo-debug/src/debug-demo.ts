@@ -39,6 +39,7 @@ import { doorbellGroups } from "./doorbell"
 import { feedbackGroups } from "./feedback"
 import { filesGroups } from "./files"
 import { forgesGroups } from "./forges"
+import { createDemoGraphify, graphifyGroups } from "./graphify"
 import { historyGroups } from "./history"
 import { inboxGroups } from "./inbox"
 import { installGroups } from "./installs"
@@ -213,6 +214,7 @@ export const createDebugDemo = (launch: DemoLaunch): Backend => {
     failed = []
   }
 
+  const demoGraphify = createDemoGraphify()
   const { worktrees: offered, forges: forgesOffered, ...withoutWorktrees } = inner
   const installs = createDemoInstalls()
   // On the panel's own agents, which the tour runs one of. The inner demo's tour is the one its
@@ -274,6 +276,7 @@ export const createDebugDemo = (launch: DemoLaunch): Backend => {
     ...(launch.portable ? { portable: createDemoPortable(launch.portable).portable } : {}),
     ...(launch.uninstall ? { uninstall: createDemoUninstall(launch.uninstall).uninstall } : {}),
     personal: createDemoPersonal(),
+    graphify: demoGraphify,
     aiProfiles: createDemoAiProfiles(),
     pickDirectory: states.pickDirectory,
     ...(inner.moveTerminal ? { moveTerminal: states.moveTerminal(inner.moveTerminal) } : {}),
@@ -306,6 +309,7 @@ export const createDebugDemo = (launch: DemoLaunch): Backend => {
           ...filesGroups(isDemoFiles(inner.files) ? inner.files : undefined),
           ...worksGroups(inner.works),
           ...forgesGroups(launch, inner),
+          ...graphifyGroups(demoGraphify),
         ],
       },
       dispatch: () => sink?.dispatch,

@@ -1,0 +1,167 @@
+/* Graphify right-panel section: layout, mini-graph SVG, and token-only visual styling. */
+
+@keyframes graphify-node-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.86);
+  }
+}
+
+.graphify-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.graphify-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.graphify-status[data-status="connected"] {
+  color: var(--color-success-fg);
+}
+
+.graphify-status[data-status="connecting"] {
+  color: var(--color-warning-fg);
+}
+
+.graphify-status[data-status="error"] {
+  color: var(--color-danger-fg);
+}
+
+.graphify-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+
+.graphify-graph {
+  display: block;
+  width: 100%;
+  height: 68px;
+}
+
+.graphify-edge {
+  stroke: var(--color-graph-line, var(--color-line-strong));
+  stroke-width: 1;
+  opacity: 0.75;
+}
+
+.graphify-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: graphify-node-pulse 3.2s ease-in-out infinite;
+}
+
+.graphify-node[data-node="hub"] {
+  fill: var(--color-strong);
+  animation-delay: 0s;
+}
+
+.graphify-node[data-node="a"] {
+  fill: var(--agent-claude, var(--color-strong));
+  animation-delay: 0.4s;
+}
+
+.graphify-node[data-node="b"] {
+  fill: var(--agent-deepseek, var(--color-success-fg));
+  animation-delay: 0.8s;
+}
+
+.graphify-node[data-node="c"] {
+  fill: var(--agent-codex, var(--color-note-fg));
+  animation-delay: 1.2s;
+}
+
+.graphify-node[data-node="d"] {
+  fill: var(--agent-gemini, var(--color-warning-fg));
+  animation-delay: 1.6s;
+}
+
+.graphify-node[data-node="e"] {
+  fill: var(--color-muted);
+  animation-delay: 2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .graphify-node {
+    animation: none;
+  }
+}
+
+.graphify-stats,
+.graphify-impact,
+.graphify-empty {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--color-muted);
+}
+
+.graphify-impact strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.graphify-error {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--color-danger-fg);
+}
+
+.graphify-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.graphify-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-line);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.graphify-btn:hover:not(:disabled) {
+  background: var(--color-soft);
+  border-color: var(--color-line-strong);
+}
+
+.graphify-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.graphify-btn-primary {
+  flex: 1;
+  border-color: transparent;
+  background: var(--color-strong);
+  color: var(--color-on-strong);
+}
+
+.graphify-btn-primary:hover:not(:disabled) {
+  background: var(--color-strong-hover);
+  border-color: transparent;
+}

@@ -226,6 +226,9 @@ window. **Quota unavailable** shows the corresponding provider's empty card.
 Under App → Appearance, **Toggle auto theme** switches between the screen's theme
 and the fixed theme in Preferences.
 
+Under App → Graphify, **Connected**, **Disconnected** and **Error** switch the
+Graphify right-panel section between its connected, unconfigured and error states.
+
 `?demo=` in the address's hash picks the variant: `showcase` (the default, with the
 sample agents' plans and artifacts), `plain`, `agents` (its seven projects each with
 an agent in a state of its own: waiting, asking, working, and two that finish done and

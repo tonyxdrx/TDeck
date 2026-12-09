@@ -72,6 +72,7 @@
 @import "./app/visitor.css" layer(components);
 @import "./shell/region.css" layer(components);
 @import "./shell/right-panel.css" layer(components);
+@import "./shell/graphify-section.css" layer(components);
 @import "./app/quotas.css" layer(components);
 @import "./shell/glow-strip.css" layer(components);
 @import "./shell/footer-murmur.css" layer(components);

@@ -1,0 +1,96 @@
+import type { GraphifyClient, GraphifyState } from "@novadeck/core/graphify/client"
+import { createStore } from "@novadeck/core/store"
+import { render } from "@novadeck/test-kit/render"
+import { act } from "react"
+import { vi } from "vitest"
+
+import { describe, expect, it } from "../test"
+import { GraphifySection } from "./GraphifySection"
+
+const connectedClient = (options?: {
+  readonly withReindex?: boolean
+  readonly graphUrl?: string | null
+}): {
+  readonly client: GraphifyClient
+  readonly state: ReturnType<typeof createStore<GraphifyState>>
+  readonly reindex: ReturnType<typeof vi.fn<() => Promise<void>>>
+} => {
+  const state = createStore<GraphifyState>({
+    status: "connected",
+    stats: {
+      repo: "tonyxdrx/TDeck",
+      nodes: 28509,
+      edges: 83300,
+      indexedAt: 1_765_100_000_000,
+    },
+    impact: { files: 3, tests: 2 },
+  })
+  const reindex = vi.fn<() => Promise<void>>().mockResolvedValue(undefined)
+  const client: GraphifyClient = {
+    state,
+    graphUrl: options?.graphUrl === undefined ? "http://127.0.0.1:7420/graph" : options.graphUrl,
+    stats: async () => ({
+      repo: "tonyxdrx/TDeck",
+      nodes: 28509,
+      edges: 83300,
+      indexedAt: 1_765_100_000_000,
+    }),
+    impact: async (files) => ({ files: files.length * 2, tests: files.length }),
+    ...(options?.withReindex ? { reindex } : {}),
+  }
+  return { client, state, reindex }
+}
+
+describe("GraphifySection", () => {
+  it("renders unconfigured state without a Connecter button", () => {
+    const page = render(<GraphifySection />)
+    expect(page.container.textContent).toContain("Graphify")
+    expect(page.container.textContent).toContain("Graphify non connecté")
+    expect(page.container.querySelector("button")).toBeNull()
+  })
+
+  it("renders connected stats, mini-graph, impact, and action buttons", async () => {
+    const { client, reindex } = connectedClient({ withReindex: true })
+    const onOpenGraph = vi.fn<(url: string) => void>()
+    const page = render(<GraphifySection client={client} onOpenGraph={onOpenGraph} />)
+
+    expect(page.container.textContent).toContain("connecté")
+    expect(page.container.querySelector("svg.graphify-graph")).not.toBeNull()
+    expect(page.container.textContent).toContain("tonyxdrx/TDeck")
+    expect(page.container.textContent).toContain("28")
+    expect(page.container.textContent).toContain("509 nœuds")
+    expect(page.container.textContent).toContain("83")
+    expect(page.container.textContent).toContain("300 liens")
+    expect(page.container.textContent).toContain("Impact des changements en cours")
+    expect(page.container.textContent).toContain("3 fichiers, 2 tests liés")
+
+    const buttons = [...page.container.querySelectorAll("button")]
+    expect(buttons.map((b) => b.textContent)).toEqual(["Ouvrir le graphe", "Réindexer"])
+    act(() => buttons[0]?.click())
+    expect(onOpenGraph).toHaveBeenCalledWith("http://127.0.0.1:7420/graph")
+    await act(async () => {
+      buttons[1]?.click()
+      await Promise.resolve()
+    })
+    expect(reindex).toHaveBeenCalledOnce()
+  })
+
+  it("omits Réindexer when the client has no reindex tool", () => {
+    const { client } = connectedClient({ withReindex: false })
+    const page = render(<GraphifySection client={client} />)
+    const buttons = [...page.container.querySelectorAll("button")]
+    expect(buttons.map((b) => b.textContent)).toEqual(["Ouvrir le graphe"])
+  })
+
+  it("renders error and connecting states reactively", () => {
+    const { client, state } = connectedClient({ withReindex: true })
+    const page = render(<GraphifySection client={client} />)
+
+    act(() => state.update(() => ({ status: "connecting" })))
+    expect(page.container.textContent).toContain("connexion…")
+
+    act(() => state.update(() => ({ status: "error", message: "Serveur Graphify hors ligne" })))
+    expect(page.container.textContent).toContain("erreur")
+    expect(page.container.textContent).toContain("Serveur Graphify hors ligne")
+  })
+})
