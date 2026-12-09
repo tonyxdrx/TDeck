@@ -94,7 +94,7 @@ describe("available view modes", () => {
       await disableView("Grid")
 
       await expect.element(view("Grid")).not.toBeInTheDocument()
-      await expect.element(viewSwitcher().getByRole("radio")).toHaveLength(2)
+      await expect.element(viewSwitcher().getByRole("radio")).toHaveLength(4)
     })
 
     it("offers the remaining windowed view from the Focus header", async () => {
@@ -150,13 +150,15 @@ describe("available view modes", () => {
       await expect.element(page.getByRole("button", { name: /^Open in / })).not.toBeInTheDocument()
     })
 
-    it("hides the view switcher, keeping Zen", async () => {
+    it("keeps Accueil, Quotas and Zen available", async () => {
       await openWorkspace()
 
       await disableView("Grid")
       await disableView("Canvas")
 
-      await expect.element(viewSwitcher()).not.toBeInTheDocument()
+      await expect.element(viewSwitcher().getByRole("radio")).toHaveLength(3)
+      await expect.element(viewSwitcher().getByRole("radio", { name: "Accueil" })).toBeVisible()
+      await expect.element(viewSwitcher().getByRole("radio", { name: "Quotas" })).toBeVisible()
       await expect.element(page.getByRole("button", { name: "Enter Zen mode" })).toBeVisible()
 
       await page.getByRole("button", { name: "Enter Zen mode" }).click()
@@ -165,16 +167,16 @@ describe("available view modes", () => {
       await expect.element(dock.getByRole("button", { name: /view$/ })).not.toBeInTheDocument()
     })
 
-    it("brings the view switcher back once another view is enabled", async () => {
+    it("adds a view back once it is enabled", async () => {
       await openWorkspace()
       await disableView("Grid")
       await disableView("Canvas")
-      await expect.element(viewSwitcher()).not.toBeInTheDocument()
+      await expect.element(view("Grid")).not.toBeInTheDocument()
 
       // The same checkbox turns Grid back on.
       await disableView("Grid")
 
-      await expect.element(viewSwitcher().getByRole("radio")).toHaveLength(2)
+      await expect.element(view("Grid")).toBeInTheDocument()
     })
   })
 })

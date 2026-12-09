@@ -197,11 +197,13 @@ export const viewSwitcher = (): Locator =>
   page.getByRole("radiogroup", { name: "Workspace layout" })
 
 export const view = (name: "Focus" | "Grid" | "Canvas"): Locator =>
-  viewSwitcher().getByRole("radio", { name })
+  viewSwitcher().getByRole("radio", { name: name === "Grid" ? "Grille" : name })
 
 /** Clicks a view choice the way a person does: on its visible label. */
 export const chooseView = async (name: "Focus" | "Grid" | "Canvas"): Promise<void> => {
-  await viewSwitcher().getByText(name, { exact: true }).click()
+  await viewSwitcher()
+    .getByText(name === "Grid" ? "Grille" : name, { exact: true })
+    .click()
   await expect.element(view(name)).toBeChecked()
   await layoutSettled()
 }

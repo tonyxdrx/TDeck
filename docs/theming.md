@@ -120,6 +120,8 @@ Optional, with defaults in `theme/base.css` or in each recipe's fallback:
 | Brand   | `--brand-tile-bg`, `--brand-tile-fg`, `--brand-tile-border-color` (the welcome start button and the choice-card tiles)                                                                                                  |
 | TDeck   | `--color-track`, `--color-graph-line`, `--quota-{ok,warn,danger}`, `--agent-{claude,deepseek,codex,gemini}` and their `-soft` variants, `--tdeck-strip`, `--font-head`, `--logo-{font,size,weight,spacing,fill,effect}` |
 
+`theme/swatches.css` defines only the fixed-theme picker's `--theme-swatch-*` accent tokens on `:root` in the themes layer so every swatch stays visible under every theme.
+
 Don't register colour tokens with `@property`: a registered token given a value of the
 wrong type silently falls back to its initial value.
 

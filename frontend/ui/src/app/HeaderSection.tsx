@@ -11,6 +11,7 @@ import { nextStatusChange, projectAsks, projectStatuses } from "../projects/proj
 import { GlowStrip } from "../shell/GlowStrip"
 import { WorkspaceHeader } from "../shell/WorkspaceHeader"
 import { unreadEnd } from "../terminals/unread-state"
+import { viewKeyOf } from "../theme/view-theme"
 import { useUiState, useWorkspaceServices, useWorkspaceState } from "./controller/context"
 import { useStoreSelector } from "./controller/useStoreSelector"
 import { routeUrl } from "./routing"
@@ -41,7 +42,9 @@ export const HeaderSection = memo((): React.JSX.Element => {
     restoreProjectArrangement,
     changeView,
     enterZen,
+    setNavigate,
     setSwitcher,
+    updatePreferences,
   } = commands
   const projects = useWorkspaceState(
     (workspace) => workspace.projects.map(({ id, name, directory }) => ({ id, name, directory })),
@@ -83,10 +86,11 @@ export const HeaderSection = memo((): React.JSX.Element => {
       projectAsks(workspace.projects, (context, id) => unreadEnd(unread, context, id), items, now),
     shallowEqual,
   )
-  const { zen, enabledViews, homeTo, screen } = useUiState(
+  const { zen, enabledViews, appearance, homeTo, screen } = useUiState(
     (state) => ({
       zen: Boolean(state.shell.zen),
       enabledViews: state.preferences.enabledViews,
+      appearance: state.preferences.appearance,
       screen: state.location.route.screen,
       homeTo: routeUrl({
         ...state.location.route,
@@ -119,8 +123,9 @@ export const HeaderSection = memo((): React.JSX.Element => {
       <WorkspaceHeader
         hidden={zen}
         onZen={enterZen}
-        view={view}
+        screen={viewKeyOf(screen, view)}
         enabledViews={enabledViews}
+        appearance={appearance}
         projects={projects}
         project={project}
         statuses={statuses}
@@ -133,10 +138,33 @@ export const HeaderSection = memo((): React.JSX.Element => {
         dotIgnores={shownPins}
         onOpenFolder={backend.pickDirectory ? () => void openFolder() : undefined}
         onProjectRemove={removeProject}
-        onViewChange={(id) => {
-          if (screen === "workspace" && view === id) return
+        onScreenChange={(id) => {
+          if (viewKeyOf(screen, view) === id) return
+          if (id === "home" || id === "quotas") {
+            setSwitcher(null)
+            setNavigate(false)
+            navigation.go({ screen: id })
+            return
+          }
           const direction = viewModes.indexOf(id) > viewModes.indexOf(view) ? 1 : -1
           transitionWorkspace(() => changeView(id), direction)
+        }}
+        onToggleFollowView={() => {
+          const preferences = ui.getSnapshot().preferences
+          updatePreferences({
+            ...preferences,
+            appearance: {
+              ...preferences.appearance,
+              followView: !preferences.appearance.followView,
+            },
+          })
+        }}
+        onThemeSelect={(theme) => {
+          const preferences = ui.getSnapshot().preferences
+          updatePreferences({
+            ...preferences,
+            appearance: { ...preferences.appearance, theme, followView: false },
+          })
         }}
         homeTo={homeTo}
         onSearch={() => {

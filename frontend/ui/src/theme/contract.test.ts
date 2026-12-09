@@ -55,11 +55,15 @@ import { describe, expect, it } from "../test"
 import { packageOf, read, repositoryPathOf, sources } from "./sources.test-support"
 import { themes, type ThemeEntry } from "./themes"
 import { requiredTokens } from "./tokens"
+import { themeOfView } from "./view-theme"
 
 const doc = readFileSync(join(process.cwd(), "..", "..", "docs", "theming.md"), "utf8")
 const stylesheets = sources.filter((file) => file.endsWith(".css"))
-const fileOf = (theme: ThemeEntry): string => `theme/${theme.file ?? theme.id}.css`
+const fileOf = (theme: Pick<ThemeEntry, "id" | "file">): string =>
+  `theme/${theme.file ?? theme.id}.css`
 const themeFile = (file: string): boolean => themes.some((theme) => file === fileOf(theme))
+const swatchesFile = "theme/swatches.css"
+const themeColoursFile = (file: string): boolean => themeFile(file) || file === swatchesFile
 // The themes drawn by the file that draws this one, itself included.
 const sharing = (theme: ThemeEntry): ThemeEntry[] =>
   themes.filter((other) => fileOf(other) === fileOf(theme))
@@ -295,11 +299,34 @@ describe("theme contract", () => {
     )
   })
 
-  it("imports only manifest themes into the themes layer", () => {
+  it("imports only manifest themes and their swatches into the themes layer", () => {
     const imported = [
       ...uncomment(read("styles.css")).matchAll(/@import "\.\/([^"]+)" layer\(themes\)/g),
     ]
-    expect(imported.map((match) => match[1]!).filter((file) => !themeFile(file))).toEqual([])
+    const files = imported.map((match) => match[1]!)
+    expect(files.filter((file) => !themeColoursFile(file))).toEqual([])
+    expect(files).toContain(swatchesFile)
+  })
+
+  it("keeps the fixed theme swatches limited to their accent tokens on the root", () => {
+    const nodes = cssNodes(uncomment(read(swatchesFile)))
+    expect(nodes.map((node) => node.prelude)).toEqual([":root"])
+    const body = nodes[0]?.body ?? ""
+    const swatches = declarations(body)
+    expect(cssNodes(body)).toHaveLength(swatches.size)
+    expect([...swatches.keys()].toSorted()).toEqual(
+      Object.values(themeOfView)
+        .map((theme) => `--theme-swatch-${theme}`)
+        .toSorted(),
+    )
+    for (const id of Object.values(themeOfView)) {
+      const rule = cssNodes(uncomment(read(fileOf({ id })))).find(
+        (node) => node.prelude === scopeOf(id),
+      )
+      expect(swatches.get(`--theme-swatch-${id}`)).toBe(
+        declarations(rule?.body ?? "").get("--color-strong"),
+      )
+    }
   })
 })
 
@@ -794,7 +821,7 @@ describe("theme rules", () => {
   it("keeps colour literals in theme files", () => {
     const found = byFile(
       stylesheets
-        .filter((file) => !themeFile(file))
+        .filter((file) => !themeColoursFile(file))
         .map((file) => [file, colourLiterals(file)] as const),
     )
     expect(report(colours, found)).toEqual([])

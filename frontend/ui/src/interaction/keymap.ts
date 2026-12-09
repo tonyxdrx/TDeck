@@ -4,6 +4,7 @@ import {
   matchesShortcut,
   pinnedProjectShortcut,
   shortcutBindings,
+  workspaceFindShortcut,
   workspaceShortcutBindings,
   type Arrow,
   type Platform,
@@ -459,6 +460,16 @@ export const keymapFor = (platform: Platform): readonly KeyBinding[] => {
       command: "terminal.rename",
       repeat: "run",
     },
+    ...(platform === "other"
+      ? [
+          {
+            layer: "workspace",
+            keys: { shortcut: workspaceFindShortcut() },
+            command: "search.open",
+            repeat: "run",
+          } satisfies KeyBinding,
+        ]
+      : []),
     // Typing outside a terminal goes into the selected one.
     { layer: "workspace", keys: { typed: true }, command: "terminal.type", repeat: "run" },
     // The hold ends with its own key, found by `code`, since modifiers may come up first.

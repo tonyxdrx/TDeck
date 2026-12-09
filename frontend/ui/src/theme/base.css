@@ -37,6 +37,7 @@
   /* Brand: the welcome start button and the choice-card tiles. */
   --brand-tile-border-color: transparent;
   /* TDeck */
+  --radius-pill: 999px;
   --color-track: var(--color-line);
   --color-graph-line: var(--color-line-strong);
   --quota-ok: var(--color-success-fg);

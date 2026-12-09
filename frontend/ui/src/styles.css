@@ -121,6 +121,7 @@
 @import "./theme/atelier.css" layer(themes);
 @import "./theme/bento.css" layer(themes);
 @import "./theme/aurore.css" layer(themes);
+@import "./theme/swatches.css" layer(themes);
 @import "./theme/accessibility.css" layer(accessibility);
 
 /* Only utilities the TSX arranges with: unit tests name utilities without using them,

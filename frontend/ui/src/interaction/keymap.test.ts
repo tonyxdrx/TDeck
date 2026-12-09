@@ -481,6 +481,12 @@ describe("keymap", () => {
           expect(keydown(platform, { ...other, key: "k" })).toEqual([])
           expect(keydown(platform, { key: "Delete", shiftKey: true })).toEqual([])
         })
+
+        it("keeps Ctrl+K for terminal line editing", () => {
+          const ctrlK = { key: "k", ctrlKey: true }
+          expect(keydown(platform, ctrlK)).toEqual(platform === "other" ? ["search.open"] : [])
+          expect(keydown(platform, { ...ctrlK, target: terminalInput })).toEqual([])
+        })
       })
 
       context("when switching to a pinned project", () => {

@@ -1,30 +1,32 @@
-import { viewModes } from "@novadeck/core/state"
-import type { Project, ViewMode } from "@novadeck/core/types"
-import { SegmentGroup } from "@novadeck/toolkit/SegmentGroup"
+import type { PreferencesValue, Project, ViewMode } from "@novadeck/core/types"
 import { TDeckLogo } from "@novadeck/toolkit/TDeckLogo"
 import { Tooltip } from "@novadeck/toolkit/Tooltip"
-import { views } from "@novadeck/toolkit/views"
 import { Scan, Search, Settings2 } from "lucide-react"
 import { useSyncExternalStore } from "react"
 import { Link } from "react-router"
 
-import { shortcutBindings } from "../interaction/shortcuts"
+import { currentPlatform, shortcutBindings, workspaceFindShortcut } from "../interaction/shortcuts"
 import type { ProjectArrangement } from "../projects/project-arrangement"
 import type { ProjectStatus } from "../projects/project-status"
 import { WorkspaceSwitcher } from "../projects/WorkspaceSwitcher"
+import { themes, type ThemeId } from "../theme/themes"
+import { themeOfView, type ViewKey } from "../theme/view-theme"
+import { ScreenSwitch } from "./ScreenSwitch"
 
-const iconOnlyQuery = "(max-width: 701px)"
+const iconOnlyQuery = "(max-width: 900px)"
 const subscribe = (notify: () => void): (() => void) => {
   const media = window.matchMedia(iconOnlyQuery)
   media.addEventListener("change", notify)
   return () => media.removeEventListener("change", notify)
 }
 const isIconOnly = (): boolean => window.matchMedia(iconOnlyQuery).matches
+const quickThemes = Object.values(themeOfView)
 
 export const WorkspaceHeader = ({
   hidden = false,
-  view,
+  screen,
   enabledViews,
+  appearance,
   projects,
   project,
   statuses,
@@ -37,15 +39,18 @@ export const WorkspaceHeader = ({
   onOpenFolder,
   onProjectRemove,
   dotIgnores,
-  onViewChange,
+  onScreenChange,
+  onToggleFollowView,
+  onThemeSelect,
   homeTo,
   onSearch,
   onPreferences,
   onZen,
 }: {
   hidden?: boolean
-  view: ViewMode
+  screen: ViewKey
   enabledViews: ViewMode[]
+  appearance: PreferencesValue["appearance"]
   projects: Project[]
   project: Project
   // What each project's terminals show, by its id, where they show anything, and what they
@@ -63,41 +68,26 @@ export const WorkspaceHeader = ({
   onProjectRemove?: ((id: string) => void) | undefined
   // The pinned projects the bar shows, which the switcher's dot leaves out.
   dotIgnores: readonly string[]
-  onViewChange: (mode: ViewMode) => void
+  onScreenChange: (screen: ViewKey) => void
+  onToggleFollowView: () => void
+  onThemeSelect: (theme: ThemeId) => void
   homeTo: string
   onSearch: () => void
   onPreferences: () => void
   onZen: () => void
 }): React.JSX.Element => {
   const iconOnly = useSyncExternalStore(subscribe, isIconOnly)
-  const searchShortcut = shortcutBindings().find.display.join(" ")
-  // With one view left there's nothing to switch to: the switch goes, and Zen joins the
-  // actions on the right.
-  const switchable = enabledViews.length > 1
-  const zen = (
-    <Tooltip content={`Zen · ${shortcutBindings().zen.display.join(" ")}`}>
-      <button
-        data-workspace-zen-enter
-        className="icon-button zen-enter"
-        aria-label="Enter Zen mode"
-        onClick={onZen}
-      >
-        <Scan size={16} />
-      </button>
-    </Tooltip>
-  )
+  const searchShortcut = (
+    currentPlatform() === "mac" ? shortcutBindings("mac").find : workspaceFindShortcut()
+  ).display.join(" ")
   return (
-    <header
-      hidden={hidden}
-      inert={hidden}
-      aria-hidden={hidden}
-      className="app-header skin max-[1001px]:gap-3 max-[701px]:h-15 max-[701px]:px-3 max-[701px]:gap-2 max-[335px]:px-1 h-16 shrink-0 items-center gap-6 px-4 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
-    >
-      <div className="header-workspace max-[701px]:gap-2 flex min-w-0 items-center gap-4">
+    <header hidden={hidden} inert={hidden} aria-hidden={hidden} className="app-header skin">
+      <div className="header-workspace flex min-w-0 items-center">
         <Link to={homeTo} className="brand flex shrink-0 items-center" aria-label="Novadeck home">
           <TDeckLogo />
         </Link>
         <WorkspaceSwitcher
+          compact
           projects={projects}
           current={project}
           statuses={statuses}
@@ -112,53 +102,21 @@ export const WorkspaceHeader = ({
           dotIgnores={dotIgnores}
         />
       </div>
-      <div
-        data-workspace-view-switch
-        data-tour="views"
-        className="header-view-controls relative flex shrink-0 items-center"
-      >
-        {switchable && (
-          <>
-            <SegmentGroup
-              label="Workspace layout"
-              tooltips={iconOnly}
-              className="view-switch max-[701px]:gap-0 flex shrink-0 gap-1"
-              itemClassName="flex h-8 min-w-22 items-center justify-center gap-2 px-3 text-control max-[701px]:min-w-0 max-[701px]:w-8 max-[701px]:px-2 max-[701px]:gap-0 max-[701px]:text-caption [&>span]:max-[701px]:hidden"
-              items={viewModes
-                .filter((id) => enabledViews.includes(id))
-                .map((id) => {
-                  const { label, icon: Icon } = views[id]
-                  return {
-                    value: id,
-                    label,
-                    icon: <Icon size={14} strokeWidth={1.6} aria-hidden="true" />,
-                  }
-                })}
-              indicatorClassName="view-switch-indicator"
-              value={view}
-              onValueChange={(value) => {
-                const mode = enabledViews.find((candidate) => candidate === value)
-                if (mode) onViewChange(mode)
-              }}
-            />
-            <div className="absolute left-[calc(100%+0.5rem)] flex items-center gap-2 max-[701px]:left-[calc(100%+0.25rem)] max-[701px]:gap-1">
-              <div className="separator h-4 w-px" aria-hidden="true" />
-              {zen}
-            </div>
-          </>
-        )}
-      </div>
-      <div className="header-actions max-[1001px]:ml-0 max-[701px]:shrink-0 max-[701px]:gap-0 flex items-center justify-self-end gap-2">
-        {!switchable && zen}
-        <Tooltip content={`Search · ${searchShortcut}`} disabled={!iconOnly}>
+      <ScreenSwitch
+        screen={screen}
+        enabledViews={enabledViews}
+        compact={iconOnly}
+        onChange={onScreenChange}
+      />
+      <div className="header-actions">
+        <Tooltip content={`Zen · ${shortcutBindings().zen.display.join(" ")}`}>
           <button
-            className="icon-button header-search w-auto gap-2 px-2.5 text-control max-[701px]:w-8 max-[701px]:gap-0 max-[701px]:px-0"
-            aria-label="Find a terminal"
-            onClick={onSearch}
+            data-workspace-zen-enter
+            className="icon-button zen-enter"
+            aria-label="Enter Zen mode"
+            onClick={onZen}
           >
-            <Search size={14} />
-            <span className="max-[701px]:hidden">Search</span>
-            <kbd className="hint mb-[-2px] ml-3 max-[701px]:hidden">{searchShortcut}</kbd>
+            <Scan size={16} />
           </button>
         </Tooltip>
         <Tooltip content={`Preferences · ${shortcutBindings().preferences.display.join(" ")}`}>
@@ -170,6 +128,42 @@ export const WorkspaceHeader = ({
             <Settings2 size={16} />
           </button>
         </Tooltip>
+        <Tooltip content={`Search · ${searchShortcut}`} disabled={!iconOnly}>
+          <button
+            className="icon-button header-search"
+            aria-label="Find a terminal"
+            onClick={onSearch}
+          >
+            <Search size={14} />
+            <span>Rechercher un terminal…</span>
+            <kbd className="hint">{searchShortcut}</kbd>
+          </button>
+        </Tooltip>
+        <button
+          type="button"
+          className="header-theme-auto"
+          aria-pressed={appearance.followView}
+          onClick={onToggleFollowView}
+        >
+          Thème auto
+        </button>
+        <div className="header-theme-choices" role="group" aria-label="Thème fixe">
+          {quickThemes.map((id) => {
+            const name = themes.find((theme) => theme.id === id)?.name ?? id
+            return (
+              <Tooltip key={id} content={name}>
+                <button
+                  type="button"
+                  className="header-theme-choice"
+                  data-theme-choice={id}
+                  aria-label={name}
+                  aria-pressed={!appearance.followView && appearance.theme === id}
+                  onClick={() => onThemeSelect(id)}
+                />
+              </Tooltip>
+            )
+          })}
+        </div>
       </div>
     </header>
   )

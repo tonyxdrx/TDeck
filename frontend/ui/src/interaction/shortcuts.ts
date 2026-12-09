@@ -36,6 +36,16 @@ export type ShortcutName =
   | "navigate"
   | "voice"
 
+// On Windows and Linux, terminal input keeps Ctrl+K for line editing.
+export const workspaceFindShortcut = (): Shortcut => ({
+  label: "Find a terminal",
+  key: "k",
+  ctrl: true,
+  meta: false,
+  shift: false,
+  display: ["Ctrl", "K"],
+})
+
 // Modifier shortcuts, which also work from terminal input.
 export const shortcutBindings = (
   platform: Platform = currentPlatform(),

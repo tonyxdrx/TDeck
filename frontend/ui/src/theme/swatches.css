@@ -1,0 +1,8 @@
+/* The fixed-theme picker shows all five accents regardless of which theme is active. */
+:root {
+  --theme-swatch-bento: #ffd166;
+  --theme-swatch-prisme: #a88bfa;
+  --theme-swatch-neon: #5ee7ff;
+  --theme-swatch-atelier: #3b5bdb;
+  --theme-swatch-aurore: #4ff0c8;
+}

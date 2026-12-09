@@ -45,6 +45,184 @@
   text-decoration: none;
 }
 
+.app-header {
+  grid-template-columns: minmax(0, max-content) auto minmax(0, 1fr);
+  align-items: center;
+  flex-shrink: 0;
+  height: 52px;
+  padding-inline: 14px;
+  gap: 16px;
+}
+.header-workspace {
+  gap: 8px;
+}
+.app-header .workspace-switcher-trigger {
+  gap: 4px;
+  padding-inline: 0;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+.app-header .header-screen-switch {
+  display: flex;
+  padding: 3px;
+  gap: 2px;
+  border: var(--border-width) solid var(--color-line);
+  border-radius: var(--radius-m, var(--radius-control));
+  background-color: var(--color-shell);
+}
+.app-header .header-screen-choice {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 26px;
+  padding-inline: 12px;
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.header-screen-choice > svg {
+  display: none;
+}
+.app-header .header-screen-indicator {
+  border: 0;
+  border-radius: var(--radius-control);
+  background-color: var(--color-strong);
+  box-shadow: none;
+}
+.app-header .header-screen-choice:has(> input:checked) {
+  color: var(--color-on-strong);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  gap: 6px;
+}
+.app-header .header-search {
+  display: flex;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 300px;
+  min-width: 32px;
+  height: 32px;
+  padding-inline: 10px;
+  margin-inline-end: 8px;
+  border: var(--border-width) solid var(--color-line);
+  border-radius: var(--radius-m, var(--radius-control));
+  background-color: var(--color-shell);
+  color: var(--color-muted);
+  font-size: 13px;
+}
+.header-search > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.header-search > svg,
+.header-search > kbd {
+  flex-shrink: 0;
+}
+.header-search > kbd {
+  margin-inline-start: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.header-theme-auto {
+  flex-shrink: 0;
+  min-height: 28px;
+  padding-inline: 10px;
+  border: var(--border-width) solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-shell);
+  color: var(--color-muted);
+  font-size: 12px;
+}
+.header-theme-auto[aria-pressed="true"] {
+  background-color: var(--color-strong);
+  color: var(--color-on-strong);
+}
+.header-theme-choices {
+  display: flex;
+  align-items: center;
+}
+.header-theme-choice {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 28px;
+}
+.header-theme-choice::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-pill);
+  background-color: var(--swatch);
+}
+.header-theme-choice:hover::before,
+.header-theme-choice[aria-pressed="true"]::before {
+  outline: var(--border-width) solid var(--color-ink);
+  outline-offset: 1px;
+}
+.header-theme-choice[data-theme-choice="bento"] {
+  --swatch: var(--theme-swatch-bento);
+}
+.header-theme-choice[data-theme-choice="prisme"] {
+  --swatch: var(--theme-swatch-prisme);
+}
+.header-theme-choice[data-theme-choice="neon"] {
+  --swatch: var(--theme-swatch-neon);
+}
+.header-theme-choice[data-theme-choice="atelier"] {
+  --swatch: var(--theme-swatch-atelier);
+}
+.header-theme-choice[data-theme-choice="aurore"] {
+  --swatch: var(--theme-swatch-aurore);
+}
+
+@media (max-width: 1100px) {
+  .app-header {
+    gap: 8px;
+  }
+  .app-header .workspace-switcher {
+    max-width: 132px;
+  }
+}
+@media (max-width: 900px) {
+  .app-header .header-screen-choice {
+    width: 28px;
+    padding-inline: 0;
+  }
+  .header-screen-choice > svg {
+    display: block;
+  }
+  .header-screen-choice > span:not(.sr-only),
+  .header-search > span,
+  .header-search > kbd {
+    display: none;
+  }
+  .app-header .header-search {
+    justify-content: center;
+    width: 32px;
+    padding: 0;
+    margin: 0;
+  }
+}
+@media (max-width: 650px) {
+  .app-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    height: auto;
+    padding: 5px 8px;
+    gap: 4px 8px;
+  }
+  .header-actions {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    gap: 2px;
+  }
+}
+
 .app-footer {
   position: relative;
   border-top-width: var(--border-width);

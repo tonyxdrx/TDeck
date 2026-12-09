@@ -22,6 +22,7 @@ const removeBar = (shown: Project): React.JSX.Element => (
 )
 
 type WorkspaceSwitcherProps = {
+  compact?: boolean
   projects: Project[]
   current: Project
   // What each project's terminals show, by its id, where they show anything, and what they
@@ -45,6 +46,7 @@ type WorkspaceSwitcherProps = {
 }
 
 export const WorkspaceSwitcher = ({
+  compact = false,
   projects,
   current,
   statuses,
@@ -92,9 +94,15 @@ export const WorkspaceSwitcher = ({
             {elsewhere && (
               <span aria-hidden="true" className="attention-dot workspace-switcher-dot" />
             )}
-            <Folder aria-hidden="true" className="shrink-0" size={14} strokeWidth={1.55} />
+            {compact ? (
+              <span aria-hidden="true">/</span>
+            ) : (
+              <Folder aria-hidden="true" className="shrink-0" size={14} strokeWidth={1.55} />
+            )}
             <span className="min-w-0 flex-1 truncate">{current.name}</span>
-            <ChevronDown aria-hidden="true" className="shrink-0" size={14} strokeWidth={1.75} />
+            {!compact && (
+              <ChevronDown aria-hidden="true" className="shrink-0" size={14} strokeWidth={1.75} />
+            )}
           </button>
         }
       >
