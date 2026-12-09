@@ -240,6 +240,30 @@
 .focus-stage [data-agent-prefix="gemini"] .terminal-title-text [data-terminal-name]::before {
   content: "GEMINI // ";
 }
+.focus-header-telemetry {
+  position: absolute;
+  top: 12px;
+  right: 136px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+@media (max-width: 701px) {
+  .focus-header-telemetry {
+    top: 6px;
+    right: 130px;
+  }
+}
+.workspace[data-zen="true"] .focus-header-telemetry {
+  top: 0;
+  right: 124px;
+}
 .focus-stage .dictation-action {
   color: var(--terminal-ansi-magenta);
   border: var(--border-width) solid

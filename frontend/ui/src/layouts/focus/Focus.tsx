@@ -1,7 +1,11 @@
+import { agentStats } from "@novadeck/core/agents/stats"
+import type { TelemetryReader } from "@novadeck/core/agents/telemetry"
 import type { Tile } from "@novadeck/core/types"
 import { Shown, useShown } from "@novadeck/toolkit/shown"
-import { useMemo, useState, type ReactNode } from "react"
+import { useContext, useMemo, useState, useSyncExternalStore, type ReactNode } from "react"
 
+import { WorkspaceServicesContext } from "../../app/controller/context"
+import { currentContext } from "../../app/selectors"
 import type { TerminalLayoutControls } from "../../terminals/WindowShell"
 import { backgroundPointerHandlers } from "../background"
 import { useTerminalVisibility } from "../useTerminalVisibility"
@@ -11,6 +15,30 @@ import { agentKindOf, agentTitlePrefix, vignetteStatusOf } from "./vignettes"
 // Focus offers its windows no layout controls; one object for all, so a window whose
 // terminal didn't change skips rendering again.
 const controls: TerminalLayoutControls = {}
+
+const noopSubscribe = () => () => {}
+const emptyUsage: ReturnType<TelemetryReader["entry"]> = {
+  subscribe: noopSubscribe,
+  getSnapshot: () => undefined,
+}
+
+const FocusTelemetry = ({ terminalId }: { readonly terminalId: string }): React.JSX.Element => {
+  const services = useContext(WorkspaceServicesContext)
+  const context = useSyncExternalStore(
+    services ? services.workspace.subscribe : noopSubscribe,
+    () => (services ? currentContext(services.workspace.getSnapshot()) : ""),
+  )
+  const usage = useMemo(
+    () => (services ? services.backend.telemetry.entry({ context, terminalId }) : emptyUsage),
+    [services, context, terminalId],
+  )
+  const stats = agentStats(useSyncExternalStore(usage.subscribe, usage.getSnapshot))?.context
+  return (
+    <span className="focus-header-telemetry">
+      contexte {stats?.share == null ? "—" : stats.label} · — jetons
+    </span>
+  )
+}
 
 export const Focus = ({
   terminals,
@@ -63,6 +91,7 @@ export const Focus = ({
         <span className="focus-corner focus-corner-tr is-live" aria-hidden="true" />
         <span className="focus-corner focus-corner-bl is-live" aria-hidden="true" />
         <span className="focus-corner focus-corner-br is-live" aria-hidden="true" />
+        {displayedTile && <FocusTelemetry terminalId={displayedTile.id} />}
         {/* Once hidden, a terminal Focus keeps is parked out of sight instead of unmounting. */}
         {terminals
           .filter((terminal) => !removed[terminal.id] || keeping.includes(terminal.id))
