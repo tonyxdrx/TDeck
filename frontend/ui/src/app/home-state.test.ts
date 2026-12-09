@@ -79,6 +79,70 @@ describe("home-state", () => {
     })
   })
 
+  it("picks plain approval via optionExtras on a Claude plan instead of the first auto-accept option", () => {
+    const claudePlan = waitingRow({
+      request: {
+        id: "plan-1",
+        kind: "plan",
+        tool: "ExitPlanMode",
+        subject: "Plan",
+        choices: [
+          "Yes, and auto-accept edits",
+          "Yes, manually approve edits",
+          "Tell Claude what to change",
+        ],
+        subagent: false,
+        answered: false,
+        askedAt: 1_700_000_000_000,
+        dialog: {
+          type: "choices",
+          id: "plan-1",
+          title: "Ready to code?",
+          detail: null,
+          options: [
+            { id: "auto", label: "Yes, and auto-accept edits", text: null },
+            { id: "manual", label: "Yes, manually approve edits", text: null },
+            { id: "tell", label: "Tell Claude what to change", text: "field" },
+          ],
+        },
+      },
+    })
+    const result = selectWaitingAgents([claudePlan], "storefront")
+    expect(result.primary?.quickApprove).toEqual({
+      kind: "request",
+      answer: { type: "choice", dialog: "plan-1", option: "manual" },
+    })
+
+    const noPlainPlan = waitingRow({
+      request: {
+        ...claudePlan.request,
+        dialog: {
+          type: "choices",
+          id: "plan-2",
+          title: "Ready to code?",
+          detail: null,
+          options: [{ id: "auto", label: "Yes, and auto-accept edits", text: null }],
+        },
+      },
+    })
+    expect(selectWaitingAgents([noPlainPlan], "storefront").primary?.quickApprove).toBeNull()
+  })
+
+  it("counts distinct waiting agents rather than inbox row count", () => {
+    const result = selectWaitingAgents(
+      [
+        waitingRow({ id: "r-1" }),
+        waitingRow({ id: "r-2" }),
+        waitingRow({
+          id: "r-3",
+          source: { ...waitingRow().source, terminalId: "t-2", title: "Second agent" },
+        }),
+      ],
+      "storefront",
+    )
+    expect(result.count).toBe(2)
+  })
+
   it("returns no waiting agent when rows are settled or snoozed", () => {
     const result = selectWaitingAgents(
       [
@@ -108,7 +172,40 @@ describe("home-state", () => {
     expect(suggestion?.text).toContain("Import SQL KPI_PAG")
   })
 
+  it("does not treat a sleeping terminal as a finished task in suggestion", () => {
+    const sleeping: TerminalMetadata = {
+      id: "t-sleep",
+      name: "Sleeping session",
+      directory: "~/projects/storefront",
+      command: "claude",
+      process: "claude",
+      state: "sleeping",
+      agent: "claude",
+    }
+    const suggestion = deriveSuggestion([sleeping], [], [], "storefront")
+    expect(suggestion).toBeNull()
+  })
+
+  it("resolves absolute wrote paths inside project and ignores external absolute paths", () => {
+    const running = baseTerminal({
+      agent: {
+        working: true,
+        wrote: "/repo/storefront/src/index.ts",
+      },
+    })
+    const external = baseTerminal({
+      id: "t-2",
+      agent: {
+        working: true,
+        wrote: "/tmp/scratch.txt",
+      },
+    })
+    const files = deriveRecentFiles([], [running, external], "storefront", "/repo/storefront")
+    expect(files).toEqual([{ path: "src/index.ts", label: "src/index.ts" }])
+  })
+
   it("derives recent files and day feed from real works and inbox rows", () => {
+    const now = 1_700_000_200_000
     const work: Work = {
       projectId: "storefront",
       terminalId: "t-2",
@@ -129,7 +226,7 @@ describe("home-state", () => {
         {
           path: "theme/mix.css",
           status: "modified",
-          changedAt: 1_700_000_200_000,
+          changedAt: now,
           added: 10,
           removed: 2,
           unreadAdded: 10,
@@ -141,8 +238,58 @@ describe("home-state", () => {
     const files = deriveRecentFiles([work], [], "storefront")
     expect(files.map((f) => f.label)).toEqual(["theme/mix.css"])
 
-    const feed = deriveDayFeed([], [waitingRow()], [work], [], "storefront")
+    const feed = deriveDayFeed([], [waitingRow()], [work], [], "storefront", now)
     expect(feed).toHaveLength(2)
     expect(feed[0]?.text).toContain("theme/mix.css")
+  })
+
+  it("scopes day feed to current project and current day and marks failed turns as en erreur", () => {
+    const now = new Date(2026, 11, 9, 15, 0).getTime()
+    const yesterday = new Date(2026, 11, 8, 15, 0).getTime()
+    const failedTerminal = baseTerminal({
+      agent: {
+        working: false,
+        lastTurn: { at: now - 60_000, outcome: "failed", error: "boom" },
+      },
+    })
+    const oldRow = waitingRow({ id: "r-old", at: yesterday })
+    const feed = deriveDayFeed(
+      [failedTerminal],
+      [oldRow],
+      [],
+      [
+        {
+          id: "c-other",
+          projectId: "other-project",
+          title: "Other closed",
+          summary: null,
+          handle: null,
+          agent: "claude",
+          program: null,
+          cwd: "/other",
+          closedAt: now - 30_000,
+          closedBy: null,
+          availability: { state: "ready" },
+        },
+        {
+          id: "c-yesterday",
+          projectId: "storefront",
+          title: "Yesterday closed",
+          summary: null,
+          handle: null,
+          agent: "claude",
+          program: null,
+          cwd: "/repo",
+          closedAt: yesterday,
+          closedBy: null,
+          availability: { state: "ready" },
+        },
+      ],
+      "storefront",
+      now,
+    )
+    expect(feed).toHaveLength(1)
+    expect(feed[0]?.text).toContain("en erreur")
+    expect(feed[0]?.text).not.toContain("terminé")
   })
 })

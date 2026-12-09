@@ -2,6 +2,7 @@ import { harnesses } from "@novadeck/core/harnesses"
 import type { HistoryState } from "@novadeck/core/history"
 import { noInbox } from "@novadeck/core/inbox"
 import type { AgentConnection } from "@novadeck/core/port"
+import { activeProject } from "@novadeck/core/state"
 import { createStore } from "@novadeck/core/store"
 import type { CSSProperties } from "react"
 import { useMemo, useState } from "react"
@@ -28,6 +29,7 @@ const noAgents = createStore<readonly AgentConnection[]>([])
 export const HomeScreen = (): React.JSX.Element => {
   const { backend, commands, navigation } = useWorkspaceServices()
   const projectId = useWorkspaceState((workspace) => workspace.activeProjectId)
+  const projectDirectory = useWorkspaceState((workspace) => activeProject(workspace)?.directory)
   const terminals = useWorkspaceState(
     (workspace) => currentState(workspace).roster.terminals,
     sameItems,
@@ -38,19 +40,21 @@ export const HomeScreen = (): React.JSX.Element => {
   const historyRows = useStoreSelector(backend.history?.state ?? noHistory, (state) => state.rows)
   const agentConnections = useStoreSelector(backend.agents?.state ?? noAgents, (state) => state)
 
-  const [today] = useState(() => formatHomeDate(Date.now()))
+  const [now] = useState(() => Date.now())
+  const today = useMemo(() => formatHomeDate(now), [now])
+  const [fileError, setFileError] = useState<string | null>(null)
   const waiting = useMemo(() => selectWaitingAgents(inboxRows, projectId), [inboxRows, projectId])
+  const recentFiles = useMemo(
+    () => deriveRecentFiles(works, terminals, projectId, projectDirectory),
+    [works, terminals, projectId, projectDirectory],
+  )
   const suggestion = useMemo(
-    () => deriveSuggestion(terminals, inboxRows, works, projectId),
-    [terminals, inboxRows, works, projectId],
+    () => deriveSuggestion(terminals, inboxRows, recentFiles, projectId),
+    [terminals, inboxRows, recentFiles, projectId],
   )
   const dayFeed = useMemo(
-    () => deriveDayFeed(terminals, inboxRows, works, historyRows, projectId),
-    [terminals, inboxRows, works, historyRows, projectId],
-  )
-  const recentFiles = useMemo(
-    () => deriveRecentFiles(works, terminals, projectId),
-    [works, terminals, projectId],
+    () => deriveDayFeed(terminals, inboxRows, works, historyRows, projectId, now),
+    [terminals, inboxRows, works, historyRows, projectId, now],
   )
 
   const openTerminalInFocus = (terminalId: string): void => {
@@ -60,12 +64,17 @@ export const HomeScreen = (): React.JSX.Element => {
   }
 
   const canOpenFile = backend.companions?.openInProject !== undefined
-  const openRecentFile = (path: string, copy: string | undefined): void => {
+  const openRecentFile = (path: string): void => {
     if (!canOpenFile) return
-    void commands.openProjectFile(path, {
-      preview: true,
-      copy: copy ?? copyOf(works, projectId, path),
-    })
+    setFileError(null)
+    void commands
+      .openProjectFile(path, {
+        preview: true,
+        copy: copyOf(works, projectId, path),
+      })
+      .catch(() => {
+        setFileError(`Impossible d'ouvrir ${path}`)
+      })
   }
 
   const primaryTeam = teamPresets[0]!
@@ -151,6 +160,7 @@ export const HomeScreen = (): React.JSX.Element => {
             <button
               type="button"
               className="home-bento-launch-btn"
+              disabled={!canLaunchAgent("claude")}
               onClick={() =>
                 commands.add({
                   title: primaryTeam.title,
@@ -175,7 +185,7 @@ export const HomeScreen = (): React.JSX.Element => {
               onClick={() =>
                 suggestion.kind === "focus"
                   ? openTerminalInFocus(suggestion.terminalId)
-                  : openRecentFile(suggestion.path, suggestion.copy)
+                  : openRecentFile(suggestion.path)
               }
             >
               {suggestion.cta}
@@ -207,7 +217,7 @@ export const HomeScreen = (): React.JSX.Element => {
                   type="button"
                   className="home-bento-file-btn"
                   disabled={!canOpenFile}
-                  onClick={() => openRecentFile(file.path, file.copy)}
+                  onClick={() => openRecentFile(file.path)}
                 >
                   {file.label}
                 </button>
@@ -215,6 +225,11 @@ export const HomeScreen = (): React.JSX.Element => {
             </div>
           ) : (
             <span className="home-bento-status">Aucun fichier récent</span>
+          )}
+          {fileError && (
+            <span role="alert" className="home-bento-file-error">
+              {fileError}
+            </span>
           )}
         </article>
       </div>

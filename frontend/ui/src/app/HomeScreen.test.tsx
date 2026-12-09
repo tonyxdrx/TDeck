@@ -1,5 +1,5 @@
 import type { InboxRow, InboxState } from "@novadeck/core/inbox"
-import type { Backend } from "@novadeck/core/port"
+import type { AgentConnection, Backend } from "@novadeck/core/port"
 import { createStore } from "@novadeck/core/store"
 import type { WorksState } from "@novadeck/core/works"
 import { render } from "@novadeck/test-kit/render"
@@ -14,15 +14,20 @@ import { HomeScreen } from "./HomeScreen"
 const setup = ({
   inboxItems = [],
   works = [],
+  agents = [],
+  openInProjectImpl,
 }: {
   inboxItems?: readonly InboxRow[]
   works?: WorksState["works"]
+  agents?: readonly AgentConnection[]
+  openInProjectImpl?: () => Promise<{ item: { id: string }; window: { id: string } }>
 } = {}) => {
   const openInProject = vi.fn<() => Promise<{ item: { id: string }; window: { id: string } }>>(
-    async () => ({
-      item: { id: "item-1" },
-      window: { id: "win-1" },
-    }),
+    openInProjectImpl ??
+      (async () => ({
+        item: { id: "item-1" },
+        window: { id: "win-1" },
+      })),
   )
   const { workspace, ui, commands, navigation } = openCommands({
     companions: { openInProject } as unknown as Backend["companions"],
@@ -38,10 +43,12 @@ const setup = ({
     synced: true,
     reported: true,
   })
+  const agentsState = createStore<readonly AgentConnection[]>(agents)
   const services = {
     backend: {
       inbox: { state: inboxState, answer, see: vi.fn<() => void>() },
       works: { state: worksState },
+      agents: { state: agentsState },
       companions: { openInProject },
     } as unknown as Backend,
     workspace,
@@ -123,6 +130,7 @@ describe("HomeScreen", () => {
   })
 
   it("renders recent files and suggestion from real works and opens file on click", () => {
+    const today = Date.now()
     const { openInProject } = setup({
       works: [
         {
@@ -133,7 +141,7 @@ describe("HomeScreen", () => {
           working: false,
           branch: "feat/home",
           base: "main",
-          firstSeenAt: 1_700_000_000_000,
+          firstSeenAt: today,
           merged: false,
           added: 12,
           removed: 3,
@@ -145,7 +153,7 @@ describe("HomeScreen", () => {
             {
               path: "theme/mix.css",
               status: "modified",
-              changedAt: 1_700_000_000_000,
+              changedAt: today,
               added: 12,
               removed: 3,
               unreadAdded: 12,
@@ -162,5 +170,105 @@ describe("HomeScreen", () => {
 
     button("theme/mix.css")!.click()
     expect(openInProject).toHaveBeenCalled()
+  })
+
+  it("uses plain approval option on a Claude plan when clicking Valider sans ouvrir", () => {
+    const planRow: InboxRow = {
+      id: "r-plan",
+      kind: "request",
+      request: {
+        id: "req-plan",
+        kind: "plan",
+        tool: "ExitPlanMode",
+        subject: "Plan",
+        choices: ["Yes, and auto-accept edits", "Yes, manually approve edits"],
+        subagent: false,
+        answered: false,
+        askedAt: Date.now(),
+        dialog: {
+          type: "choices",
+          id: "req-plan",
+          title: "Ready to code?",
+          detail: null,
+          options: [
+            { id: "auto", label: "Yes, and auto-accept edits", text: null },
+            { id: "manual", label: "Yes, manually approve edits", text: null },
+          ],
+        },
+      },
+      source: {
+        projectId: "project",
+        workspaceSessionId: "initial",
+        terminalId: "01",
+        handle: "moth",
+        agent: "claude",
+        title: "Plan auth",
+        projectName: "project",
+      },
+      at: Date.now(),
+      stopped: true,
+      seen: false,
+    }
+    const { answer } = setup({ inboxItems: [planRow] })
+    button("Valider sans ouvrir")!.click()
+    expect(answer).toHaveBeenCalledWith("r-plan", {
+      kind: "request",
+      answer: { type: "choice", dialog: "req-plan", option: "manual" },
+    })
+  })
+
+  it("disables Équipe button when Claude is not available", () => {
+    setup({
+      agents: [
+        { agent: "claude", available: false },
+        { agent: "codex", available: true },
+        { agent: "agy", available: true },
+      ] as unknown as readonly AgentConnection[],
+    })
+    expect(button("Claude")?.disabled).toBe(true)
+    expect(button("Équipe")?.disabled).toBe(true)
+    expect(button("Codex")?.disabled).toBe(false)
+  })
+
+  it("shows a visible error when opening a recent file fails", async () => {
+    const today = Date.now()
+    setup({
+      works: [
+        {
+          projectId: "project",
+          terminalId: "01",
+          root: "/repo",
+          folder: { repo: "", project: "" },
+          working: false,
+          branch: "feat/home",
+          base: "main",
+          firstSeenAt: today,
+          merged: false,
+          added: 1,
+          removed: 0,
+          unreadAdded: 1,
+          unreadRemoved: 0,
+          truncated: false,
+          conflicts: [],
+          files: [
+            {
+              path: "missing.ts",
+              status: "modified",
+              changedAt: today,
+              added: 1,
+              removed: 0,
+              unreadAdded: 1,
+              unreadRemoved: 0,
+              conflict: false,
+            },
+          ],
+        },
+      ],
+      openInProjectImpl: () => Promise.reject(new Error("missing")),
+    })
+    button("missing.ts")!.click()
+    await vi.waitFor(() => {
+      expect(document.querySelector('[role="alert"]')?.textContent).toContain("missing.ts")
+    })
   })
 })

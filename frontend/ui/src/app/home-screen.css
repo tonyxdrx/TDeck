@@ -48,21 +48,21 @@
   .home-bento-launch {
     grid-column: span 1;
     grid-row: span 1;
-    background: var(--bento-launch-bg, var(--color-warning));
+    background: var(--color-warning);
     border-color: color-mix(in srgb, var(--color-warning-fg) 22%, var(--color-line));
   }
 
   .home-bento-suggestion {
     grid-column: span 1;
     grid-row: span 1;
-    background: var(--bento-suggestion-bg, var(--color-note));
+    background: var(--color-note);
     border-color: color-mix(in srgb, var(--color-note-fg) 22%, var(--color-line));
   }
 
   .home-bento-feed {
     grid-column: span 2;
     grid-row: span 1;
-    background: var(--bento-feed-bg, var(--color-success));
+    background: var(--color-success);
     border-color: color-mix(in srgb, var(--color-success-fg) 22%, var(--color-line));
   }
 
@@ -242,6 +242,11 @@
   .home-bento-file-btn:hover:not(:disabled) {
     color: var(--color-ink);
     background: var(--color-soft);
+  }
+
+  .home-bento-file-error {
+    color: var(--color-danger-fg);
+    font-size: 12px;
   }
 
   @media (max-width: 960px) {

@@ -101,9 +101,6 @@
   --agent-deepseek: #7be0a8;
   --agent-codex: #6cc4f0;
   --agent-gemini: #f07cb4;
-  --bento-launch-bg: #2e2a1a;
-  --bento-suggestion-bg: #2a2135;
-  --bento-feed-bg: #1b2a24;
   --tdeck-strip: linear-gradient(90deg, #ffd166, #ff9f6b, #ff6fa8, #7ee2b8, #ffd166);
   --logo-font: "Fredoka", var(--font-head);
   --logo-size: 24px;

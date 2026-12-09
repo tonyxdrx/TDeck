@@ -1,3 +1,4 @@
+import { optionExtras } from "@novadeck/core/conversation/extras"
 import type { AgentName } from "@novadeck/core/harnesses"
 import type { ClosedTerminal } from "@novadeck/core/history"
 import { inboxType, type InboxAnswer, type InboxRow } from "@novadeck/core/inbox"
@@ -6,7 +7,6 @@ import type { Work } from "@novadeck/core/works"
 
 import { agentName, clock } from "../inbox/inbox-text"
 import { projectPath } from "../sidebar/files-works"
-import { absolutePath } from "./commands/files"
 
 export type WaitingItem = {
   readonly rowId: string
@@ -29,7 +29,6 @@ export type HomeSuggestion =
   | {
       readonly kind: "file"
       readonly path: string
-      readonly copy: string | undefined
       readonly text: string
       readonly cta: string
     }
@@ -44,7 +43,6 @@ export type DayFeedEvent = {
 export type RecentFile = {
   readonly path: string
   readonly label: string
-  readonly copy: string | undefined
 }
 
 const capitalize = (text: string): string =>
@@ -110,9 +108,13 @@ const quickApproveOfRow = (row: InboxRow): InboxAnswer | null => {
   if (row.kind === "request" && row.request.kind !== "question") {
     const dialog = row.request.dialog
     if (dialog?.type === "choices" && dialog.options.length > 0) {
+      const plainIndex = optionExtras(row.request.kind, dialog.options).findIndex(
+        (extra) => extra.role === "yes",
+      )
+      if (plainIndex === -1) return null
       return {
         kind: "request",
-        answer: { type: "choice", dialog: dialog.id, option: dialog.options[0]!.id },
+        answer: { type: "choice", dialog: dialog.id, option: dialog.options[plainIndex]!.id },
       }
     }
   }
@@ -135,7 +137,7 @@ export const selectWaitingAgents = (
   const first = list[0]
   if (!first) return { count: 0, primary: null }
   return {
-    count: list.length,
+    count: new Set(list.map((row) => row.source.terminalId)).size,
     primary: {
       rowId: first.id,
       terminalId: first.source.terminalId,
@@ -156,13 +158,49 @@ const terminalAgent = (terminal: TerminalMetadata): AgentName | undefined => {
   return undefined
 }
 
+const isAbsolutePath = (path: string): boolean =>
+  path.startsWith("/") ||
+  path.startsWith("\\") ||
+  path.startsWith("~/") ||
+  path.startsWith("~\\") ||
+  /^[a-z]:[\\/]/i.test(path)
+
+const slashed = (path: string): string => path.replaceAll("\\", "/").replace(/\/+$/, "")
+
+const relativeToRoot = (root: string, path: string): string | undefined => {
+  const top = slashed(root)
+  const file = slashed(path)
+  if (!top) return undefined
+  const windows = /^[a-z]:\//i.test(top)
+  const fold = (value: string): string => (windows ? value.toLowerCase() : value)
+  if (!fold(file).startsWith(`${fold(top)}/`)) return undefined
+  return file.slice(top.length + 1)
+}
+
+const resolveWrotePath = (
+  wrote: string,
+  projectWorks: readonly Work[],
+  projectDirectory?: string,
+): string | undefined => {
+  if (!isAbsolutePath(wrote)) return wrote
+  for (const work of projectWorks) {
+    const insideWork = relativeToRoot(work.root, wrote)
+    if (insideWork !== undefined) {
+      const mapped = projectPath(work.folder!, insideWork)
+      if (mapped) return mapped
+    }
+  }
+  return projectDirectory ? relativeToRoot(projectDirectory, wrote) : undefined
+}
+
 export const deriveRecentFiles = (
   works: readonly Work[],
   terminals: readonly TerminalMetadata[],
   projectId: string,
+  projectDirectory?: string,
 ): readonly RecentFile[] => {
   const seen = new Set<string>()
-  const collected: { path: string; label: string; copy: string | undefined; at: number }[] = []
+  const collected: { path: string; label: string; at: number }[] = []
 
   const projectWorks = works.filter(
     (work) => work.projectId === projectId && work.folder !== undefined,
@@ -176,7 +214,6 @@ export const deriveRecentFiles = (
       collected.push({
         path,
         label: path,
-        copy: absolutePath(work.root, file.path),
         at: file.changedAt,
       })
     }
@@ -184,12 +221,13 @@ export const deriveRecentFiles = (
 
   for (const terminal of terminals) {
     const wrote = terminal.state === "running" ? terminal.agent?.wrote : undefined
-    if (!wrote || seen.has(wrote)) continue
-    seen.add(wrote)
+    if (!wrote) continue
+    const path = resolveWrotePath(wrote, projectWorks, projectDirectory)
+    if (!path || seen.has(path)) continue
+    seen.add(path)
     collected.push({
-      path: wrote,
-      label: wrote.split(/[\\/]/).at(-1) ?? wrote,
-      copy: undefined,
+      path,
+      label: path,
       at: (terminal.state === "running" ? terminal.agent?.lastTurn?.at : undefined) ?? 0,
     })
   }
@@ -197,13 +235,13 @@ export const deriveRecentFiles = (
   return collected
     .toSorted((a, b) => b.at - a.at)
     .slice(0, 4)
-    .map(({ path, label, copy }) => ({ path, label, copy }))
+    .map(({ path, label }) => ({ path, label }))
 }
 
 export const deriveSuggestion = (
   terminals: readonly TerminalMetadata[],
   rows: readonly InboxRow[],
-  works: readonly Work[],
+  recentFiles: readonly RecentFile[],
   projectId: string,
 ): HomeSuggestion | null => {
   for (const terminal of terminals) {
@@ -214,8 +252,7 @@ export const deriveSuggestion = (
       terminal.agent !== undefined &&
       !terminal.agent.working &&
       terminal.agent.lastTurn?.outcome === "completed"
-    const sleepingDone = terminal.state === "sleeping"
-    if (completedRunning || sleepingDone) {
+    if (completedRunning) {
       const label = agentName(agent)
       return {
         kind: "focus",
@@ -245,19 +282,27 @@ export const deriveSuggestion = (
     }
   }
 
-  const files = deriveRecentFiles(works, terminals, projectId)
-  if (files.length > 0) {
-    const first = files[0]!
+  if (recentFiles.length > 0) {
+    const first = recentFiles[0]!
     return {
       kind: "file",
       path: first.path,
-      copy: first.copy,
-      text: `${files.length} fichier${files.length > 1 ? "s" : ""} modifié${files.length > 1 ? "s" : ""} : ouvrir ${first.label} ?`,
+      text: `${recentFiles.length} fichier${recentFiles.length > 1 ? "s" : ""} modifié${recentFiles.length > 1 ? "s" : ""} : ouvrir ${first.label} ?`,
       cta: "Ouvrir le fichier",
     }
   }
 
   return null
+}
+
+const isSameDay = (at: number, now: number): boolean => {
+  const a = new Date(at)
+  const b = new Date(now)
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  )
 }
 
 export const deriveDayFeed = (
@@ -266,11 +311,12 @@ export const deriveDayFeed = (
   works: readonly Work[],
   history: readonly ClosedTerminal[],
   projectId: string,
+  now: number = Date.now(),
 ): readonly DayFeedEvent[] => {
   const events: DayFeedEvent[] = []
 
   for (const row of rows) {
-    if (row.source.projectId !== projectId) continue
+    if (row.source.projectId !== projectId || !isSameDay(row.at, now)) continue
     const label = agentName(row.source.agent)
     const detail =
       row.kind === "update" && row.update.type === "done"
@@ -285,14 +331,22 @@ export const deriveDayFeed = (
   }
 
   for (const terminal of terminals) {
-    const endAt = terminal.state === "running" ? terminal.agent?.lastTurn?.at : undefined
-    if (endAt) {
-      const label = agentName(terminalAgent(terminal) ?? "claude")
+    const turn = terminal.state === "running" ? terminal.agent?.lastTurn : undefined
+    if (!turn || !isSameDay(turn.at, now)) continue
+    const label = agentName(terminalAgent(terminal) ?? "claude")
+    if (turn.outcome === "completed") {
       events.push({
         id: `turn-${terminal.id}`,
-        at: endAt,
-        time: clock(endAt),
+        at: turn.at,
+        time: clock(turn.at),
         text: `${label} · ${terminal.name} terminé`,
+      })
+    } else if (turn.outcome === "failed") {
+      events.push({
+        id: `turn-${terminal.id}`,
+        at: turn.at,
+        time: clock(turn.at),
+        text: `${label} · ${terminal.name} en erreur`,
       })
     }
   }
@@ -300,6 +354,7 @@ export const deriveDayFeed = (
   for (const work of works) {
     if (work.projectId !== projectId || !work.folder) continue
     for (const file of work.files) {
+      if (!isSameDay(file.changedAt, now)) continue
       const path = projectPath(work.folder, file.path)
       if (!path) continue
       events.push({
@@ -312,6 +367,7 @@ export const deriveDayFeed = (
   }
 
   for (const closed of history) {
+    if (closed.projectId !== projectId || !isSameDay(closed.closedAt, now)) continue
     events.push({
       id: `history-${closed.id}`,
       at: closed.closedAt,
