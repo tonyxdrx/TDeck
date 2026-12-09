@@ -43,6 +43,7 @@ export type DayFeedEvent = {
 export type RecentFile = {
   readonly path: string
   readonly label: string
+  readonly at: number
 }
 
 const capitalize = (text: string): string =>
@@ -232,10 +233,7 @@ export const deriveRecentFiles = (
     })
   }
 
-  return collected
-    .toSorted((a, b) => b.at - a.at)
-    .slice(0, 4)
-    .map(({ path, label }) => ({ path, label }))
+  return collected.toSorted((a, b) => b.at - a.at).slice(0, 4)
 }
 
 export const deriveSuggestion = (
@@ -243,15 +241,18 @@ export const deriveSuggestion = (
   rows: readonly InboxRow[],
   recentFiles: readonly RecentFile[],
   projectId: string,
+  now: number = Date.now(),
 ): HomeSuggestion | null => {
   for (const terminal of terminals) {
     const agent = terminalAgent(terminal)
     if (!agent) continue
+    const turn = terminal.state === "running" ? terminal.agent?.lastTurn : undefined
     const completedRunning =
       terminal.state === "running" &&
       terminal.agent !== undefined &&
       !terminal.agent.working &&
-      terminal.agent.lastTurn?.outcome === "completed"
+      turn?.outcome === "completed" &&
+      isSameDay(turn.at, now)
     if (completedRunning) {
       const label = agentName(agent)
       return {
@@ -269,7 +270,8 @@ export const deriveSuggestion = (
       row.source.projectId === projectId &&
       !row.settled &&
       row.kind === "update" &&
-      row.update.type === "done",
+      row.update.type === "done" &&
+      isSameDay(row.at, now),
   )
   if (doneRow) {
     const label = agentName(doneRow.source.agent)
@@ -282,12 +284,13 @@ export const deriveSuggestion = (
     }
   }
 
-  if (recentFiles.length > 0) {
-    const first = recentFiles[0]!
+  const todayFiles = recentFiles.filter((file) => isSameDay(file.at, now))
+  if (todayFiles.length > 0) {
+    const first = todayFiles[0]!
     return {
       kind: "file",
       path: first.path,
-      text: `${recentFiles.length} fichier${recentFiles.length > 1 ? "s" : ""} modifié${recentFiles.length > 1 ? "s" : ""} : ouvrir ${first.label} ?`,
+      text: `${todayFiles.length} fichier${todayFiles.length > 1 ? "s" : ""} modifié${todayFiles.length > 1 ? "s" : ""} : ouvrir ${first.label} ?`,
       cta: "Ouvrir le fichier",
     }
   }

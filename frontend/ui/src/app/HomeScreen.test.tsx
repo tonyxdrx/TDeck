@@ -3,7 +3,7 @@ import type { AgentConnection, Backend } from "@novadeck/core/port"
 import { createStore } from "@novadeck/core/store"
 import type { WorksState } from "@novadeck/core/works"
 import { render } from "@novadeck/test-kit/render"
-import { createElement } from "react"
+import { act, createElement } from "react"
 import { vi } from "vitest"
 
 import { describe, expect, it } from "../test"
@@ -270,5 +270,58 @@ describe("HomeScreen", () => {
     await vi.waitFor(() => {
       expect(document.querySelector('[role="alert"]')?.textContent).toContain("missing.ts")
     })
+  })
+
+  it("updates date and day feed after midnight", async () => {
+    vi.useFakeTimers()
+    try {
+      const beforeMidnight = new Date(2026, 11, 9, 23, 59, 0).getTime()
+      vi.setSystemTime(beforeMidnight)
+      setup({
+        works: [
+          {
+            projectId: "project",
+            terminalId: "01",
+            root: "/repo",
+            folder: { repo: "", project: "" },
+            working: false,
+            branch: "feat/home",
+            base: "main",
+            firstSeenAt: beforeMidnight - 600_000,
+            merged: false,
+            added: 1,
+            removed: 0,
+            unreadAdded: 1,
+            unreadRemoved: 0,
+            truncated: false,
+            conflicts: [],
+            files: [
+              {
+                path: "theme/mix.css",
+                status: "modified",
+                changedAt: beforeMidnight - 600_000,
+                added: 1,
+                removed: 0,
+                unreadAdded: 1,
+                unreadRemoved: 0,
+                conflict: false,
+              },
+            ],
+          },
+        ],
+      })
+
+      expect(document.querySelector(".home-bento-date")?.textContent).toContain("9 décembre")
+      expect(heading("Fil de la journée")).toBeTruthy()
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(60_100)
+      })
+
+      expect(document.querySelector(".home-bento-date")?.textContent).toContain("10 décembre")
+      expect(heading("Fil de la journée")).toBeUndefined()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

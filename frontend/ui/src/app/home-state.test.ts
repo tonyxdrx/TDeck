@@ -167,9 +167,27 @@ describe("home-state", () => {
         lastTurn: { at: 1_700_000_100_000, outcome: "completed", reply: "Done" },
       },
     })
-    const suggestion = deriveSuggestion([finished], [], [], "storefront")
+    const suggestion = deriveSuggestion([finished], [], [], "storefront", 1_700_000_100_000)
     expect(suggestion?.kind).toBe("focus")
     expect(suggestion?.text).toContain("Import SQL KPI_PAG")
+  })
+
+  it("ignores completed turns, done updates, and modified files from yesterday in suggestion", () => {
+    const now = new Date(2026, 11, 9, 10, 0).getTime()
+    const yesterday = new Date(2026, 11, 8, 22, 0).getTime()
+    const oldTurn = baseTerminal({
+      agent: {
+        working: false,
+        lastTurn: { at: yesterday, outcome: "completed", reply: "Done" },
+      },
+    })
+    const oldDoneRow: InboxRow = {
+      ...waitingRow({ id: "r-done", at: yesterday }),
+      kind: "update",
+      update: { type: "done", subject: "Done", body: "Finished" },
+    }
+    const oldFile = { path: "src/old.ts", label: "src/old.ts", at: yesterday }
+    expect(deriveSuggestion([oldTurn], [oldDoneRow], [oldFile], "storefront", now)).toBeNull()
   })
 
   it("does not treat a sleeping terminal as a finished task in suggestion", () => {
@@ -201,7 +219,7 @@ describe("home-state", () => {
       },
     })
     const files = deriveRecentFiles([], [running, external], "storefront", "/repo/storefront")
-    expect(files).toEqual([{ path: "src/index.ts", label: "src/index.ts" }])
+    expect(files).toEqual([{ path: "src/index.ts", label: "src/index.ts", at: 0 }])
   })
 
   it("derives recent files and day feed from real works and inbox rows", () => {

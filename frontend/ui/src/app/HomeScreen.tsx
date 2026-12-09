@@ -8,6 +8,7 @@ import type { CSSProperties } from "react"
 import { useMemo, useState } from "react"
 
 import { teamCommand, teamPresets } from "../shell/teams"
+import { useRenderAt } from "../terminals/useRenderAt"
 import { useUiState, useWorkspaceServices, useWorkspaceState } from "./controller/context"
 import { useStoreSelector } from "./controller/useStoreSelector"
 import { copyOf, noWorks, sameWorks } from "./files-feed"
@@ -26,6 +27,12 @@ import "./home-screen.css"
 const noHistory = createStore<HistoryState>({ rows: [] })
 const noAgents = createStore<readonly AgentConnection[]>([])
 
+const nextMidnight = (now: number): number => {
+  const next = new Date(now)
+  next.setHours(24, 0, 0, 0)
+  return next.getTime()
+}
+
 export const HomeScreen = (): React.JSX.Element => {
   const { backend, commands, navigation } = useWorkspaceServices()
   const projectId = useWorkspaceState((workspace) => workspace.activeProjectId)
@@ -40,8 +47,11 @@ export const HomeScreen = (): React.JSX.Element => {
   const historyRows = useStoreSelector(backend.history?.state ?? noHistory, (state) => state.rows)
   const agentConnections = useStoreSelector(backend.agents?.state ?? noAgents, (state) => state)
 
-  const [now] = useState(() => Date.now())
-  const today = useMemo(() => formatHomeDate(now), [now])
+  // Re-evaluated on each render so useRenderAt advances the date and feed at midnight.
+  // oxlint-disable-next-line react/purity
+  const now = Date.now()
+  useRenderAt(nextMidnight(now))
+  const today = formatHomeDate(now)
   const [fileError, setFileError] = useState<string | null>(null)
   const waiting = useMemo(() => selectWaitingAgents(inboxRows, projectId), [inboxRows, projectId])
   const recentFiles = useMemo(
@@ -49,8 +59,8 @@ export const HomeScreen = (): React.JSX.Element => {
     [works, terminals, projectId, projectDirectory],
   )
   const suggestion = useMemo(
-    () => deriveSuggestion(terminals, inboxRows, recentFiles, projectId),
-    [terminals, inboxRows, recentFiles, projectId],
+    () => deriveSuggestion(terminals, inboxRows, recentFiles, projectId, now),
+    [terminals, inboxRows, recentFiles, projectId, now],
   )
   const dayFeed = useMemo(
     () => deriveDayFeed(terminals, inboxRows, works, historyRows, projectId, now),
