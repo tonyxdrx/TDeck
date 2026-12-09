@@ -132,7 +132,11 @@ export const createDebugDemo = (launch: DemoLaunch): Backend => {
   const crashes = createStore(0)
   const turns = demoTurns()
   // The Inbox is the demo's, made below; the states reach it only when an action runs.
-  const states = createDemoStates(turns, () => inner.inbox)
+  const states = createDemoStates(
+    turns,
+    () => inner.inbox,
+    () => launch.rehearsals.rehearse({ reboot: true }),
+  )
   if (launch.portable?.offer) states.offer(launch.portable.offer)
   launch.play?.(states.updateControls)
   let sink: BackendSink | undefined

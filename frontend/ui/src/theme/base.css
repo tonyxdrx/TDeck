@@ -48,6 +48,11 @@
   --agent-deepseek: var(--color-success-fg);
   --agent-codex: var(--color-syntax-property);
   --agent-gemini: var(--color-syntax-keyword);
+  --agent-profile: var(--color-syntax-definition);
+  --agent-ollama: var(--agent-profile);
+  --agent-openrouter: var(--agent-profile);
+  --agent-kimi: var(--color-syntax-type);
+  --agent-glm: var(--color-note-fg);
   --agent-claude-soft: color-mix(in srgb, var(--agent-claude) 18%, var(--color-paper));
   --agent-deepseek-soft: color-mix(in srgb, var(--agent-deepseek) 18%, var(--color-paper));
   --agent-codex-soft: color-mix(in srgb, var(--agent-codex) 18%, var(--color-paper));

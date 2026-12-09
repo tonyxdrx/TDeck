@@ -11,8 +11,7 @@ import { Focus } from "../layouts/focus/Focus"
 import { EmptyWorkspace } from "../shell/EmptyWorkspace"
 import { firstFlight, flies, flightAfter } from "../shell/shell-state"
 import { useUiState, useWorkspaceServices, useWorkspaceState } from "./controller/context"
-import { Canvas, Grid, HomeScreen, preloadViews } from "./deferred-views"
-import { QuotasScreen } from "./QuotasScreen"
+import { Canvas, Grid, HomeScreen, preloadViews, QuotasScreen } from "./deferred-views"
 import {
   activeTerminal,
   currentContext,
@@ -116,7 +115,12 @@ export const WorkspaceStage = memo(
           <HomeScreen />
         </Suspense>
       )
-    if (screen === "quotas") return <QuotasScreen />
+    if (screen === "quotas")
+      return (
+        <Suspense fallback={null}>
+          <QuotasScreen />
+        </Suspense>
+      )
     return (
       <section
         key={context}

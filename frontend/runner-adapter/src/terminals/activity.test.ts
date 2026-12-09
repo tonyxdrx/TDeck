@@ -481,7 +481,12 @@ describe("terminal activity", () => {
           telemetry,
         }),
       )
-      expect(reported.usage).toEqual({ ...telemetry, profile: "alternate-api" })
+      expect(reported.usage).toEqual({
+        ...telemetry,
+        profile: "alternate-api",
+        program: "claude",
+        tokenRun: 1,
+      })
     })
 
     it("works on while what its turn left running runs, counting it", () => {

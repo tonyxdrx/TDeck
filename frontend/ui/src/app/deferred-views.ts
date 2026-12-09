@@ -43,3 +43,6 @@ export const RightPanelSection = lazy(() =>
 export const HomeScreen = lazy(() =>
   import("./HomeScreen").then((module) => ({ default: module.HomeScreen })),
 )
+export const QuotasScreen = lazy(() =>
+  import("./QuotasScreen").then((module) => ({ default: module.QuotasScreen })),
+)

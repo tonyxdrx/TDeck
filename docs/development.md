@@ -225,6 +225,13 @@ window. **Quota unavailable** shows the corresponding provider's empty card.
 **Known tokens** and **Unknown tokens** change the selected agent's token totals in
 the list, Grid and Focus, and update the right panel's daily total.
 
+Under Agents → Quotas et jetons, **Historique de jetons** fills the charts and the
+session table. Switch among **24 h**, **7 jours** and **30 jours** to see hourly or
+daily columns. **Sans historique de jetons** restores the empty charts.
+**Profil DeepSeek** shows a profile card with tokens and an unavailable balance.
+Set a model's rates in Preferences → General → Tarifs des jetons to see an estimated
+cost for sessions that report that model.
+
 Under App → Appearance, **Toggle auto theme** switches between the screen's theme
 and the fixed theme in Preferences.
 

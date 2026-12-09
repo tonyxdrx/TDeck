@@ -178,7 +178,12 @@ export const terminalActivity = (
     status: { state: "running", ...(agent ? { agent } : {}) },
     process: program,
     ...commandLine(summary, program),
-    ...(usage ? { usage } : {}),
+    ...(usage && {
+      usage:
+        usage.usage && summary.agent
+          ? { ...usage, program: summary.agent, tokenRun: summary.run }
+          : usage,
+    }),
   }
 }
 

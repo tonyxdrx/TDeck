@@ -1,5 +1,6 @@
 import type { AgentAccount, UsageWindow } from "@novadeck/core/agents/account-usage"
-import type { CSSProperties } from "react"
+import { tokenPeriods, type TokenPeriod } from "@novadeck/core/agents/token-history"
+import { useState, type CSSProperties, type ReactNode } from "react"
 
 import {
   formatCountdown,
@@ -8,10 +9,12 @@ import {
   quotaStyle,
   windowLabel,
 } from "../shell/quota-display"
-import { useUiState, useWorkspaceState } from "./controller/context"
+import { useUiState, useWorkspaceServices, useWorkspaceState } from "./controller/context"
+import { useStoreSelector } from "./controller/useStoreSelector"
 import { historyKey, quotaProjection, type QuotaHistory } from "./quota-history"
+import { isDeepSeek, profileTotals, tokenRows, tokenSource, type TokenSeat } from "./quota-tokens"
+import { QuotaTokenCharts, TokenProfileCard, TokenTable } from "./QuotaTokenDetails"
 import { useQuotaHistory, useQuotaUsage } from "./QuotaUsageProvider"
-import { sameItems } from "./selectors"
 
 const unavailableProviders = [
   { id: "gemini", name: "Gemini" },
@@ -57,12 +60,14 @@ export const QuotaCards = ({
   accounts,
   unavailable,
   history,
+  profiles,
 }: {
   accounts: readonly AgentAccount[]
   unavailable: readonly (typeof unavailableProviders)[number][]
   history: QuotaHistory
+  profiles?: readonly ReactNode[]
 }): React.JSX.Element =>
-  accounts.length || unavailable.length ? (
+  accounts.length || unavailable.length || profiles?.length ? (
     <div className="quota-cards">
       {accounts.flatMap((account) =>
         account.windows.map((window) => (
@@ -82,6 +87,7 @@ export const QuotaCards = ({
           <p>Non disponible</p>
         </article>
       ))}
+      {profiles}
     </div>
   ) : (
     <p>Aucune fenêtre de quota disponible.</p>
@@ -90,24 +96,48 @@ export const QuotaCards = ({
 export const QuotasScreen = (): React.JSX.Element => {
   const { accounts } = useQuotaUsage()
   const history = useQuotaHistory()
+  const { backend } = useWorkspaceServices()
   const profiles = useUiState((state) => state.aiProfiles)
-  const knownPrograms = useWorkspaceState(
-    (workspace) =>
-      unavailableProviders
-        .filter(({ id }) =>
-          workspace.projects.some((project) =>
-            project.history.some((session) =>
-              session.state.roster.terminals.some(
-                ({ process, restoredProcess }) => process === id || restoredProcess === id,
-              ),
-            ),
-          ),
-        )
-        .map(({ id }) => id),
-    sameItems,
+  const prices = useUiState((state) => state.preferences.tokenPrices)
+  const [period, setPeriod] = useState<TokenPeriod>(1)
+  const seats = useWorkspaceState<readonly TokenSeat[]>(
+    ({ projects }) =>
+      projects.flatMap((project) =>
+        project.history.flatMap((session) =>
+          session.state.roster.terminals.map((terminal) => ({
+            context: `${project.id}/${session.id}`,
+            terminal,
+          })),
+        ),
+      ),
+    (a, b) =>
+      a.length === b.length &&
+      a.every((seat, i) => seat.context === b[i]?.context && seat.terminal === b[i]?.terminal),
   )
+  const rows = useStoreSelector(
+    backend.telemetry,
+    (telemetry) => tokenRows(seats, telemetry),
+    (a, b) =>
+      a.length === b.length &&
+      a.every(
+        (row, i) =>
+          row.id === b[i]?.id &&
+          row.task === b[i]?.task &&
+          row.source === b[i]?.source &&
+          row.usage === b[i]?.usage,
+      ),
+  )
+  const cards = [...profileTotals(rows)].map(([source, usage]) => {
+    const id = source.slice("profile/".length)
+    const deepseek = isDeepSeek(
+      profiles.find((profile) => profile.id === id),
+      id,
+    )
+    return { source, usage, deepseek, ...tokenSource(source, profiles) }
+  })
   const unavailable = unavailableProviders.filter(
     ({ id }) =>
+      (id !== "deepseek" || !cards.some(({ deepseek }) => deepseek)) &&
       !accounts.some(
         ({ windows, program }) =>
           program === id ||
@@ -115,7 +145,7 @@ export const QuotasScreen = (): React.JSX.Element => {
             program === "agy" &&
             windows.some(({ scope }) => scope?.toLowerCase().includes(id))),
       ) &&
-      (knownPrograms.includes(id) ||
+      (seats.some(({ terminal }) => terminal.process === id || terminal.restoredProcess === id) ||
         profiles.some(
           ({ provider, model }) => provider === id || model.toLowerCase().includes(id),
         )),
@@ -125,8 +155,29 @@ export const QuotasScreen = (): React.JSX.Element => {
       <header className="quotas-heading">
         <h1 id="quotas-title">Quotas &amp; jetons</h1>
         <p>Vue détaillée, mise à jour en direct</p>
+        <div className="token-period" role="group" aria-label="Période des graphiques">
+          {tokenPeriods.map((days) => (
+            <button
+              type="button"
+              key={days}
+              aria-pressed={period === days}
+              onClick={() => setPeriod(days)}
+            >
+              {days === 1 ? "24 h" : `${days} jours`}
+            </button>
+          ))}
+        </div>
       </header>
-      <QuotaCards accounts={accounts} unavailable={unavailable} history={history} />
+      <QuotaCards
+        accounts={accounts}
+        unavailable={unavailable}
+        history={history}
+        profiles={cards.map(({ source, ...card }) => (
+          <TokenProfileCard key={source} {...card} />
+        ))}
+      />
+      <QuotaTokenCharts days={period} profiles={profiles} />
+      <TokenTable rows={rows} prices={prices ?? []} profiles={profiles} />
     </section>
   )
 }

@@ -38,6 +38,7 @@ import {
   versionText,
   type PreferencesTab,
 } from "./settings"
+import { TokenPrices } from "./TokenPrices"
 import { UninstallApp, type UninstallValue } from "./UninstallApp"
 import { VoiceInput, type VoiceAddon } from "./VoiceInput"
 
@@ -642,6 +643,17 @@ export const Preferences = ({
             </Section>
           </TabPanel>
           <TabPanel value="general" className={panelClasses}>
+            <Section title="Tarifs des jetons">
+              <div className={settingsCardClasses}>
+                <TokenPrices
+                  prices={value.tokenPrices ?? []}
+                  onChange={(tokenPrices) => {
+                    const { tokenPrices: _previous, ...rest } = value
+                    onChange(tokenPrices.length > 0 ? { ...rest, tokenPrices } : rest)
+                  }}
+                />
+              </div>
+            </Section>
             <Section title="Notifications">
               <div className={settingsCardClasses}>
                 <div className={`preference-row ${settingRowClasses}`}>

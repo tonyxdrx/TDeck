@@ -1,3 +1,4 @@
+import { tokenPricesOf } from "@novadeck/core/agents/token-prices"
 import { viewModes } from "@novadeck/core/state"
 import type { PreferencesValue } from "@novadeck/core/types"
 
@@ -26,6 +27,7 @@ export const readPreferences = (): PreferencesValue => {
     raw = localStorage.getItem(preferencesStorageKey)
     if (raw === null) return defaults
     const saved = JSON.parse(raw) as Partial<PreferencesValue> | null
+    const tokenPrices = tokenPricesOf(saved?.tokenPrices)
     const enabledViews = Array.isArray(saved?.enabledViews)
       ? viewModes.filter((mode) => saved.enabledViews!.includes(mode))
       : defaults.enabledViews
@@ -50,6 +52,7 @@ export const readPreferences = (): PreferencesValue => {
       chatView: typeof saved?.chatView === "boolean" ? saved.chatView : defaults.chatView,
       agentAvatars:
         typeof saved?.agentAvatars === "boolean" ? saved.agentAvatars : defaults.agentAvatars,
+      ...(tokenPrices.length > 0 && { tokenPrices }),
     }
   } catch {
     return raw === null

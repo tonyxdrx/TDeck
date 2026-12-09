@@ -1,0 +1,282 @@
+import { agentStats, formatTokenTotal } from "@novadeck/core/agents/stats"
+import { tokenTotal } from "@novadeck/core/agents/telemetry"
+import {
+  tokenHour,
+  tokensInPeriod,
+  type TokenBucket,
+  type TokenPeriod,
+} from "@novadeck/core/agents/token-history"
+import { estimatedTokenCost, type TokenPrice } from "@novadeck/core/agents/token-prices"
+import type { AiProfileView } from "@novadeck/core/desktop/ai-profiles"
+import type { TokenUsage } from "@novadeck/core/tokens"
+import { day, hour } from "@novadeck/core/units"
+import { memo, useMemo, type CSSProperties } from "react"
+
+import { useNow } from "../shell/useNow"
+import { cacheTokens, tokenSource, type TokenRow } from "./quota-tokens"
+import { useTokenHistory } from "./QuotaUsageProvider"
+
+type Profiles = readonly AiProfileView[]
+
+const noTokens = "Aucun historique de jetons sur cette période."
+const nowLabel = "maintenant"
+const bucketAge = (age: number, days: TokenPeriod): string =>
+  age === 0 ? nowLabel : `il y a ${age} ${days === 1 ? "h" : age === 1 ? "jour" : "jours"}`
+const currencies = new Intl.NumberFormat("fr-FR", {
+  style: "currency",
+  currency: "EUR",
+  maximumFractionDigits: 4,
+})
+const thousands = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 })
+const fractionalThousands = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 3 })
+const chartCount = (count: number): string =>
+  `${(count >= 1000 ? thousands : fractionalThousands).format(count / 1000)} k`
+
+export const TokenCharts = memo(
+  ({
+    buckets,
+    now,
+    days,
+    profiles,
+  }: {
+    buckets: readonly TokenBucket[]
+    now: number
+    days: TokenPeriod
+    profiles: Profiles
+  }): React.JSX.Element => {
+    const { columns, totals } = useMemo(
+      () => tokensInPeriod(buckets, now, days),
+      [buckets, days, now],
+    )
+    const series = [...totals].flatMap(([source, usage]) => {
+      const total = tokenTotal(usage)
+      return total ? [{ source, usage, total, ...tokenSource(source, profiles) }] : []
+    })
+    const columnsWithTotals = columns.map(({ at, sources }) => ({
+      at,
+      sources,
+      total: [...sources.values()].reduce((sum, usage) => sum + (tokenTotal(usage) ?? 0), 0),
+    }))
+    const columnMax = Math.max(...columnsWithTotals.map(({ total }) => total))
+    const seriesMax = Math.max(0, ...series.map(({ total }) => total))
+    const size = days === 1 ? hour : day
+    return (
+      <div className="token-charts">
+        <section className="token-panel" aria-labelledby="token-timeline-title">
+          <header className="token-chart-header">
+            <h2 id="token-timeline-title">{days === 1 ? "Jetons par heure" : "Jetons par jour"}</h2>
+            {series.length > 0 && (
+              <ul className="token-chart-legend">
+                {series.map(({ source, name, style }) => (
+                  <li key={source} style={style}>
+                    {name}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </header>
+          {columnMax === 0 ? (
+            <p className="token-chart-empty">{noTokens}</p>
+          ) : (
+            <>
+              <div
+                className="token-timeline"
+                style={{ "--columns": columns.length } as CSSProperties}
+              >
+                {columnsWithTotals.map(({ at, sources, total }) => {
+                  const age = Math.floor((now - at) / size)
+                  const label = `${bucketAge(age, days)} : ${chartCount(total)} jetons`
+                  if (!total) return <span aria-hidden="true" key={at} />
+                  return (
+                    <div
+                      className="token-column"
+                      key={at}
+                      tabIndex={0}
+                      aria-label={label}
+                      role="img"
+                    >
+                      <span className="token-column-tip" aria-hidden="true">
+                        {label}
+                      </span>
+                      <span className="token-column-stack" aria-hidden="true">
+                        {series.map(({ source, style }) => {
+                          const count = tokenTotal(sources.get(source))
+                          if (!count) return null
+                          return (
+                            <span
+                              key={source}
+                              style={{
+                                ...style,
+                                height: `${(count / columnMax) * 100}%`,
+                              }}
+                            />
+                          )
+                        })}
+                      </span>
+                    </div>
+                  )
+                })}
+              </div>
+              <div className="token-chart-axis" aria-hidden="true">
+                <span>{bucketAge(days === 1 ? 24 : days, days)}</span>
+                {days === 1 && (
+                  <>
+                    <span>18 h</span>
+                    <span>12 h</span>
+                    <span>6 h</span>
+                  </>
+                )}
+                <span>{nowLabel}</span>
+              </div>
+            </>
+          )}
+        </section>
+        <section className="token-panel" aria-labelledby="token-mix-title">
+          <h2 id="token-mix-title">Entrée · sortie · cache</h2>
+          {seriesMax === 0 ? (
+            <p className="token-chart-empty">{noTokens}</p>
+          ) : (
+            <>
+              <ul className="token-mix">
+                {series.map(({ source, usage, total, name, style }) => {
+                  const cache = cacheTokens(usage)
+                  return (
+                    <li key={source} style={style}>
+                      <div className="token-mix-label">
+                        <span>{name}</span>
+                        <span>{chartCount(total)}</span>
+                      </div>
+                      <div
+                        className="token-mix-track"
+                        role="img"
+                        aria-label={`Entrée ${formatTokenTotal(usage.input)}, sortie ${formatTokenTotal(usage.output)}, cache ${formatTokenTotal(cache)}`}
+                      >
+                        {[
+                          ["input", usage.input],
+                          ["output", usage.output],
+                          ["cache", cache],
+                        ].map(([part, count]) =>
+                          typeof count === "number" && count > 0 ? (
+                            <span
+                              key={part}
+                              data-part={part}
+                              style={{ width: `${(count / seriesMax) * 100}%` }}
+                            />
+                          ) : null,
+                        )}
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+              <p className="token-mix-key">Plein = entrée · moyen = sortie · pâle = cache</p>
+            </>
+          )}
+        </section>
+      </div>
+    )
+  },
+)
+
+export const QuotaTokenCharts = ({
+  days,
+  profiles,
+}: {
+  days: TokenPeriod
+  profiles: Profiles
+}): React.JSX.Element => {
+  const buckets = useTokenHistory()
+  const now = tokenHour(useNow(1000))
+  return <TokenCharts buckets={buckets} now={now} days={days} profiles={profiles} />
+}
+
+export const TokenTable = ({
+  rows,
+  prices,
+  profiles,
+}: {
+  rows: readonly TokenRow[]
+  prices: readonly TokenPrice[]
+  profiles: Profiles
+}): React.JSX.Element => {
+  const byModel = new Map(prices.map((price) => [price.model, price]))
+  return (
+    <section className="token-panel token-table-panel" aria-label="Jetons par session" tabIndex={0}>
+      <table className="token-table">
+        <thead>
+          <tr>
+            {["Agent", "Tâche", "Entrée", "Sortie", "Cache", "Contexte", "Coût estimé"].map(
+              (heading) => (
+                <th key={heading} scope="col">
+                  {heading}
+                </th>
+              ),
+            )}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.length === 0 && (
+            <tr>
+              <td colSpan={7}>Aucune session d’agent.</td>
+            </tr>
+          )}
+          {rows.map(({ id, source, task, usage }) => {
+            const { name, style } = tokenSource(source, profiles)
+            const model =
+              usage?.model ?? profiles.find((profile) => source === `profile/${profile.id}`)?.model
+            const price = model === undefined ? undefined : byModel.get(model)
+            const cost = estimatedTokenCost(usage?.usage, price)
+            const context = agentStats(usage)?.context
+            return (
+              <tr key={id} style={style}>
+                <th scope="row">
+                  {name}
+                  {model && <small title={model}>{model}</small>}
+                </th>
+                <td>{task || "—"}</td>
+                <td>{formatTokenTotal(usage?.usage?.input)}</td>
+                <td>{formatTokenTotal(usage?.usage?.output)}</td>
+                <td>{formatTokenTotal(cacheTokens(usage?.usage))}</td>
+                <td>
+                  {context?.share == null ? (
+                    (context?.label ?? "—")
+                  ) : (
+                    <span className="token-context">
+                      <span className="token-context-track" aria-hidden="true">
+                        <span style={{ width: `${context.share * 100}%` }} />
+                      </span>
+                      {context.label}
+                    </span>
+                  )}
+                </td>
+                <td>{cost === undefined ? "—" : `≈ ${currencies.format(cost)}`}</td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </section>
+  )
+}
+
+export const TokenProfileCard = ({
+  name,
+  style,
+  usage,
+  deepseek,
+}: {
+  name: string
+  style: CSSProperties
+  usage: TokenUsage | undefined
+  deepseek: boolean
+}): React.JSX.Element => (
+  <article className="quota-card quota-profile" style={style}>
+    <header>
+      <h2>{name}</h2>
+    </header>
+    <p>
+      <strong>{formatTokenTotal(tokenTotal(usage))}</strong> jetons
+    </p>
+    {deepseek && <p>Solde : non disponible</p>}
+  </article>
+)

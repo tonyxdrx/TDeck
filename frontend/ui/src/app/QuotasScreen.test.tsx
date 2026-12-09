@@ -4,10 +4,12 @@ import { render } from "@novadeck/test-kit/render"
 
 import { describe, expect, it } from "../test"
 import { quotaProjection, recordQuotaUsage } from "./quota-history"
+import { profileTotals, tokenSource } from "./quota-tokens"
 import { QuotaCards } from "./QuotasScreen"
+import { TokenCharts, TokenProfileCard, TokenTable } from "./QuotaTokenDetails"
 
 const now = Date.now()
-const usage = (used: number, resetsAt = now + hour) =>
+const quotaWindows = (used: number, resetsAt = now + hour) =>
   accountUsage(
     [{ context: "project/session", id: "c", program: "claude" }],
     {
@@ -29,7 +31,9 @@ const usage = (used: number, resetsAt = now + hour) =>
 
 describe("quota cards", () => {
   it("shows each actual window, including scoped windows and unknown resets", () => {
-    const page = render(<QuotaCards accounts={usage(0.42)} history={new Map()} unavailable={[]} />)
+    const page = render(
+      <QuotaCards accounts={quotaWindows(0.42)} history={new Map()} unavailable={[]} />,
+    )
     const cards = [...page.container.querySelectorAll("article")]
     expect(cards.map((card) => card.querySelector("header span")?.textContent)).toEqual([
       "5 h",
@@ -61,13 +65,78 @@ describe("quota cards", () => {
 
 describe("quota projection", () => {
   it("waits for three points and starts over at the next reset", () => {
-    const first = recordQuotaUsage(new Map(), usage(0.4), now)
-    const second = recordQuotaUsage(first, usage(0.5), now + 30_000)
-    const third = recordQuotaUsage(second, usage(0.6), now + 60_000)
+    const first = recordQuotaUsage(new Map(), quotaWindows(0.4), now)
+    const second = recordQuotaUsage(first, quotaWindows(0.5), now + 30_000)
+    const third = recordQuotaUsage(second, quotaWindows(0.6), now + 60_000)
     expect(quotaProjection([...second.values()][0]!)).toBeUndefined()
     expect(quotaProjection([...third.values()][0]!)).toBeCloseTo(120_000)
     expect(quotaProjection([...third.values()][1]!)).toBeUndefined()
-    const reset = recordQuotaUsage(third, usage(0.1, now + 2 * hour), now + hour)
+    const reset = recordQuotaUsage(third, quotaWindows(0.1, now + 2 * hour), now + hour)
     expect([...reset.values()][0]).toHaveLength(1)
+  })
+})
+
+describe("token details", () => {
+  it("shows hours or days and explains an empty period", () => {
+    const at = Math.floor(now / hour) * hour
+    const buckets = [{ at, source: "claude", usage: { input: 5_000 } }]
+    const page = render(<TokenCharts buckets={buckets} now={at} days={1} profiles={[]} />)
+    expect(page.container.querySelector(".token-timeline")?.children).toHaveLength(24)
+    expect(page.container.querySelector(".token-column")?.ariaLabel).toBe("maintenant : 5 k jetons")
+    page.rerender(<TokenCharts buckets={buckets} now={at} days={7} profiles={[]} />)
+    expect(page.container.querySelector(".token-timeline")?.children).toHaveLength(7)
+    page.rerender(<TokenCharts buckets={[]} now={at} days={30} profiles={[]} />)
+    expect(page.container.querySelector(".token-column")).toBeNull()
+    expect(page.container.textContent).toContain("Aucun historique de jetons sur cette période.")
+  })
+
+  it("uses the launched profile's name and totals without inventing a DeepSeek limit", () => {
+    const source = "profile/work"
+    const profiles = [
+      {
+        id: "work",
+        name: "DeepSeek travail",
+        provider: "deepseek" as const,
+        url: "https://example.test",
+        model: "deepseek",
+        keyHint: null,
+      },
+    ]
+    const usage = {
+      model: "deepseek",
+      effort: null,
+      context: null,
+      limits: [],
+      usage: { input: 500 },
+    }
+    const totals = profileTotals([
+      { id: "a", task: "Import", source, usage },
+      { id: "b", task: "Tests", source, usage },
+      { id: "c", task: "Harnais", source: "claude", usage },
+    ])
+    const page = render(
+      <TokenProfileCard {...tokenSource(source, profiles)} usage={totals.get(source)} deepseek />,
+    )
+    expect(page.container.textContent).toContain("DeepSeek travail")
+    expect(page.container.textContent).toContain("1 k jetons")
+    expect(page.container.textContent).toContain("Solde : non disponible")
+    expect(page.container.querySelector(".quota-ring")).toBeNull()
+  })
+
+  it("keeps missing values and the price empty until a matching model is configured", () => {
+    const usage = {
+      model: "m",
+      effort: null,
+      limits: [],
+      context: { occupied: 25, capacity: 100 },
+      usage: { input: 100_000 },
+    }
+    const rows = [{ id: "a", task: "Tâche", source: "codex", usage }]
+    const page = render(<TokenTable rows={rows} prices={[]} profiles={[]} />)
+    const cells = () =>
+      [...page.container.querySelectorAll("tbody td")].map((cell) => cell.textContent)
+    expect(cells()).toEqual(["Tâche", "100 k", "—", "—", "25%", "—"])
+    page.rerender(<TokenTable rows={rows} prices={[{ model: "m", input: 10 }]} profiles={[]} />)
+    expect(cells().at(-1)).toMatch(/≈ 1,00\s€/)
   })
 })

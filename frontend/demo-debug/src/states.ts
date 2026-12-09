@@ -41,6 +41,7 @@ import {
   openedByAgent,
   othersOf,
   otherTerminals,
+  quotaTokenFixture,
   rename,
   runAgent,
   runProgram,
@@ -576,6 +577,7 @@ const createWaitingActions = (
 export const createDemoStates = (
   verbs: DemoAgentVerbs,
   inbox: () => Inbox | undefined = () => undefined,
+  reboot?: () => void,
 ): DemoStates => {
   const {
     agents,
@@ -1061,6 +1063,44 @@ export const createDemoStates = (
         onSelected("Context, no size", "Tokens only, no limits; all else stays", (key, context) =>
           usageOf(verbs, key, context, contextOnly),
         ),
+      ],
+    },
+    {
+      section: "Agents",
+      title: "Quotas et jetons",
+      actions: [
+        ...[
+          {
+            label: "Historique de jetons",
+            hint: "Graphiques et tableau sur 24 h, 7 jours et 30 jours",
+            profileOnly: false,
+          },
+          {
+            label: "Profil DeepSeek",
+            hint: "Carte DeepSeek avec jetons et solde indisponible",
+            profileOnly: true,
+          },
+        ].map(({ label, hint, profileOnly }) =>
+          onSelected(label, hint, (selected, { dispatch, workspace }) => {
+            const fixtures = quotaTokenFixture(sessionTarget(selected), Date.now(), profileOnly)
+            for (const { add, key, samples, program } of fixtures) {
+              if (terminalOf(workspace(), key)) continue
+              dispatch([add])
+              for (const usage of samples)
+                verbs.as(program).usage(key, terminalOf(workspace(), key), usage)
+            }
+          }),
+        ),
+        ...(reboot
+          ? [
+              {
+                label: "Sans historique de jetons",
+                hint: "Graphiques vides avec un message pour toutes les périodes",
+                reboots: true as const,
+                run: reboot,
+              },
+            ]
+          : []),
       ],
     },
     {

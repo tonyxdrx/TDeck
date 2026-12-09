@@ -1,8 +1,11 @@
+import { tokenHour } from "@novadeck/core/agents/token-history"
 import type { AgentName } from "@novadeck/core/harnesses"
 import type { InboxRow } from "@novadeck/core/inbox"
 import type { BackendAction, TerminalKey } from "@novadeck/core/port"
+import { addTokenUsage, tokenDay, type TokenUsage } from "@novadeck/core/tokens"
 import type { AgentStatus, AgentUsage, TerminalMetadata, Workspace } from "@novadeck/core/types"
-import { demoTerminalId } from "@novadeck/demo/samples"
+import { day, hour } from "@novadeck/core/units"
+import { createMockTerminal, demoTerminalId } from "@novadeck/demo/samples"
 import { sessionOf, terminalOf } from "@novadeck/demo/workspace"
 
 // The actions that put a terminal in a state, as the backend would report it. Pure, so
@@ -307,6 +310,84 @@ export const withQuotaTrend = (now: number, used: number): AgentUsage => ({
     },
   ],
 })
+
+const quotaAgents = [
+  {
+    task: "Import SQL KPI_PAG",
+    program: "claude",
+    model: "claude-sonnet",
+    context: 0.68,
+    slots: [0.5, 0.38],
+  },
+  {
+    task: "Tests de l’adaptateur",
+    program: "codex",
+    model: "gpt-6-astra",
+    context: 0.23,
+    slots: [0.22],
+  },
+  { task: "README animé", program: "agy", model: "gemini-pro", context: 0.55, slots: [0.61] },
+  {
+    task: "Refonte du thème",
+    program: "claude",
+    model: "deepseek/deepseek-v4-flash",
+    context: 0.41,
+    slots: [],
+    profile: "deepseek",
+  },
+] as const
+
+export const quotaTokenFixture = (
+  target: ReturnType<typeof sessionTarget>,
+  now: number,
+  profileOnly: boolean,
+) =>
+  quotaAgents.flatMap((agent, index) => {
+    const profile = "profile" in agent ? agent.profile : undefined
+    if (profileOnly && !profile) return []
+    const terminal: TerminalMetadata = {
+      ...createMockTerminal(target, profileOnly ? 214 : 210 + index, "~"),
+      name: agent.task,
+      process: agent.program,
+      ...(profile && { profile }),
+    }
+    const key = { ...target, terminalId: terminal.id }
+    const add = { type: "terminal/add", target, terminal, select: false } satisfies BackendAction
+    const ages = profileOnly
+      ? [0]
+      : [25 * 24, 12 * 24, 6 * 24, 3 * 24, ...Array.from({ length: 24 }, (_, i) => 23 - i)]
+    let total: TokenUsage = {}
+    let daily: TokenUsage = {}
+    const samples = ages.map((age): AgentUsage => {
+      const at = tokenHour(now) - age * hour
+      const weight = (age < 14 ? 620 : 340) + ((age * 13 + index * 29) % 17) * 55
+      const usage = {
+        input: weight * (5 - index),
+        output: weight * 2,
+        cacheRead: weight,
+        ...(index === 0 && { cacheWrite: weight }),
+      }
+      total = addTokenUsage(total, usage)
+      if (tokenDay(at) === tokenDay(now)) daily = addTokenUsage(daily, usage)
+      return {
+        context: { occupied: agent.context * 100_000, capacity: 100_000 },
+        limits: agent.slots.map((used, n) => ({
+          minutes: n === 1 ? 10_080 : index === 2 ? 1440 : 300,
+          used,
+          resetsAt: now + (n === 1 ? 5 * day : (2 + index * 3) * hour),
+          ...(index === 2 && { scope: "Gemini" }),
+        })),
+        model: agent.model,
+        effort: null,
+        program: agent.program,
+        ...(profile && { profile }),
+        usage: total,
+        tokenSampleAt: at,
+        dailyUsage: { day: tokenDay(now), usage: daily },
+      }
+    })
+    return [{ add, key, samples, program: agent.program }]
+  })
 
 // How much its context holds, where its harness doesn't say of how much.
 export const contextOnly: AgentUsage = {

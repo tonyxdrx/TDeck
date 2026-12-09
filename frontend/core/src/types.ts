@@ -1,3 +1,4 @@
+import type { TokenPrice } from "./agents/token-prices"
 import type { AgentName } from "./harnesses"
 import type { Item, ItemId } from "./items"
 import type { Bar } from "./items/companion-bar"
@@ -61,6 +62,7 @@ export type PreferencesValue = {
   // Whether a terminal's tab and window header show its handle's critter, the avatar the
   // Messages pane draws, in its program's place.
   agentAvatars: boolean
+  tokenPrices?: readonly TokenPrice[]
 }
 export type Project = { id: string; name: string; directory: string }
 
@@ -167,6 +169,10 @@ export type AgentUsage = {
   readonly usage?: TokenUsage
   readonly dailyUsage?: DailyTokenUsage
   readonly profile?: string
+  readonly program?: AgentName
+  readonly tokenRun?: number
+  // When the source replays an observation, use its time instead of the time it reaches the UI.
+  readonly tokenSampleAt?: number
   readonly context: { readonly occupied: number; readonly capacity: number | null } | null
   readonly limits: readonly {
     readonly minutes: number | null

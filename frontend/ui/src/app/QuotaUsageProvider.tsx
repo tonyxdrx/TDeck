@@ -4,17 +4,29 @@ import {
   sameSeats,
   type AgentAccount,
 } from "@novadeck/core/agents/account-usage"
+import type { TokenBucket } from "@novadeck/core/agents/token-history"
+import { createStore } from "@novadeck/core/store"
 import { second } from "@novadeck/core/units"
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react"
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react"
 
 import { readSubscriptionOrder, writeSubscriptionOrder } from "../shell/shell-storage"
 import { useNow } from "../shell/useNow"
 import { useWorkspaceServices, useWorkspaceState } from "./controller/context"
 import { useAccounts } from "./controller/footer-accounts"
 import { recordQuotaUsage, type QuotaHistory } from "./quota-history"
+import { createTokenHistory } from "./token-history-store"
 
 const noHistory: QuotaHistory = new Map()
 const QuotaHistoryContext = createContext<QuotaHistory>(noHistory)
+const TokenHistoryContext = createContext(createStore<readonly TokenBucket[]>([]))
 
 const QuotaUsage = createContext<{
   accounts: readonly AgentAccount[]
@@ -23,9 +35,15 @@ const QuotaUsage = createContext<{
 
 export const useQuotaUsage = () => useContext(QuotaUsage)
 export const useQuotaHistory = (): QuotaHistory => useContext(QuotaHistoryContext)
+export const useTokenHistory = (): readonly TokenBucket[] => {
+  const { getSnapshot, subscribe } = useContext(TokenHistoryContext)
+  return useSyncExternalStore(subscribe, getSnapshot)
+}
 
 export const QuotaUsageProvider = ({ children }: { children: ReactNode }): React.JSX.Element => {
-  const { backend } = useWorkspaceServices()
+  const { backend, workspace } = useWorkspaceServices()
+  const [tokens] = useState(() => createTokenHistory(Boolean(backend.demo)))
+  useEffect(() => tokens.start(backend.telemetry, workspace), [backend, tokens, workspace])
   const seats = useWorkspaceState(runningSeats, sameSeats)
   const [order, setOrder] = useState(readSubscriptionOrder)
   const now = useNow(1000)
@@ -58,7 +76,9 @@ export const QuotaUsageProvider = ({ children }: { children: ReactNode }): React
 
   return (
     <QuotaUsage value={value}>
-      <QuotaHistoryContext value={sample.history}>{children}</QuotaHistoryContext>
+      <QuotaHistoryContext value={sample.history}>
+        <TokenHistoryContext value={tokens.store}>{children}</TokenHistoryContext>
+      </QuotaHistoryContext>
     </QuotaUsage>
   )
 }
