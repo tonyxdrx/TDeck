@@ -48,6 +48,26 @@ describe("The Inbox's toasts", () => {
   pressableToasts()
 
   context("while the app has the person's focus", () => {
+    it("keeps the theme toggle clickable while a toast is open", async () => {
+      await open()
+      desktopWindow.arrive(demoInboxIds.webhook)
+      await expect.poll(toastTexts, rings).toHaveLength(1)
+      const toast = page.elementLocator(toasts()[0]!)
+      await expect.element(toast).toBeVisible()
+
+      const header = document.querySelector(".app-header")!
+      expect(toast.element().getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        header.getBoundingClientRect().bottom,
+      )
+      const autoTheme = page.getByRole("button", { name: "Thème auto" })
+      const pressed = autoTheme.element().getAttribute("aria-pressed")
+      await autoTheme.click()
+      await expect
+        .element(autoTheme)
+        .toHaveAttribute("aria-pressed", pressed === "true" ? "false" : "true")
+      await expect.element(toast).toBeVisible()
+    })
+
     it("rings a new entry that needs them after a grace, and sends no OS notice", async () => {
       await open()
 

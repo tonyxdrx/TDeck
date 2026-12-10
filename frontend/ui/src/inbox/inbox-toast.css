@@ -18,14 +18,18 @@
    edge, which the stack's right edge keeps. --inbox-toast-top (7px): its top from the
    app's top edge, below the visitor build's strip (`--visitor-bar-offset`, set by it). */
 .toasts {
-  --toast-top: calc(var(--inbox-toast-top, 7px) + var(--visitor-bar-offset, 0px));
+  --toast-top: calc(
+    var(--inbox-toast-top, 7px) + var(--workspace-header-bottom, var(--visitor-bar-offset, 0px))
+  );
   --toast-right: var(--inbox-toast-window-inset, 12px);
+}
+.toasts .toast:not([data-mounted], [data-replaced]) {
+  --_lift: calc(-1 * var(--inbox-toast-top, 7px));
 }
 /* On a phone the stack takes the width between the gutters, under the header. */
 @media (max-width: 700px) {
   .toasts {
     --toast-width: 100vw;
-    --toast-top: calc(64px + var(--visitor-bar-offset, 0px));
     --toast-right: var(--toast-gutter, 12px);
   }
 }

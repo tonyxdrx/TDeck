@@ -2,7 +2,7 @@ import type { PreferencesValue, Project, ViewMode } from "@novadeck/core/types"
 import { TDeckLogo } from "@novadeck/toolkit/TDeckLogo"
 import { Tooltip } from "@novadeck/toolkit/Tooltip"
 import { Scan, Search, Settings2 } from "lucide-react"
-import { useSyncExternalStore } from "react"
+import { useLayoutEffect, useRef, useSyncExternalStore } from "react"
 import { Link } from "react-router"
 
 import { currentPlatform, shortcutBindings, workspaceFindShortcut } from "../interaction/shortcuts"
@@ -76,12 +76,39 @@ export const WorkspaceHeader = ({
   onPreferences: () => void
   onZen: () => void
 }): React.JSX.Element => {
+  const header = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const element = header.current
+    if (hidden || !element) return
+
+    const root = element.ownerDocument.documentElement
+    const measure = (): void => {
+      root.style.setProperty(
+        "--workspace-header-bottom",
+        `${element.getBoundingClientRect().bottom}px`,
+      )
+    }
+    measure()
+    const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(measure)
+    observer?.observe(element, { box: "border-box" })
+    return () => {
+      observer?.disconnect()
+      root.style.removeProperty("--workspace-header-bottom")
+    }
+  }, [hidden])
+
   const iconOnly = useSyncExternalStore(subscribe, isIconOnly)
   const searchShortcut = (
     currentPlatform() === "mac" ? shortcutBindings("mac").find : workspaceFindShortcut()
   ).display.join(" ")
   return (
-    <header hidden={hidden} inert={hidden} aria-hidden={hidden} className="app-header skin">
+    <header
+      ref={header}
+      hidden={hidden}
+      inert={hidden}
+      aria-hidden={hidden}
+      className="app-header skin"
+    >
       <div className="header-workspace flex min-w-0 items-center">
         <Link to={homeTo} className="brand flex shrink-0 items-center" aria-label="TDeck home">
           <TDeckLogo />
