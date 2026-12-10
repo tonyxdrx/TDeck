@@ -3,9 +3,9 @@ import { Dialog, DialogDescription, DialogTitle } from "@novadeck/toolkit/Dialog
 import { AntigravityIcon } from "@novadeck/toolkit/icons/AntigravityIcon"
 import { ClaudeIcon } from "@novadeck/toolkit/icons/ClaudeIcon"
 import { CodexIcon } from "@novadeck/toolkit/icons/CodexIcon"
-import { brandName, NovaMark } from "@novadeck/toolkit/NovaLogo"
 import { SegmentGroup } from "@novadeck/toolkit/SegmentGroup"
 import { SubjectBar, SubjectName, SubjectSide } from "@novadeck/toolkit/SubjectBar"
+import { brandName, TDeckMark } from "@novadeck/toolkit/TDeckLogo"
 import { CircleStop, Clock, FolderLock } from "lucide-react"
 import { useState } from "react"
 
@@ -109,7 +109,7 @@ const TourConsentBody = ({
     <>
       <SubjectBar>
         <SubjectSide>
-          <NovaMark size={14} />
+          <TDeckMark size={14} />
           <SubjectName>{brandName}</SubjectName>
         </SubjectSide>
       </SubjectBar>

@@ -9,8 +9,8 @@ import { RestrictToElement } from "@dnd-kit/dom/modifiers"
 import { DragDropProvider } from "@dnd-kit/react"
 import { isSortable, useSortable } from "@dnd-kit/react/sortable"
 import { inboxType, rowKey, type InboxRow, type InboxState } from "@novadeck/core/inbox"
-import { NovaMark } from "@novadeck/toolkit/NovaLogo"
 import { sidebarListClasses } from "@novadeck/toolkit/SidebarItem"
+import { TDeckMark } from "@novadeck/toolkit/TDeckLogo"
 import { Tooltip } from "@novadeck/toolkit/Tooltip"
 import { Bell, BellOff, LoaderCircle, X } from "lucide-react"
 import { useCallback, useMemo, useState } from "react"
@@ -418,7 +418,7 @@ export const InboxList = (): React.JSX.Element => {
     >
       {shown.length === 0 ? (
         <div className="inbox-empty">
-          <NovaMark size={28} />
+          <TDeckMark size={28} />
           <h3 className="text-body">Nothing needs you</h3>
           <p className="text-control">
             {working

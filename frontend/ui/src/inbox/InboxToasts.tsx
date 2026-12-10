@@ -1,6 +1,6 @@
 import type { InboxRow } from "@novadeck/core/inbox"
 import { HandleChip } from "@novadeck/toolkit/HandleChip"
-import { NovaMark } from "@novadeck/toolkit/NovaLogo"
+import { TDeckMark } from "@novadeck/toolkit/TDeckLogo"
 import { createToasts, shownToasts, ToastRegion } from "@novadeck/toolkit/Toast"
 import { ArrowRightLeft, Eye, Folder, Terminal, type LucideIcon } from "lucide-react"
 import { useEffect, useMemo } from "react"
@@ -122,7 +122,7 @@ const ToastCard = ({
       <Icon size={15} strokeWidth={1.6} />
     </span>
     <span className="inbox-toast-head">
-      {text.novadeck ? <NovaMark size={12} /> : <HandleChip handle={text.handle} />}
+      {text.novadeck ? <TDeckMark size={12} /> : <HandleChip handle={text.handle} />}
       <span className="inbox-toast-said">{text.said}</span>
     </span>
     <span className="inbox-toast-age">{text.age}</span>

@@ -2,8 +2,8 @@ import type { OfferedUninstall, UninstallResult } from "@novadeck/core/desktop/u
 import type { AgentName } from "@novadeck/core/harnesses"
 import { Checkbox } from "@novadeck/toolkit/Checkbox"
 import { Dialog, DialogDescription, DialogTitle } from "@novadeck/toolkit/Dialog"
-import { brandName, NovaMark } from "@novadeck/toolkit/NovaLogo"
 import { SubjectBar, SubjectName, SubjectSide } from "@novadeck/toolkit/SubjectBar"
+import { brandName, TDeckMark } from "@novadeck/toolkit/TDeckLogo"
 import { useState } from "react"
 
 import { AddonFailure, AddonRow, addonNoteClasses, addonRowClasses } from "./addon-parts"
@@ -160,7 +160,7 @@ const UninstallBody = ({
     <>
       <SubjectBar>
         <SubjectSide>
-          <NovaMark size={14} />
+          <TDeckMark size={14} />
           <SubjectName>{brandName}</SubjectName>
         </SubjectSide>
       </SubjectBar>

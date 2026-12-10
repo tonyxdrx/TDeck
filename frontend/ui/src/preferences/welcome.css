@@ -6,7 +6,6 @@
    `.welcome-overlay`: a variant of `.overlay` that blurs further.
    `.welcome-intro`: the column holding the headline and the preview, beside the
    choices (under them on narrow screens) across a hairline.
-   `.welcome-pattern`: the Nova pattern behind the intro.
    `.welcome-headline`, `.welcome-heading`: the headline and the choices' heading, set
    tight.
    `.welcome-install`: on a `.choice-card`, an agent that isn't installed, as an empty seat:
@@ -23,7 +22,6 @@
    Tokens, each optional (its fallback in brackets):
    --welcome-overlay-blur (overlay-blur, else 5px).
    --welcome-intro-bg (shell), --separator-bg (line): the intro and its hairline.
-   --welcome-pattern-fg (line-strong), --welcome-pattern-opacity (0.4).
    --welcome-caret-bg (strong).
    --brand-tile-bg, --brand-tile-fg, --brand-tile-border-color: the start button, and
    the light that passes over it.
@@ -46,10 +44,6 @@
     border-right-width: var(--border-width);
     border-bottom-width: 0;
   }
-}
-.welcome-pattern {
-  color: var(--welcome-pattern-fg, var(--color-line-strong));
-  opacity: var(--welcome-pattern-opacity, 0.4);
 }
 .welcome-headline {
   letter-spacing: -2.2px;

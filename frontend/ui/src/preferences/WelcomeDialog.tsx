@@ -5,8 +5,8 @@ import { Dialog, DialogDescription, DialogTitle } from "@novadeck/toolkit/Dialog
 import { AntigravityIcon } from "@novadeck/toolkit/icons/AntigravityIcon"
 import { ClaudeIcon } from "@novadeck/toolkit/icons/ClaudeIcon"
 import { CodexIcon } from "@novadeck/toolkit/icons/CodexIcon"
-import { brandName, NovaMark, NovaPattern, Wordmark } from "@novadeck/toolkit/NovaLogo"
 import { SegmentGroup } from "@novadeck/toolkit/SegmentGroup"
+import { brandName, TDeckMark, TDeckWord } from "@novadeck/toolkit/TDeckLogo"
 import {
   ArrowRight,
   Download,
@@ -306,13 +306,10 @@ const WelcomeForm = ({
     >
       {/* Beside the choices, the preview takes whatever height they leave it. */}
       <div className="welcome-intro relative isolate min-w-0 overflow-hidden px-8 pt-8 pb-6 min-[820px]:flex min-[820px]:flex-col min-[820px]:px-10 min-[820px]:pt-10 max-[420px]:px-5">
-        <NovaPattern className="welcome-pattern pointer-events-none absolute top-0 right-0 -z-10 h-[230px] w-[72%]" />
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <div className="flex items-center gap-2.5 text-[23px]" role="img" aria-label={brandName}>
-            <NovaMark size={35} animated />
-            {/* With no descenders the letters ride high in their line; this centres their
-                capitals and baseline on the mark. */}
-            <Wordmark animated className="translate-y-[0.07em]" />
+            <TDeckMark size={35} />
+            <TDeckWord />
           </div>
           {scheme && (
             <div className="welcome-enter" style={at(1100)}>

@@ -7,17 +7,16 @@
 .tdeck-logo-mark {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-m, var(--radius-control));
+  width: var(--_size, 28px);
+  height: var(--_size, 28px);
+  border-radius: calc(var(--radius-m, var(--radius-control)) * var(--_scale, 1));
   background: var(--color-strong);
   color: var(--color-on-strong);
+  font-family: var(--font-sans);
+  font-size: calc(var(--_size, 28px) * 13 / 28);
   font-weight: 700;
+  line-height: 1;
   letter-spacing: normal;
-}
-
-:root:not([data-theme="bento"]) .tdeck-logo-mark::after {
-  content: none;
 }
 
 .tdeck-logo-word {
@@ -47,7 +46,7 @@
 }
 
 @media (max-width: 450px) {
-  .tdeck-logo-word {
+  .tdeck-logo .tdeck-logo-word {
     display: none;
   }
 }

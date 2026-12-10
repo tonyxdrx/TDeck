@@ -28,6 +28,17 @@
   background-color: var(--boot-splash-bg, var(--color-paper));
   transition: opacity 400ms var(--ease-interface);
 }
+/* Sized here, not by the mark's own prop: its inline size would win over the narrow one. */
+.boot-splash-mark {
+  --_size: 94px;
+  --_scale: calc(94 / 28);
+}
+@media (max-width: 440px) {
+  .boot-splash-mark {
+    --_size: 72px;
+    --_scale: calc(72 / 28);
+  }
+}
 .boot-splash-field {
   transition: opacity 600ms var(--ease-interface);
 }

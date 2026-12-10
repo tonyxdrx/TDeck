@@ -106,7 +106,7 @@
   --logo-size: 24px;
   --logo-weight: 700;
   --logo-spacing: 0;
-  --logo-fill: linear-gradient(90deg, #ffd166, #ff9f6b, #ff6fa8);
+  --logo-fill: linear-gradient(90deg, #ffd166, #ff9f6b, #ff6fa8, #ffd166);
   --logo-effect: gradient;
 
   /* Chrome & Workspace */

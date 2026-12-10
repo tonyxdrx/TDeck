@@ -1,4 +1,4 @@
-import { NovaMark, Wordmark, brandName } from "@novadeck/toolkit/NovaLogo"
+import { TDeckMark, TDeckWord, brandName } from "@novadeck/toolkit/TDeckLogo"
 import type { CSSProperties, ReactNode } from "react"
 
 import { fieldSlots } from "./boot-field"
@@ -74,16 +74,13 @@ export const BootSplash = ({
         {/* The expanded wordmark runs wide, so a browser narrower than the lockup (the
             desktop window never is) gets it a size smaller. */}
         <div
-          className="flex items-center gap-[26px] max-[440px]:gap-5"
+          className={`flex items-center gap-[26px] max-[440px]:gap-5 ${finished ? "" : "enter"}`}
           role="img"
           aria-label={brandName}
         >
-          <NovaMark size={94} animated={!finished} className="max-[440px]:size-[72px]" />
+          <TDeckMark className="boot-splash-mark" />
           <span className="flex flex-col gap-2.5">
-            <Wordmark
-              animated={!finished}
-              className="-mx-[0.12em] -mt-[0.08em] -mb-[0.12em] overflow-hidden px-[0.12em] pt-[0.08em] pb-[0.12em] text-[52px] leading-none max-[440px]:text-[40px]"
-            />
+            <TDeckWord className="text-[52px] leading-none max-[440px]:text-[40px]" />
             <span className="boot-splash-tag pl-[3px] text-lead leading-[18px]">
               Terminals, on deck.
             </span>

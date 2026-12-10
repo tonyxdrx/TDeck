@@ -29,8 +29,6 @@
     "./mentions": "./src/mentions.ts",
     "./Mentioned": "./src/Mentioned.tsx",
     "./markdown.css": "./src/markdown.css",
-    "./nova-logo.css": "./src/nova-logo.css",
-    "./NovaLogo": "./src/NovaLogo.tsx",
     "./overlay.css": "./src/overlay.css",
     "./Popover": "./src/Popover.tsx",
     "./Portal": "./src/Portal.tsx",

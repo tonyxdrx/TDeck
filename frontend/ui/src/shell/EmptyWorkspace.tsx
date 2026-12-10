@@ -1,5 +1,5 @@
 import type { ViewMode } from "@novadeck/core/types"
-import { NovaMark } from "@novadeck/toolkit/NovaLogo"
+import { TDeckMark } from "@novadeck/toolkit/TDeckLogo"
 import { Plus } from "lucide-react"
 
 import { backgroundPointerHandlers } from "../layouts/background"
@@ -28,7 +28,7 @@ export const EmptyWorkspace = ({
     )}
     <div className="absolute inset-0 z-1 flex items-center justify-center overflow-auto p-6">
       <section className="panel empty-state pointer-events-auto relative flex w-full max-w-96 flex-col items-center p-8">
-        <NovaMark size={44} className="empty-state-icon mb-4" />
+        <TDeckMark size={44} className="empty-state-icon mb-4" />
         <h2 className="empty-state-title text-title leading-6 font-medium">No terminals open</h2>
         <p className="empty-state-description mt-2 max-w-60 text-body leading-5.25">
           Open a terminal or pick up a previous session.
