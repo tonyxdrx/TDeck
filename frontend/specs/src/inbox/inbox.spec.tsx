@@ -437,7 +437,7 @@ describe("An Inbox entry's sheet", () => {
         .toMatchTextContent("Do you want to make this edit to CartSummary.tsx?")
       await expect
         .element(open)
-        .toMatchTextContent("Novadeck can't answer this dialog. Answer it in the terminal.")
+        .toMatchTextContent("TDeck can't answer this dialog. Answer it in the terminal.")
       // As the chat's card: no menu, and the key to the terminal in its head.
       await expect.element(open.getByRole("group", { name: "Answers" })).not.toBeInTheDocument()
       await cardStill()
@@ -551,7 +551,7 @@ describe("An Inbox entry's sheet", () => {
     })
   })
 
-  context("when Novadeck holds a message", () => {
+  context("when TDeck holds a message", () => {
     it("shows who wrote to whom, and releases it", async () => {
       await openInbox()
       await row("Release a held message").click()
@@ -560,7 +560,7 @@ describe("An Inbox entry's sheet", () => {
       await expect
         .element(open)
         .toMatchTextContent(
-          "@owl and @moth kept messaging while neither did any work, so Novadeck holds their thread.",
+          "@owl and @moth kept messaging while neither did any work, so TDeck holds their thread.",
         )
       await press(open, /^Release/)
 

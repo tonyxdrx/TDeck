@@ -26,12 +26,12 @@ const states: readonly {
   },
   {
     label: "Transcript not found",
-    hint: "Says Novadeck can't find or read the transcript, with a Show terminal button above the agent's screen",
+    hint: "Says TDeck can't find or read the transcript, with a Show terminal button above the agent's screen",
     facts: { records: { state: "lost" }, rest: true, turned: false, screen: idle, slice: null },
   },
   {
     label: "Records unreadable",
-    hint: "Says the transcript holds records Novadeck couldn't read, with a Show terminal button above the agent's screen",
+    hint: "Says the transcript holds records TDeck couldn't read, with a Show terminal button above the agent's screen",
     facts: {
       records: { state: "read", lines: 12, unread: 12 },
       rest: true,

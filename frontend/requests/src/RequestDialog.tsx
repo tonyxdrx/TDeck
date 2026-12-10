@@ -1021,8 +1021,8 @@ const Form = ({
 }
 
 const reasons = {
-  unrecognized: "Novadeck can't read this dialog. It may have changed in an update.",
-  unsupported: "Novadeck can't answer this dialog. Answer it in the terminal.",
+  unrecognized: "TDeck can't read this dialog. It may have changed in an update.",
+  unsupported: "TDeck can't answer this dialog. Answer it in the terminal.",
   failed: "That answer didn't take.",
 } as const
 

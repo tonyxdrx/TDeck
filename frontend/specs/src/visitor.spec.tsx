@@ -27,7 +27,7 @@ const openVisitor = async (): Promise<void> => {
 }
 
 const panel = () => page.getByRole("main", { name: "Best on a desktop browser" })
-const download = () => panel().getByRole("link", { name: "Download Novadeck" })
+const download = () => panel().getByRole("link", { name: "Download TDeck" })
 // What Claude Code's screen says once it asks for its plan to be reviewed.
 const planAsked = "Claude has written up a plan"
 
@@ -57,7 +57,7 @@ describe("the visitor build", () => {
     await openVisitor()
     await expect.element(page.getByText(/agents are simulated/)).toBeVisible()
     await expect
-      .element(page.getByRole("link", { name: "Download Novadeck" }))
+      .element(page.getByRole("link", { name: "Download TDeck" }))
       .toHaveAttribute("href", "https://novadeck.dev/download")
   })
 
@@ -186,7 +186,7 @@ describe("the visitor build", () => {
       await openEmbedded()
       await expect.element(workspaceSwitcher()).toBeVisible()
       expect(page.getByText(/agents are simulated/).query()).toBeNull()
-      expect(page.getByRole("link", { name: "Download Novadeck" }).query()).toBeNull()
+      expect(page.getByRole("link", { name: "Download TDeck" }).query()).toBeNull()
     })
 
     it("keeps the app in a narrow frame", async () => {

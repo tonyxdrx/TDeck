@@ -287,7 +287,7 @@ export const setupResult = (
   if (ran === "failed")
     return {
       kind: "failed",
-      reason: "Windows did not run the installer. Download Novadeck again from its Releases page.",
+      reason: "Windows did not run the installer. Download TDeck again from its Releases page.",
     }
   if (installed !== undefined) return { kind: "installed", image: installed.image }
   if (ran === "timeout") return { kind: "failed", reason: setupRunningReason }
@@ -295,11 +295,11 @@ export const setupResult = (
     return {
       kind: "failed",
       reason:
-        "Novadeck can't install while something from its install folder is still running. Quit Novadeck there, or restart Windows, then try again.",
+        "TDeck can't install while something from its install folder is still running. Quit TDeck there, or restart Windows, then try again.",
     }
   return {
     kind: "failed",
-    reason: "The installer did not finish installing Novadeck.",
+    reason: "The installer did not finish installing TDeck.",
   }
 }
 
@@ -357,7 +357,7 @@ export type SetupHost = {
 export const prepareSetup = async (host: SetupHost): Promise<SetupOutcome> => {
   const { latest: latestBase, own } = host.downloads
   if (latestBase === undefined && own === undefined)
-    return { kind: "failed", reason: "This copy does not know where Novadeck is released." }
+    return { kind: "failed", reason: "This copy does not know where TDeck is released." }
   // The release to install from: `latest` unless it is missing or older than this copy,
   // then this copy's own, which is never older. A network failure is not a reason to guess
   // elsewhere.

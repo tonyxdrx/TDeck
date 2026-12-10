@@ -168,7 +168,7 @@ describe("terminal ending", () => {
     ).toBe("idle")
   })
 
-  it("reads an agent Novadeck hears nothing from as unheard, any other program as running", () => {
+  it("reads an agent TDeck hears nothing from as unheard, any other program as running", () => {
     const running = (process: string) => ({
       ...terminal,
       state: "running" as const,
@@ -178,9 +178,7 @@ describe("terminal ending", () => {
       expect(terminalPhase(running(agent)), agent).toBe("unheard")
     expect(terminalPhase(running("vim"))).toBe("running")
     expect(terminalPhase({ ...running("claude"), agent: { working: false } })).toBe("idle")
-    expect(unheardText(running("codex"))).toBe(
-      "Not reporting · Novadeck can't hear from this agent",
-    )
+    expect(unheardText(running("codex"))).toBe("Not reporting · TDeck can't hear from this agent")
     expect(unheardText(running("vim"))).toBeUndefined()
     // Once it has exited, it has ended, whatever it was.
     expect(
@@ -514,14 +512,14 @@ describe("a terminal's note", () => {
     })
   })
 
-  it("says an agent Novadeck can't hear from before anything of its state", () => {
+  it("says an agent TDeck can't hear from before anything of its state", () => {
     const unheard = {
       ...terminal,
       state: "running" as const,
       process: "claude",
     }
     expect(terminalNote(unheard, quiet, "unread", now).text).toBe(
-      "Not reporting · Novadeck can't hear from this agent",
+      "Not reporting · TDeck can't hear from this agent",
     )
   })
 

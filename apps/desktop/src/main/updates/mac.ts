@@ -337,9 +337,9 @@ const crossesVolumes = (error: unknown): boolean =>
 const installReason = (error: unknown): string => {
   const code = (error as NodeJS.ErrnoException | undefined)?.code
   if (code === "EPERM" || code === "EACCES")
-    return "macOS didn't allow Novadeck to replace itself. Allow it in System Settings under Privacy & Security, App Management, or install the update by hand."
+    return "macOS didn't allow TDeck to replace itself. Allow it in System Settings under Privacy & Security, App Management, or install the update by hand."
   if (code === "ENOSPC") return "There is no space left on the disk."
-  if (code === "EROFS") return "Novadeck is on a disk that cannot be written to."
+  if (code === "EROFS") return "TDeck is on a disk that cannot be written to."
   const text = reasonText(error instanceof Error ? error.message : "")
   return text ? `The update could not be installed: ${text}` : "The update could not be installed."
 }
@@ -432,7 +432,7 @@ const restore = async (target: string, aside: string, host: MacUpdateHost): Prom
     await host.rename(aside, target)
   } catch {
     throw problem(
-      "The update failed and the previous Novadeck could not be put back. Install Novadeck again.",
+      "The update failed and the previous TDeck could not be put back. Install TDeck again.",
     )
   }
 }
@@ -459,7 +459,7 @@ export const allowMacUpdates = async (
     allow.uid < 0 ||
     allow.gid < 0
   )
-    throw problem("Novadeck could not tell which account to allow.")
+    throw problem("TDeck could not tell which account to allow.")
   const command = `/usr/sbin/chown -R ${allow.uid}:${allow.gid} ${shQuote(allow.bundle)}`
   const script = `do shell script "${appleScriptEscape(command)}" with administrator privileges`
   try {
@@ -468,6 +468,6 @@ export const allowMacUpdates = async (
   } catch (error) {
     const text = error instanceof Error ? error.message : ""
     if (/\(-128\)/u.test(text)) return false
-    throw problem(`Novadeck could not be allowed to update itself. ${reasonText(text)}`.trim())
+    throw problem(`TDeck could not be allowed to update itself. ${reasonText(text)}`.trim())
   }
 }

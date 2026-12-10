@@ -6,6 +6,7 @@ import { viewModes } from "@novadeck/core/state"
 import type { PreferencesValue } from "@novadeck/core/types"
 import { Checkbox } from "@novadeck/toolkit/Checkbox"
 import { Dialog } from "@novadeck/toolkit/Dialog"
+import { brandName } from "@novadeck/toolkit/NovaLogo"
 import { SegmentGroup } from "@novadeck/toolkit/SegmentGroup"
 import { Select } from "@novadeck/toolkit/Select"
 import { Switch } from "@novadeck/toolkit/Switch"
@@ -348,7 +349,7 @@ export const Preferences = ({
       id: "agent-worktrees",
       label: "Agent worktrees",
       description: worktrees
-        ? "Agents work in their own git worktrees, and the sidebar gets a Worktrees panel that lists each one with what it changed since main. Novadeck cleans a worktree up once it's merged or its terminal is closed."
+        ? "Agents work in their own git worktrees, and the sidebar gets a Worktrees panel that lists each one with what it changed since main. TDeck cleans a worktree up once it's merged or its terminal is closed."
         : "Not available here.",
       checked: worktrees?.enabled ?? false,
       onToggle: (enabled: boolean) => worktrees?.onChange(enabled),
@@ -662,7 +663,7 @@ export const Preferences = ({
                     label="Notify when an agent needs you"
                     description={
                       notices
-                        ? "A toast in the corner while you're in Novadeck, or a desktop notification while it's in the background, for a question, an approval or trouble that stopped an agent. Clicking either opens the Inbox."
+                        ? "A toast in the corner while you're in TDeck, or a desktop notification while it's in the background, for a question, an approval or trouble that stopped an agent. Clicking either opens the Inbox."
                         : "A toast in the corner for a question, an approval or trouble that stopped an agent. Clicking it opens the Inbox."
                     }
                     descriptionId="notify-needs-description"
@@ -680,7 +681,7 @@ export const Preferences = ({
                     label="Notify when an agent finishes"
                     description={
                       notices
-                        ? "A desktop notification when an agent reports its task done (its subject) or a turn fails, while Novadeck is in the background."
+                        ? "A desktop notification when an agent reports its task done (its subject) or a turn fails, while TDeck is in the background."
                         : "Only in the desktop app."
                     }
                     descriptionId="notify-finished-description"
@@ -703,7 +704,7 @@ export const Preferences = ({
                     <SettingText
                       id="sound-label"
                       label="Ring the bell"
-                      description="Novadeck rings when an agent needs you or finishes. Holds off during Do Not Disturb where the system says so."
+                      description="TDeck rings when an agent needs you or finishes. Holds off during Do Not Disturb where the system says so."
                       descriptionId="sound-description"
                     />
                     <Switch
@@ -736,7 +737,7 @@ export const Preferences = ({
                           <SettingText
                             id="sound-volume-label"
                             label="Volume"
-                            description="For the bell inside Novadeck. Desktop notifications play at the system's alert volume."
+                            description="For the bell inside TDeck. Desktop notifications play at the system's alert volume."
                             descriptionId="sound-volume-description"
                           />
                         ) : (
@@ -783,7 +784,7 @@ export const Preferences = ({
                       description={
                         transcripts.available
                           ? "Show recent output again after a restart. Saved encrypted on this computer."
-                          : "Not available on this computer: recent output is saved only encrypted, and Novadeck can't keep a key safe here."
+                          : "Not available on this computer: recent output is saved only encrypted, and TDeck can't keep a key safe here."
                       }
                       descriptionId="transcripts-description"
                     />
@@ -860,6 +861,7 @@ export const Preferences = ({
           </TabPanel>
           {hasAbout && (
             <TabPanel value="about" className={panelClasses}>
+              <h3 className="m-0 text-lead font-semibold">{brandName}</h3>
               {version && (
                 <dl className={`${settingsCardClasses} m-0`}>
                   <div className={`preference-row ${settingRowClasses}`}>
@@ -897,7 +899,7 @@ export const Preferences = ({
                         scope="about"
                         id="logs"
                         label="Logs"
-                        description="What Novadeck recorded of its recent runs, without anything your terminals showed. Attach them to a bug report."
+                        description="What TDeck recorded of its recent runs, without anything your terminals showed. Attach them to a bug report."
                       >
                         <button
                           type="button"

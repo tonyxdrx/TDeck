@@ -11,14 +11,14 @@ export const bootFailures: readonly ConnectFailure[] = [
   },
   {
     kind: "incompatible",
-    message: "This runner is from a different Novadeck version.",
+    message: "This runner is from a different TDeck version.",
     code: "INCOMPATIBLE_PROTOCOL",
     detail: "Runner speaks protocol 2, this app speaks protocol 1.",
   },
   {
     kind: "outdated",
     message:
-      "A newer version of Novadeck has used this workspace. Open the newer Novadeck instead; this copy is out of date.",
+      "A newer version of TDeck has used this workspace. Open the newer TDeck instead; this copy is out of date.",
     code: "WORKSPACE_TOO_NEW",
     detail: "The workspace database schema is newer than this runner supports",
   },
@@ -30,7 +30,7 @@ export const bootFailures: readonly ConnectFailure[] = [
   },
   {
     kind: "unknown",
-    message: "Something went wrong starting Novadeck.",
+    message: "Something went wrong starting TDeck.",
     code: "INTERNAL_SERVER_ERROR",
     detail: "Internal server error",
   },

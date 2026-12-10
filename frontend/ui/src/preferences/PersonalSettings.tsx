@@ -218,9 +218,9 @@ export const PersonalSettingsPanel = ({
                 Notifications sur le téléphone
               </h3>
               <p className={sectionDescriptionClasses}>
-                Les mêmes alertes que sur le bureau, quand Novadeck n'est pas au premier plan,
-                envoyées aussi sur ton téléphone. Avec ntfy : installe l'appli ntfy, puis abonne-toi
-                au même sujet. Avec Discord : colle l'URL d'un webhook de ton serveur. Sur ntfy.sh,
+                Les mêmes alertes que sur le bureau, quand TDeck n'est pas au premier plan, envoyées
+                aussi sur ton téléphone. Avec ntfy : installe l'appli ntfy, puis abonne-toi au même
+                sujet. Avec Discord : colle l'URL d'un webhook de ton serveur. Sur ntfy.sh,
                 quiconque connaît le sujet peut lire les messages : garde-le secret.
               </p>
             </header>

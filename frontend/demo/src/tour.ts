@@ -179,7 +179,7 @@ export const demoTour = (
       const { demoRun, demoRefusal } = await runs()
       if (fails) throw demoRefusal(fails, agent)
       const connected = agents.getSnapshot().some((each) => each.agent === agent && each.connected)
-      if (!connected) throw new Error("Novadeck isn't connected to it, so the tour can't start.")
+      if (!connected) throw new Error("TDeck isn't connected to it, so the tour can't start.")
       const removed = (workspace()?.projects ?? [])
         .filter((project) => project.directory === demoTourFolder)
         .map((project) => project.id)

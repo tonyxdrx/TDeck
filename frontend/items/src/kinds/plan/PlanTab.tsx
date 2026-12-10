@@ -69,13 +69,13 @@ const blockedText = (reason: PlanUnwritableReason, agent: string): string => {
     case "gone":
       return "This plan's file was deleted, so your edits can't be saved. Your edits are kept here until you close this plan."
     case "folder":
-      return "Novadeck can't write to this plan's folder, so your edits can't be saved. Your edits are kept here until you close this plan."
+      return "TDeck can't write to this plan's folder, so your edits can't be saved. Your edits are kept here until you close this plan."
     case "too-large":
-      return "This plan is too large for Novadeck to save your edits. Your edits are kept here until you close this plan."
+      return "This plan is too large for TDeck to save your edits. Your edits are kept here until you close this plan."
     case "not-a-plan":
-      return "Novadeck can't write to this, since it isn't a plan file, so your edits can't be saved. Your edits are kept here until you close this plan."
+      return "TDeck can't write to this, since it isn't a plan file, so your edits can't be saved. Your edits are kept here until you close this plan."
     case "outside":
-      return "Novadeck saves plans only in the project's folder or the agent's own plans folder, and this one is elsewhere, so your edits can't be saved. Your edits are kept here until you close this plan."
+      return "TDeck saves plans only in the project's folder or the agent's own plans folder, and this one is elsewhere, so your edits can't be saved. Your edits are kept here until you close this plan."
     case "transcript":
       return readOnlyText(agent)
   }
@@ -194,7 +194,7 @@ const PlanBody = ({
       )}
       {!readOnly && !block && unreadable && (
         <PlanNotice
-          text="Novadeck can't read this plan right now, so your edits can't be saved. Your edits are kept here until you close this plan."
+          text="TDeck can't read this plan right now, so your edits can't be saved. Your edits are kept here until you close this plan."
           edits={copyable}
           retry={pane.retry}
           retryLabel="Retry"
@@ -202,7 +202,7 @@ const PlanBody = ({
       )}
       {!readOnly && !block && !unreadable && plan.stalled && (
         <PlanNotice
-          text="Novadeck couldn't save your edits after 5 tries."
+          text="TDeck couldn't save your edits after 5 tries."
           edits={copyable}
           retry={pane.retry}
           retryLabel="Retry"

@@ -71,9 +71,9 @@ const failing = (kind: ConnectFailure["kind"], code: string) =>
       kind,
       message:
         kind === "incompatible"
-          ? "This runner is from a different Novadeck version."
+          ? "This runner is from a different TDeck version."
           : kind === "outdated"
-            ? "A newer version of Novadeck has used this workspace. Open the newer Novadeck instead; this copy is out of date."
+            ? "A newer version of TDeck has used this workspace. Open the newer TDeck instead; this copy is out of date."
             : "The runner didn't start.",
       code,
       detail: `runner said ${code}`,
@@ -180,9 +180,7 @@ describe("backend gate", () => {
       expect(page.container.querySelector("[data-state]")?.getAttribute("data-state")).toBe(
         "failed",
       )
-      expect(page.container.querySelector('[role="img"]')?.getAttribute("aria-label")).toBe(
-        "Novadeck",
-      )
+      expect(page.container.querySelector('[role="img"]')?.getAttribute("aria-label")).toBe("TDeck")
     })
 
     it("keeps the lockup finished through a retry instead of replaying its entrance", async () => {
@@ -237,9 +235,7 @@ describe("backend gate", () => {
     it("offers only Quit for a runner from another version", async () => {
       const close = vi.spyOn(window, "close").mockImplementation(() => {})
       const page = await failed("incompatible", "INCOMPATIBLE_PROTOCOL")
-      expect(page.alert()?.textContent).toContain(
-        "This runner is from a different Novadeck version.",
-      )
+      expect(page.alert()?.textContent).toContain("This runner is from a different TDeck version.")
       expect(page.alert()?.textContent).not.toContain("Retrying in")
       expect(page.button("Retry now") ?? page.button("Retry")).toBeUndefined()
       act(() => page.button("Quit")!.click())
@@ -247,9 +243,9 @@ describe("backend gate", () => {
       expect(page.container.textContent).toBe("")
     })
 
-    it("offers only Quit when a newer Novadeck has used the workspace", async () => {
+    it("offers only Quit when a newer TDeck has used the workspace", async () => {
       const page = await failed("outdated", "WORKSPACE_TOO_NEW")
-      expect(page.alert()?.textContent).toContain("This copy of Novadeck is out of date")
+      expect(page.alert()?.textContent).toContain("This copy of TDeck is out of date")
       expect(page.alert()?.textContent).not.toContain("Couldn't power the deck")
       expect(page.alert()?.textContent).toContain("this copy is out of date")
       expect(page.alert()?.textContent).not.toContain("Retrying in")

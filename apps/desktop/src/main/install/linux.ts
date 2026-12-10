@@ -271,7 +271,7 @@ export const failureReason = (error: unknown, folder: string): string => {
   const code = (error as NodeJS.ErrnoException | undefined)?.code
   if (code === "ENOSPC") return "There is no space left on the disk."
   if (code === "EACCES" || code === "EPERM" || code === "EROFS")
-    return `Novadeck cannot write to ${folder}.`
+    return `TDeck cannot write to ${folder}.`
   const reason = error instanceof Error ? reasonText(error.message) : ""
   return reason === "" ? "Something went wrong." : reason
 }

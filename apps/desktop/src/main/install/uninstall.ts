@@ -209,10 +209,10 @@ const failed = (reason: string): UninstallResult => ({ kind: "failed", reason })
 const reasonOf = (error: unknown, general: string): string =>
   (error instanceof Error ? reasonText(error.message) : "") || general
 
-const stoppedAdvice = "Novadeck has stopped your terminals; quit it and open it again."
+const stoppedAdvice = "TDeck has stopped your terminals; quit it and open it again."
 
 const macTrashReason =
-  "Novadeck could not be moved to the Trash. Allow it in System Settings > Privacy & Security > App Management, and try again."
+  "TDeck could not be moved to the Trash. Allow it in System Settings > Privacy & Security > App Management, and try again."
 
 /** What the page asks of the uninstall: the plan, the removal itself, and a plain quit. */
 export type Uninstaller = {
@@ -328,11 +328,11 @@ export const uninstaller = (host: UninstallHost): Uninstaller => {
 
   const run = async (keepData: boolean): Promise<UninstallResult> => {
     const target = identify(host)
-    if (!isTarget(target)) return failed("Novadeck can't be uninstalled from this copy.")
+    if (!isTarget(target)) return failed("TDeck can't be uninstalled from this copy.")
     const options = { platform: host.platform, home: host.home }
     if (!pathsOf(target, keepData).every((path) => isRemovable(path, options)))
-      return failed("Novadeck is not where it is expected, so nothing was removed.")
-    if (host.stopping()) return failed("Novadeck is quitting.")
+      return failed("TDeck is not where it is expected, so nothing was removed.")
+    if (host.stopping()) return failed("TDeck is quitting.")
     if (target.kind === "mac") {
       const refused = await macTrash(target)
       if (refused) return refused

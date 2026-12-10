@@ -61,10 +61,10 @@ export const UninstallApp = ({
           scope="uninstall"
           id="app"
           label={uninstallLabel}
-          description="Homebrew installed Novadeck. To remove it, run this in a terminal."
+          description="Homebrew installed TDeck. To remove it, run this in a terminal."
         />
         <div className={addonRowClasses}>
-          <CopyCommand command={plan.command} label="Command to uninstall Novadeck" />
+          <CopyCommand command={plan.command} label="Command to uninstall TDeck" />
         </div>
       </div>
     )
@@ -133,9 +133,9 @@ export const UninstallApp = ({
 
 const heading = ({ outcome }: UninstallDialog): string =>
   outcome?.kind === "uninstalling"
-    ? "Novadeck is closing for its uninstaller."
+    ? "TDeck is closing for its uninstaller."
     : outcome?.kind === "removed"
-      ? "Novadeck is uninstalled."
+      ? "TDeck is uninstalled."
       : "Uninstall this app?"
 
 const UninstallBody = ({
@@ -186,7 +186,7 @@ const UninstallBody = ({
         <DialogDescription className="modal-description m-0 text-body">
           {outcome.leftover
             ? "One step is left for you. Run this in a terminal."
-            : "You can quit Novadeck now."}
+            : "You can quit TDeck now."}
         </DialogDescription>
         {outcome.leftover && (
           <div className="mt-1">
@@ -225,7 +225,7 @@ const UninstallBody = ({
           </label>
           <div id="uninstall-folders" className="flex min-w-0 flex-col gap-1.5 pl-6.5">
             <span className={addonNoteClasses}>
-              {keepData ? "Stays in" : "Deleted with Novadeck, from"}
+              {keepData ? "Stays in" : "Deleted with TDeck, from"}
             </span>
             {plan.dataFolders.map((folder) => (
               <code key={folder} className="settings-command">

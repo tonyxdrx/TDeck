@@ -606,7 +606,7 @@ export const conflictFailure = (reason: ConflictReason | undefined, action: Chat
       return new SettleInTerminal("No agent is running in this terminal.")
     case "no-box":
       return new SettleInTerminal(
-        "Novadeck can't find the agent's input box on its screen. Check the terminal.",
+        "TDeck can't find the agent's input box on its screen. Check the terminal.",
       )
     default:
       return new SettleInTerminal("The agent can't take that right now. Check its terminal.")

@@ -13,7 +13,7 @@ import { pasteNotice, retainMs, screensOptions } from "./screens-options"
 
 describe("a failed paste's notice", () => {
   it("says the clipboard could not be read", () => {
-    expect(pasteNotice({ kind: "clipboard" })).toBe("Novadeck can't read the clipboard")
+    expect(pasteNotice({ kind: "clipboard" })).toBe("TDeck can't read the clipboard")
   })
 
   it("says an image or a file was too large, as the runner or the client found", () => {

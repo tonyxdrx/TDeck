@@ -937,7 +937,7 @@ export const runnerBackend = (
     const named = `${summary.handle ? `${handleText(summary.handle)} · ` : ""}“${summary.title}”`
     options.notices?.show({
       id: terminalId,
-      title: `Novadeck couldn't close ${named}`,
+      title: `TDeck couldn't close ${named}`,
       body: `It's still running, so it stays in its session.${why ? ` ${why}` : ""}`,
     })
   }

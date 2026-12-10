@@ -365,7 +365,7 @@ export const settled = (work: Work): Work => ({
 
 // Why a close the debug panel armed is refused.
 export const closeRefusal =
-  "Novadeck couldn't read the worktree's git status, so it stays. Try again in a moment."
+  "TDeck couldn't read the worktree's git status, so it stays. Try again in a moment."
 
 // What the debug panel changes. A terminal without a work gets a worktree at its first change,
 // at the root `Placed` names; one that has works changes its first.
@@ -633,7 +633,7 @@ export const createDemoWorks = (
     },
     close: async (root, force = false) => {
       const work = find(root)
-      if (!work) throw new Error("Novadeck no longer tracks that worktree.")
+      if (!work) throw new Error("TDeck no longer tracks that worktree.")
       if (work.working)
         throw new Error(
           "Its agent is working in that worktree right now: wait for its turn to end.",

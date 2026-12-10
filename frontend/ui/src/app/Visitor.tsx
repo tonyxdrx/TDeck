@@ -13,7 +13,7 @@ const downloadUrl = "https://novadeck.dev/download"
 
 const Download = ({ className }: { readonly className: string }): React.JSX.Element => (
   <a className={className} href={downloadUrl} target="_blank" rel="noopener noreferrer">
-    Download Novadeck
+    Download TDeck
   </a>
 )
 
@@ -65,7 +65,7 @@ const VisitorPhone = (): React.JSX.Element => (
     <div className="flex max-w-sm flex-col items-center gap-3 text-center">
       <h2 className="visitor-phone-title m-0 text-title font-medium">Best on a desktop browser</h2>
       <p className="visitor-phone-text m-0 text-body">
-        Novadeck lays terminals out in Focus, Grid and Canvas, which needs a window about 760 pixels
+        TDeck lays terminals out in Focus, Grid and Canvas, which needs a window about 760 pixels
         wide. Open this page on a computer to try the demo, where the agents are simulated.
       </p>
       <Download className="button primary visitor-phone-download" />

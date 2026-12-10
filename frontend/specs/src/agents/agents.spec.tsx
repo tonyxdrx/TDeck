@@ -26,7 +26,7 @@ const agentSwitch = (scope: Locator, name: "Claude Code" | "Codex" | "Antigravit
 const agentChoice = (scope: Locator, name: "Claude Code" | "Codex" | "Antigravity"): Locator =>
   scope.getByRole("checkbox", { name })
 
-const welcome = (): Locator => page.getByRole("dialog", { name: "Welcome to Novadeck" })
+const welcome = (): Locator => page.getByRole("dialog", { name: "Welcome to TDeck" })
 
 describe("An agent waiting on the person", () => {
   it("says so on its terminal's tab and window", async () => {
@@ -158,11 +158,11 @@ describe("An agent whose turn left work running", () => {
   })
 })
 
-describe("An agent Novadeck can't hear from", () => {
+describe("An agent TDeck can't hear from", () => {
   it("says so on its terminal's tab and window, never as running", async () => {
     // The demo's Antigravity runs with nothing reaching Novadeck from its hooks.
     await openWorkspace("/?demo=agents")
-    const said = "Not reporting · Novadeck can't hear from this agent"
+    const said = "Not reporting · TDeck can't hear from this agent"
     await expect.poll(() => tabDescription("Runtime")).toBe(said)
     await terminalTab("Runtime").click()
     const window = terminal("Runtime")

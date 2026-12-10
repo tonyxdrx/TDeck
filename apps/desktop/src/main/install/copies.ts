@@ -385,7 +385,7 @@ export const machineCopies = ({ appId, exitApp, offered, log }: CopiesHost) => {
       return {
         kind: "failed",
         reason:
-          "Novadeck can't install while this copy runs from its install folder. Move this copy somewhere else, like Downloads, and try again.",
+          "TDeck can't install while this copy runs from its install folder. Move this copy somewhere else, like Downloads, and try again.",
       }
     // LEGACY: an installed copy from before `resources/installer.nsh` has an uninstaller the
     // new setup runs first, which stops by a plain path prefix, or every novadeck.exe by name
@@ -396,13 +396,13 @@ export const machineCopies = ({ appId, exitApp, offered, log }: CopiesHost) => {
       if (inside !== undefined)
         return {
           kind: "failed",
-          reason: `Novadeck can't install while this copy runs from a folder whose name starts with ${inside}. Move this copy somewhere else, like Downloads, and try again.`,
+          reason: `TDeck can't install while this copy runs from a folder whose name starts with ${inside}. Move this copy somewhere else, like Downloads, and try again.`,
         }
       if (!(await legacyInstallerPowerShell()))
         return {
           kind: "failed",
           reason:
-            "Novadeck can't install itself while it runs on this PC. Quit Novadeck, then run the installer from the Releases page.",
+            "TDeck can't install itself while it runs on this PC. Quit TDeck, then run the installer from the Releases page.",
         }
     }
     const repository = await releaseRepository()
@@ -529,7 +529,7 @@ export const machineCopies = ({ appId, exitApp, offered, log }: CopiesHost) => {
     alertNotStarted: async (image: string): Promise<void> => {
       await dialog.showMessageBox({
         type: "error",
-        message: "The installed Novadeck did not start.",
+        message: "The installed TDeck did not start.",
         detail:
           process.platform === "darwin"
             ? `Open it from your Applications folder. It is at ${image}.`

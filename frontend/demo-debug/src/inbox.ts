@@ -146,9 +146,9 @@ const resolvedGroups: readonly {
     hint: "Two resolved rows for what an agent told you and a done report, both read",
   },
   {
-    label: "Resolved Novadeck rows",
+    label: "Resolved TDeck rows",
     group: "novadeck",
-    hint: "Six resolved rows for what Novadeck noticed: a held message released and another stopped, a usage limit and a failed turn once the agent worked again, messages delivered, and a stuck agent that moved on",
+    hint: "Six resolved rows for what TDeck noticed: a held message released and another stopped, a usage limit and a failed turn once the agent worked again, messages delivered, and a stuck agent that moved on",
   },
 ]
 
@@ -339,7 +339,7 @@ export const inboxGroups = (
         })),
         {
           label: "Usage limit, reset passed",
-          hint: "Trouble row for a 5-hour limit that has reset and Novadeck can't resume, offering Continue now",
+          hint: "Trouble row for a 5-hour limit that has reset and TDeck can't resume, offering Continue now",
           run: () => {
             const row = fresh(demoInboxIds.limit)
             if (row?.kind !== "trouble" || row.trouble.type !== "limit") return

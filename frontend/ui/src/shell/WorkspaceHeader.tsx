@@ -83,7 +83,7 @@ export const WorkspaceHeader = ({
   return (
     <header hidden={hidden} inert={hidden} aria-hidden={hidden} className="app-header skin">
       <div className="header-workspace flex min-w-0 items-center">
-        <Link to={homeTo} className="brand flex shrink-0 items-center" aria-label="Novadeck home">
+        <Link to={homeTo} className="brand flex shrink-0 items-center" aria-label="TDeck home">
           <TDeckLogo />
         </Link>
         <WorkspaceSwitcher

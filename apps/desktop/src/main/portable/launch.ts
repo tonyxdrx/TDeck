@@ -57,7 +57,7 @@ const translocated = (path: string): boolean => path.includes("/AppTranslocation
 const alertPortableNotStarted = async (path: string): Promise<void> => {
   await dialog.showMessageBox({
     type: "error",
-    message: "A newer Novadeck did not start.",
+    message: "A newer TDeck did not start.",
     detail: `This copy is older than the one you last used, which may have upgraded your workspace, so it was not opened. Open the newer copy yourself. It is at ${path}.`,
   })
 }

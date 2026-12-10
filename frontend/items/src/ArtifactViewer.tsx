@@ -67,7 +67,7 @@ const reasonText = (reason: UnavailableReason, name: string, size: number | null
     case "missing":
       return `${name} isn't there any more.`
     case "unreadable":
-      return `Novadeck can't read ${name}.`
+      return `TDeck can't read ${name}.`
     case "not-a-file":
       return `${name} is no longer a file.`
     case "too-large":

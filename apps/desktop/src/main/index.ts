@@ -602,10 +602,10 @@ const launch = async (): Promise<void> => {
     }),
     uncheckedAdvice:
       process.platform === "darwin"
-        ? "Check the copy in your Applications folder, or reinstall Novadeck from the disk image."
+        ? "Check the copy in your Applications folder, or reinstall TDeck from the disk image."
         : process.platform === "win32"
           ? "Open the installed Novadeck from the Start menu, or uninstall it in Windows Settings and try again."
-          : "Try again, or reinstall Novadeck with install.sh.",
+          : "Try again, or reinstall TDeck with install.sh.",
     find: copies.installedCopies,
     install: copies.install,
     changed: (state) => {
@@ -779,8 +779,10 @@ app.whenReady().then(() => {
       ),
     )
   // macOS shows its menu bar: Help opens the logs folder. Elsewhere Preferences does.
-  if (process.platform === "darwin")
+  if (process.platform === "darwin") {
+    app.setAboutPanelOptions({ applicationName: "TDeck", applicationVersion: app.getVersion() })
     Menu.setApplicationMenu(Menu.buildFromTemplate(macMenu(openLogs)))
+  }
   limitPermissions(
     session.defaultSession,
     isAppPage,

@@ -8,7 +8,7 @@ import { UninstallApp, type UninstallValue } from "./UninstallApp"
 
 const ready: OfferedUninstall = {
   kind: "ready",
-  dataFolders: ["/home/me/.config/novadeck", "/home/me/Novadeck"],
+  dataFolders: ["/home/me/.config/novadeck", "/home/me/TDeck"],
   handoff: "app",
 }
 
@@ -52,7 +52,7 @@ describe("the uninstall row of a package-managed copy", () => {
       kind: "manual",
       command: "brew uninstall --cask novadeck",
     })
-    expect(container.textContent).toMatch(/Homebrew installed Novadeck/)
+    expect(container.textContent).toMatch(/Homebrew installed TDeck/)
     expect(container.querySelector("code")?.textContent).toBe("brew uninstall --cask novadeck")
     expect(button("Copy", container)).toBeDefined()
     expect(button("Uninstall…", container)).toBeUndefined()
@@ -63,7 +63,7 @@ describe("the uninstall row of a package-managed copy", () => {
 describe("the uninstall dialog of a copy the app removes", () => {
   it("says what goes, naming the connected agents, and keeps data by default", async () => {
     const { container, unmount } = mount(ready, { connected: ["claude", "codex"] })
-    expect(container.textContent).toMatch(/Uninstall Novadeck/)
+    expect(container.textContent).toMatch(/Uninstall TDeck/)
     expect(container.textContent).toMatch(/Removes the app from this computer\./)
     await open(container)
     expect(dialog()?.textContent).toMatch(/Uninstall this app\?/)
@@ -135,7 +135,7 @@ describe("the uninstall dialog of a copy the app removes", () => {
       await Promise.resolve()
     })
     await eventually(() =>
-      expect(dialog()?.textContent).toMatch(/Novadeck is closing for its uninstaller\./),
+      expect(dialog()?.textContent).toMatch(/TDeck is closing for its uninstaller\./),
     )
     expect(dialog()?.querySelectorAll("button")).toHaveLength(0)
     unmount()
@@ -152,7 +152,7 @@ describe("the uninstall dialog of a copy the app removes", () => {
       button("Uninstall", dialog()!)?.click()
       await Promise.resolve()
     })
-    await eventually(() => expect(dialog()?.textContent).toMatch(/Novadeck is uninstalled\./))
+    await eventually(() => expect(dialog()?.textContent).toMatch(/TDeck is uninstalled\./))
     expect(dialog()?.querySelector("code")?.textContent).toBe("sudo rm /etc/apparmor.d/novadeck")
     expect(button("Copy", dialog()!)).toBeDefined()
     expect(button("Cancel", dialog()!)).toBeUndefined()
@@ -168,7 +168,7 @@ describe("the uninstall dialog of a copy the app removes", () => {
       button("Uninstall", dialog()!)?.click()
       await Promise.resolve()
     })
-    await eventually(() => expect(dialog()?.textContent).toMatch(/Novadeck is uninstalled\./))
+    await eventually(() => expect(dialog()?.textContent).toMatch(/TDeck is uninstalled\./))
     expect(button("Copy", dialog()!)).toBeUndefined()
     expect(button("Quit", dialog()!)).toBeDefined()
     unmount()
@@ -218,7 +218,7 @@ describe("the uninstall dialog of a copy the app removes", () => {
     })
     await eventually(() =>
       expect(dialog()?.querySelector("[role=alert]")?.textContent).toBe(
-        "Disk busy. Claude Code and Codex were disconnected; connect them again in Preferences if you keep Novadeck.",
+        "Disk busy. Claude Code and Codex were disconnected; connect them again in Preferences if you keep TDeck.",
       ),
     )
     // The agents are off now, but the retry still names them.

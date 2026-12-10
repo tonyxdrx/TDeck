@@ -39,7 +39,7 @@ describe("CrashBoundary", () => {
       const reload = vi.fn<() => void>()
       rendered = render(createElement(CrashBoundary, { reload }, createElement(Broken)))
       const alert = rendered.container.querySelector("[role=alert]")
-      expect(alert?.textContent).toContain("Novadeck ran into an error")
+      expect(alert?.textContent).toContain("TDeck ran into an error")
       expect(rendered.container.querySelector(".boot-splash")?.getAttribute("data-state")).toBe(
         "failed",
       )

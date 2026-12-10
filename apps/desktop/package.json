@@ -2,7 +2,7 @@
   "name": "@novadeck/desktop",
   "version": "0.0.0",
   "private": true,
-  "description": "A workspace for parallel terminals.",
+  "description": "Un espace de travail pour terminaux et agents en parallèle.",
   "homepage": "https://github.com/novadeck-org/novadeck",
   "license": "GPL-3.0-or-later",
   "author": "mzpkdev",
@@ -63,5 +63,5 @@
   "novadeck": {
     "platform": "system"
   },
-  "productName": "Novadeck"
+  "productName": "TDeck"
 }

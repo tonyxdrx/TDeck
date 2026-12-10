@@ -31,7 +31,7 @@ describe("the version of an app in Applications", () => {
 })
 
 describe("installing the app bundle", () => {
-  const running = "/Volumes/Novadeck/novadeck.app"
+  const running = "/Volumes/TDeck/novadeck.app"
 
   // A machine with the given paths present and writable; steps are recorded in order.
   const machine = (
@@ -188,8 +188,7 @@ describe("installing the app bundle", () => {
     })
     expect(await installBundle(existing, host)).toEqual({
       kind: "failed",
-      reason:
-        "macOS didn't allow replacing the installed Novadeck. Remove it yourself and try again.",
+      reason: "macOS didn't allow replacing the installed TDeck. Remove it yourself and try again.",
     })
     expect(steps.at(-1)).toBe("rm /Applications/.novadeck.app.new")
   })
@@ -223,7 +222,7 @@ describe("installing the app bundle", () => {
       expect(result).toEqual({
         kind: "failed",
         reason:
-          "Novadeck in Applications belongs to another account on this Mac. Remove it and try again.",
+          "TDeck in Applications belongs to another account on this Mac. Remove it and try again.",
       })
       expect(steps).toEqual([])
     }

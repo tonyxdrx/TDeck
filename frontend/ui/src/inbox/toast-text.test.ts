@@ -56,7 +56,7 @@ describe("A toast's words", () => {
     expect(toastText(permission("Bash", "ls"), 3 * 60_000).age).toBe("3m")
   })
 
-  it("gives what Novadeck says itself no handle, and its own name", () => {
+  it("gives what TDeck says itself no handle, and its own name", () => {
     const text = toastText(
       { ...base, kind: "trouble", trouble: { type: "failed", error: null } },
       0,
@@ -64,7 +64,7 @@ describe("A toast's words", () => {
     expect(text).toMatchObject({
       handle: undefined,
       novadeck: true,
-      said: "Novadeck noticed",
+      said: "TDeck noticed",
       type: "trouble",
       tint: "danger",
       subject: "Its turn ended in an error",

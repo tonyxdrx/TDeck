@@ -236,10 +236,10 @@ const Held = ({ held }: { readonly held: HeldMessage }): React.JSX.Element => (
       {held.heldFor === "loop" ? (
         <>
           <HandleChip handle={held.from.handle} /> and <HandleChip handle={held.to.handle} /> kept
-          messaging while neither did any work, so Novadeck holds their thread.
+          messaging while neither did any work, so TDeck holds their thread.
         </>
       ) : (
-        "Novadeck holds this thread for you."
+        "TDeck holds this thread for you."
       )}
     </Note>
   </>
@@ -277,7 +277,7 @@ const TroubleThing = ({
           {agent} used up its {limitWindow(trouble.minutes, trouble.scope)} window, which{" "}
           {resetLabel(trouble.resetsAt, now)}.{" "}
           {trouble.autoResume
-            ? "Novadeck continues it then."
+            ? "TDeck continues it then."
             : trouble.resetsAt <= now
               ? "It stays stopped until you continue it."
               : "It stays stopped until you continue it, from here once it resets."}

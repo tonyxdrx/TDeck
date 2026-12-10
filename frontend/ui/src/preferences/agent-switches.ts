@@ -41,4 +41,4 @@ export const agentLimit = ({ connected, busy, limited }: AgentSwitch): string | 
 
 // What connecting means, shown above the switches.
 export const agentsExplanation =
-  "Unlock Novadeck features inside your coding agents, like resuming sessions after a restart. Connecting adds a small plugin; switching it off removes it."
+  "Unlock TDeck features inside your coding agents, like resuming sessions after a restart. Connecting adds a small plugin; switching it off removes it."

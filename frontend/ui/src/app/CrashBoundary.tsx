@@ -5,7 +5,7 @@ import { BootSplash } from "./BootSplash"
 // What a person sees once the app can't draw itself: why, in a line, and a reload.
 const CrashNotice = ({ reload }: { readonly reload: () => void }): React.JSX.Element => (
   <div role="alert" className="flex max-w-90 flex-col items-center gap-2 text-center">
-    <p className="m-0 text-lead font-medium">Novadeck ran into an error</p>
+    <p className="m-0 text-lead font-medium">TDeck ran into an error</p>
     <p className="boot-failure-note m-0 text-body">
       Part of the app stopped working. Reload to start it over.
     </p>

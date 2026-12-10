@@ -19,20 +19,20 @@ import { context, describe, expect, it } from "../test"
 
 // The floating bar is aria-hidden, so it is found by its words, not its role.
 const title = (text: string): Locator => page.getByText(text, { exact: true })
-const updating = () => title("Updating Novadeck")
+const updating = () => title("Updating TDeck")
 const finished = () => title("Update ready")
 const bar = (): Element | null => document.querySelector(".update-progress")
 const percent = () => page.getByText(/^\d+%$/)
-const announcer = () => page.getByRole("status").filter({ hasText: /Novadeck update/ })
+const announcer = () => page.getByRole("status").filter({ hasText: /TDeck update/ })
 // A demo download takes 3 seconds to finish, then the bar stays 4 more before it fades.
 const slow = { timeout: 10_000 }
 const typing = () => commandInput("Checkout review")
 
 // Closing the window doesn't quit the app on macOS, so there an update installs on a quit.
-const installsWhen = isMac() ? "when you quit Novadeck" : "on the next restart"
+const installsWhen = isMac() ? "when you quit TDeck" : "on the next restart"
 
 const availableChip = (): Locator =>
-  page.getByRole("button", { name: "Update available: Novadeck 0.0.80" })
+  page.getByRole("button", { name: "Update available: TDeck 0.0.80" })
 
 describe("the update progress bar", () => {
   it("is absent where the app does not update", async () => {
@@ -50,7 +50,7 @@ describe("the update progress bar", () => {
       expect(bar()?.querySelector("button, a, input")).toBeNull()
       expect(bar()?.getAttribute("aria-hidden")).toBe("true")
       expect(page.getByRole("button", { name: /update/i }).query()).toBeNull()
-      await expect.element(announcer()).toHaveTextContent("Downloading Novadeck update")
+      await expect.element(announcer()).toHaveTextContent("Downloading TDeck update")
     })
 
     it("says the update is ready when the download ends, then goes away", async () => {
@@ -60,7 +60,7 @@ describe("the update progress bar", () => {
       await expect.element(title(`0.0.80 installs ${installsWhen}`)).toBeVisible()
       await expect
         .element(announcer())
-        .toHaveTextContent(`Novadeck update downloaded, installs ${installsWhen}`)
+        .toHaveTextContent(`TDeck update downloaded, installs ${installsWhen}`)
       await expect.element(finished(), slow).not.toBeInTheDocument()
       expect(bar()).toBeNull()
     })
@@ -97,7 +97,7 @@ describe("the update progress bar", () => {
       await expect.element(availableChip()).toBeVisible()
       expect(availableChip().element().hasAttribute("aria-expanded")).toBe(false)
       expect(bar()).toBeNull()
-      expect(page.getByRole("region", { name: /Novadeck 0\.0\.80/ }).query()).toBeNull()
+      expect(page.getByRole("region", { name: /TDeck 0\.0\.80/ }).query()).toBeNull()
     })
 
     it("opens the release page on a press, and stays", async () => {
@@ -105,12 +105,12 @@ describe("the update progress bar", () => {
       await availableChip().click()
       await expect.element(availableChip()).toBeVisible()
       expect(page.getByRole("dialog").query()).toBeNull()
-      expect(page.getByRole("region", { name: /Novadeck 0\.0\.80/ }).query()).toBeNull()
+      expect(page.getByRole("region", { name: /TDeck 0\.0\.80/ }).query()).toBeNull()
     })
 
     it("asks for an administrator as Allow updates when the app offers it, then downloads", async () => {
       await openWorkspace("/?update=allow")
-      const allow = page.getByRole("button", { name: "Allow updates: Novadeck 0.0.80" })
+      const allow = page.getByRole("button", { name: "Allow updates: TDeck 0.0.80" })
       await expect.element(allow).toBeVisible()
       expect(allow.element().getAttribute("title")).toContain("administrator's password")
       await allow.click()
@@ -144,7 +144,7 @@ describe("the update progress bar", () => {
 })
 
 const restartChip = (): Locator =>
-  page.getByRole("button", { name: "Restart to update: Novadeck 0.0.80" })
+  page.getByRole("button", { name: "Restart to update: TDeck 0.0.80" })
 
 describe("restarting to update", () => {
   it("has no chip where no update is downloaded", async () => {

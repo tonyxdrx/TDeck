@@ -93,7 +93,7 @@ describe("output", () => {
     })
     expect(missingText(none(1000), "Claude", 3000)).toBe("No output yet.")
     expect(missingText(none(0), "Claude", 60_000)).toBe(
-      "Novadeck can't read this one's output; Claude shows what it read of it in its replies.",
+      "TDeck can't read this one's output; Claude shows what it read of it in its replies.",
     )
     expect(missingText(none(0), "Codex", 60_000)).toContain("ran it in a terminal of its own")
     expect(missingText(only("unreadable"), "Claude", 0)).toBe("Its output can't be read just now.")

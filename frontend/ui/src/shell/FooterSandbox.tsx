@@ -108,7 +108,7 @@ export const FooterSandbox = ({
         ref={chip}
         type="button"
         className="footer-action footer-update cursor-pointer font-bold"
-        aria-label="No sandbox: Novadeck is running without its security sandbox"
+        aria-label="No sandbox: TDeck is running without its security sandbox"
         aria-expanded={visible}
         aria-controls={visible ? panelId : undefined}
         onClick={() => {
@@ -147,12 +147,12 @@ export const FooterSandbox = ({
         >
           <KeepFocus lost={lost} selector=".sandbox-panel" />
           <p id={titleId} className="update-title">
-            Novadeck is running without its security sandbox
+            TDeck is running without its security sandbox
           </p>
           <p className="sandbox-text">
             {fix === ""
-              ? "Started with --no-sandbox, or this system doesn't let Novadeck create the user namespaces the sandbox needs."
-              : "This system blocks the sandbox. Run this command, then quit Novadeck and start it again from your applications menu."}
+              ? "Started with --no-sandbox, or this system doesn't let TDeck create the user namespaces the sandbox needs."
+              : "This system blocks the sandbox. Run this command, then quit TDeck and start it again from your applications menu."}
           </p>
           {fix !== "" && (
             <>

@@ -133,4 +133,4 @@ export const NovaPattern = ({
 }
 
 // The brand name for assistive technology, which the marks above leave out.
-export const brandName = "Novadeck"
+export const brandName = "TDeck"

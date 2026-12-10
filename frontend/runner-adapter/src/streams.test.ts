@@ -92,7 +92,7 @@ describe("an agent's request for a terminal", () => {
       expect(runner.of("answer request")).toEqual([
         {
           requestId: id(101),
-          reason: "Novadeck couldn't start the command in a new terminal.",
+          reason: "TDeck couldn't start the command in a new terminal.",
         },
       ])
       expect(reported).toEqual([broken])

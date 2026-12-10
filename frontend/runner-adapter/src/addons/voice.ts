@@ -50,7 +50,7 @@ export const flushMs = 300
 
 // What each reason voice input is unavailable means for the person, with what to do next.
 const unavailable: Record<VoiceUnavailable["reason"], string> = {
-  unavailable: "This version of Novadeck has no voice input for this computer.",
+  unavailable: "This version of TDeck has no voice input for this computer.",
   off: "Voice input isn't installed or is turned off. See Preferences, Addons.",
   removing: "Voice input is being removed. Install it again in Preferences, Addons.",
   updating: "The voice engine is updating. Try dictating again in a moment.",

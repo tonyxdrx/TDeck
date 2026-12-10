@@ -198,9 +198,7 @@ describe("An Inbox row's subject", () => {
     )
     expect(
       subjectOf({ ...base, kind: "trouble", trouble: { type: "waits", waits: null, count: 2 } }),
-    ).toBe(
-      `2 messages for @${base.source.handle} wait behind an idle agent Novadeck can't wake yet`,
-    )
+    ).toBe(`2 messages for @${base.source.handle} wait behind an idle agent TDeck can't wake yet`)
   })
 })
 
@@ -276,7 +274,7 @@ describe("A limit that resumes", () => {
     },
   })
 
-  it("says when, while Novadeck resumes it", () => {
+  it("says when, while TDeck resumes it", () => {
     expect(resumesLabel(limit(true))).toBe("Resumes at 15:40")
     expect(resumesLabel(limit(false))).toBeNull()
     expect(resumesLabel(limit(null))).toBeNull()

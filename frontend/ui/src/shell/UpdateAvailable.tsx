@@ -18,7 +18,7 @@ export type AvailableUpdate = {
   readonly onAllow?: (() => void) | undefined
 }
 
-const allowNote = "Asks for an administrator's password so Novadeck can install updates itself"
+const allowNote = "Asks for an administrator's password so TDeck can install updates itself"
 
 export const UpdateAvailable = ({
   available,
@@ -45,8 +45,8 @@ export const UpdateAvailable = ({
           className="footer-update footer-chip cursor-pointer"
           aria-label={
             available.onAllow
-              ? `Allow updates: Novadeck ${available.version}`
-              : `Update available: Novadeck ${available.version}`
+              ? `Allow updates: TDeck ${available.version}`
+              : `Update available: TDeck ${available.version}`
           }
           aria-description={available.onAllow ? allowNote : "Opens the release page"}
           // Folded to its icon, it says what it is on hover too.

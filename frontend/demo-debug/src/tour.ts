@@ -27,7 +27,7 @@ export const tourGroups = (tour: DemoTour): readonly DemoActionGroup[] => [
       },
       ...(["startup", "sign-in", "hooks"] as const).map((screen) => ({
         label: `Tour agent: hold at ${screens[screen].label}`,
-        hint: `The next tour agent waits at ${screens[screen].what} before Novadeck reaches it: its terminal shows the held-agent mark until "Answer the startup screen"`,
+        hint: `The next tour agent waits at ${screens[screen].what} before TDeck reaches it: its terminal shows the held-agent mark until "Answer the startup screen"`,
         run: () => tour.holdAt(screen),
       })),
       {

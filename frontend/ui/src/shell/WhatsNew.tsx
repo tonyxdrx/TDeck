@@ -77,7 +77,7 @@ export const useOverflow = (): readonly [(list: HTMLUListElement | null) => void
 // What assistive technology hears when the card comes up, once: the version and the
 // titles, not their lines, which the card has for whoever goes to read it.
 const announcement = (notes: Notes): string =>
-  `New in Novadeck ${notes.version}: ${notes.highlights.map(({ title }) => title).join(", ")}`
+  `New in TDeck ${notes.version}: ${notes.highlights.map(({ title }) => title).join(", ")}`
 
 // The card that tells what is new after an update, in the corner the download's bar and
 // the install notices use, as a `.floating` surface: a strip of label tape across its top
@@ -192,7 +192,7 @@ const WhatsNewCard = ({
           <p className="whats-new-head">
             {/* The tape shows "New in" and the version; a screen reader hears the app's name too. */}
             <span id={titleId} className="whats-new-tape">
-              New in <span className="sr-only">Novadeck </span>
+              New in <span className="sr-only">TDeck </span>
               {card.notes.version}
             </span>
             {card.notes.from !== undefined && (

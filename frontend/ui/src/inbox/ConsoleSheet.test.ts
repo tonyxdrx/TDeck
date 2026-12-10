@@ -933,7 +933,7 @@ describe("The Console sheet", () => {
       ])
 
       expect(text(".request-raw-reason")).toBe(
-        "Novadeck can't answer this dialog. Answer it in the terminal.",
+        "TDeck can't answer this dialog. Answer it in the terminal.",
       )
       expect(text(".request-raw")).toBe("Allow this?\n1. Yes")
       expect(document.querySelector(".inbox-sheet .request-options")).toBeNull()

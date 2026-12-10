@@ -12,7 +12,7 @@ import { context, describe, expect, it } from "../test"
 const offered = "/?tourStory=off&channel=experimental"
 
 const consent = (): Locator => page.getByRole("dialog", { name: "Take the tour" })
-const welcome = (): Locator => page.getByRole("dialog", { name: "Welcome to Novadeck" })
+const welcome = (): Locator => page.getByRole("dialog", { name: "Welcome to TDeck" })
 const start = (): Locator => consent().getByRole("button", { name: "Start the tour" })
 // Waits for the consent to say `words`, among the rest of what it says.
 const consentSays = (words: string): Promise<void> =>
@@ -95,7 +95,7 @@ describe("The tour", () => {
       await openWorkspace(`${offered}&tourStart=fails`)
       await offerFromHelp()
       await start().click()
-      await consentSays("holds files Novadeck didn't put there")
+      await consentSays("holds files TDeck didn't put there")
       // The next try goes, the folder now fine.
       await start().click()
       await expectTourOpen()
@@ -106,7 +106,7 @@ describe("The tour", () => {
       const before = terminalTabNames()
       await offerFromHelp()
       await start().click()
-      await consentSays("holds files Novadeck didn't put there")
+      await consentSays("holds files TDeck didn't put there")
       await consent().getByRole("button", { name: "Not now" }).click()
       await expect.element(consent()).not.toBeInTheDocument()
       expect(terminalTabNames()).toEqual(before)

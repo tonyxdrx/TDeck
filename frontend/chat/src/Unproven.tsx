@@ -6,9 +6,9 @@ import { LiveSlice } from "./Slice"
 // What the chat says when nothing shows and nothing proves the conversation empty, by why.
 const words: Record<Reason, (agent: string) => string> = {
   lost: (agent) =>
-    `The conversation isn't showing here: Novadeck can't find or read ${agent}'s transcript of it.`,
+    `The conversation isn't showing here: TDeck can't find or read ${agent}'s transcript of it.`,
   unread: (agent) =>
-    `The conversation isn't showing here: ${agent}'s transcript holds records Novadeck couldn't read.`,
+    `The conversation isn't showing here: ${agent}'s transcript holds records TDeck couldn't read.`,
   turned: (agent) =>
     `The conversation isn't showing here: ${agent} has worked in this session, but its transcript gave nothing.`,
   screen: (agent) =>

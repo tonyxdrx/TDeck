@@ -163,11 +163,11 @@ export const labelOf = (row: InboxRow): string => {
       return `Wants to use ${row.request.tool}`
     }
     case "held":
-      return "Novadeck held a message"
+      return "TDeck held a message"
     case "ask":
       return row.ask.shape.type === "action" ? "Needs you" : "Asks you"
     case "trouble":
-      return "Novadeck noticed"
+      return "TDeck noticed"
     case "update":
       return row.update.type === "done" ? "Done" : "Heads-up"
   }
@@ -190,7 +190,7 @@ export const endedWords: Readonly<Record<SettledHow, string>> = {
   read: "Read",
   gone: "Closed",
   ended: "Session ended",
-  away: "Ended while Novadeck was closed",
+  away: "Ended while TDeck was closed",
 }
 
 // A resolved row's one line, in the sheet where its menu was: what the person did, or why it
@@ -222,11 +222,11 @@ export const endedLine = (row: InboxRow): string | null => {
     case "gone":
       return row.kind === "trouble"
         ? "The messages no longer wait: they were stopped or withdrawn."
-        : `Closed in the terminal, by an answer Novadeck didn't see.`
+        : `Closed in the terminal, by an answer TDeck didn't see.`
     case "ended":
       return `${who}'s agent session ended, or its terminal closed.`
     case "away":
-      return "It ended while Novadeck was closed."
+      return "It ended while TDeck was closed."
   }
 }
 

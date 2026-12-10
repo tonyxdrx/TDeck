@@ -209,10 +209,10 @@ describe("an agent's draft in the feedback card", () => {
     it("words the caption for each case, and drops the window once it is gone", async () => {
       const cases: [Partial<AgentFeedbackDraft>, string | undefined, string][] = [
         [{ asked: true }, "Refactor auth", "The feedback you asked for."],
-        [{ kind: "bug" }, "Refactor auth", "A possible Novadeck bug, from “Refactor auth”."],
-        [{ kind: "idea" }, "Refactor auth", "An idea for Novadeck, from “Refactor auth”."],
-        [{ kind: "other" }, "Refactor auth", "A note about Novadeck, from “Refactor auth”."],
-        [{ kind: "bug" }, undefined, "A possible Novadeck bug."],
+        [{ kind: "bug" }, "Refactor auth", "A possible TDeck bug, from “Refactor auth”."],
+        [{ kind: "idea" }, "Refactor auth", "An idea for TDeck, from “Refactor auth”."],
+        [{ kind: "other" }, "Refactor auth", "A note about TDeck, from “Refactor auth”."],
+        [{ kind: "bug" }, undefined, "A possible TDeck bug."],
         [{ asked: true }, undefined, "The feedback you asked for."],
       ]
       for (const [change, windowTitle, words] of cases) {

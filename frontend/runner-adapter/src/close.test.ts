@@ -317,7 +317,7 @@ describe("a close the runner refuses", () => {
     expect(notices).toEqual([
       {
         id: runner.ids[0],
-        title: "Novadeck couldn't close @moth · “Terminal”",
+        title: "TDeck couldn't close @moth · “Terminal”",
         body: "It's still running, so it stays in its session. The runner broke.",
       },
     ])
@@ -407,7 +407,7 @@ describe("a close the runner refuses as its link drops", () => {
 
     expect(window.roster().toSorted()).toEqual(runner.held().toSorted())
     expect(notices.map((notice) => notice.title)).toEqual([
-      "Novadeck couldn't close @moth · “Terminal”",
+      "TDeck couldn't close @moth · “Terminal”",
     ])
     stop()
   })

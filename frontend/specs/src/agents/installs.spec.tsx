@@ -5,7 +5,7 @@ import { openPreferencesOn, preferencesDialog } from "../support/keyboard"
 import { expectSelected, openWorkspace, terminalTab, terminalTabNames } from "../support/workspace"
 import { context, describe, expect, it } from "../test"
 
-const welcome = (): Locator => page.getByRole("dialog", { name: "Welcome to Novadeck" })
+const welcome = (): Locator => page.getByRole("dialog", { name: "Welcome to TDeck" })
 
 const installButton = (name: "Claude Code" | "Codex" | "Antigravity"): Locator =>
   welcome().getByRole("button", { name: `Install ${name}` })

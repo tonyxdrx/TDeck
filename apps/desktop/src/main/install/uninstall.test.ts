@@ -87,7 +87,7 @@ const mac = (overrides: Partial<UninstallHost> = {}, files: readonly string[] = 
     {
       platform: "darwin",
       env: {},
-      execPath: "/Applications/Novadeck.app/Contents/MacOS/novadeck",
+      execPath: "/Applications/TDeck.app/Contents/MacOS/novadeck",
       userData: `${home}/Library/Application Support/novadeck`,
       defaultUserData: `${home}/Library/Application Support/novadeck`,
       ...overrides,
@@ -157,13 +157,13 @@ describe("what uninstalling a copy would do", () => {
 
     it("is ready for the app in the user's Applications folder", () => {
       const { host } = mac({
-        execPath: `${home}/Applications/Novadeck.app/Contents/MacOS/novadeck`,
+        execPath: `${home}/Applications/TDeck.app/Contents/MacOS/novadeck`,
       })
       expect(uninstallPlan(host).kind).toBe("ready")
     })
 
     it("is manual for a cask's app, found through its link or its Caskroom", () => {
-      const linked = mac({ realpath: () => "/opt/homebrew/Caskroom/novadeck/1.0.0/Novadeck.app" })
+      const linked = mac({ realpath: () => "/opt/homebrew/Caskroom/novadeck/1.0.0/TDeck.app" })
       expect(uninstallPlan(linked.host)).toEqual({
         kind: "manual",
         command: brewUninstallCommand,
@@ -173,7 +173,7 @@ describe("what uninstalling a copy would do", () => {
     })
 
     it("is unavailable for an app outside Applications, such as one on a disk image", () => {
-      const { host } = mac({ execPath: "/Volumes/Novadeck/Novadeck.app/Contents/MacOS/novadeck" })
+      const { host } = mac({ execPath: "/Volumes/TDeck/TDeck.app/Contents/MacOS/novadeck" })
       expect(uninstallPlan(host)).toEqual({ kind: "unavailable" })
     })
   })
@@ -280,7 +280,7 @@ describe("uninstalling on Linux", () => {
     expect(await uninstaller(host).uninstall({ keepData: true })).toEqual({
       kind: "failed",
       reason:
-        "EACCES: permission denied. Novadeck has stopped your terminals; quit it and open it again.",
+        "EACCES: permission denied. TDeck has stopped your terminals; quit it and open it again.",
     })
     expect(calls).toEqual(["shutdown", `remove ${image}`])
   })
@@ -300,21 +300,21 @@ describe("uninstalling on Linux", () => {
 describe("uninstalling on macOS", () => {
   // What an interrupted install may have left beside the app, which goes with it.
   const leftovers = [
-    "remove folder /Applications/.Novadeck.app.old",
-    "remove folder /Applications/.Novadeck.app.new",
+    "remove folder /Applications/.TDeck.app.old",
+    "remove folder /Applications/.TDeck.app.new",
   ]
 
   it("shuts down, then moves the app to the Trash, keeping the data", async () => {
     const { host, calls } = mac()
     expect(await uninstaller(host).uninstall({ keepData: true })).toEqual({ kind: "removed" })
-    expect(calls).toEqual(["trash /Applications/Novadeck.app", ...leftovers, "shutdown"])
+    expect(calls).toEqual(["trash /Applications/TDeck.app", ...leftovers, "shutdown"])
   })
 
   it("deletes the data after the app is in the Trash when asked", async () => {
     const { host, calls } = mac()
     await uninstaller(host).uninstall({ keepData: false })
     expect(calls).toEqual([
-      "trash /Applications/Novadeck.app",
+      "trash /Applications/TDeck.app",
       ...leftovers,
       "shutdown",
       `remove folder ${home}/Library/Application Support/novadeck`,
@@ -338,7 +338,7 @@ describe("uninstalling on macOS", () => {
     refuse = false
     expect(await one.uninstall({ keepData: false })).toEqual({ kind: "removed" })
     expect(calls).toEqual([
-      "trash /Applications/Novadeck.app",
+      "trash /Applications/TDeck.app",
       ...leftovers,
       "shutdown",
       `remove folder ${home}/Library/Application Support/novadeck`,
@@ -348,7 +348,7 @@ describe("uninstalling on macOS", () => {
   it("moves the app to the Trash before the shutdown", async () => {
     const { host, calls } = mac()
     await uninstaller(host).uninstall({ keepData: true })
-    expect(calls).toEqual(["trash /Applications/Novadeck.app", ...leftovers, "shutdown"])
+    expect(calls).toEqual(["trash /Applications/TDeck.app", ...leftovers, "shutdown"])
   })
 
   it("tells the person to reopen the app when the data cannot be removed afterwards", async () => {
@@ -359,7 +359,7 @@ describe("uninstalling on macOS", () => {
     })
     expect(await uninstaller(host).uninstall({ keepData: false })).toEqual({
       kind: "failed",
-      reason: "EBUSY. Novadeck has stopped your terminals; quit it and open it again.",
+      reason: "EBUSY. TDeck has stopped your terminals; quit it and open it again.",
     })
   })
 })
@@ -407,7 +407,7 @@ describe("what uninstalling refuses", () => {
   })
 
   it("does nothing for a manual install", async () => {
-    const { host, calls } = mac({ realpath: () => "/usr/local/Caskroom/novadeck/1/Novadeck.app" })
+    const { host, calls } = mac({ realpath: () => "/usr/local/Caskroom/novadeck/1/TDeck.app" })
     expect(await uninstaller(host).uninstall({ keepData: false })).toMatchObject({
       kind: "failed",
     })
@@ -418,7 +418,7 @@ describe("what uninstalling refuses", () => {
     const { host, calls } = hosting({ stopping: () => true })
     expect(await uninstaller(host).uninstall({ keepData: false })).toEqual({
       kind: "failed",
-      reason: "Novadeck is quitting.",
+      reason: "TDeck is quitting.",
     })
     expect(calls).toEqual([])
   })
@@ -454,7 +454,7 @@ describe("a failure after the shutdown", () => {
     const failure = {
       kind: "failed",
       reason:
-        "EACCES: permission denied. Novadeck has stopped your terminals; quit it and open it again.",
+        "EACCES: permission denied. TDeck has stopped your terminals; quit it and open it again.",
     }
     expect(await one.uninstall({ keepData: true })).toEqual(failure)
     expect(await one.uninstall({ keepData: true })).toEqual(failure)
@@ -465,7 +465,7 @@ describe("a failure after the shutdown", () => {
     const { host } = hosting({ stopping: () => true })
     expect(await uninstaller(host).uninstall({ keepData: true })).toEqual({
       kind: "failed",
-      reason: "Novadeck is quitting.",
+      reason: "TDeck is quitting.",
     })
   })
 })

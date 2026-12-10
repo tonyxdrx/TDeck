@@ -378,20 +378,20 @@ describe("the trash button on a row", () => {
 
   it("shows the reason a close is refused above the list, and lets it be dismissed", async () => {
     const { cross, page } = show([clean("a")], {
-      close: () => Promise.reject(new Error("Novadeck couldn't read git status, so it stays.")),
+      close: () => Promise.reject(new Error("TDeck couldn't read git status, so it stays.")),
     })
     act(() => cross("a").click())
     await eventually(() => expect(page.container.querySelector("[role=alert]")).not.toBeNull())
     const alert = page.container.querySelector("[role=alert]")!
     expect(alert.textContent).toContain("Title t-a")
-    expect(alert.textContent).toContain("Novadeck couldn't read git status, so it stays.")
+    expect(alert.textContent).toContain("TDeck couldn't read git status, so it stays.")
     act(() => alert.querySelector("button")!.click())
     expect(page.container.querySelector("[role=alert]")).toBeNull()
   })
 
   it("lets a refusal and a question go with their row, as when another project opens", async () => {
     const { cross, page, listing } = show([clean("a")], {
-      close: () => Promise.reject(new Error("Novadeck couldn't read git status, so it stays.")),
+      close: () => Promise.reject(new Error("TDeck couldn't read git status, so it stays.")),
     })
     act(() => cross("a").click())
     await eventually(() => expect(page.container.querySelector("[role=alert]")).not.toBeNull())

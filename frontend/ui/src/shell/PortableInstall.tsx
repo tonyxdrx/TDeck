@@ -65,21 +65,21 @@ const cardWords = (
   // Closing the window doesn't quit the app on macOS, so a restart there is a quit and a reopen.
   const takesEffect =
     platform === "mac"
-      ? "Takes effect after you quit and reopen Novadeck"
-      : "Takes effect after you restart Novadeck"
+      ? "Takes effect after you quit and reopen TDeck"
+      : "Takes effect after you restart TDeck"
   switch (install.phase) {
     case "downloading":
-      return { title: "Installing Novadeck", line: "Downloading…" }
+      return { title: "Installing TDeck", line: "Downloading…" }
     case "installing":
-      return { title: "Installing Novadeck", line: "Keeps your workspace" }
+      return { title: "Installing TDeck", line: "Keeps your workspace" }
     case "installed":
       return {
-        title: "Novadeck installed",
+        title: "TDeck installed",
         line: takesEffect,
       }
     case "newer":
       return {
-        title: `Novadeck ${install.version} is already installed`,
+        title: `TDeck ${install.version} is already installed`,
         line: takesEffect,
       }
     case "failed":
@@ -87,12 +87,12 @@ const cardWords = (
     case "idle":
       return offer
         ? {
-            title: `Novadeck ${offer.version} is out`,
+            title: `TDeck ${offer.version} is out`,
             line: "This copy can't update itself.",
           }
         : {
             title: "Portable copy",
-            line: "Updates need an installed Novadeck.",
+            line: "Updates need an installed TDeck.",
           }
   }
 }
@@ -187,7 +187,7 @@ export const PortableInstall = ({
     if (back || !card.returnFocus()) chip.current?.focus()
   }
   useLinger(lingering, visible, (to) => (to === "fading" ? setLingering("fading") : finish()))
-  const word = offer ? "Update available" : "Install Novadeck"
+  const word = offer ? "Update available" : "Install TDeck"
   const installed = install.phase === "installed"
   // Nothing is left to install: the chip says so, for a newer copy found as for ours.
   const done = installed || install.phase === "newer"
@@ -267,9 +267,9 @@ export const PortableInstall = ({
           for assistive technology where the visible words are dropped to fit. */}
       <span role="status" aria-live="polite" className="sr-only">
         {running
-          ? "Installing Novadeck"
+          ? "Installing TDeck"
           : installed
-            ? `Novadeck installed. ${line}`
+            ? `TDeck installed. ${line}`
             : install.phase === "newer"
               ? `${title}. ${line}`
               : offer
@@ -288,7 +288,7 @@ export const PortableInstall = ({
                 : done
                   ? `Installed: ${line}`
                   : offer
-                    ? `${word}: Novadeck ${offer.version}`
+                    ? `${word}: TDeck ${offer.version}`
                     : word
             }
             title={iconOnly ? word : undefined}
@@ -348,7 +348,7 @@ export const PortableInstall = ({
                 <p className="whats-new-head">
                   {/* The tape shows "New in" and the version; a screen reader hears the app's name too. */}
                   <span id={titleId} className="whats-new-tape">
-                    New in <span className="sr-only">Novadeck </span>
+                    New in <span className="sr-only">TDeck </span>
                     {news.version}
                   </span>
                   {news.from !== undefined && (
@@ -456,7 +456,7 @@ export const PortableInstall = ({
                     className="button primary min-h-7 px-3"
                     onClick={startInstall}
                   >
-                    {install.phase === "failed" ? "Try again" : "Install Novadeck"}
+                    {install.phase === "failed" ? "Try again" : "Install TDeck"}
                   </button>
                 </div>
               )}

@@ -18,7 +18,7 @@ describe("connection failure", () => {
     it("says so and sorts them apart", () => {
       expect(connectFailure(new WireError("INCOMPATIBLE_PROTOCOL"))).toMatchObject({
         kind: "incompatible",
-        message: "This runner is from a different Novadeck version.",
+        message: "This runner is from a different TDeck version.",
       })
       expect(connectFailure(new WireError("UNAUTHORIZED"))).toMatchObject({
         kind: "unauthorized",
@@ -27,13 +27,13 @@ describe("connection failure", () => {
     })
   })
 
-  context("when a newer Novadeck has used the workspace", () => {
+  context("when a newer TDeck has used the workspace", () => {
     it("says this copy is out of date, as a failure only Quit answers", () => {
       expect(connectFailure(new WireError("WORKSPACE_TOO_NEW"))).toMatchObject({
         kind: "outdated",
         code: "WORKSPACE_TOO_NEW",
         message:
-          "A newer version of Novadeck has used this workspace. Open the newer Novadeck instead; this copy is out of date.",
+          "A newer version of TDeck has used this workspace. Open the newer TDeck instead; this copy is out of date.",
       })
     })
   })
@@ -42,7 +42,7 @@ describe("connection failure", () => {
     it("says something went wrong and keeps the details", () => {
       expect(connectFailure(new WireError("INTERNAL_SERVER_ERROR", "boom"))).toEqual({
         kind: "unknown",
-        message: "Something went wrong starting Novadeck.",
+        message: "Something went wrong starting TDeck.",
         code: "INTERNAL_SERVER_ERROR",
         detail: "boom",
       })

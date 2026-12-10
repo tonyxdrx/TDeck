@@ -193,7 +193,7 @@ describe("the debug panel's Inbox group", () => {
       "Resolved dialogs",
       "Resolved asks",
       "Resolved updates",
-      "Resolved Novadeck rows",
+      "Resolved TDeck rows",
     ])
       run(inbox, label)
     const hows = inbox.state
@@ -220,10 +220,7 @@ describe("the debug panel's Inbox group", () => {
       ["Resolved dialogs", ["answered", "answered", "terminal", "gone"]],
       ["Resolved asks", ["answered", "dismissed", "replied", "answered", "ended"]],
       ["Resolved updates", ["read", "read"]],
-      [
-        "Resolved Novadeck rows",
-        ["released", "stopped", "worked", "worked", "delivered", "worked"],
-      ],
+      ["Resolved TDeck rows", ["released", "stopped", "worked", "worked", "delivered", "worked"]],
     ] as const) {
       const inbox = createDemoInbox(1, [])
       run(inbox, label)

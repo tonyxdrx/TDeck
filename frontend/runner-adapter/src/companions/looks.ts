@@ -21,7 +21,7 @@ export const lookWidths = [1280, 960, 640] as const
 export const lookDeadlineMs = 18_000
 
 export const noPictures =
-  "Novadeck can't take pictures of pages here: only the desktop app loads them."
+  "TDeck can't take pictures of pages here: only the desktop app loads them."
 
 const sized = (value: number): number => Math.min(8192, Math.max(1, Math.round(value) || 1))
 

@@ -420,7 +420,7 @@ describe("running the setup", () => {
     ])
   })
 
-  it("tells a setup that found Novadeck running from the install folder by its exit code", async () => {
+  it("tells a setup that found TDeck running from the install folder by its exit code", async () => {
     expect(await running("in-use").result).toBe("in-use")
   })
 
@@ -633,7 +633,7 @@ describe("what the install answers once the setup has run", () => {
     expect(setupRunningReason).toContain("still running")
   })
 
-  it("says Novadeck runs from the install folder when the setup found it so", () => {
+  it("says TDeck runs from the install folder when the setup found it so", () => {
     expect(setupResult("in-use", undefined)).toMatchObject({
       kind: "failed",
       reason: expect.stringContaining("install folder"),
@@ -642,7 +642,7 @@ describe("what the install answers once the setup has run", () => {
 
   it("says it did not finish when it exited with no copy, and that it did not run when it never started", () => {
     expect(setupResult("exited", undefined)).toMatchObject({
-      reason: "The installer did not finish installing Novadeck.",
+      reason: "The installer did not finish installing TDeck.",
     })
     expect(setupResult("failed", found)).toMatchObject({ kind: "failed" })
     expect((setupResult("failed", found) as { reason: string }).reason).toContain("did not run")

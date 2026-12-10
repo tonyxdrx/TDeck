@@ -59,7 +59,7 @@ export type PortableInstaller = {
   readonly install: () => Promise<void>
 }
 
-const quitting = "Novadeck is quitting."
+const quitting = "TDeck is quitting."
 
 const failure = (reason: string): PortableInstall => ({ phase: "failed", reason })
 

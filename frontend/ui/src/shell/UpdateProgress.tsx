@@ -56,15 +56,15 @@ export const UpdateProgress = ({
   }, [active, onActive])
   const percent = moment === "progress" && offer?.kind === "downloading" ? offer.percent : 100
   const shown = moment !== "gone" && !hidden
-  const when = platform === "mac" ? "when you quit Novadeck" : "on the next restart"
+  const when = platform === "mac" ? "when you quit TDeck" : "on the next restart"
   return (
     <>
       {/* Always mounted, so filling it announces the download and its end, not each percent. */}
       <span role="status" aria-live="polite" className="sr-only">
         {moment === "progress"
-          ? "Downloading Novadeck update"
+          ? "Downloading TDeck update"
           : moment === "finished"
-            ? `Novadeck update downloaded, installs ${when}`
+            ? `TDeck update downloaded, installs ${when}`
             : ""}
       </span>
       {shown && watched && (
@@ -75,11 +75,11 @@ export const UpdateProgress = ({
         >
           <p className="update-progress-head">
             <span className="update-progress-title">
-              {moment === "progress" ? "Updating Novadeck" : "Update ready"}
+              {moment === "progress" ? "Updating TDeck" : "Update ready"}
             </span>
             <span className="update-progress-percent">{percent}%</span>
           </p>
-          <Progress label={`Novadeck ${watched.version}`} value={percent} max={100} />
+          <Progress label={`TDeck ${watched.version}`} value={percent} max={100} />
           <p className="update-progress-note">
             {moment === "progress"
               ? `Downloading ${watched.version}`

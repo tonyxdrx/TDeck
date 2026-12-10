@@ -407,7 +407,7 @@ describe("a chat with nothing to show", () => {
 
   it("says why, by what the runner read", () => {
     expect(shows({ records: { state: "read", lines: 5, unread: 5 } }).words).toContain(
-      "records Novadeck couldn't read",
+      "records TDeck couldn't read",
     )
     expect(shows({ turned: true }).words).toContain("has worked in this session")
     expect(shows({ rest: false, screen: rows("Update available") }).words).toContain(
@@ -681,7 +681,7 @@ describe("a chat sending a message", () => {
 
   it("lets what the doorbell brought speak for itself, with a line only where it can't", async () => {
     const ring = (id: string, at: number, replies = false): ChatItem => ({
-      ...userItem("[Novadeck: automatic notice, agent messages waiting, n7Q2]"),
+      ...userItem("[TDeck: automatic notice, agent messages waiting, n7Q2]"),
       id,
       at,
       ring: { nonce: "n7Q2", replies },
@@ -734,7 +734,7 @@ describe("a chat sending a message", () => {
 
   it("shows the person's own Inbox answer the doorbell brought as theirs, not a message", () => {
     const ring: ChatItem = {
-      ...userItem("[Novadeck: automatic notice, agent messages waiting, r9Q2]"),
+      ...userItem("[TDeck: automatic notice, agent messages waiting, r9Q2]"),
       id: "a",
       at: 10_000,
       ring: { nonce: "r9Q2", replies: true },
@@ -767,7 +767,7 @@ describe("a chat sending a message", () => {
 
   it("puts the person's face, in their hue, at their Inbox answers, not at their prompts", () => {
     const ring: ChatItem = {
-      ...userItem("[Novadeck: automatic notice, agent messages waiting, f4Q2]"),
+      ...userItem("[TDeck: automatic notice, agent messages waiting, f4Q2]"),
       id: "r",
       at: 20_000,
       ring: { nonce: "f4Q2", replies: true },

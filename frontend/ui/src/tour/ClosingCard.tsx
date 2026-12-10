@@ -32,7 +32,7 @@ export const TourClosingCard = ({
       It ran in a sandbox. Now open your own project, and {nameOf(agent)} starts there with you.
     </p>
     <p className="tour-step m-0 text-caption leading-[1.5]">
-      Close Novadeck any time: your terminals and sessions come back.
+      Close TDeck any time: your terminals and sessions come back.
     </p>
     <div className="mt-2 flex flex-wrap justify-end gap-1.5">
       <button type="button" className="button ghost min-h-8 px-2.5 text-control" onClick={onClose}>

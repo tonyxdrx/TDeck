@@ -140,7 +140,7 @@ describe("the shells item", () => {
   })
 
   context("when its output can't be shown", () => {
-    it("says plainly that Novadeck can't read it, or that it is gone", async () => {
+    it("says plainly that TDeck can't read it, or that it is gone", async () => {
       const { container } = await shown([
         shell("none", { output: { state: "none" } }),
         shell("gone", { output: { state: "gone" }, exit: { at: now, code: 0 } }),
@@ -166,7 +166,7 @@ describe("the shells item", () => {
       const notes = Object.fromEntries(rows(container).map((row) => [row.command, row.note]))
       expect(notes["cmd gone"]).toBe("Its output is gone. Claude cleared it with its session.")
       expect(notes["cmd none"]).toBe(
-        "Novadeck can't read this one's output; Claude shows what it read of it in its replies.",
+        "TDeck can't read this one's output; Claude shows what it read of it in its replies.",
       )
       expect(notes["cmd locked"]).toBe("Its output can't be read just now.")
       expect(notes["cmd new"]).toBe("No output yet.")

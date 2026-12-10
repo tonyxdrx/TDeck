@@ -6,7 +6,7 @@ import type { PasteFailure } from "@novadeck/terminal/view"
 export const pasteNotice =
   (maxBytes: number) =>
   (failure: PasteFailure): string => {
-    if (failure.kind === "clipboard") return "Novadeck can't read the clipboard"
+    if (failure.kind === "clipboard") return "TDeck can't read the clipboard"
     const pasted = failure.type.startsWith("image/") ? "image" : "file"
     return failure.tooLarge
       ? `Couldn't paste the ${pasted}: it's over ${maxBytes / 1024 / 1024} MB`

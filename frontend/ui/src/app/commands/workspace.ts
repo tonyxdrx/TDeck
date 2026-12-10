@@ -583,8 +583,7 @@ export const createWorkspaceCommands = (ctx: CommandContext): WorkspaceCommands 
     openRequested: (request) => {
       const snapshot = workspace.getSnapshot()
       const found = holding(snapshot, request.from)
-      if (!found)
-        return request.answer({ reason: "The terminal that asked isn't open in Novadeck." })
+      if (!found) return request.answer({ reason: "The terminal that asked isn't open in TDeck." })
       const { project, session } = found
       const target = { projectId: project.id, workspaceSessionId: session.id }
       const { roster } = session.state

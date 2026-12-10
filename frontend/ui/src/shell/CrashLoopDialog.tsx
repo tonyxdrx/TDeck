@@ -29,7 +29,7 @@ export const CrashLoopDialog = ({
     subject={crashes}
     bar={crashBar}
     title={() => "It keeps crashing"}
-    description={() => "Novadeck stopped restarting your terminals."}
+    description={() => "TDeck stopped restarting your terminals."}
     confirmLabel="Try again"
     cancelLabel="Not now"
     onConfirm={onRetry}

@@ -176,7 +176,7 @@ export const livePages = () => {
         }
         // The looker checks the address too; this is the door, so it asks first.
         if (typeof url !== "string" || !onThisMachine(url))
-          return { reason: "Novadeck only looks at pages on this machine." }
+          return { reason: "TDeck only looks at pages on this machine." }
         return looker.look({ url, layout, before })
       })
       ipcMain.handle(pagePhoneChannel, (event, id: unknown, phone: unknown) =>

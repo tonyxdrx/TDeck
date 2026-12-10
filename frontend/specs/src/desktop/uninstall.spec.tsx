@@ -12,14 +12,15 @@ const row = (): Locator => about().getByRole("button", { name: "Uninstall…" })
 const dialog = (): Locator => page.getByRole("alertdialog")
 const slow = { timeout: 6000 }
 
-describe("Preferences' Uninstall Novadeck", () => {
+describe("Preferences' Uninstall TDeck", () => {
   context("where the app offers none or nothing", () => {
     it.each([["/"], ["/?uninstall=unavailable"]])("is absent on %s", async (route) => {
       await openWorkspace(route)
       await openPreferencesOn("About")
+      await expect.element(about().getByRole("heading", { name: "TDeck" })).toBeVisible()
       await expect.element(about().getByText("Version")).toBeVisible()
       await expectStaysAbsent(row())
-      expect(about().getByText("Uninstall Novadeck").query()).toBeNull()
+      expect(about().getByText("Uninstall TDeck").query()).toBeNull()
     })
   })
 
@@ -27,7 +28,7 @@ describe("Preferences' Uninstall Novadeck", () => {
     it("gives the command to copy, with no way to uninstall from here", async () => {
       await openWorkspace("/?uninstall=manual")
       await openPreferencesOn("About")
-      await expect.element(about().getByText(/Homebrew installed Novadeck/)).toBeVisible()
+      await expect.element(about().getByText(/Homebrew installed TDeck/)).toBeVisible()
       await expect.element(about().getByText("brew uninstall --cask novadeck")).toBeVisible()
       vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined)
       await about().getByRole("button", { name: "Copy" }).click()
@@ -65,7 +66,7 @@ describe("Preferences' Uninstall Novadeck", () => {
       await expect.element(dialog().getByText(/disconnected from Claude Code\./)).toBeVisible()
       await dialog().getByRole("button", { name: "Uninstall", exact: true }).click()
       await expect.element(dialog().getByRole("button", { name: "Removing…" })).toBeDisabled()
-      await expect.element(dialog().getByText("Novadeck is uninstalled."), slow).toBeVisible()
+      await expect.element(dialog().getByText("TDeck is uninstalled."), slow).toBeVisible()
       await expect.element(dialog().getByRole("button", { name: "Quit" })).toHaveFocus()
     })
 
@@ -84,7 +85,7 @@ describe("Preferences' Uninstall Novadeck", () => {
       await dialog().getByRole("button", { name: "Uninstall", exact: true }).click()
       await expect
         .element(dialog().getByRole("alert"), slow)
-        .toHaveTextContent("Novadeck is in a folder you can't change.")
+        .toHaveTextContent("TDeck is in a folder you can't change.")
       await expect
         .element(dialog().getByRole("button", { name: "Uninstall", exact: true }))
         .toBeEnabled()
@@ -113,7 +114,7 @@ describe("Preferences' Uninstall Novadeck", () => {
         .poll(() => dialog().getByRole("alert").element().textContent, slow)
         .toMatch(/App Management/)
       await dialog().getByRole("button", { name: "Uninstall", exact: true }).click()
-      await expect.element(dialog().getByText("Novadeck is uninstalled."), slow).toBeVisible()
+      await expect.element(dialog().getByText("TDeck is uninstalled."), slow).toBeVisible()
     })
 
     it("hands over to the platform's uninstaller, which finishes the job", async () => {
@@ -125,7 +126,7 @@ describe("Preferences' Uninstall Novadeck", () => {
         .toBeVisible()
       await dialog().getByRole("button", { name: "Continue" }).click()
       await expect
-        .element(dialog().getByText("Novadeck is closing for its uninstaller."), slow)
+        .element(dialog().getByText("TDeck is closing for its uninstaller."), slow)
         .toBeVisible()
       expect(dialog().element().querySelectorAll("button")).toHaveLength(0)
     })

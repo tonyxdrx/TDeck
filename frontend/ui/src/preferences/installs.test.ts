@@ -187,7 +187,7 @@ describe("starting an installed agent", () => {
     startInstalled(
       {
         openRequested: (request) =>
-          request.answer({ reason: "The terminal that asked isn't open in Novadeck." }),
+          request.answer({ reason: "The terminal that asked isn't open in TDeck." }),
         add: (options) => {
           added.push(options)
           return "09"

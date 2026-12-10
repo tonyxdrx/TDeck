@@ -95,7 +95,7 @@ export const talkStep: TourStep = {
   coach: {
     anchor: "messages",
     title: "The team talks",
-    body: "Agents message each other through Novadeck, across harnesses. Their messages show here, beside the lead.",
+    body: "Agents message each other through TDeck, across harnesses. Their messages show here, beside the lead.",
   },
   done: ({ talks }) => talks >= 2,
   wait: "nudge",

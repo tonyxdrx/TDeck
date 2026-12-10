@@ -212,7 +212,7 @@ describe("the demo's terminal screens", () => {
 
     it("words a failure as the runner does", () => {
       const { options } = open()
-      expect(options.paste.notice({ kind: "clipboard" })).toBe("Novadeck can't read the clipboard")
+      expect(options.paste.notice({ kind: "clipboard" })).toBe("TDeck can't read the clipboard")
       expect(
         options.paste.notice({ kind: "file", type: "image/png", tooLarge: true, error: undefined }),
       ).toBe("Couldn't paste the image: it's over 32 MB")

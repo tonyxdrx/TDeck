@@ -34,7 +34,7 @@ describe("crash loop dialog", () => {
         "Runner4 crashes in a minute",
       )
       expect(dialog()?.textContent).toContain("It keeps crashing")
-      expect(dialog()?.textContent).toContain("Novadeck stopped restarting your terminals.")
+      expect(dialog()?.textContent).toContain("TDeck stopped restarting your terminals.")
     })
   })
 

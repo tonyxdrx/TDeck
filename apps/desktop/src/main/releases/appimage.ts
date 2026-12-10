@@ -58,7 +58,7 @@ export const prepareAppImage = async (
     if (latest === undefined && own === undefined)
       return {
         kind: "failed",
-        reason: "This copy does not know where Novadeck is released.",
+        reason: "This copy does not know where TDeck is released.",
       }
     try {
       const yaml = latest === undefined ? undefined : await host.text(`${latest}latest-linux.yml`)

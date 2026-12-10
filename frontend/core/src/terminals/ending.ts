@@ -207,7 +207,7 @@ export const joinNote = (parts: readonly (string | undefined)[]): string =>
 // assistive technology: that Novadeck can't hear from its agent. Undefined otherwise.
 export const unheardText = (terminal: TerminalMetadata): string | undefined =>
   terminalPhase(terminal) === "unheard"
-    ? "Not reporting · Novadeck can't hear from this agent"
+    ? "Not reporting · TDeck can't hear from this agent"
     : undefined
 
 // What waits on the person, with how many do when several: "Asks a question · 2 waiting".

@@ -532,7 +532,7 @@ describe("A plan whose edits can't be saved", () => {
     await expect
       .element(
         pane.getByText(
-          "Novadeck can't write to this plan's folder, so your edits can't be saved. Your edits are kept here until you close this plan.",
+          "TDeck can't write to this plan's folder, so your edits can't be saved. Your edits are kept here until you close this plan.",
         ),
       )
       .toBeVisible()
@@ -542,7 +542,7 @@ describe("A plan whose edits can't be saved", () => {
     await pane.getByRole("button", { name: "Try saving again" }).click()
     // A new save was tried, which the folder refused again: the notice went and came back.
     await expect.poll(() => notice() !== null && notice() !== before).toBe(true)
-    await expect.element(pane.getByText(/Novadeck can't write to this plan's folder/)).toBeVisible()
+    await expect.element(pane.getByText(/TDeck can't write to this plan's folder/)).toBeVisible()
     expect(pane.element().querySelector(".cm-content")!.textContent).toContain("Draft ")
   })
 

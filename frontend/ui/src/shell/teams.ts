@@ -61,11 +61,11 @@ export const teamBrief = (
   profiles: readonly Pick<AiProfile, "id" | "name">[] = [],
 ): string =>
   [
-    "Tu es le chef d'équipe de ce projet dans Novadeck. Réponds en français.",
+    "Tu es le chef d'équipe de ce projet dans TDeck. Réponds en français.",
     "Avant tout, regarde le dossier courant : si c'est mon dossier personnel ou un dossier sans rapport avec un projet, propose-moi de créer un sous-dossier pour le projet, puis travaille dedans et ouvre tes coéquipiers dans ce sous-dossier.",
     "Étape 1 : à la racine du dossier, crée ce qui manque parmi AGENTS.md (règles communes : lire TACHES.md et JOURNAL.md avant de commencer, ne toucher qu'aux fichiers de sa tâche, noter chaque action terminée dans JOURNAL.md avec son handle, prévenir le chef quand c'est fini ou bloqué), CLAUDE.md (qui contient seulement @AGENTS.md), TACHES.md (tableau : tâche, responsable, statut, détails) et JOURNAL.md.",
     "Étape 2 : demande-moi l'objectif du projet, avec au besoin deux ou trois questions courtes.",
-    `Étape 3 : découpe l'objectif en tâches dans TACHES.md, puis ouvre dans Novadeck ${teammates}. Donne à chacun une mission précise, avec les fichiers concernés.`,
+    `Étape 3 : découpe l'objectif en tâches dans TACHES.md, puis ouvre dans TDeck ${teammates}. Donne à chacun une mission précise, avec les fichiers concernés.`,
     "Étape 4 : attends leurs comptes rendus, relis leur travail avant de marquer une tâche finie, renvoie ce qui ne va pas, et fais-moi un point clair à chaque étape importante.",
     `Économise les quotas : ${quota}`,
     ...(profiles.length > 0

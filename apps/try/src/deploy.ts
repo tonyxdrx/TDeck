@@ -54,10 +54,10 @@ export const notFoundPage = `<!doctype html>
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'" />
     <meta http-equiv="refresh" content="0; url=/" />
     <meta name="robots" content="noindex" />
-    <title>Novadeck</title>
+    <title>TDeck</title>
   </head>
   <body>
-    <p>Nothing is here. <a href="/">Open the Novadeck demo</a>.</p>
+    <p>Nothing is here. <a href="/">Open the TDeck demo</a>.</p>
   </body>
 </html>
 `

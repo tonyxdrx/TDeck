@@ -14,7 +14,7 @@ import { context, describe, expect, it } from "../test"
 
 const chip = (): Locator => page.getByRole("button", { name: /^No sandbox:/ })
 const notice = (): Locator =>
-  page.getByRole("region", { name: "Novadeck is running without its security sandbox" })
+  page.getByRole("region", { name: "TDeck is running without its security sandbox" })
 
 describe("the sandbox notice", () => {
   it("is absent where the app does not say", async () => {

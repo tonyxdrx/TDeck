@@ -160,7 +160,7 @@ describe("Agent Chat's offer", () => {
 
     it("is answered by finishing the welcome dialog, either way", async () => {
       await openWorkspace("/?demo=welcome")
-      const welcome = page.getByRole("dialog", { name: "Welcome to Novadeck" })
+      const welcome = page.getByRole("dialog", { name: "Welcome to TDeck" })
       await welcome.getByRole("checkbox", { name: "Agent Chat" }).click()
       await welcome.getByRole("button", { name: "Skip for now" }).click()
       await expect.element(welcome).not.toBeInTheDocument()

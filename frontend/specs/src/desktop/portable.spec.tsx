@@ -8,12 +8,12 @@ import { context, describe, expect, it } from "../test"
 
 // Closing the window doesn't quit the app on macOS, so there a restart is a quit and a reopen.
 const takesEffect = isMac()
-  ? "Takes effect after you quit and reopen Novadeck"
-  : "Takes effect after you restart Novadeck"
+  ? "Takes effect after you quit and reopen TDeck"
+  : "Takes effect after you restart TDeck"
 
 // The footer's chips come before the card in the page, which has its own buttons.
 const install = (): Locator =>
-  page.getByRole("button", { name: "Install Novadeck", exact: true }).first()
+  page.getByRole("button", { name: "Install TDeck", exact: true }).first()
 const update = (): Locator => page.getByRole("button", { name: /^Update available:/ }).first()
 const installedChip = (): Locator => page.getByRole("button", { name: /^Installed:/ })
 const installingChip = (): Locator => page.getByRole("button", { name: "Installing…", exact: true })
@@ -21,13 +21,13 @@ const sandbox = (): Locator => page.getByRole("button", { name: /^No sandbox:/ }
 const quiet = (): Locator => page.getByRole("region", { name: "Portable copy" })
 // With the release's notes the card is a changelog under the tape; without them it is the
 // title and a line.
-const offered = (): Locator => page.getByRole("region", { name: "New in Novadeck 0.0.80" })
-const offeredPlain = (): Locator => page.getByRole("region", { name: "Novadeck 0.0.80 is out" })
-const installing = (): Locator => page.getByRole("region", { name: "Installing Novadeck" })
-const done = (): Locator => page.getByRole("region", { name: "Novadeck installed" })
+const offered = (): Locator => page.getByRole("region", { name: "New in TDeck 0.0.80" })
+const offeredPlain = (): Locator => page.getByRole("region", { name: "TDeck 0.0.80 is out" })
+const installing = (): Locator => page.getByRole("region", { name: "Installing TDeck" })
+const done = (): Locator => page.getByRole("region", { name: "TDeck installed" })
 const dismiss = (card: Locator): Locator => card.getByRole("button", { name: "Dismiss" })
 const primary = (card: Locator): Locator =>
-  card.getByRole("button", { name: "Install Novadeck", exact: true })
+  card.getByRole("button", { name: "Install TDeck", exact: true })
 
 describe("a portable copy's install card", () => {
   afterEach(() => page.viewport(1440, 900))
@@ -43,7 +43,7 @@ describe("a portable copy's install card", () => {
     it("comes up by itself, saying what a portable copy lacks, without taking focus", async () => {
       await openWorkspace("/?portable=no-release")
       await expect.element(quiet()).toBeVisible()
-      await expect.element(quiet().getByText("Updates need an installed Novadeck.")).toBeVisible()
+      await expect.element(quiet().getByText("Updates need an installed TDeck.")).toBeVisible()
       // Text matches whole (not by part) by default: the line is one sentence around the path.
       await expect
         .element(quiet().getByText("Your workspace stays in /home/you/.config/novadeck"))
@@ -92,9 +92,7 @@ describe("a portable copy's install card", () => {
       expect(
         install().element().querySelector("svg")!.getBoundingClientRect().width,
       ).toBeGreaterThan(0)
-      await expect
-        .element(install().getByText("Install Novadeck", { exact: true }))
-        .not.toBeVisible()
+      await expect.element(install().getByText("Install TDeck", { exact: true })).not.toBeVisible()
     })
 
     it("says nothing of the sandbox where the app runs sandboxed", async () => {
@@ -105,7 +103,7 @@ describe("a portable copy's install card", () => {
   })
 
   context("while installing", () => {
-    it("shows Installing Novadeck with the chip reading Installing…", async () => {
+    it("shows Installing TDeck with the chip reading Installing…", async () => {
       await openWorkspace("/?portable=never")
       await primary(quiet()).click()
       await expect.element(installing()).toBeVisible()
@@ -164,7 +162,7 @@ describe("a portable copy's install card", () => {
   })
 
   context("when the app reports a download", () => {
-    it("shows the percent under Installing Novadeck, then the indeterminate bar", async () => {
+    it("shows the percent under Installing TDeck, then the indeterminate bar", async () => {
       await openWorkspace("/?portable=no-release&installMs=stepped")
       await primary(quiet()).click()
       portableInstall.advanceTo("downloading")
@@ -196,10 +194,10 @@ describe("a portable copy's install card", () => {
   })
 
   context("when the install ends otherwise", () => {
-    it("says a newer Novadeck is already installed, taking effect after a restart, with no buttons", async () => {
+    it("says a newer TDeck is already installed, taking effect after a restart, with no buttons", async () => {
       await openWorkspace("/?portable=newer")
       await primary(quiet()).click()
-      const newer = page.getByRole("region", { name: "Novadeck 0.0.99 is already installed" })
+      const newer = page.getByRole("region", { name: "TDeck 0.0.99 is already installed" })
       await expect.element(newer).toBeVisible()
       await expect.element(newer.getByText(takesEffect)).toBeVisible()
       await expect.element(primary(newer)).not.toBeInTheDocument()

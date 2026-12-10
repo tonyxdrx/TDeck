@@ -13,16 +13,16 @@ import {
 import { context, describe, expect, it } from "../test"
 
 // The card is a region named by its label, which the CSS sets in capitals.
-const card = (): Locator => page.getByRole("region", { name: /New in Novadeck/ })
+const card = (): Locator => page.getByRole("region", { name: /New in TDeck/ })
 const closeButton = (): Locator => card().getByRole("button", { name: "Dismiss" })
 // The icons are Lucide's, each an svg classed by its name.
 const iconsOf = (): (string | undefined)[] =>
   [...card().element().querySelectorAll(".whats-new-list li")].map((row) =>
     [...(row.querySelector("svg")?.classList ?? [])].find((name) => name.startsWith("lucide-")),
   )
-const announcer = () => page.getByRole("status").filter({ hasText: /New in Novadeck/ })
+const announcer = () => page.getByRole("status").filter({ hasText: /New in TDeck/ })
 const sandboxNotice = (): Locator =>
-  page.getByRole("region", { name: "Novadeck is running without its security sandbox" })
+  page.getByRole("region", { name: "TDeck is running without its security sandbox" })
 const dock = () => page.getByRole("group", { name: "Zen controls" })
 // A demo download takes 3 seconds, then its finished bar stays 4 more before it fades.
 const slow = { timeout: 12_000 }
@@ -48,7 +48,7 @@ describe("the what's-new card", () => {
     it("lists each as a title with its line, led by its icon", async () => {
       await openWorkspace("/?update=whatsNew")
       await expect.element(card()).toBeVisible()
-      await expect.element(card().getByText("New in Novadeck 0.0.80")).toBeVisible()
+      await expect.element(card().getByText("New in TDeck 0.0.80")).toBeVisible()
       await expect.element(card().getByText("Word handles for terminals")).toBeVisible()
       await expect.element(card().getByText('Talk to @moth instead of "terminal 3".')).toBeVisible()
       await expect.element(card().getByText("Plans open beside the terminal")).toBeVisible()
@@ -95,7 +95,7 @@ describe("the what's-new card", () => {
       await expect
         .element(announcer())
         .toHaveTextContent(
-          "New in Novadeck 0.0.80: Word handles for terminals, Plans open beside the terminal, Answer agents from the Inbox",
+          "New in TDeck 0.0.80: Word handles for terminals, Plans open beside the terminal, Answer agents from the Inbox",
         )
       expect(announcer().element().getAttribute("aria-live")).toBe("polite")
       expect(cardElement()?.contains(document.activeElement) ?? false).toBe(false)
@@ -184,7 +184,7 @@ describe("the what's-new card", () => {
       await openWorkspace("/?update=whatsNew")
       await expect.element(card()).toBeVisible()
       startDownload("0.0.81")
-      await expect.element(page.getByText("Updating Novadeck")).toBeVisible()
+      await expect.element(page.getByText("Updating TDeck")).toBeVisible()
       await expect.element(card()).not.toBeInTheDocument()
       await expect.element(page.getByText("Update ready"), slow).toBeVisible()
       expect(cardElement()).toBeNull()

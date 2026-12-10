@@ -178,7 +178,7 @@ export const RestartToUpdate = ({
     <>
       {/* Always mounted, so filling it announces the arrival. */}
       <span role="status" aria-live="polite" className="sr-only">
-        {restarting ? "Restarting Novadeck" : restart ? "Restart to update" : ""}
+        {restarting ? "Restarting TDeck" : restart ? "Restart to update" : ""}
       </span>
       {restart && check && (
         <>
@@ -186,7 +186,7 @@ export const RestartToUpdate = ({
             ref={chip}
             type="button"
             className="footer-update footer-chip cursor-pointer"
-            aria-label={`Restart to update: Novadeck ${version}`}
+            aria-label={`Restart to update: TDeck ${version}`}
             title={iconOnly ? "Restart to update" : undefined}
             aria-expanded={visible}
             aria-controls={visible ? panelId : undefined}

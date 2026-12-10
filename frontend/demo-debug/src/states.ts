@@ -202,7 +202,7 @@ const usageOf = (
 ): void => {
   const terminal = terminalOf(workspace(), key)
   if (terminal?.state === "running" && !terminal.agent && isAgentProgram(terminal.process))
-    return note("Novadeck hears nothing from this agent, so it has no usage to show.")
+    return note("TDeck hears nothing from this agent, so it has no usage to show.")
   verbs.as(harness).usage(key, terminal, usage)
 }
 
@@ -915,7 +915,7 @@ export const createDemoStates = (
         ),
         verb(
           "Shell output elsewhere",
-          "Turn over; a shell the agent ran where Novadeck can't read its output (Codex: in a terminal of its own): its row says so",
+          "Turn over; a shell the agent ran where TDeck can't read its output (Codex: in a terminal of its own): its row says so",
           (v, k, t) => v.finish(k, t, "completed", { after: turnMs, shells: [elsewhereShell] }),
           verbs,
         ),
@@ -927,7 +927,7 @@ export const createDemoStates = (
         ),
         verb(
           "Shell just started",
-          "Turn over; a shell that started this moment, with nothing of its output to read: its row says No output yet, and after 5 s that Novadeck can't read it",
+          "Turn over; a shell that started this moment, with nothing of its output to read: its row says No output yet, and after 5 s that TDeck can't read it",
           (v, k, t) => v.finish(k, t, "completed", { after: turnMs, shells: [newShell] }),
           verbs,
         ),

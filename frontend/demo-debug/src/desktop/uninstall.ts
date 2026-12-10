@@ -23,11 +23,11 @@ export const sampleLeftover = "sudo rm /etc/apparmor.d/novadeck"
 // The reason the app gives once it has stopped the terminals: ending in its advice, and
 // the same on every retry.
 export const stoppedReason =
-  "Novadeck couldn't remove its files: permission denied. Novadeck has stopped your terminals; quit it and open it again."
+  "TDeck couldn't remove its files: permission denied. TDeck has stopped your terminals; quit it and open it again."
 
 // What macOS says when it won't let the app move itself to the Trash.
 export const trashReason =
-  "macOS didn't let Novadeck move itself to the Trash. Allow it under System Settings > Privacy & Security > App Management, then try again."
+  "macOS didn't let TDeck move itself to the Trash. Allow it under System Settings > Privacy & Security > App Management, then try again."
 
 const dataFolders = ["/home/you/.config/novadeck", "/home/you/Novadeck"] as const
 
@@ -78,7 +78,7 @@ export const uninstallScenarios = {
   leftover: { plan: ready("app"), result: { kind: "removed", leftover: sampleLeftover } },
   failed: {
     plan: ready("app"),
-    result: { kind: "failed", reason: "Novadeck is in a folder you can't change." },
+    result: { kind: "failed", reason: "TDeck is in a folder you can't change." },
   },
   stopped: {
     plan: ready("app"),
@@ -121,7 +121,7 @@ export const uninstallGroup = (launch: DemoLaunch): DemoActionGroup => {
       },
       {
         label: "Removed",
-        hint: "Uninstall… dialog, Removing…, then Novadeck is uninstalled and Quit",
+        hint: "Uninstall… dialog, Removing…, then TDeck is uninstalled and Quit",
         reboots: true,
         run: boot("removed"),
       },

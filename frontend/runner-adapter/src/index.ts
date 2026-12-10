@@ -94,7 +94,7 @@ export const connectFailure = (error: unknown): ConnectFailure => {
   if (!(error instanceof WireError))
     return {
       kind: "unknown",
-      message: "Something went wrong starting Novadeck.",
+      message: "Something went wrong starting TDeck.",
       code: "UNKNOWN",
       detail: error instanceof Error ? error.message : String(error),
     }
@@ -105,7 +105,7 @@ export const connectFailure = (error: unknown): ConnectFailure => {
   if (hasCode(error, "INCOMPATIBLE_PROTOCOL"))
     return {
       kind: "incompatible",
-      message: "This runner is from a different Novadeck version.",
+      message: "This runner is from a different TDeck version.",
       code,
       detail,
     }
@@ -113,13 +113,13 @@ export const connectFailure = (error: unknown): ConnectFailure => {
     return {
       kind: "outdated",
       message:
-        "A newer version of Novadeck has used this workspace. Open the newer Novadeck instead; this copy is out of date.",
+        "A newer version of TDeck has used this workspace. Open the newer TDeck instead; this copy is out of date.",
       code,
       detail,
     }
   if (hasCode(error, "UNAUTHORIZED"))
     return { kind: "unauthorized", message: "The runner didn't accept this app.", code, detail }
-  return { kind: "unknown", message: "Something went wrong starting Novadeck.", code, detail }
+  return { kind: "unknown", message: "Something went wrong starting TDeck.", code, detail }
 }
 
 const unavailable = (error: unknown): Error => {

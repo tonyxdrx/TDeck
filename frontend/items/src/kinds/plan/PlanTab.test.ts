@@ -70,7 +70,7 @@ describe("a plan whose file can't be read for now", () => {
 
       expect(container.querySelector(".artifact-unavailable")).toBeNull()
       expect(container.querySelector(".plan-notice")?.textContent).toContain(
-        "Novadeck can't read this plan right now, so your edits can't be saved.",
+        "TDeck can't read this plan right now, so your edits can't be saved.",
       )
       const buttons = [...container.querySelectorAll(".plan-notice button")].map(
         (each) => each.textContent,

@@ -20,7 +20,7 @@ const hosting = (overrides: Partial<PortableHost> = {}) => {
     portable: true,
     version: "1.0.0",
     run: "run-1",
-    uncheckedAdvice: "Try again, or reinstall Novadeck with install.sh.",
+    uncheckedAdvice: "Try again, or reinstall TDeck with install.sh.",
     find: async () => [],
     install: async (target, progress): Promise<PlatformInstall> => {
       calls.push(`install${target ? ` over ${target}` : ""}`)
@@ -297,7 +297,7 @@ describe("installing from a portable copy", () => {
       await portableInstaller(host).install()
       expect(phases(states)).toEqual([
         { phase: "installing" },
-        { phase: "failed", reason: "Novadeck is quitting." },
+        { phase: "failed", reason: "TDeck is quitting." },
       ])
       expect(calls).toEqual([])
     })
@@ -316,7 +316,7 @@ describe("installing from a portable copy", () => {
       await portableInstaller(host).install()
       expect(phases(states)).toEqual([
         { phase: "installing" },
-        { phase: "failed", reason: "Novadeck is quitting." },
+        { phase: "failed", reason: "TDeck is quitting." },
       ])
       expect(calls).toEqual([])
     })

@@ -1,14 +1,7 @@
-<p align="center">
-  <a href="https://novadeck.dev/?utm_source=readme">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg" />
-      <img src="docs/assets/logo-light.svg" alt="Novadeck" height="56" />
-    </picture>
-  </a>
-</p>
+<h1 align="center">TDeck</h1>
 
 <p align="center">
-  <strong>A desktop terminal for Claude Code, Codex and Antigravity.</strong><br />
+  <strong>A workspace for parallel terminals and agents (Claude Code, Codex and Antigravity).</strong><br />
   When an agent needs you, its question comes to one Inbox, and you answer it right there.<br />
   Free and open source, no account.
 </p>

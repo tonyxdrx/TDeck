@@ -31,7 +31,7 @@ export const demoRun = (agent: AgentName): Omit<TourRun, "directory" | "removed"
 // Why the demo's tour won't start, where the debug panel says it shouldn't: as a runner
 // refuses one (a folder of the person's own in its place), with the sentence it gives.
 export const demoTourRefusal =
-  "~/.novadeck/tour holds files Novadeck didn't put there, so the tour leaves it as it is. Move or remove that folder to take the tour."
+  "~/.novadeck/tour holds files TDeck didn't put there, so the tour leaves it as it is. Move or remove that folder to take the tour."
 
 // The refusal a failing start gives: the folder's, or the agent's that hasn't listed its models.
 export const demoRefusal = (how: "folder" | "unlisted", agent: AgentName): Error =>

@@ -144,7 +144,7 @@ describe("workspace footer", () => {
     it("floats a bar with the percent and the version, nothing to press", () => {
       const page = render(withProgress(downloading))
       mounted.push(page)
-      expect(bar(page)?.textContent).toContain("Updating Novadeck")
+      expect(bar(page)?.textContent).toContain("Updating TDeck")
       expect(bar(page)?.textContent).toContain("42%")
       expect(bar(page)?.textContent).toContain("Downloading 0.0.80")
       expect(bar(page)?.getAttribute("aria-hidden")).toBe("true")
@@ -159,11 +159,11 @@ describe("workspace footer", () => {
       expect(region.getAttribute("aria-live")).toBe("polite")
       expect(region.textContent).toBe("")
       page.rerender(withProgress(downloading))
-      expect(region.textContent).toBe("Downloading Novadeck update")
+      expect(region.textContent).toBe("Downloading TDeck update")
       page.rerender(withProgress({ ...downloading, percent: 43 }))
-      expect(region.textContent).toBe("Downloading Novadeck update")
+      expect(region.textContent).toBe("Downloading TDeck update")
       page.rerender(withProgress(ready))
-      expect(region.textContent).toBe("Novadeck update downloaded, installs on the next restart")
+      expect(region.textContent).toBe("TDeck update downloaded, installs on the next restart")
     })
 
     it("says it installs on the next restart for a while, fades, then goes", () => {
@@ -189,9 +189,9 @@ describe("workspace footer", () => {
       const page = render(mac(downloading))
       mounted.push(page)
       page.rerender(mac(ready))
-      expect(bar(page)?.textContent).toContain("0.0.80 installs when you quit Novadeck")
+      expect(bar(page)?.textContent).toContain("0.0.80 installs when you quit TDeck")
       expect(page.container.querySelector<HTMLElement>(".sr-only[role=status]")?.textContent).toBe(
-        "Novadeck update downloaded, installs when you quit Novadeck",
+        "TDeck update downloaded, installs when you quit TDeck",
       )
     })
 
@@ -268,7 +268,7 @@ describe("workspace footer", () => {
       const page = render(withChip({ version: "0.0.81", onOpenPage }))
       mounted.push(page)
       const pressed = button(page)!
-      expect(pressed.getAttribute("aria-label")).toBe("Update available: Novadeck 0.0.81")
+      expect(pressed.getAttribute("aria-label")).toBe("Update available: TDeck 0.0.81")
       expect(pressed.textContent).toBe("Update available")
       expect(pressed.querySelector(".footer-chip-dot")).not.toBeNull()
       expect(pressed.classList.contains("footer-update")).toBe(true)
@@ -287,7 +287,7 @@ describe("workspace footer", () => {
       act(() => button(page)!.click())
       expect(onOpenPage).toHaveBeenCalledOnce()
       expect(words().classList.contains("hidden")).toBe(true)
-      expect(button(page)!.getAttribute("aria-label")).toBe("Update available: Novadeck 0.0.81")
+      expect(button(page)!.getAttribute("aria-label")).toBe("Update available: TDeck 0.0.81")
       page.rerender(withChip({ version: "0.0.82", onOpenPage }))
       expect(words().classList.contains("hidden")).toBe(false)
     })
@@ -313,7 +313,7 @@ describe("workspace footer", () => {
       const page = render(withChip({ version: "0.0.81", onOpenPage, onAllow }))
       mounted.push(page)
       const pressed = button(page)!
-      expect(pressed.getAttribute("aria-label")).toBe("Allow updates: Novadeck 0.0.81")
+      expect(pressed.getAttribute("aria-label")).toBe("Allow updates: TDeck 0.0.81")
       expect(pressed.textContent).toBe("Allow updates")
       expect(pressed.getAttribute("aria-description")).toContain("administrator's password")
       expect(pressed.title).toContain("administrator's password")
@@ -367,10 +367,10 @@ describe("workspace footer", () => {
       expect(region.textContent).toBe("Update available")
     })
 
-    it("offers Install Novadeck alone while no release is known, narrowed to its icon", () => {
+    it("offers Install TDeck alone while no release is known, narrowed to its icon", () => {
       const page = withUpdate()
-      expect(chip(page).getAttribute("aria-label")).toBe("Install Novadeck")
-      expect(chip(page).textContent).toBe("Install Novadeck")
+      expect(chip(page).getAttribute("aria-label")).toBe("Install TDeck")
+      expect(chip(page).textContent).toBe("Install TDeck")
       expect(chip(page).querySelector(".footer-chip-text")!.className).toContain(
         "max-[701px]:hidden",
       )
@@ -379,7 +379,7 @@ describe("workspace footer", () => {
 
     it("says Update available on the chip for a missing release, with a dot on its icon", () => {
       const page = withUpdate(ready)
-      expect(chip(page).getAttribute("aria-label")).toBe("Update available: Novadeck 0.0.80")
+      expect(chip(page).getAttribute("aria-label")).toBe("Update available: TDeck 0.0.80")
       expect(chip(page).textContent).toBe("Update available")
       expect(chip(page).querySelector(".footer-chip-dot")).not.toBeNull()
     })
@@ -485,7 +485,7 @@ describe("workspace footer", () => {
         const region = notice(page)!
         expect(region.getAttribute("role")).toBeNull()
         expect(document.getElementById(region.getAttribute("aria-labelledby")!)?.textContent).toBe(
-          "Novadeck 0.0.80 is out",
+          "TDeck 0.0.80 is out",
         )
         expect(region.closest("footer")).not.toBeNull()
         expect(region.contains(document.activeElement)).toBe(false)
@@ -500,7 +500,7 @@ describe("workspace footer", () => {
         const buttons = [...region.querySelectorAll("button")].map(
           (b) => b.getAttribute("aria-label") ?? b.textContent,
         )
-        expect(buttons).toEqual(["Dismiss", "Install Novadeck"])
+        expect(buttons).toEqual(["Dismiss", "Install TDeck"])
         expect(region.textContent).not.toContain("Release notes")
       })
 
@@ -552,7 +552,7 @@ describe("workspace footer", () => {
         const region = notice(page)!
         expect(region.classList.contains("whats-new")).toBe(true)
         expect(document.getElementById(region.getAttribute("aria-labelledby")!)?.textContent).toBe(
-          "New in Novadeck 0.0.80",
+          "New in TDeck 0.0.80",
         )
         expect(region.querySelector(".whats-new-from")?.textContent).toBe("From 0.0.70")
         expect([...region.querySelectorAll(".whats-new-title")].map((t) => t.textContent)).toEqual([
@@ -568,7 +568,7 @@ describe("workspace footer", () => {
         const page = render(withNotes())
         mounted.push(page)
         expect(notice(page)!.classList.contains("whats-new")).toBe(false)
-        expect(notice(page)!.textContent).toContain("Novadeck 0.0.80 is out")
+        expect(notice(page)!.textContent).toContain("TDeck 0.0.80 is out")
         expect(notice(page)!.textContent).toContain("This copy can't update itself.")
       })
 
@@ -605,7 +605,7 @@ describe("workspace footer", () => {
         const onDownload = vi.fn<() => void>()
         const page = render(withNotes({ onDownload }))
         mounted.push(page)
-        expect(buttonNames(page)).toEqual(["Dismiss", "Get new portable", "Install Novadeck"])
+        expect(buttonNames(page)).toEqual(["Dismiss", "Get new portable", "Install TDeck"])
         act(() =>
           [...notice(page)!.querySelectorAll("button")]
             .find((b) => b.textContent === "Get new portable")!
@@ -613,7 +613,7 @@ describe("workspace footer", () => {
         )
         expect(onDownload).toHaveBeenCalledOnce()
         page.rerender(withNotes())
-        expect(buttonNames(page)).toEqual(["Dismiss", "Install Novadeck"])
+        expect(buttonNames(page)).toEqual(["Dismiss", "Install TDeck"])
         page.rerender(
           createElement(WorkspaceFooter, {
             ...props(),
@@ -625,14 +625,14 @@ describe("workspace footer", () => {
             },
           }),
         )
-        expect(buttonNames(page)).toEqual(["Dismiss", "Install Novadeck"])
+        expect(buttonNames(page)).toEqual(["Dismiss", "Install TDeck"])
       })
 
       it("drops notes of another release than the offer's", () => {
         const page = render(withNotes({ news: { ...notes, version: "0.0.79" } }))
         mounted.push(page)
         expect(notice(page)!.classList.contains("whats-new")).toBe(false)
-        expect(notice(page)!.textContent).toContain("Novadeck 0.0.80 is out")
+        expect(notice(page)!.textContent).toContain("TDeck 0.0.80 is out")
       })
 
       it("holds the automatic raise for the notes' first answer, and the chip opens it at once", () => {
@@ -689,13 +689,13 @@ describe("workspace footer", () => {
           notice(page)!.querySelector<HTMLButtonElement>(".update-card-foot button")!.click(),
         )
         expect(onInstall).toHaveBeenCalledOnce()
-        expect(notice(page)!.textContent).not.toContain("Installing Novadeck")
+        expect(notice(page)!.textContent).not.toContain("Installing TDeck")
       })
 
       it("shows a determinate bar and the percent while the desktop app reports a download", () => {
         const page = render(installing({ phase: "downloading", percent: 42 }))
         mounted.push(page)
-        expect(notice(page)!.textContent).toContain("Installing Novadeck")
+        expect(notice(page)!.textContent).toContain("Installing TDeck")
         expect(notice(page)!.textContent).toContain("Downloading…")
         expect(notice(page)!.textContent).toContain("42%")
         expect(notice(page)!.querySelector("[data-state=indeterminate]")).toBeNull()
@@ -719,14 +719,14 @@ describe("workspace footer", () => {
         expect(notice(page)).toBeNull()
       })
 
-      it("says a portable copy needs an installed Novadeck when no release is known", () => {
+      it("says a portable copy needs an installed TDeck when no release is known", () => {
         const page = render(raised({}, undefined, null))
         mounted.push(page)
         const region = notice(page)!
         expect(document.getElementById(region.getAttribute("aria-labelledby")!)?.textContent).toBe(
           "Portable copy",
         )
-        expect(region.textContent).toContain("Updates need an installed Novadeck.")
+        expect(region.textContent).toContain("Updates need an installed TDeck.")
       })
 
       it("adds a line about the sandbox for a copy running without it", () => {
@@ -748,12 +748,12 @@ describe("workspace footer", () => {
         const page = render(installing({ phase: "installing" }))
         mounted.push(page)
         const region = notice(page)!
-        expect(region.textContent).toContain("Installing Novadeck")
+        expect(region.textContent).toContain("Installing TDeck")
         expect(region.querySelector("[data-state=indeterminate]")).not.toBeNull()
         expect(region.querySelector("[aria-label=Dismiss]")).not.toBeNull()
         expect(chip(page).getAttribute("aria-label")).toBe("Installing…")
         page.rerender(installing({ phase: "installed" }))
-        expect(notice(page)!.textContent).toContain("Takes effect after you restart Novadeck")
+        expect(notice(page)!.textContent).toContain("Takes effect after you restart TDeck")
         expect(chip(page).textContent).toBe("Installed")
       })
 
@@ -770,9 +770,7 @@ describe("workspace footer", () => {
           }),
         )
         mounted.push(page)
-        expect(notice(page)!.textContent).toContain(
-          "Takes effect after you quit and reopen Novadeck",
-        )
+        expect(notice(page)!.textContent).toContain("Takes effect after you quit and reopen TDeck")
       })
 
       it("says why an install failed, and offers to try again", () => {
@@ -819,7 +817,7 @@ describe("workspace footer", () => {
         page.rerender(held(failed, true))
         expect(notice(page)!.textContent).toContain("Portable copy")
         expect(notice(page)!.querySelector(".update-card-foot button")!.textContent).toBe(
-          "Install Novadeck",
+          "Install TDeck",
         )
         // Install again; the same failure comes back and shows.
         act(() =>
@@ -896,7 +894,7 @@ describe("workspace footer", () => {
         expect(onOpenChange).not.toHaveBeenCalled()
         // Opened by the person, it shows the outcome, without lingering to fade by itself.
         page.rerender(other({ phase: "installed" }, true))
-        expect(notice(page)!.textContent).toContain("Novadeck installed")
+        expect(notice(page)!.textContent).toContain("TDeck installed")
         // Each step of a linger is its own timer, set once the step before has rendered.
         act(() => vi.advanceTimersByTime(finishedForMs + 100))
         act(() => vi.advanceTimersByTime(fadeMs + 100))
@@ -967,7 +965,7 @@ describe("workspace footer", () => {
       it("reports a newer installed copy as the outcome", () => {
         const page = render(installing({ phase: "newer", version: "0.0.90" }))
         mounted.push(page)
-        expect(notice(page)!.textContent).toContain("Novadeck 0.0.90 is already installed")
+        expect(notice(page)!.textContent).toContain("TDeck 0.0.90 is already installed")
         expect(chip(page).textContent).toBe("Installed")
       })
 
@@ -1014,7 +1012,7 @@ describe("workspace footer", () => {
   })
 })
 
-const sandboxLabel = "No sandbox: Novadeck is running without its security sandbox"
+const sandboxLabel = "No sandbox: TDeck is running without its security sandbox"
 const sandboxChip = (page: Rendered) =>
   [...page.container.querySelectorAll<HTMLButtonElement>("button")].find(
     (button) => button.getAttribute("aria-label") === sandboxLabel,
@@ -1064,10 +1062,10 @@ describe("the footer without the security sandbox", () => {
     const region = panel(page)!
     expect(sandboxChip(page)!.getAttribute("aria-expanded")).toBe("true")
     expect(document.getElementById(region.getAttribute("aria-labelledby")!)?.textContent).toBe(
-      "Novadeck is running without its security sandbox",
+      "TDeck is running without its security sandbox",
     )
     expect(region.textContent).toContain(
-      "This system blocks the sandbox. Run this command, then quit Novadeck and start it again from your applications menu.",
+      "This system blocks the sandbox. Run this command, then quit TDeck and start it again from your applications menu.",
     )
     expect(region.querySelector("code")?.textContent).toBe("sudo fix")
   })

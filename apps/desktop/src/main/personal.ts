@@ -97,7 +97,7 @@ export const sendPhone = async (
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              username: "Novadeck",
+              username: "TDeck",
               content: `**${notice.title}**${notice.body ? `\n${notice.body}` : ""}`.slice(0, 2000),
               allowed_mentions: { parse: [] },
             }),
@@ -155,7 +155,7 @@ export const registerPersonalIpc = <Window>(
       target,
       {
         kind: "test",
-        title: "Novadeck",
+        title: "TDeck",
         body: "Test réussi : les notifications de tes agents arriveront ici.",
       },
       fetch,

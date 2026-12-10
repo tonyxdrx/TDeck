@@ -476,7 +476,7 @@ describe("why an install failed", () => {
   it("says so for a full disk and a folder that cannot be written", () => {
     expect(failureReason(error("ENOSPC"), "/x")).toBe("There is no space left on the disk.")
     for (const code of ["EACCES", "EPERM", "EROFS"])
-      expect(failureReason(error(code), "/x")).toBe("Novadeck cannot write to /x.")
+      expect(failureReason(error(code), "/x")).toBe("TDeck cannot write to /x.")
   })
 
   it("gives the error's own message otherwise", () => {

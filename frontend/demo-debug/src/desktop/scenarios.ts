@@ -162,7 +162,7 @@ const offered = (version: string, notes = true): DemoPortable => ({
 export const portableScenarios = {
   "no-release": {
     label: "No release known",
-    hint: "Card comes up once, then the Install Novadeck chip; Install takes 4 s",
+    hint: "Card comes up once, then the Install TDeck chip; Install takes 4 s",
     setup: () => installs,
   },
   update: {
@@ -190,7 +190,7 @@ export const portableScenarios = {
   },
   newer: {
     label: "Newer install exists",
-    hint: "Install ends saying that Novadeck 0.0.99 is already installed",
+    hint: "Install ends saying that TDeck 0.0.99 is already installed",
     setup: () => ({ ends: { phase: "newer", version: "0.0.99" }, installAfterMs: installTakes }),
   },
   failed: {

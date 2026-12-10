@@ -97,8 +97,8 @@ export const waitsText: Readonly<Record<MessageWaits, string>> = {
 // What the messages wait behind, as the Inbox says it after "N messages for @x wait", and
 // where the doorbell hasn't said why it can't wake the idle agent.
 export const unsaidWaits = {
-  behind: "an idle agent Novadeck can't wake yet",
-  text: "It is idle, but Novadeck can't wake it yet, so they wait. They arrive at its next prompt.",
+  behind: "an idle agent TDeck can't wake yet",
+  text: "It is idle, but TDeck can't wake it yet, so they wait. They arrive at its next prompt.",
 }
 export const waitsBehind: Readonly<Record<MessageWaits, string>> = {
   working: "its turn running",

@@ -54,7 +54,7 @@ const reasonOf = (error: unknown): string => {
   const code = (error as NodeJS.ErrnoException | undefined)?.code
   if (code === "ENOSPC") return "There is no space left on the disk."
   if (code === "EACCES" || code === "EPERM" || code === "EROFS")
-    return "Novadeck cannot write to the Applications folder."
+    return "TDeck cannot write to the Applications folder."
   return reasonText(error instanceof Error ? error.message : "") || "Installing failed."
 }
 
@@ -135,7 +135,7 @@ export const installBundle = async (
     target = existing
     if (!(await host.writable(existing)) || !(await host.writable(posix.dirname(existing))))
       return failed(
-        "Novadeck in Applications belongs to another account on this Mac. Remove it and try again.",
+        "TDeck in Applications belongs to another account on this Mac. Remove it and try again.",
       )
   } else if (await host.writable(host.applications)) {
     target = posix.join(host.applications, host.packaged)
@@ -179,7 +179,7 @@ export const installBundle = async (
     const code = (error as NodeJS.ErrnoException | undefined)?.code
     if (code === "EPERM" || code === "EACCES")
       return failed(
-        "macOS didn't allow replacing the installed Novadeck. Remove it yourself and try again.",
+        "macOS didn't allow replacing the installed TDeck. Remove it yourself and try again.",
       )
     return failed(reasonOf(error))
   }

@@ -16,7 +16,7 @@ const failureCopy: Record<ConnectFailure["kind"], { label: string; hint: string 
   incompatible: { label: "Incompatible runner", hint: "Quit only" },
   outdated: {
     label: "Newer workspace",
-    hint: "Quit only; names the newer Novadeck",
+    hint: "Quit only; names the newer TDeck",
   },
 }
 

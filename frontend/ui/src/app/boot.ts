@@ -52,7 +52,7 @@ export const failureAction = (failure: ConnectFailure): "quit" | "retry" =>
 
 // The splash's heading: a copy a newer Novadeck outdated says so, as retrying won't help.
 export const failureTitle = (failure: ConnectFailure): string =>
-  failure.kind === "outdated" ? "This copy of Novadeck is out of date" : "Couldn't power the deck"
+  failure.kind === "outdated" ? "This copy of TDeck is out of date" : "Couldn't power the deck"
 
 // The failure a rejected connect carries, or an unknown one.
 export const failureOf = (error: unknown): ConnectFailure => {
@@ -60,7 +60,7 @@ export const failureOf = (error: unknown): ConnectFailure => {
   if (failure) return failure
   return {
     kind: "unknown",
-    message: "Something went wrong starting Novadeck.",
+    message: "Something went wrong starting TDeck.",
     code: "UNKNOWN",
     detail: error instanceof Error ? error.message : String(error),
   }

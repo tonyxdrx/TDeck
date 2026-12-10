@@ -37,6 +37,6 @@ export const launchFailure = (
   const { failure } = launch ?? {}
   const why = failure instanceof Error && failure.message ? ` ${failure.message}` : ""
   return launch?.command === undefined
-    ? `Novadeck couldn't open the terminal.${why}`
-    : `Novadeck couldn't start the command in a new terminal.${why}`
+    ? `TDeck couldn't open the terminal.${why}`
+    : `TDeck couldn't start the command in a new terminal.${why}`
 }

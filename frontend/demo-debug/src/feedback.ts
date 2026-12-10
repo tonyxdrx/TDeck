@@ -54,7 +54,7 @@ export const feedbackGroups = (
             },
             {
               label: "An unasked feedback draft from the selected agent",
-              hint: "The selected agent's draft waits in the drafts at once, as when it hit a Novadeck bug and wrote one on its own",
+              hint: "The selected agent's draft waits in the drafts at once, as when it hit a TDeck bug and wrote one on its own",
               run: ({ selected, note }) => {
                 const key = selected()
                 if (!key) return note("Select a terminal first.")

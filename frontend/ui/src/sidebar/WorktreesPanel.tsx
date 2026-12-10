@@ -451,7 +451,7 @@ const OriginLine = ({
             setFailed(null)
             onFetch()
               .catch((error: unknown) =>
-                setFailed(error instanceof Error ? error.message : "Novadeck could not fetch."),
+                setFailed(error instanceof Error ? error.message : "TDeck could not fetch."),
               )
               .finally(() => setFetching(false))
           }}
@@ -622,7 +622,7 @@ export const WorktreesPanel = ({
         setRefusal({
           root: row.work.root,
           title: named(row),
-          text: `stays: ${error instanceof Error ? error.message : "Novadeck could not close it."}`,
+          text: `stays: ${error instanceof Error ? error.message : "TDeck could not close it."}`,
         })
       },
     )
@@ -644,7 +644,7 @@ export const WorktreesPanel = ({
               ? undefined
               : {
                   row,
-                  why: error instanceof Error ? error.message : "Novadeck could not close it",
+                  why: error instanceof Error ? error.message : "TDeck could not close it",
                 },
         ),
       ),
@@ -667,7 +667,7 @@ export const WorktreesPanel = ({
       setRefusal({
         root: work.root,
         title: named(row),
-        text: `can't be shown: ${error instanceof Error ? error.message : "Novadeck could not show it."}`,
+        text: `can't be shown: ${error instanceof Error ? error.message : "TDeck could not show it."}`,
       }),
     )
   }

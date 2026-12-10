@@ -7,7 +7,7 @@ import type { AgentSwitch } from "./agent-switches"
 // What the uninstall row and its dialog say and do, as plain functions of the plan and of
 // the dialog's state.
 
-export const uninstallLabel = "Uninstall Novadeck"
+export const uninstallLabel = "Uninstall TDeck"
 export const uninstallDescription = "Removes the app from this computer."
 
 // The dialog's state. `outcome` is set once the desktop app answered with something that ends the
@@ -42,7 +42,7 @@ export const noteDisconnected = (dialog: UninstallDialog, agent: AgentName): Uni
 export const disconnectedNote = (disconnected: readonly AgentName[]): string | undefined =>
   disconnected.length === 0
     ? undefined
-    : `${agentList(disconnected)} ${disconnected.length === 1 ? "was" : "were"} disconnected; connect ${disconnected.length === 1 ? "it" : "them"} again in Preferences if you keep Novadeck.`
+    : `${agentList(disconnected)} ${disconnected.length === 1 ? "was" : "were"} disconnected; connect ${disconnected.length === 1 ? "it" : "them"} again in Preferences if you keep TDeck.`
 
 // The agents the dialog names: those disconnected by an earlier try, and those still connected.
 export const namedAgents = (
@@ -89,8 +89,8 @@ export const agentList = (agents: readonly AgentName[]): string => {
 // What the dialog says is removed: the app, and the agents' plugin where connected.
 export const removalText = (connected: readonly AgentName[]): string =>
   connected.length === 0
-    ? "Novadeck is removed from this computer."
-    : `Novadeck is removed from this computer and disconnected from ${agentList(connected)}.`
+    ? "TDeck is removed from this computer."
+    : `TDeck is removed from this computer and disconnected from ${agentList(connected)}.`
 
 const idle = (list: readonly AgentSwitch[], agent: AgentName): AgentSwitch | undefined => {
   const toggle = list.find((each) => each.agent === agent)

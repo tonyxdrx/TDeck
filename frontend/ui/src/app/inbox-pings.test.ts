@@ -153,7 +153,7 @@ beforeEach(() => {
 afterEach(() => void vi.useRealTimers())
 
 describe("pings for what needs the person", () => {
-  context("when a new row needs them while Novadeck is in the background", () => {
+  context("when a new row needs them while TDeck is in the background", () => {
     it("sends one notification once the grace has passed", () => {
       const { set, shown, stop } = setup()
       set([request("a", "Bash", "pnpm test")])
@@ -181,7 +181,7 @@ describe("pings for what needs the person", () => {
       stop()
     })
 
-    it("sends none when the person focuses Novadeck within the grace, or when they don't want them", () => {
+    it("sends none when the person focuses TDeck within the grace, or when they don't want them", () => {
       const first = setup()
       first.set([ask("a")])
       vi.advanceTimersByTime(1000)
@@ -233,7 +233,7 @@ describe("pings for what needs the person", () => {
     })
   })
 
-  context("when Novadeck has the person's focus", () => {
+  context("when TDeck has the person's focus", () => {
     it("sends none", () => {
       const { set, focus, shown, stop } = setup()
       focus(true)
@@ -437,7 +437,7 @@ describe("what a notification says of a row", () => {
     })
   })
 
-  it("is Novadeck's own for what Novadeck noticed, and plain where the terminal has no handle", () => {
+  it("is TDeck's own for what TDeck noticed, and plain where the terminal has no handle", () => {
     const failed: InboxRow = {
       id: "f",
       source,
@@ -449,7 +449,7 @@ describe("what a notification says of a row", () => {
     }
     expect(needNotice(failed)).toEqual({
       id: "t1",
-      title: "Novadeck noticed: Checkout",
+      title: "TDeck noticed: Checkout",
       body: "Its turn ended in an error",
     })
     expect(needNotice({ ...ask("a"), source: { ...source, handle: "" } }).title).toBe(

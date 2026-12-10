@@ -85,10 +85,10 @@ export const draftCaption = (
   if (draft.asked) return "The feedback you asked for."
   const what =
     draft.kind === "bug"
-      ? "A possible Novadeck bug"
+      ? "A possible TDeck bug"
       : draft.kind === "idea"
-        ? "An idea for Novadeck"
-        : "A note about Novadeck"
+        ? "An idea for TDeck"
+        : "A note about TDeck"
   return title === undefined ? `${what}.` : `${what}, from \u201c${title}\u201d.`
 }
 
