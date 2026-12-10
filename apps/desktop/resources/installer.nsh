@@ -39,6 +39,8 @@
 # The installer also leaves a marker, `RunningCheck`, in builder's install registry key
 # (deleted with it on uninstall), by which the app tells installed copies that have this
 # check from older ones, whose uninstaller the new setup runs first.
+!include "WordFunc.nsh"
+
 !ifndef BUILD_UNINSTALLER
   # 1 once a self-update has closed a copy that was started after this setup was.
   Var novadeckReopened
@@ -68,6 +70,12 @@
     HideWindow
     ${StdUtils.ExecShellAsUser} $0 "$launchLink" "open" "--updated"
   ${EndIf}
+!macroend
+
+# NSIS selects the translation from builder's language table. Substitute the display
+# name after that lookup, keeping the product name builder uses for the installation.
+!macro _novadeckInstallerMessage message result
+  ${WordReplaceS} "$(${message})" "${PRODUCT_NAME}" "TDeck" "+" ${result}
 !macroend
 
 # Takes the variables the PowerShell commands read out of this process's environment once
@@ -178,7 +186,8 @@
         SetErrorLevel 3
         Quit
       ${EndIf}
-      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "TDeck cannot be closed.$\r$\nPlease close it manually and click Retry to continue." /SD IDCANCEL IDRETRY +2
+      !insertmacro _novadeckInstallerMessage appCannotBeClosed $0
+      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$0" /SD IDCANCEL IDRETRY +2
       Quit
       IntOp $2 $6 + 2
     ${EndIf}
@@ -192,9 +201,11 @@
 
     ${If} $2 == $6
     ${AndIf} $4 != 1
-      MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION "TDeck is running.$\r$\nClick OK to close it.$\r$\nIf it doesn't close, try closing it manually." /SD IDOK IDOK +2
+      !insertmacro _novadeckInstallerMessage appRunning $0
+      MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION "$0" /SD IDOK IDOK +2
       Quit
-      DetailPrint "Closing running TDeck..."
+      !insertmacro _novadeckInstallerMessage appClosing $0
+      DetailPrint "$0"
     ${EndIf}
 
     # From the closing round on, politely twice, then by force.
