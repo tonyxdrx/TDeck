@@ -68,7 +68,7 @@ After a restart, terminals reopen where they were and agents pick up their sessi
 
 ## Themes
 
-TDeck ships five themes — Bento, Prisme, Néon, Atelier and Aurore. **Thème auto** switches the theme with the active view, and the header's colour swatches pin a fixed theme instead. See [docs/theming.md](docs/theming.md) for the token contract and how to add a theme.
+Besides its earlier themes, TDeck ships five themes made for its screens: Bento, Prisme, Néon, Atelier and Aurore. **Thème auto** switches the theme with the active view, and the header's colour swatches pin a fixed theme instead. See [docs/theming.md](docs/theming.md) for the token contract and how to add a theme.
 
 ## Bring your own harness
 
