@@ -1,4 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- 16, 24 and 32 px swap to pixel-aligned groups via viewport media queries
+       matching the size render-icons.mjs sets, so strokes land on whole pixels. -->
+  <style>
+    .s16, .s24, .s32 { display: none; }
+    @media (max-width: 16px) { .big { display: none; } .s16 { display: inline; } }
+    @media (min-width: 17px) and (max-width: 24px) { .big { display: none; } .s24 { display: inline; } }
+    @media (min-width: 25px) and (max-width: 32px) { .big { display: none; } .s32 { display: inline; } }
+  </style>
   <defs>
     <linearGradient id="tile" x2="100%" y2="100%" gradientUnits="objectBoundingBox">
       <stop stop-color="#a88bfa"/>
@@ -6,6 +14,20 @@
       <stop offset="1" stop-color="#6cc4f0"/>
     </linearGradient>
   </defs>
-  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#tile)"/>
-  <path d="M288 292h448v112H568v328H456V404H288z" fill="#171421"/>
+  <g class="big">
+    <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#tile)"/>
+    <path d="M288 292h448v112H568v328H456V404H288z" fill="#ffffff"/>
+  </g>
+  <g class="s16" transform="scale(64)">
+    <rect x="1" y="1" width="14" height="14" rx="3.5" fill="url(#tile)"/>
+    <path d="M4 4h8v2H9v6H7V6H4z" fill="#ffffff" shape-rendering="crispEdges"/>
+  </g>
+  <g class="s24" transform="scale(42.666666666666664)">
+    <rect x="1" y="1" width="22" height="22" rx="5" fill="url(#tile)"/>
+    <path d="M6 6h12v3h-4v9h-4V9H6z" fill="#ffffff" shape-rendering="crispEdges"/>
+  </g>
+  <g class="s32" transform="scale(32)">
+    <rect x="3" y="3" width="26" height="26" rx="6" fill="url(#tile)"/>
+    <path d="M9 9h14v4h-5v10h-4V13H9z" fill="#ffffff" shape-rendering="crispEdges"/>
+  </g>
 </svg>
