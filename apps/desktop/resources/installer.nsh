@@ -178,7 +178,7 @@
         SetErrorLevel 3
         Quit
       ${EndIf}
-      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(appCannotBeClosed)" /SD IDCANCEL IDRETRY +2
+      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "TDeck cannot be closed.$\r$\nPlease close it manually and click Retry to continue." /SD IDCANCEL IDRETRY +2
       Quit
       IntOp $2 $6 + 2
     ${EndIf}
@@ -192,9 +192,9 @@
 
     ${If} $2 == $6
     ${AndIf} $4 != 1
-      MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION "$(appRunning)" /SD IDOK IDOK +2
+      MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION "TDeck is running.$\r$\nClick OK to close it.$\r$\nIf it doesn't close, try closing it manually." /SD IDOK IDOK +2
       Quit
-      DetailPrint "$(appClosing)"
+      DetailPrint "Closing running TDeck..."
     ${EndIf}
 
     # From the closing round on, politely twice, then by force.
