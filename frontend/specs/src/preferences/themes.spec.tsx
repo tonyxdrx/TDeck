@@ -1,6 +1,9 @@
 import { themes } from "@novadeck/ui/theme/themes"
 import { afterEach } from "vitest"
+import { page } from "vitest/browser"
 
+import { pageScheme } from "../support/appearance"
+import { chooseView, openWorkspace, viewSwitcher } from "../support/workspace"
 import { describe, expect, it } from "../test"
 
 const root = document.documentElement
@@ -16,6 +19,44 @@ const tokenIn = (theme: string | null, scheme: "light" | "dark", token: string):
 afterEach(() => {
   root.dataset.theme = "coolant"
   root.dataset.scheme = "light"
+})
+
+describe("auto theme", () => {
+  it("pins the displayed theme and scheme when switched off", async () => {
+    await openWorkspace()
+    const auto = page.getByRole("button", { name: "Thème auto" })
+    const swatches = page.getByRole("group", { name: "Thème fixe" })
+    const shown = () => ({ theme: root.dataset.theme, scheme: pageScheme() })
+
+    await viewSwitcher().getByText("Accueil", { exact: true }).click()
+    await expect.poll(shown).toEqual({ theme: "bento", scheme: "dark" })
+    await auto.click()
+    await expect
+      .element(swatches.getByRole("button", { name: "Bento" }))
+      .toHaveAttribute("aria-pressed", "true")
+    await chooseView("Canvas")
+    await expect.poll(shown).toEqual({ theme: "bento", scheme: "dark" })
+
+    await swatches.getByRole("button", { name: "Prisme" }).click()
+    await expect.poll(shown).toEqual({ theme: "prisme", scheme: "dark" })
+    await auto.click()
+    await expect.poll(shown).toEqual({ theme: "atelier", scheme: "light" })
+    await auto.click()
+    await expect
+      .element(swatches.getByRole("button", { name: "Atelier" }))
+      .toHaveAttribute("aria-pressed", "true")
+    await viewSwitcher().getByText("Quotas", { exact: true }).click()
+    await expect.poll(shown).toEqual({ theme: "atelier", scheme: "light" })
+
+    await auto.click()
+    await expect.poll(shown).toEqual({ theme: "aurore", scheme: "dark" })
+    await auto.click()
+    await expect
+      .element(swatches.getByRole("button", { name: "Aurore" }))
+      .toHaveAttribute("aria-pressed", "true")
+    await viewSwitcher().getByText("Accueil", { exact: true }).click()
+    await expect.poll(shown).toEqual({ theme: "aurore", scheme: "dark" })
+  })
 })
 
 describe("theme scoping", () => {

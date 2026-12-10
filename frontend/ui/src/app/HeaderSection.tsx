@@ -11,7 +11,7 @@ import { nextStatusChange, projectAsks, projectStatuses } from "../projects/proj
 import { GlowStrip } from "../shell/GlowStrip"
 import { WorkspaceHeader } from "../shell/WorkspaceHeader"
 import { unreadEnd } from "../terminals/unread-state"
-import { viewKeyOf } from "../theme/view-theme"
+import { themeOfView, viewKeyOf } from "../theme/view-theme"
 import { useUiState, useWorkspaceServices, useWorkspaceState } from "./controller/context"
 import { useStoreSelector } from "./controller/useStoreSelector"
 import { routeUrl } from "./routing"
@@ -151,11 +151,13 @@ export const HeaderSection = memo((): React.JSX.Element => {
         }}
         onToggleFollowView={() => {
           const preferences = ui.getSnapshot().preferences
+          const { followView, theme } = preferences.appearance
           updatePreferences({
             ...preferences,
             appearance: {
               ...preferences.appearance,
-              followView: !preferences.appearance.followView,
+              theme: followView ? themeOfView[viewKeyOf(screen, view)] : theme,
+              followView: !followView,
             },
           })
         }}
