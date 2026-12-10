@@ -604,7 +604,7 @@ const launch = async (): Promise<void> => {
       process.platform === "darwin"
         ? "Check the copy in your Applications folder, or reinstall TDeck from the disk image."
         : process.platform === "win32"
-          ? "Open the installed Novadeck from the Start menu, or uninstall it in Windows Settings and try again."
+          ? "Open the installed TDeck from the Start menu, or uninstall it in Windows Settings and try again."
           : "Try again, or reinstall TDeck with install.sh.",
     find: copies.installedCopies,
     install: copies.install,

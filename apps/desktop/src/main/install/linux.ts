@@ -69,7 +69,7 @@ export const desktopEntry = (image: string, icon: string | undefined): string =>
   [
     "[Desktop Entry]",
     "Type=Application",
-    "Name=Novadeck",
+    "Name=TDeck",
     "Comment=A workspace for parallel terminals.",
     `Exec="${execQuote(image)}" %U`,
     `Icon=${icon ?? "novadeck"}`,

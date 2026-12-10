@@ -181,7 +181,7 @@ export const startRunner = (options: {
       ],
       // Its output is piped, so what only reaches stderr, as V8's out-of-memory report,
       // lands in the app's log.
-      { serviceName: "Novadeck Runner", stdio: "pipe" },
+      { serviceName: "TDeck Runner", stdio: "pipe" },
     )
     events.spawned?.(run)
     // A runner started again after a crash is given it too; one that never hears of it

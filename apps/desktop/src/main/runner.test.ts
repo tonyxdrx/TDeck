@@ -99,7 +99,7 @@ describe("the runner's process", () => {
         expect.stringContaining("https://example.test/murmur"),
         "--novadeck-log=log-1",
       ])
-      expect(worker?.options).toEqual({ serviceName: "Novadeck Runner", stdio: "pipe" })
+      expect(worker?.options).toEqual({ serviceName: "TDeck Runner", stdio: "pipe" })
       expect(heard).toEqual([["spawned", 1]])
     })
 

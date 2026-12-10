@@ -96,25 +96,27 @@ mac:
   # architecture of the computer it runs on.
   x64ArchFiles: "{Contents/Resources/app.asar.unpacked/node_modules/node-pty/prebuilds/darwin-*/*,Contents/Resources/relay/*}"
   extendInfo:
-    NSMicrophoneUsageDescription: Novadeck uses the microphone for voice input, transcribed on this computer.
+    CFBundleName: TDeck
+    CFBundleDisplayName: TDeck
+    NSMicrophoneUsageDescription: TDeck uses the microphone for voice input, transcribed on this computer.
     # What macOS shows when a program run in a terminal asks; see the entitlements.
-    NSCameraUsageDescription: A program running in Novadeck wants to use the camera.
-    NSAppleEventsUsageDescription: A program running in Novadeck wants to control another app.
-    NSContactsUsageDescription: A program running in Novadeck wants to read your contacts.
-    NSCalendarsUsageDescription: A program running in Novadeck wants to use your calendars.
-    NSCalendarsFullAccessUsageDescription: A program running in Novadeck wants to use your calendars.
-    NSRemindersUsageDescription: A program running in Novadeck wants to use your reminders.
-    NSRemindersFullAccessUsageDescription: A program running in Novadeck wants to use your reminders.
-    NSLocationUsageDescription: A program running in Novadeck wants to use your location.
-    NSLocationWhenInUseUsageDescription: A program running in Novadeck wants to use your location.
-    NSPhotoLibraryUsageDescription: A program running in Novadeck wants to use your photos.
-    NSBluetoothAlwaysUsageDescription: A program running in Novadeck wants to use Bluetooth.
-    NSLocalNetworkUsageDescription: A program running in Novadeck wants to reach devices on your local network.
-    NSDesktopFolderUsageDescription: A program running in Novadeck wants to use files on your Desktop.
-    NSDocumentsFolderUsageDescription: A program running in Novadeck wants to use files in your Documents folder.
-    NSDownloadsFolderUsageDescription: A program running in Novadeck wants to use files in your Downloads folder.
-    NSRemovableVolumesUsageDescription: A program running in Novadeck wants to use files on a removable volume.
-    NSNetworkVolumesUsageDescription: A program running in Novadeck wants to use files on a network volume.
+    NSCameraUsageDescription: A program running in TDeck wants to use the camera.
+    NSAppleEventsUsageDescription: A program running in TDeck wants to control another app.
+    NSContactsUsageDescription: A program running in TDeck wants to read your contacts.
+    NSCalendarsUsageDescription: A program running in TDeck wants to use your calendars.
+    NSCalendarsFullAccessUsageDescription: A program running in TDeck wants to use your calendars.
+    NSRemindersUsageDescription: A program running in TDeck wants to use your reminders.
+    NSRemindersFullAccessUsageDescription: A program running in TDeck wants to use your reminders.
+    NSLocationUsageDescription: A program running in TDeck wants to use your location.
+    NSLocationWhenInUseUsageDescription: A program running in TDeck wants to use your location.
+    NSPhotoLibraryUsageDescription: A program running in TDeck wants to use your photos.
+    NSBluetoothAlwaysUsageDescription: A program running in TDeck wants to use Bluetooth.
+    NSLocalNetworkUsageDescription: A program running in TDeck wants to reach devices on your local network.
+    NSDesktopFolderUsageDescription: A program running in TDeck wants to use files on your Desktop.
+    NSDocumentsFolderUsageDescription: A program running in TDeck wants to use files in your Documents folder.
+    NSDownloadsFolderUsageDescription: A program running in TDeck wants to use files in your Downloads folder.
+    NSRemovableVolumesUsageDescription: A program running in TDeck wants to use files on a removable volume.
+    NSNetworkVolumesUsageDescription: A program running in TDeck wants to use files on a network volume.
   # Novadeck's notification sounds, every file of the page's own sounds folder: macOS plays
   # a notification's sound from the app's resources by name (`<id>.wav`), and mutes it under
   # Focus, which the page cannot see. See `notificationOptions` in src/main/notices/notices.ts.
@@ -189,6 +191,8 @@ nsis:
   # resources/installer.nsh, which builder includes by name, replaces its running-app check
   # so a portable copy running elsewhere is never stopped; see docs/auto-update.md.
   artifactName: novadeck-${os}-${arch}-setup.${ext}
+  shortcutName: TDeck
+  uninstallDisplayName: TDeck ${version}
 toolsets:
   appimage: 1.0.3
 linux:
@@ -198,6 +202,9 @@ linux:
     - "!node_modules/{koffi,@koromix}{,/**}"
   category: Utility
   syncDesktopName: true
+  desktop:
+    entry:
+      Name: TDeck
   # The AppImage is the only Linux package. Builder's default runtime needs libfuse2, which
   # current distributions no longer install; this toolset swaps in its static runtime, which
   # mounts through FUSE 3 (fusermount3). It also stops builder from putting --no-sandbox in

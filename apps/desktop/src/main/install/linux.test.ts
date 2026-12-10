@@ -92,7 +92,7 @@ describe("the menu entry", () => {
       [
         "[Desktop Entry]",
         "Type=Application",
-        "Name=Novadeck",
+        "Name=TDeck",
         "Comment=A workspace for parallel terminals.",
         'Exec="/home/me/.local/share/novadeck/novadeck.AppImage" %U',
         "Icon=/home/me/icon.png",

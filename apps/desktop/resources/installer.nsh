@@ -44,6 +44,11 @@
   Var novadeckReopened
 !endif
 
+!macro customHeader
+  Name "TDeck" "TDeck"
+  BrandingText "TDeck ${VERSION}"
+!macroend
+
 !macro customInstall
   WriteRegStr SHELL_CONTEXT "${INSTALL_REGISTRY_KEY}" RunningCheck 1
 

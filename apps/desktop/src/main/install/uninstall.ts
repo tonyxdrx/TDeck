@@ -316,9 +316,7 @@ export const uninstaller = (host: UninstallHost): Uninstaller => {
     keepData: boolean,
   ): Promise<UninstallResult> => {
     if (!(await host.startUninstaller(target.uninstaller)))
-      throw new Error(
-        "Windows did not run the uninstaller. Uninstall Novadeck in Windows Settings.",
-      )
+      throw new Error("Windows did not run the uninstaller. Uninstall TDeck in Windows Settings.")
     if (!keepData && !(await host.removeAfterExit(target.dataFolders, target.uninstaller)))
       host.log("The data folders will stay.", target.dataFolders)
     // The uninstaller waits for the app to end; quit once the answer has been given.
