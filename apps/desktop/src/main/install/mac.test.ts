@@ -188,7 +188,8 @@ describe("installing the app bundle", () => {
     })
     expect(await installBundle(existing, host)).toEqual({
       kind: "failed",
-      reason: "macOS didn't allow replacing the installed TDeck. Remove it yourself and try again.",
+      reason:
+        "macOS didn't allow replacing the installed novadeck.app. Remove it yourself and try again.",
     })
     expect(steps.at(-1)).toBe("rm /Applications/.novadeck.app.new")
   })
@@ -222,7 +223,7 @@ describe("installing the app bundle", () => {
       expect(result).toEqual({
         kind: "failed",
         reason:
-          "TDeck in Applications belongs to another account on this Mac. Remove it and try again.",
+          "novadeck.app in Applications belongs to another account on this Mac. Remove it and try again.",
       })
       expect(steps).toEqual([])
     }
