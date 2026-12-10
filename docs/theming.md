@@ -122,6 +122,8 @@ Optional, with defaults in `theme/base.css` or in each recipe's fallback:
 
 `theme/swatches.css` defines only the fixed-theme picker's `--theme-swatch-*` accent tokens on `:root` in the themes layer so every swatch stays visible under every theme.
 
+In `theme/base.css`, the TDeck group defines `:root` defaults for `--radius-pill`, `--color-track`, `--color-graph-line`, `--quota-{ok,warn,danger}`, `--agent-{claude,deepseek,codex,gemini,profile,ollama,openrouter,kimi,glm}`, `--agent-{claude,deepseek,codex,gemini}-soft`, `--tdeck-strip`, `--font-head`, and `--logo-{font,size,weight,spacing,fill,effect}`. These are optional foundation tokens (not listed in `requiredTokens` in `theme/tokens.ts`). `theme/swatches.css` sets `--theme-swatch-{bento,prisme,neon,atelier,aurore}` on `:root` so the header's fixed-theme swatches keep their accent colours regardless of the active theme.
+
 Don't register colour tokens with `@property`: a registered token given a value of the
 wrong type silently falls back to its initial value.
 
@@ -348,6 +350,12 @@ and reason; none is listed today.
   `color-mix()`, and reads again on `novadeck:themechange`. `tokenColors` in
   `theme/probe.ts` does this.
 
+## Shared motion
+
+`theme/motion.css` is imported into `layer(components)` in `styles.css`. It provides shared TDeck keyframes (`tdeck-pulse`, `tdeck-blink`, `tdeck-rise`, `tdeck-float`, `tdeck-dash`, `tdeck-slide`, `tdeck-flick`, `tdeck-glow`, `tdeck-halo`) and utility classes (`.skin`, `.is-live`, `.has-cursor`, `.enter`, `.lift`, `.bob`, `.flow`, `.glow`, `.halo`).
+
+For reduced motion, `.lift` is gated behind `@media (prefers-reduced-motion: no-preference)` in `theme/motion.css`, and `theme/accessibility.css` (`layer(accessibility)`) disables transitions and animations (`transition: none !important`, `animation: none !important`, except `.team-wire-track`) under `@media (prefers-reduced-motion: reduce)`.
+
 ## Exceptions
 
 A few rules break the contract on purpose, each because it must beat a style no layer
@@ -449,7 +457,23 @@ recipe instead, and every theme gains it.
 
 `theme/themes.ts` lists the themes: an id, the name Preferences shows, the schemes it
 defines, the notice sound it goes with, and its file, `theme/<id>.css` unless it names a shared one. The first is the
-default, and the fallback for an unknown id. To add a theme:
+default, and the fallback for an unknown id.
+
+### TDeck themes
+
+In addition to Coolant and Phosphor, `theme/themes.ts` registers five single-scheme TDeck themes, each with `sound: "felt"` and its own stylesheet in `frontend/ui/src/theme/<id>.css`:
+
+| Theme   | Id        | Scheme  | File                                | Default view (`themeOfView`) |
+| ------- | --------- | ------- | ----------------------------------- | ---------------------------- |
+| Bento   | `bento`   | `dark`  | `frontend/ui/src/theme/bento.css`   | `home`                       |
+| Prisme  | `prisme`  | `dark`  | `frontend/ui/src/theme/prisme.css`  | `grid`                       |
+| Néon    | `neon`    | `dark`  | `frontend/ui/src/theme/neon.css`    | `focus`                      |
+| Atelier | `atelier` | `light` | `frontend/ui/src/theme/atelier.css` | `canvas`                     |
+| Aurore  | `aurore`  | `dark`  | `frontend/ui/src/theme/aurore.css`  | `quotas`                     |
+
+### Adding a theme
+
+To add a theme:
 
 1. Copy `theme/coolant.css` to `theme/<id>.css`, rename the scope and change the
    values; or, for another palette of an existing theme, add a block to its file and
@@ -459,7 +483,7 @@ default, and the fallback for an unknown id. To add a theme:
    sound it goes with unless the person picks another (see "Notification sounds" below). The boot script needs nothing: it
    takes the theme's schemes from the boot record, which the app writes from the
    manifest entry.
-3. Run `pnpm --filter @novadeck/ui exec vitest run --project unit src/theme/`.
+3. Run `pnpm --filter @novadeck/ui exec vitest run --project unit src/theme/`. This runs the theme checks, including `theme/contract.test.ts` (required tokens, layer/scoping rules, and the `!important` allowlist), `theme/contrast.test.ts` (contrast ratios per scheme), and `theme/motion.test.ts` (compositor-only infinite animations and `infinite` literal).
 
 To rename a theme, change its `id` and list the old one in the entry's `formerIds`, as
 Coolant lists `graphite`: a saved preference or boot record that names the old id then
@@ -546,3 +570,11 @@ app runs: whenever the preference changes, and whenever the system's scheme does
   after `releaseMs` (200ms) when nothing changes (`app/appearance.ts`). The app
   accepts only `system`, `light` or `dark` and an opaque hex colour. In a browser
   there is no desktop app, and nothing is reported.
+
+### Auto theme (`followView`)
+
+`PreferencesValue["appearance"]` includes `followView: boolean` (`true` by default for new profiles in `preferences/preferences-storage.ts`, and `false` when migrating an existing saved profile that lacks it).
+
+When `followView` is `true`, `appearanceForView` in `theme/view-theme.ts` maps the active screen (`viewKeyOf(screen, view)`) through `themeOfView` (`home` → `bento`, `grid` → `prisme`, `focus` → `neon`, `canvas` → `atelier`, `quotas` → `aurore`) with `scheme: "system"`. `useViewTheme` and `watchAppearance` in `app/appearance.ts` apply the resolved theme whenever the screen or view changes, animating `.skin` via `transitionWorkspace`.
+
+In `shell/WorkspaceHeader.tsx`, the `Thème auto` button toggles `followView`, while the five colour swatches (`header-theme-choices`, coloured by `theme/swatches.css`) select a fixed TDeck theme and set `followView: false`. Choosing a theme or mode in Preferences (`preferences/Preferences.tsx`) also sets `followView: false`.
