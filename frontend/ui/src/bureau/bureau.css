@@ -93,7 +93,49 @@
     justify-content: center;
     overflow: hidden;
     min-height: 0;
-    padding: 16px 16px 40px;
+    padding: 16px;
+  }
+
+  .bureau-help-button {
+    min-width: 24px;
+    min-height: 24px;
+  }
+
+  .bureau-help {
+    position: absolute;
+    top: 100%;
+    right: 20px;
+    max-width: min(320px, calc(100% - 40px));
+    padding: 12px 16px;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 10px;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow: 0 6px 20px var(--color-scrim);
+    font-size: 13px;
+  }
+
+  .bureau-help ul {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .bureau-help li {
+    display: grid;
+    grid-template-columns: 1.5em 1fr;
+    gap: 4px;
+  }
+
+  .bureau-help p {
+    margin: 8px 0 0;
+  }
+
+  .bureau-viewport svg [role="button"]:focus-visible {
+    outline: 2px solid var(--color-strong);
+    outline-offset: 2px;
   }
 
   /* Bureau 3D : le canevas remplit la vue, les étiquettes HTML suivent les personnages. */
@@ -180,25 +222,5 @@
   .bureau-tag[data-state="waiting"] .bureau-tag-bubble,
   .bureau-tag[data-state="error"] .bureau-tag-bubble {
     font-weight: 700;
-  }
-  .bureau-footer {
-    position: relative;
-    z-index: 10;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 8px 20px 36px;
-    background: var(--bureau-cartouche-bg);
-    color: var(--bureau-cartouche-fg);
-    border-top: 2px solid var(--bureau-cartouche-border);
-    font-size: 12px;
-  }
-
-  .bureau-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
   }
 }

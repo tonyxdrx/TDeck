@@ -1,13 +1,14 @@
-﻿import { bureauDesks } from "@novadeck/core/bureau"
+import { bureauDesks } from "@novadeck/core/bureau"
 import { bureauPlan } from "@novadeck/core/bureau-plan"
 import type { InboxRow } from "@novadeck/core/inbox"
 import type { TerminalRoster, WorkspaceTarget } from "@novadeck/core/types"
 import { X } from "lucide-react"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useId, useMemo, useRef, useState } from "react"
 
 import type { BureauSpeed } from "./bureau-settings"
 import { bureauData } from "./iso/bureau-data"
 import { BureauSvg, type BureauZoomHandle } from "./iso/BureauSvg"
+import { STATE } from "./iso/palette"
 import { PolePanel } from "./iso/PolePanel"
 import { roomFrames } from "./iso/scene-qg"
 
@@ -35,23 +36,37 @@ export const Bureau = ({
   )
   const zoomRef = useRef<BureauZoomHandle>(null)
   const [selectedRoom, setSelectedRoom] = useState<string | null>(null)
+  const [helpOpen, setHelpOpen] = useState(false)
+  const helpId = useId()
+  const help = useRef<HTMLDivElement>(null)
+  const helpButton = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!open) return undefined
     const onVisibility = (): void => setPaused(document.hidden)
+    const closeHelp = (): void => {
+      setHelpOpen(false)
+      helpButton.current?.focus()
+    }
+    const onOutsideClick = (event: MouseEvent): void => {
+      if (event.target instanceof Node && !help.current?.contains(event.target)) closeHelp()
+    }
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key === "Escape") {
-        if (selectedRoom) setSelectedRoom(null)
+        if (helpOpen) closeHelp()
+        else if (selectedRoom && event.target !== helpButton.current) setSelectedRoom(null)
         else onClose()
       }
     }
+    if (helpOpen) document.addEventListener("click", onOutsideClick, true)
     document.addEventListener("visibilitychange", onVisibility)
     window.addEventListener("keydown", onKeyDown)
     return () => {
+      document.removeEventListener("click", onOutsideClick, true)
       document.removeEventListener("visibilitychange", onVisibility)
       window.removeEventListener("keydown", onKeyDown)
     }
-  }, [open, onClose, selectedRoom])
+  }, [open, onClose, selectedRoom, helpOpen])
 
   // Read when the Bureau opens: its parent mounts it anew at each opening.
   const [now] = useState(() => Date.now())
@@ -134,6 +149,38 @@ export const Bureau = ({
               +
             </button>
           </div>
+          <div ref={help}>
+            <button
+              ref={helpButton}
+              type="button"
+              className="button bureau-help-button"
+              aria-label="Aide du Bureau"
+              aria-expanded={helpOpen}
+              aria-controls={helpId}
+              onClick={() => {
+                if (helpOpen) helpButton.current?.focus()
+                setHelpOpen(!helpOpen)
+              }}
+            >
+              ?
+            </button>
+            <section
+              id={helpId}
+              className="bureau-help"
+              aria-label="États des agents"
+              hidden={!helpOpen}
+            >
+              <ul>
+                {Object.values(STATE).map(({ label, symbol }) => (
+                  <li key={label}>
+                    <span aria-hidden="true">{symbol}</span>
+                    {label}
+                  </li>
+                ))}
+              </ul>
+              <p>Clique sur un personnage ou sa salle pour ouvrir son terminal.</p>
+            </section>
+          </div>
           <button
             type="button"
             className="button"
@@ -169,20 +216,6 @@ export const Bureau = ({
           />
         )}
       </div>
-
-      <footer className="bureau-footer">
-        <div className="bureau-legend">
-          <span>
-            <strong>5 états :</strong>
-          </span>
-          <span>⌨ Travaille</span>
-          <span>! Attend l'utilisateur</span>
-          <span>☕ Repos</span>
-          <span>✓ A fini</span>
-          <span>× Bloqué / Erreur</span>
-        </div>
-        <span>Clique sur un personnage ou sa salle pour ouvrir son terminal.</span>
-      </footer>
     </div>
   )
 }

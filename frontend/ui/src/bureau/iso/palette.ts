@@ -43,11 +43,11 @@ export const THEME = {
 } as const
 
 export const STATE = {
-  travaille: { color: "#2563EB", label: "Travaille" },
-  attend: { color: "#D97706", label: "Attend" },
-  repos: { color: "#64748B", label: "Repos" },
-  fini: { color: "#16A34A", label: "Fini" },
-  bloque: { color: "#DC2626", label: "Bloqué" },
+  travaille: { color: "#2563EB", label: "Travaille", symbol: "⌨" },
+  attend: { color: "#D97706", label: "Attend l'utilisateur", symbol: "⌛" },
+  repos: { color: "#64748B", label: "Repos", symbol: "☕" },
+  fini: { color: "#16A34A", label: "A fini", symbol: "✓" },
+  bloque: { color: "#DC2626", label: "Bloqué / Erreur", symbol: "×" },
 } as const
 
 export const CREATURE_COLOR = {

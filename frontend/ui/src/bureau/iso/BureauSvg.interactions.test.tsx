@@ -54,10 +54,10 @@ describe("interactions des agents", () => {
     render(<BureauSvg data={agents} onSelectTerminal={callback} stateTimes={times} />)
     const click = (node: Element) =>
       act(() => node.dispatchEvent(new MouseEvent("click", { bubbles: true })))
-    click(document.querySelector('[aria-label="Bloqué, Bloqué"]')!)
+    click(document.querySelector('[aria-label="Bloqué, Bloqué / Erreur"]')!)
     act(() =>
       document
-        .querySelector('[aria-label="Attente, Attend"]')!
+        .querySelector(`[aria-label="Attente, Attend l'utilisateur"]`)!
         .dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })),
     )
     click(
@@ -110,13 +110,53 @@ describe("interactions des agents", () => {
       expect(card.textContent).toContain("Alex")
       expect(card.textContent).toContain("Codex")
       expect(card.textContent).toContain("sous-chef")
-      expect(card.textContent).toContain("Bloqué")
+      expect(card.textContent).toContain("Bloqué / Erreur")
       expect(card.textContent).toContain("Mission importante")
       expect(card.textContent).toContain("depuis 2 min")
       expect(target.getAttribute("aria-describedby")).toBe(card.id)
       expect(card.getAttribute("style")).not.toContain("animation")
     } finally {
       vi.unstubAllGlobals()
+      vi.useRealTimers()
+    }
+  })
+
+  it("shows the full state and name for each character on focus and hover", () => {
+    vi.useFakeTimers()
+    try {
+      const states = [
+        ["travaille", "Travaille"],
+        ["attend", "Attend l'utilisateur"],
+        ["repos", "Repos"],
+        ["fini", "A fini"],
+        ["bloque", "Bloqué / Erreur"],
+      ] as const
+      const agents: QgAgent[] = states.map(([state], index) => ({
+        id: state,
+        name: `Agent ${index}`,
+        model: "Codex",
+        state,
+        x: index * 2,
+        y: 2,
+      }))
+      render(<BureauSvg data={agents} onSelectTerminal={() => {}} />)
+      for (const [index, agent] of agents.entries()) {
+        const target = document.querySelector(`[aria-label="${agent.name}, ${states[index]![1]}"]`)!
+        for (const [enter, leave] of [
+          ["focusin", "focusout"],
+          ["mouseover", "mouseout"],
+        ]) {
+          act(() => target.dispatchEvent(new Event(enter!, { bubbles: true })))
+          act(() => vi.advanceTimersByTime(150))
+          const cards = document.querySelectorAll('[role="tooltip"]')
+          expect(cards).toHaveLength(1)
+          expect(cards[0]?.textContent).toContain(agent.name)
+          expect(cards[0]?.textContent).toContain(states[index]![1])
+          act(() => target.dispatchEvent(new Event(leave!, { bubbles: true })))
+          expect(document.querySelector('[role="tooltip"]')).toBeNull()
+        }
+      }
+    } finally {
       vi.useRealTimers()
     }
   })

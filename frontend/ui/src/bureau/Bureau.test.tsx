@@ -111,7 +111,7 @@ describe("Bureau", () => {
     expect(onClose).not.toHaveBeenCalled()
   })
 
-  it("opens a modal dialog with the SVG scene and legend", () => {
+  it("opens the SVG scene without a footer or visible legend", () => {
     const overlay = openBureau()
     expect(overlay.getAttribute("role")).toBe("dialog")
     expect(overlay.getAttribute("aria-modal")).toBe("true")
@@ -119,9 +119,61 @@ describe("Bureau", () => {
     expect(document.querySelector(".bureau-viewport svg")).not.toBeNull()
     expect(document.querySelector(".bureau-cartouche-sub")?.textContent).toContain("6 AGENTS")
 
-    const footer = document.querySelector(".bureau-footer")
-    expect(footer?.textContent).toContain("5 états")
-    expect(footer?.textContent).toContain("terminal")
+    expect(overlay.querySelector("footer")).toBeNull()
+    const help = overlay.querySelector('[aria-label="Aide du Bureau"]')!
+    expect(help.getAttribute("aria-expanded")).toBe("false")
+    expect(document.getElementById(help.getAttribute("aria-controls")!)?.hidden).toBe(true)
+  })
+
+  it("shows all five states on demand and returns focus when the help closes", () => {
+    const overlay = openBureau()
+    const help = overlay.querySelector<HTMLButtonElement>('[aria-label="Aide du Bureau"]')!
+    const legend = document.getElementById(help.getAttribute("aria-controls")!)!
+    act(() => help.click())
+    expect(help.getAttribute("aria-expanded")).toBe("true")
+    expect(legend.hidden).toBe(false)
+    expect([...legend.querySelectorAll("li")].map((item) => item.textContent)).toEqual([
+      "⌨Travaille",
+      "⌛Attend l'utilisateur",
+      "☕Repos",
+      "✓A fini",
+      "×Bloqué / Erreur",
+    ])
+    expect(legend.textContent).toContain(
+      "Clique sur un personnage ou sa salle pour ouvrir son terminal.",
+    )
+    act(() => legend.click())
+    expect(legend.hidden).toBe(false)
+    act(() => help.click())
+    expect(legend.hidden).toBe(true)
+    expect(document.activeElement).toBe(help)
+    act(() => help.click())
+    act(() =>
+      overlay
+        .querySelector('svg [aria-label^="@raven, "]')!
+        .dispatchEvent(new MouseEvent("click", { bubbles: true })),
+    )
+    expect(legend.hidden).toBe(true)
+    expect(document.activeElement).toBe(help)
+  })
+
+  it("closes the help on the first Escape and the Bureau on the second", () => {
+    const onClose = vi.fn<() => void>()
+    const overlay = openBureau({ onClose })
+    const help = overlay.querySelector<HTMLButtonElement>('[aria-label="Aide du Bureau"]')!
+    const room = overlay.querySelector('[aria-label="Pôle Recherche"][role="button"]')!
+    act(() => room.dispatchEvent(new MouseEvent("click", { bubbles: true })))
+    act(() => help.click())
+    act(() => help.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })))
+    expect(help.getAttribute("aria-expanded")).toBe("false")
+    expect(document.activeElement).toBe(help)
+    expect(onClose).not.toHaveBeenCalled()
+    act(() =>
+      document.activeElement?.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+      ),
+    )
+    expect(onClose).toHaveBeenCalledTimes(1)
   })
 
   it("shows the real agent names", () => {
