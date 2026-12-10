@@ -121,10 +121,10 @@
   animation: tdeck-float 4s ease-in-out infinite;
 }
 
-/* Offsetting an SVG dash repaints its path, so move it once and leave the dashes visible. */
+/* The -24 offset covers three complete dash-and-gap pairs. */
 .flow {
   stroke-dasharray: 4 4;
-  animation: tdeck-dash 1.2s linear;
+  animation: tdeck-dash 1.2s linear infinite;
 }
 
 .glow,

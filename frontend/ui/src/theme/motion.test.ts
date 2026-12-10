@@ -1,8 +1,7 @@
 // An animation that never ends keeps running for as long as its element is on screen, so
-// it must be one the compositor can run alone: its keyframes change only `transform`,
-// `translate`, `rotate`, `scale`, `opacity` or `filter`. Anything else, as `content` or
-// `background-position`, repaints on the main thread every frame. The check sees only a
-// literal `infinite`; a count held in a variable escapes it.
+// its keyframes normally change only properties the compositor can run alone. The dash
+// offset and the clipped logo gradient repaint by design, in the two keyframes listed below.
+// The check sees only a literal `infinite`; a count held in a variable escapes it.
 
 import { describe, expect, it } from "../test"
 import { read as readSource, sources } from "./sources.test-support"
@@ -11,6 +10,10 @@ const stylesheets = sources.filter((file) => file.endsWith(".css"))
 const read = (file: string): string => readSource(file).replace(/\/\*[\s\S]*?\*\//g, "")
 
 const compositable = new Set(["transform", "translate", "rotate", "scale", "opacity", "filter"])
+const repaintExceptions = new Map([
+  ["tdeck-dash", "stroke-dashoffset"],
+  ["tdeck-logo-slide", "background-position"],
+])
 
 // The text between the brace that opens at `open` and the one that closes it.
 const blockAt = (css: string, open: number): string => {
@@ -127,11 +130,11 @@ describe("animations that never end", () => {
     expect(unknown.map(({ file, name }) => `${file}: ${name}`)).toEqual([])
   })
 
-  it("change only what the compositor runs alone: transform, translate, rotate, scale, opacity or filter", () => {
+  it("change only compositor properties and the two named repaint exceptions", () => {
     const offenders = [...new Set(infinite.map(({ name }) => name))].flatMap((name) => {
       const frames = keyframes.get(name)
       const painted = [...(frames?.properties ?? [])].filter(
-        (property) => !compositable.has(property),
+        (property) => !compositable.has(property) && repaintExceptions.get(name) !== property,
       )
       return frames && painted.length
         ? [`${frames.file}: @keyframes ${name} sets ${painted.join(", ")}`]

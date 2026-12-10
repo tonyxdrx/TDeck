@@ -28,13 +28,20 @@
   color: var(--logo-fill);
 }
 
+@keyframes tdeck-logo-slide {
+  to {
+    background-position: 200% 0;
+  }
+}
+
 /* The root selectors mirror --logo-effect, which cannot be used in a selector. */
 @media (forced-colors: none) {
   :root:is([data-theme="bento"], [data-theme="prisme"], [data-theme="aurore"]) .tdeck-logo-word {
-    /* A fixed gradient keeps the text legible without repainting it on every frame. */
     background: var(--logo-fill);
+    background-size: 200% 100%;
     background-clip: text;
     color: transparent;
+    animation: tdeck-logo-slide 6s linear infinite;
   }
 
   :root[data-theme="neon"] .tdeck-logo-word {

@@ -337,9 +337,11 @@ and reason; none is listed today.
 - **Draw absence, don't remove it.** A recipe with no visible border draws a
   transparent one, and an elevated surface keeps a transparent outline, so forced
   colours can show them. A selected item has an indicator, not only a fill.
-- **An animation that never ends runs on the compositor.** Its keyframes change only
-  `transform`, `translate`, `rotate`, `scale`, `opacity` or `filter`; anything else, such
-  as `content` or `background-position`, repaints every frame for as long as it shows.
+- **An animation that never ends normally runs on the compositor.** Its keyframes change
+  `transform`, `translate`, `rotate`, `scale`, `opacity` or `filter`. The only repaint
+  exceptions are `stroke-dashoffset` in `tdeck-dash` and `background-position` in
+  `tdeck-logo-slide`. Tony chose fidelity to the mockup over rendering savings on
+  December 10, 2026. Reduced motion disables both loops.
   Every animation is set with the `animation` shorthand, and one that never ends says so
   with a literal `infinite`. `theme/motion.test.ts` checks every stylesheet and names
   what breaks the rule.
@@ -353,7 +355,12 @@ and reason; none is listed today.
 
 `theme/motion.css` is imported into `layer(components)` in `styles.css`. It provides shared TDeck keyframes (`tdeck-pulse`, `tdeck-blink`, `tdeck-rise`, `tdeck-float`, `tdeck-dash`, `tdeck-slide`, `tdeck-flick`, `tdeck-glow`, `tdeck-halo`) and utility classes (`.skin`, `.is-live`, `.has-cursor`, `.enter`, `.lift`, `.bob`, `.flow`, `.glow`, `.halo`).
 
-For reduced motion, `.lift` is gated behind `@media (prefers-reduced-motion: no-preference)` in `theme/motion.css`, and `theme/accessibility.css` (`layer(accessibility)`) disables transitions and animations (`transition: none !important`, `animation: none !important`, except `.team-wire-track`) under `@media (prefers-reduced-motion: reduce)`.
+`.flow` loops every 1.2 seconds. Its 24-unit offset covers three repeats of the `4 4`
+dash pattern. `tdeck-logo-slide` in `frontend/toolkit/src/tdeck-logo.css` scrolls the
+repeating wordmark gradient every 6 seconds in Bento, Prisme and Aurore. Its first
+and last colours match. The top strip uses the compositor via `tdeck-slide`.
+
+For reduced motion, `.lift` is gated behind `@media (prefers-reduced-motion: no-preference)` in `theme/motion.css`, and `theme/accessibility.css` (`layer(accessibility)`) disables transitions and animations (`transition: none !important`, `animation: none !important`, except `.team-wire-track`) under `@media (prefers-reduced-motion: reduce)`, including when Windows animations are turned off.
 
 ## Exceptions
 
