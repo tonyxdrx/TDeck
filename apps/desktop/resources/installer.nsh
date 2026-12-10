@@ -45,7 +45,12 @@
 !endif
 
 !macro customHeader
+  ; builder's common.nsh already named the installer after productName, which keeps the
+  ; install folder; warning 6029 (Name given twice) fails its /WX build.
+  !pragma warning push
+  !pragma warning disable 6029
   Name "TDeck" "TDeck"
+  !pragma warning pop
   BrandingText "TDeck ${VERSION}"
 !macroend
 
