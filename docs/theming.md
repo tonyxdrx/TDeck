@@ -461,7 +461,7 @@ default, and the fallback for an unknown id.
 
 ### TDeck themes
 
-In addition to Coolant, Phosphor Green, Phosphor Amber and QG, `theme/themes.ts` registers five single-scheme TDeck themes, each with `sound: "felt"` and its own stylesheet in `frontend/ui/src/theme/<id>.css`:
+`theme/themes.ts` registers nine themes. Four come from before the redesign: Coolant, Phosphor Green, Phosphor Amber and QG. The other five are the redesign's single-scheme TDeck themes, each with `sound: "felt"` and its own stylesheet in `frontend/ui/src/theme/<id>.css`:
 
 | Theme   | Id        | Scheme  | File                                | Default view (`themeOfView`) |
 | ------- | --------- | ------- | ----------------------------------- | ---------------------------- |
