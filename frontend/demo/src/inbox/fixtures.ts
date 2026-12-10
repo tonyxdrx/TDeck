@@ -1,6 +1,7 @@
 import type { ChatRequest } from "@novadeck/core/conversation"
 import type { AgentName } from "@novadeck/core/harnesses"
 import type { AskOption, InboxContent, InboxRow } from "@novadeck/core/inbox"
+import type { TerminalMetadata, WorkspaceTarget } from "@novadeck/core/types"
 
 import { demoHandle } from "../handles"
 import { demoTerminalId, terminals } from "../samples"
@@ -9,6 +10,29 @@ import { demoTerminalId, terminals } from "../samples"
 // starts with, and the states the debug panel adds.
 
 const minute = 60_000
+
+export const maquetteNotifications = (
+  target: WorkspaceTarget,
+  codex: TerminalMetadata,
+  at: number,
+): InboxRow[] => [
+  {
+    id: "maquette-tests-passed",
+    kind: "update",
+    update: { type: "done", subject: "Codex : tests réussis", body: "3 tests réussis." },
+    source: {
+      ...target,
+      terminalId: codex.id,
+      handle: codex.handle!,
+      agent: "codex",
+      title: codex.name,
+      projectName: target.projectId,
+    },
+    at,
+    stopped: false,
+    seen: false,
+  },
+]
 
 // Where a row comes from: a sample terminal of a sample project, by its number, running
 // `agent`. The terminal's title is the sample's own, as the sidebar shows it.

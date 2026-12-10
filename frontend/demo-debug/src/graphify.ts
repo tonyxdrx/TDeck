@@ -1,62 +1,14 @@
-import type {
-  GraphifyClient,
-  GraphifyImpact,
-  GraphifyState,
-  GraphifyStats,
-} from "@novadeck/core/graphify/client"
+import type { GraphifyClient, GraphifyState } from "@novadeck/core/graphify/client"
 import { createStore } from "@novadeck/core/store"
+import { createDemoGraphify } from "@novadeck/demo/graphify"
 
 import type { DemoActionGroup } from "./types"
 
-const demoStats: GraphifyStats = {
-  repo: "tonyxdrx/TDeck",
-  nodes: 28509,
-  edges: 83300,
-  indexedAt: Date.now(),
-}
-
-const impactFor = (files: readonly string[]): GraphifyImpact => ({
-  files: files.length * 2,
-  tests: files.length,
-})
+export { createDemoGraphify, isDemoGraphify } from "@novadeck/demo/graphify"
 
 const setState = (client: GraphifyClient, next: GraphifyState): void => {
   if ("update" in client.state && typeof client.state.update === "function") {
     ;(client.state as ReturnType<typeof createStore<GraphifyState>>).update(() => next)
-  }
-}
-
-export const createDemoGraphify = (): GraphifyClient & { failReindex: (fail: boolean) => void } => {
-  const state = createStore<GraphifyState>({ status: "unconfigured" })
-  let reindexFails = false
-
-  return {
-    state,
-    graphUrl: "http://127.0.0.1:7420/graph",
-    stats: async () => {
-      state.update(() => ({ status: "connected", stats: demoStats, impact: null }))
-      return demoStats
-    },
-    impact: async (files) => {
-      const impact = impactFor(files)
-      state.update((prev) =>
-        prev.status === "connected"
-          ? { ...prev, impact: files.length === 0 ? null : impact }
-          : prev,
-      )
-      return impact
-    },
-    failReindex: (fail) => {
-      reindexFails = fail
-    },
-    reindex: async () => {
-      if (reindexFails) throw new Error("Réindexation refusée par le serveur Graphify")
-      state.update((prev) => ({
-        status: "connected",
-        stats: { ...demoStats, indexedAt: Date.now() },
-        impact: prev.status === "connected" ? prev.impact : null,
-      }))
-    },
   }
 }
 

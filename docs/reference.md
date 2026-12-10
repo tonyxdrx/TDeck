@@ -233,6 +233,7 @@ it can't read a dialog, as after an agent update changed it, or an answer didn't
 the card shows the dialog's text as the terminal draws it, with **Answer in terminal**. The choice and
 the draft last until the agent ends; a reload starts in the terminal again. The
 behaviour specs' demo (`?demo=agents`) has a conversation for each of its agents.
+Open `#/?demo=maquette` in the content preview (`pnpm dev:previews`) for the four-agent `projet-kpi` workspace from the TDeck mockup.
 
 The backend port keeps windows out of the backend: a backend draws one terminal into an
 element the UI gives it (`mountTerminal(element, key, props)`), and `app/MountedTerminal.tsx`

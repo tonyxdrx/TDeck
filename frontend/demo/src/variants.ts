@@ -4,16 +4,18 @@ import { addressParams } from "./address"
 import { withShellItems } from "./agents/shell-items"
 import { demoTurns, type DemoTurns } from "./agents/turns"
 import { plainDemo, type PlainVariant } from "./index"
+import { maquetteDemo } from "./maquette"
 import { withMoves } from "./moves"
 import { showcaseDemo } from "./showcase/demo"
 import type { DemoTerminalSetup } from "./terminals/screens"
 import { withTourAgent } from "./tour"
 
 // The demos the content preview can run: the showcase, and the plain ones.
-export type DemoVariant = "showcase" | PlainVariant
+export type DemoVariant = "showcase" | "maquette" | PlainVariant
 
 export const demoVariants: readonly DemoVariant[] = [
   "showcase",
+  "maquette",
   "plain",
   "agents",
   "messages",
@@ -30,6 +32,7 @@ export const createDemo = (
   terminals?: DemoTerminalSetup,
   turns: DemoTurns = demoTurns(),
 ): Backend => {
+  if (variant === "maquette") return withShellItems(withMoves(maquetteDemo(terminals, turns)))
   const backend =
     variant === "showcase"
       ? withTourAgent(showcaseDemo(terminals, turns), turns)

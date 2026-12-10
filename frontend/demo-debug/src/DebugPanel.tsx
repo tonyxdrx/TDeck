@@ -29,11 +29,15 @@ import {
 const connectionTone = (connection: BackendConnectionState) =>
   connection === "connected" ? undefined : connection === "reconnecting" ? "warning" : "danger"
 
-// The variants the header switches between; the welcome one is the Welcome dialog's, and
-// Chirp's, Babcia's and Launch's are one-offs for videos, opened with `?demo=` and their names.
+// The header switches between the general variants. The Welcome dialog uses its own,
+// and the mockup and the video desks open by address with `?demo=`.
 const variantItems = demoVariants.filter(
   (variant) =>
-    variant !== "welcome" && variant !== "chirp" && variant !== "babcia" && variant !== "launch",
+    variant !== "welcome" &&
+    variant !== "chirp" &&
+    variant !== "babcia" &&
+    variant !== "launch" &&
+    variant !== "maquette",
 )
 
 // The groups opened in this tab, kept across the demo's boots, which remount the panel.
