@@ -28,6 +28,8 @@ export const readPreferences = (): PreferencesValue => {
     if (raw === null) return defaults
     const saved = JSON.parse(raw) as Partial<PreferencesValue> | null
     const tokenPrices = tokenPricesOf(saved?.tokenPrices)
+    const greetingName =
+      typeof saved?.greetingName === "string" ? saved.greetingName.trim().slice(0, 40) : ""
     const enabledViews = Array.isArray(saved?.enabledViews)
       ? viewModes.filter((mode) => saved.enabledViews!.includes(mode))
       : defaults.enabledViews
@@ -53,6 +55,7 @@ export const readPreferences = (): PreferencesValue => {
       agentAvatars:
         typeof saved?.agentAvatars === "boolean" ? saved.agentAvatars : defaults.agentAvatars,
       ...(tokenPrices.length > 0 && { tokenPrices }),
+      ...(greetingName.length > 0 && { greetingName }),
     }
   } catch {
     return raw === null

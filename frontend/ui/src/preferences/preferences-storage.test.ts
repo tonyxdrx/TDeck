@@ -95,4 +95,21 @@ describe("readPreferences", () => {
     localStorage.setItem(preferencesStorageKey, JSON.stringify({ agentAvatars: true }))
     expect(readPreferences().agentAvatars).toBe(true)
   })
+
+  it("keeps greetingName absent by default, tolerates invalid values, trims and caps at 40 chars", () => {
+    expect(readPreferences().greetingName).toBeUndefined()
+    save("coolant")
+    expect(readPreferences().greetingName).toBeUndefined()
+    localStorage.setItem(preferencesStorageKey, JSON.stringify({ greetingName: 42 }))
+    expect(readPreferences().greetingName).toBeUndefined()
+    localStorage.setItem(preferencesStorageKey, JSON.stringify({ greetingName: "   " }))
+    expect(readPreferences().greetingName).toBeUndefined()
+
+    const long = "  " + "A".repeat(45) + "  "
+    localStorage.setItem(preferencesStorageKey, JSON.stringify({ greetingName: long }))
+    expect(readPreferences().greetingName).toBe("A".repeat(40))
+
+    writePreferences({ ...readPreferences(), greetingName: "  Tony  " })
+    expect(readPreferences().greetingName).toBe("Tony")
+  })
 })

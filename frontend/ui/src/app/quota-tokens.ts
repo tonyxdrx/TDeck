@@ -69,5 +69,19 @@ export const profileTotals = (
   return totals
 }
 
+// A prepaid bucket has no time window and never resets. Only a credit reading can fill
+// the meter: token totals and ordinary profile limits say nothing about the balance.
+export const profileCredits = (rows: readonly TokenRow[]): ReadonlyMap<string, number> => {
+  const credits = new Map<string, number>()
+  for (const { source, usage } of rows) {
+    if (!source.startsWith("profile/")) continue
+    for (const { scope, minutes, resetsAt, used } of usage?.limits ?? []) {
+      if (scope === "credit" && minutes === null && resetsAt === null && used >= 0 && used <= 1)
+        credits.set(source, Math.max(used, credits.get(source) ?? 0))
+    }
+  }
+  return credits
+}
+
 export const cacheTokens = (usage: TokenUsage | undefined): number | undefined =>
   tokenTotal({ cacheRead: usage?.cacheRead, cacheWrite: usage?.cacheWrite })

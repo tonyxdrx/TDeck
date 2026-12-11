@@ -15,11 +15,22 @@ const setup = ({
   inboxItems = [],
   works = [],
   agents = [],
+  aiProfiles = [],
+  greetingName,
   openInProjectImpl,
 }: {
   inboxItems?: readonly InboxRow[]
   works?: WorksState["works"]
   agents?: readonly AgentConnection[]
+  aiProfiles?: readonly {
+    id: string
+    name: string
+    provider: "openrouter"
+    url: string
+    model: string
+    keyHint: string
+  }[]
+  greetingName?: string
   openInProjectImpl?: () => Promise<{ item: { id: string }; window: { id: string } }>
 } = {}) => {
   const openInProject = vi.fn<() => Promise<{ item: { id: string }; window: { id: string } }>>(
@@ -29,9 +40,24 @@ const setup = ({
         window: { id: "win-1" },
       })),
   )
+  const typeInto = vi.fn<
+    (
+      key: { projectId: string; workspaceSessionId: string; terminalId: string },
+      text: string,
+    ) => boolean
+  >(() => true)
   const { workspace, ui, commands, navigation } = openCommands({
     companions: { openInProject } as unknown as Backend["companions"],
   })
+  if (aiProfiles.length > 0 || greetingName !== undefined) {
+    ui.update((state) => ({
+      ...state,
+      ...(aiProfiles.length > 0 ? { aiProfiles } : {}),
+      ...(greetingName !== undefined
+        ? { preferences: { ...state.preferences, greetingName } }
+        : {}),
+    }))
+  }
   const answer = vi.fn<() => void>()
   const inboxState = createStore<InboxState>({
     items: inboxItems,
@@ -50,6 +76,7 @@ const setup = ({
       works: { state: worksState },
       agents: { state: agentsState },
       companions: { openInProject },
+      typeInto,
     } as unknown as Backend,
     workspace,
     ui,
@@ -58,7 +85,7 @@ const setup = ({
   } as unknown as WorkspaceServices
 
   render(createElement(WorkspaceServicesContext, { value: services }, createElement(HomeScreen)))
-  return { services, answer, openInProject, commands }
+  return { services, answer, openInProject, typeInto, commands }
 }
 
 const heading = (name: string): HTMLHeadingElement | undefined =>
@@ -217,17 +244,92 @@ describe("HomeScreen", () => {
     })
   })
 
-  it("disables Équipe button when Claude is not available", () => {
-    setup({
+  it("omits unavailable agents and Équipe when Claude is not available, and renders configured AI profiles", () => {
+    const { commands } = setup({
       agents: [
         { agent: "claude", available: false },
         { agent: "codex", available: true },
         { agent: "agy", available: true },
       ] as unknown as readonly AgentConnection[],
+      aiProfiles: [
+        {
+          id: "deepseek",
+          name: "DeepSeek",
+          provider: "openrouter",
+          url: "https://openrouter.ai/api",
+          model: "deepseek/deepseek-v4-flash",
+          keyHint: "…4210",
+        },
+      ],
     })
-    expect(button("Claude")?.disabled).toBe(true)
-    expect(button("Équipe")?.disabled).toBe(true)
+    expect(button("Claude")).toBeUndefined()
+    expect(button("Équipe")).toBeUndefined()
+    expect(button("DeepSeek")).toBeUndefined()
     expect(button("Codex")?.disabled).toBe(false)
+    expect(button("Antigravity")?.disabled).toBe(false)
+
+    // With Claude available, AI profiles render and launch via commands.add.
+    document.body.innerHTML = ""
+    const withClaude = setup({
+      agents: [
+        { agent: "claude", available: true },
+        { agent: "codex", available: true },
+        { agent: "agy", available: false },
+      ] as unknown as readonly AgentConnection[],
+      aiProfiles: [
+        {
+          id: "deepseek",
+          name: "DeepSeek",
+          provider: "openrouter",
+          url: "https://openrouter.ai/api",
+          model: "deepseek/deepseek-v4-flash",
+          keyHint: "…4210",
+        },
+      ],
+    })
+    const addSpy = vi.spyOn(withClaude.commands, "add")
+    expect(button("Antigravity")).toBeUndefined()
+    expect(button("Équipe")).toBeTruthy()
+    button("DeepSeek")!.click()
+    expect(addSpy).toHaveBeenCalledWith({
+      title: "Claude · DeepSeek",
+      command: "claude",
+      profile: "deepseek",
+    })
+    void commands
+  })
+
+  it("writes the review prompt into the terminal without sending Enter when clicking Lancer la revue", () => {
+    const today = Date.now()
+    const doneRow: InboxRow = {
+      id: "r-done",
+      kind: "update",
+      update: { type: "done", subject: "Tests OK", body: "Done" },
+      source: {
+        projectId: "project",
+        workspaceSessionId: "initial",
+        terminalId: "02",
+        handle: "owl",
+        agent: "codex",
+        title: "Tests de l'adaptateur",
+        projectName: "project",
+      },
+      at: today,
+      stopped: false,
+      seen: false,
+    }
+    const { typeInto } = setup({ inboxItems: [doneRow] })
+    button("Lancer la revue")!.click()
+    expect(typeInto).toHaveBeenCalledWith(
+      { projectId: "project", workspaceSessionId: "initial", terminalId: "02" },
+      "/review",
+    )
+    expect(typeInto.mock.calls[0]?.[1]).not.toMatch(/[\r\n]/)
+  })
+
+  it("shows greetingName when set in preferences", () => {
+    setup({ greetingName: "Tony" })
+    expect(heading("Bonjour Tony")).toBeTruthy()
   })
 
   it("shows a visible error when opening a recent file fails", async () => {

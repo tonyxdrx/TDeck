@@ -36,11 +36,15 @@ export const HomeScreen = (): React.JSX.Element => {
   const { backend, commands, navigation } = useWorkspaceServices()
   const projectId = useWorkspaceState((workspace) => workspace.activeProjectId)
   const projectDirectory = useWorkspaceState((workspace) => activeProject(workspace)?.directory)
+  const workspaceSessionId = useWorkspaceState(
+    (workspace) => activeProject(workspace)?.activeSessionId ?? "initial",
+  )
   const terminals = useWorkspaceState(
     (workspace) => currentState(workspace).roster.terminals,
     sameItems,
   )
   const aiProfiles = useUiState((state) => state.aiProfiles)
+  const greetingName = useUiState((state) => state.preferences.greetingName)
   const inboxRows = useStoreSelector((backend.inbox ?? noInbox).state, (state) => state.items)
   const works = useStoreSelector(backend.works?.state ?? noWorks, (state) => state.works, sameWorks)
   const historyRows = useStoreSelector(backend.history?.state ?? noHistory, (state) => state.rows)
@@ -107,7 +111,7 @@ export const HomeScreen = (): React.JSX.Element => {
         <div className="flex flex-col gap-0.5">
           <span className="home-bento-date">{today}</span>
           <h1 id="home-title" className="home-bento-title">
-            Bonjour
+            {greetingName ? `Bonjour ${greetingName}` : "Bonjour"}
           </h1>
         </div>
         {waiting.count > 0 && (
@@ -137,7 +141,7 @@ export const HomeScreen = (): React.JSX.Element => {
                 {waiting.primary.excerpt}
               </span>
             </pre>
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 className="home-bento-btn-primary halo"
@@ -160,50 +164,73 @@ export const HomeScreen = (): React.JSX.Element => {
           </article>
         )}
 
-        <article className="home-bento-tile home-bento-launch lift flex flex-col gap-3">
+        <article className="home-bento-tile home-bento-launch lift flex flex-col gap-2">
           <h2 className="home-bento-heading-launch">Lancer</h2>
           <div className="home-bento-launch-grid">
-            {harnesses.map((harness) => (
+            {harnesses
+              .filter((harness) => canLaunchAgent(harness.id))
+              .map((harness) => (
+                <button
+                  key={harness.id}
+                  type="button"
+                  className="home-bento-launch-btn"
+                  onClick={() => commands.add({ title: harness.shortName, command: harness.id })}
+                >
+                  {harness.shortName}
+                </button>
+              ))}
+            {canLaunchAgent("claude") &&
+              aiProfiles.map((profile) => (
+                <button
+                  key={profile.id}
+                  type="button"
+                  className="home-bento-launch-btn"
+                  onClick={() =>
+                    commands.add({
+                      title: `Claude · ${profile.name}`,
+                      command: "claude",
+                      profile: profile.id,
+                    })
+                  }
+                >
+                  {profile.name}
+                </button>
+              ))}
+            {canLaunchAgent("claude") && (
               <button
-                key={harness.id}
                 type="button"
                 className="home-bento-launch-btn"
-                disabled={!canLaunchAgent(harness.id)}
-                onClick={() => commands.add({ title: harness.shortName, command: harness.id })}
+                onClick={() =>
+                  commands.add({
+                    title: primaryTeam.title,
+                    command: teamCommand(primaryTeam, aiProfiles),
+                  })
+                }
               >
-                {harness.shortName}
+                Équipe
               </button>
-            ))}
-            <button
-              type="button"
-              className="home-bento-launch-btn"
-              disabled={!canLaunchAgent("claude")}
-              onClick={() =>
-                commands.add({
-                  title: primaryTeam.title,
-                  command: teamCommand(primaryTeam, aiProfiles),
-                })
-              }
-            >
-              Équipe
-            </button>
+            )}
           </div>
         </article>
 
         {suggestion && (
-          <article className="home-bento-tile home-bento-suggestion lift flex flex-col justify-between gap-3">
-            <div className="flex flex-col gap-2">
-              <h2 className="home-bento-heading-note">Suggestion</h2>
-              <p className="home-bento-note-text">{suggestion.text}</p>
-            </div>
+          <article className="home-bento-tile home-bento-suggestion lift flex flex-col gap-2">
+            <h2 className="home-bento-heading-note">Suggestion</h2>
+            <p className="home-bento-note-text">{suggestion.text}</p>
             <button
               type="button"
               className="home-bento-note-btn"
-              onClick={() =>
-                suggestion.kind === "focus"
-                  ? openTerminalInFocus(suggestion.terminalId)
-                  : openRecentFile(suggestion.path)
-              }
+              onClick={() => {
+                if (suggestion.kind === "focus") {
+                  backend.typeInto?.(
+                    { projectId, workspaceSessionId, terminalId: suggestion.terminalId },
+                    suggestion.prompt,
+                  )
+                  openTerminalInFocus(suggestion.terminalId)
+                } else {
+                  openRecentFile(suggestion.path)
+                }
+              }}
             >
               {suggestion.cta}
             </button>
@@ -224,10 +251,10 @@ export const HomeScreen = (): React.JSX.Element => {
           </article>
         )}
 
-        <article className="home-bento-tile home-bento-files lift flex items-center gap-5 overflow-x-auto">
+        <article className="home-bento-tile home-bento-files lift flex items-center gap-6 overflow-x-auto">
           <h2 className="home-bento-heading-files">Fichiers récents</h2>
           {recentFiles.length > 0 ? (
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-6 whitespace-nowrap">
               {recentFiles.map((file) => (
                 <button
                   key={file.path}

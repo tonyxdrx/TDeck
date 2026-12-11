@@ -30,6 +30,21 @@ export const quotaProjection = (points: readonly QuotaPoint[]): number | undefin
   const first = points[0]!
   const last = points[points.length - 1]!
   if (last.used <= first.used || last.at <= first.at) return undefined
-  const duration = ((1 - last.used) * (last.at - first.at)) / (last.used - first.used)
+  const duration = (Math.max(0, 1 - last.used) * (last.at - first.at)) / (last.used - first.used)
   return Number.isFinite(duration) ? duration : undefined
+}
+
+export type QuotaPace =
+  | { kind: "unknown" | "margin" | "lasting" | "full" }
+  | { kind: "filling"; remaining: number }
+
+export const quotaPace = (window: UsageWindow, points: readonly QuotaPoint[]): QuotaPace => {
+  if (window.used >= 1) return { kind: "full" }
+  const last = points.at(-1)
+  if (!last || points.length < 3) return { kind: "unknown" }
+  const remaining = quotaProjection(points)
+  if (remaining === undefined) return { kind: "margin" }
+  if (window.resetsAt !== null && last.at + remaining >= window.resetsAt)
+    return { kind: "lasting" }
+  return { kind: "filling", remaining }
 }

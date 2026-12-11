@@ -25,6 +25,7 @@ export type HomeSuggestion =
       readonly agent: AgentName
       readonly text: string
       readonly cta: string
+      readonly prompt: string
     }
   | {
       readonly kind: "file"
@@ -240,7 +241,7 @@ export const deriveRecentFiles = (
   return [...files]
     .map(([path, at]) => ({ path, label: path, at }))
     .toSorted((a, b) => b.at - a.at)
-    .slice(0, 4)
+    .slice(0, 3)
 }
 
 export const deriveSuggestion = (
@@ -266,8 +267,9 @@ export const deriveSuggestion = (
         kind: "focus",
         terminalId: terminal.id,
         agent,
-        text: `${label} a fini « ${terminal.name} » : ouvrir en Focus pour relire ?`,
-        cta: "Ouvrir en Focus",
+        text: `${label} a fini « ${terminal.name} » : lancer le skill review sur ses changements ?`,
+        cta: "Lancer la revue",
+        prompt: "/review",
       }
     }
   }
@@ -286,8 +288,9 @@ export const deriveSuggestion = (
       kind: "focus",
       terminalId: doneRow.source.terminalId,
       agent: doneRow.source.agent,
-      text: `${label} a terminé « ${doneRow.source.title} » : ouvrir en Focus ?`,
-      cta: "Ouvrir en Focus",
+      text: `${label} a terminé « ${doneRow.source.title} » : lancer le skill review sur ses changements ?`,
+      cta: "Lancer la revue",
+      prompt: "/review",
     }
   }
 
@@ -394,5 +397,5 @@ export const deriveDayFeed = (
       seenTexts.add(event.text)
       return true
     })
-    .slice(0, 4)
+    .slice(0, 3)
 }

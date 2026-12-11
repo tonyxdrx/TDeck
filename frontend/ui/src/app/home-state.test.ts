@@ -171,6 +171,8 @@ describe("home-state", () => {
     const suggestion = deriveSuggestion([finished], [], [], "storefront", 1_700_000_100_000)
     expect(suggestion?.kind).toBe("focus")
     expect(suggestion?.text).toContain("Import SQL KPI_PAG")
+    expect(suggestion && suggestion.kind === "focus" ? suggestion.cta : "").toBe("Lancer la revue")
+    expect(suggestion && suggestion.kind === "focus" ? suggestion.prompt : "").toBe("/review")
   })
 
   it("ignores completed turns, done updates, and modified files from yesterday in suggestion", () => {
@@ -276,6 +278,15 @@ describe("home-state", () => {
     const feed = deriveDayFeed([], [waitingRow()], [work], [], "storefront", now)
     expect(feed).toHaveLength(2)
     expect(feed[0]?.text).toContain("theme/mix.css")
+
+    const manyRows = [1, 2, 3, 4].map((i) =>
+      waitingRow({
+        id: `r-${i}`,
+        at: now - i * 1000,
+        source: { ...waitingRow().source, title: `Task ${i}` },
+      }),
+    )
+    expect(deriveDayFeed([], manyRows, [], [], "storefront", now)).toHaveLength(3)
   })
 
   it("scopes day feed to current project and current day and marks failed turns as en erreur", () => {

@@ -63,6 +63,8 @@ export type PreferencesValue = {
   // Messages pane draws, in its program's place.
   agentAvatars: boolean
   tokenPrices?: readonly TokenPrice[]
+  // Optional first name shown in the Home screen greeting; absent means plain "Bonjour".
+  greetingName?: string
 }
 export type Project = { id: string; name: string; directory: string }
 

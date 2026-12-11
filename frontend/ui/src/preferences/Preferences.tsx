@@ -654,6 +654,39 @@ export const Preferences = ({
             </Section>
           </TabPanel>
           <TabPanel value="general" className={panelClasses}>
+            <Section title="Accueil">
+              <div className={settingsCardClasses}>
+                <div className={`preference-row ${settingRowClasses}`}>
+                  <SettingText
+                    id="greeting-name-label"
+                    label="Prénom"
+                    description="Affiché dans le « Bonjour » de l'écran d'accueil. Vide par défaut."
+                    descriptionId="greeting-name-description"
+                  />
+                  <span className="field flex h-9 w-44 shrink-0 items-center px-2">
+                    <input
+                      type="text"
+                      className="field-input min-w-0 flex-1 text-control"
+                      maxLength={40}
+                      placeholder="Aucun"
+                      value={value.greetingName ?? ""}
+                      aria-labelledby="greeting-name-label"
+                      aria-describedby="greeting-name-description"
+                      onChange={(event) => {
+                        const next = event.target.value.slice(0, 40)
+                        const { greetingName: _previous, ...rest } = value
+                        onChange(next.length > 0 ? { ...rest, greetingName: next } : rest)
+                      }}
+                      onBlur={(event) => {
+                        const trimmed = event.target.value.trim().slice(0, 40)
+                        const { greetingName: _previous, ...rest } = value
+                        onChange(trimmed.length > 0 ? { ...rest, greetingName: trimmed } : rest)
+                      }}
+                    />
+                  </span>
+                </div>
+              </div>
+            </Section>
             <Section title="Tarifs des jetons">
               <div className={settingsCardClasses}>
                 <TokenPrices
