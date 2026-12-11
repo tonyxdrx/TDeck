@@ -18,10 +18,9 @@ export type RunnerMurmur = {
   readonly stop: () => void
 }
 
-// Before the runner's first snapshot nothing is installed. The addon counts as available:
-// a runner without an engine says so in its first snapshot, and a call that fails says why.
+// Only the runner's first snapshot confirms whether this build has an engine.
 export const noMurmur: MurmurState = {
-  available: true,
+  available: false,
   installed: false,
   enabled: false,
   // Nothing is offered until the runner says it is wanted.

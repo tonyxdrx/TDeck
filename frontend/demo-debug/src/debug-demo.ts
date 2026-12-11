@@ -33,6 +33,11 @@ import { createDemoAiProfiles } from "./desktop/ai-profiles"
 import { createDemoPersonal } from "./desktop/personal"
 import { createDemoPortable, type DemoPortable } from "./desktop/portable"
 import { createDemoSandbox } from "./desktop/sandbox"
+import {
+  preferenceScenarios,
+  type PreferenceScenario,
+  type PreferenceScenarioKey,
+} from "./desktop/scenarios"
 import { createDemoUninstall, type DemoUninstall } from "./desktop/uninstall"
 import { updatesGroup, type DemoUpdates } from "./desktop/updates"
 import { doorbellGroups } from "./doorbell"
@@ -92,6 +97,8 @@ export type DemoLaunch = {
   readonly forges: boolean
   // Boots again with the backend offering forge integrations or not.
   readonly setForges: (offered: boolean) => void
+  readonly preferenceScenario: PreferenceScenarioKey
+  readonly setPreferenceScenario: (scenario: PreferenceScenarioKey) => void
 }
 
 // What the panel's groups read and change of the shell around the demo.
@@ -160,6 +167,10 @@ export const createDebugDemo = (launch: DemoLaunch): Backend => {
     },
     turns,
   )
+  const preferences: PreferenceScenario = preferenceScenarios[launch.preferenceScenario]
+  if (!preferences.voice && isDemoVoice(inner.voice)) inner.voice.show("no-engine")
+  if (!preferences.murmur && isDemoMurmur(inner.murmur)) inner.murmur.show("no-engine")
+  const version = preferences.version
   const approvals = createDemoApprovals(
     () => sink?.dispatch,
     () => latest,
@@ -227,6 +238,7 @@ export const createDebugDemo = (launch: DemoLaunch): Backend => {
   if (isDemoTour(tour)) tour.follow(states.agents.state, () => latest)
   const backend: Backend = installs.wrap({
     ...withoutWorktrees,
+    ...(version ? { version: () => Promise.resolve(version) } : {}),
     ...(launch.worktrees && offered ? { worktrees: offered } : {}),
     ...(launch.forges && forgesOffered ? { forges: forgesOffered } : {}),
     commit: (workspace, actions) => {

@@ -3,13 +3,14 @@ import { execFile } from "node:child_process"
 import { realpath } from "node:fs/promises"
 import { homedir } from "node:os"
 
+import { personalBuild } from "@novadeck/core/desktop/update"
 import { app } from "electron"
 
 import { appImageWritable, realpathOrUndefined } from "../install/copies.js"
 import { isInstalledImage } from "../install/location.js"
 import { bundleOf } from "../install/mac.js"
 import { macSwapMode } from "./mac.js"
-import { developerIdSigned, personalBuild, type UpdateBuild } from "./updater.js"
+import { developerIdSigned, type UpdateBuild } from "./updater.js"
 
 /** What decides how this build updates, but for the signature. */
 export type UnsignedBuild = Omit<UpdateBuild, "signed">

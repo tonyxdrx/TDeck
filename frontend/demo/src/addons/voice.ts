@@ -51,6 +51,7 @@ export const requestedVoice = (): DemoVoiceStart => {
 // What the debug panel puts voice input in.
 export type DemoVoiceScenario =
   | DemoVoiceStart
+  | "no-engine"
   | "declined"
   | "installing"
   | "install-and-finish"
@@ -235,6 +236,8 @@ export const createDemoVoice = (
     endsIn = undefined
     if (scenario === "installed") state.update(() => installedState)
     else if (scenario === "uninstalled") state.update(() => demoVoiceState)
+    else if (scenario === "no-engine")
+      state.update(() => ({ ...demoVoiceState, available: false, wanted: false }))
     else if (scenario === "declined") {
       // As the runner after No thanks: off by choice, nothing installed.
       choice = false

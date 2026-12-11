@@ -19,21 +19,25 @@ vi.hoisted(() => {
 const mounted: Rendered[] = []
 afterEach(() => mounted.splice(0).forEach((page) => page.unmount()))
 
-const show = async (addons: Partial<ComponentProps<typeof Preferences>>): Promise<void> => {
-  const page = render(
-    createElement(Preferences, {
-      open: true,
-      tab: "addons",
-      onTabChange: () => {},
-      value: readPreferences(),
-      onChange: () => {},
-      onClose: () => {},
-      ...addons,
-    }),
-  )
+type PreferenceProps = ComponentProps<typeof Preferences>
+
+const preferences = (overrides: Partial<PreferenceProps>) =>
+  createElement(Preferences, {
+    open: true,
+    tab: "addons",
+    onTabChange: () => {},
+    value: readPreferences(),
+    onChange: () => {},
+    onClose: () => {},
+    ...overrides,
+  })
+
+const show = async (overrides: Partial<PreferenceProps>): Promise<Rendered> => {
+  const page = render(preferences(overrides))
   mounted.push(page)
   // The tabs' segment group measures its indicator a frame later: let that frame pass here.
   await nextFrame()
+  return page
 }
 
 const tabs = (): string[] =>
@@ -42,11 +46,11 @@ const selected = (): string | null =>
   document.querySelector('[role="tab"][aria-selected="true"]')?.textContent ?? null
 
 describe("the preferences of a backend with no addons", () => {
-  it("opens General, not the Addons panel, when a URL names Addons", async () => {
+  it("opens the first available tab when a URL names Addons", async () => {
     await show({})
 
     expect(tabs()).not.toContain("Addons")
-    expect(selected()).toBe("General")
+    expect(selected()).toBe("Appearance")
     expect(document.querySelector('[role="tabpanel"][aria-labelledby$="addons"]')).toBeNull()
   })
 
@@ -54,7 +58,85 @@ describe("the preferences of a backend with no addons", () => {
     await show({ chat: true })
 
     expect(tabs()).not.toContain("Addons")
-    expect(selected()).toBe("General")
+    expect(selected()).toBe("Appearance")
+  })
+
+  it("opens Agents first when it is offered", async () => {
+    await show({ hibernation: { minutes: null, onChange: () => {} } })
+    expect(selected()).toBe("Agents")
+  })
+})
+
+describe("engine availability in Preferences", () => {
+  const voiceAddon = (available: boolean): NonNullable<PreferenceProps["voice"]> => ({
+    state: {
+      available,
+      enabled: false,
+      wanted: true,
+      installed: [],
+      model: "turbo",
+      engineInstalled: false,
+      aim: "turbo",
+      language: "auto",
+      sizes: { engine: 1, turbo: 1, small: 1 },
+      installing: null,
+      check: null,
+      failure: null,
+      refused: null,
+    },
+    actions: { install: async () => {}, uninstall: () => {}, cancel: () => {}, set: () => {} },
+  })
+  const murmurAddon = (available: boolean): NonNullable<PreferenceProps["murmur"]> => ({
+    state: {
+      available,
+      enabled: false,
+      wanted: true,
+      installed: false,
+      sizes: { engine: 1, model: 1 },
+      installing: null,
+      check: null,
+      failure: null,
+      stopped: null,
+      kept: false,
+      unsupported: null,
+      offers: 0,
+      refused: null,
+    },
+    actions: {
+      install: async () => {},
+      uninstall: async () => {},
+      cancel: () => {},
+      set: () => {},
+    },
+  })
+
+  it.each([
+    [true, true],
+    [true, false],
+    [false, true],
+    [false, false],
+  ])("shows exactly the available engines (voice %s, Murmur %s)", async (voice, murmur) => {
+    const options = { voice: voiceAddon(voice), murmur: murmurAddon(murmur) }
+    const page = await show(options)
+    expect(tabs().includes("Addons")).toBe(voice || murmur)
+    expect(selected()).toBe(voice || murmur ? "Addons" : "Appearance")
+    const panel = document.querySelector('[role="tabpanel"][aria-labelledby$="addons"]')
+    expect(panel?.textContent?.includes("Voice input") ?? false).toBe(voice)
+    expect(panel?.textContent?.includes("Murmur") ?? false).toBe(murmur)
+    page.rerender(preferences({ ...options, tab: "shortcuts" }))
+    const shortcuts = document.querySelector('[role="tabpanel"][aria-labelledby$="shortcuts"]')
+    expect(shortcuts?.textContent?.includes("Hold to dictate")).toBe(voice)
+  })
+
+  it("keeps a direct link while waiting, then opens Addons once an engine is known", async () => {
+    const onTabChange = vi.fn<PreferenceProps["onTabChange"]>()
+    const waiting = { voice: voiceAddon(false), murmur: murmurAddon(false), onTabChange }
+    const page = await show(waiting)
+    expect(tabs()).not.toContain("Addons")
+    expect(selected()).toBe("Appearance")
+    page.rerender(preferences({ ...waiting, voice: voiceAddon(true) }))
+    expect(selected()).toBe("Addons")
+    expect(onTabChange).not.toHaveBeenCalled()
   })
 })
 
@@ -248,9 +330,25 @@ describe("the About tab", () => {
       panel?.querySelector('[role="switch"][aria-labelledby="experimental-label"]'),
     ).not.toBeNull()
     expect(panel?.textContent).toContain("Open logs folder")
+    expect(panel?.textContent).toContain("Get new releases as soon as they're published")
     const general = document.querySelector('[role="tabpanel"][aria-labelledby$="general"]')
     expect(general?.textContent).not.toContain("0.4.2")
     expect(general?.textContent).not.toContain("Experimental")
+  })
+
+  it("describes Experimental as access to features on a personal build", async () => {
+    await show({
+      tab: "about",
+      version: "1.7.56-tony.4",
+      experimental: { on: false, onChange: () => {} },
+    })
+
+    expect(document.getElementById("experimental-description")?.textContent).toContain(
+      "Les mises à jour automatiques sont désactivées dans cette version personnelle.",
+    )
+    expect(
+      document.querySelector('[role="switch"][aria-labelledby="experimental-label"]'),
+    ).not.toBeNull()
   })
 })
 

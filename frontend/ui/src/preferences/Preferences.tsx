@@ -1,4 +1,5 @@
 import { MURMUR_NAME } from "@novadeck/core/addons/murmur"
+import { personalBuild } from "@novadeck/core/desktop/update"
 import type { ForgeName } from "@novadeck/core/forges"
 import type { AgentName } from "@novadeck/core/harnesses"
 import type { NoticeSound } from "@novadeck/core/sounds"
@@ -315,9 +316,9 @@ export const Preferences = ({
     setOpenSelect(null)
     if (panels.current) panels.current.scrollTop = 0
   }
-  // The Addons are voice input and murmur; a backend with neither, as the website's demo,
-  // has no tab for them, though a URL can still name the section.
-  const hasAddons = voice !== undefined || murmur !== undefined
+  const hasVoice = voice?.state.available === true
+  const hasMurmur = murmur?.state.available === true
+  const hasAddons = hasVoice || hasMurmur
   // About is the app itself: its version, updates, logs and removal; a backend with none of
   // them has no tab for it.
   const hasAbout = version !== undefined || experimental !== undefined || !!logs || !!uninstall
@@ -333,7 +334,9 @@ export const Preferences = ({
     (id === "about" && !hasAbout) ||
     (id === "experimental" && !hasExperimental)
   // Where no tab is named, Agents opens where there is one, else General.
-  const shown = tab === null ? (hasAgentsTab ? "agents" : "general") : hidden(tab) ? "general" : tab
+  const firstTab = hasAgentsTab ? "agents" : "appearance"
+  const fallback = tab === "addons" ? firstTab : "general"
+  const shown = tab === null ? (hasAgentsTab ? "agents" : "general") : hidden(tab) ? fallback : tab
   // The Experimental tab's switches, one row each.
   const experimentalToggles = [
     {
@@ -802,19 +805,23 @@ export const Preferences = ({
           </TabPanel>
           {hasAddons && (
             <TabPanel value="addons" className={panelClasses}>
-              <Section
-                title="Voice input"
-                description="Speak prompts into agent terminals. Speech is transcribed on this computer and never leaves it."
-              >
-                <VoiceInput
-                  voice={voice}
-                  open={open && tab === "addons"}
-                  portalContainer={dialog}
-                />
-              </Section>
-              <Section title={MURMUR_NAME} description={murmurDescription}>
-                <MurmurAddon murmur={murmur} />
-              </Section>
+              {hasVoice && (
+                <Section
+                  title="Voice input"
+                  description="Speak prompts into agent terminals. Speech is transcribed on this computer and never leaves it."
+                >
+                  <VoiceInput
+                    voice={voice}
+                    open={open && shown === "addons"}
+                    portalContainer={dialog}
+                  />
+                </Section>
+              )}
+              {hasMurmur && (
+                <Section title={MURMUR_NAME} description={murmurDescription}>
+                  <MurmurAddon murmur={murmur} />
+                </Section>
+              )}
             </TabPanel>
           )}
           {(personal || aiProfiles || bureau) && (
@@ -829,7 +836,7 @@ export const Preferences = ({
             </TabPanel>
           )}
           <TabPanel value="shortcuts" className={panelClasses}>
-            {shortcutGroups(currentPlatform()).map(({ title, description, items }) => (
+            {shortcutGroups(currentPlatform(), hasVoice).map(({ title, description, items }) => (
               <Section
                 key={title}
                 title={title}
@@ -877,7 +884,11 @@ export const Preferences = ({
                       <SettingText
                         id="experimental-label"
                         label="Experimental"
-                        description="Get new releases as soon as they're published, before they're promoted to stable, and try features that are still being built in the Experimental tab. Turning this off doesn't go back to an older version."
+                        description={
+                          version && personalBuild(version)
+                            ? "Essaie les fonctionnalités en cours de développement dans l’onglet Experimental. Les mises à jour automatiques sont désactivées dans cette version personnelle."
+                            : "Get new releases as soon as they're published, before they're promoted to stable, and try features that are still being built in the Experimental tab. Turning this off doesn't go back to an older version."
+                        }
                         descriptionId="experimental-description"
                       />
                       <Switch

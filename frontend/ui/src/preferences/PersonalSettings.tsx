@@ -37,18 +37,8 @@ export type AiProfilesValue = {
 
 export type BureauPreferenceValue = {
   readonly enabled: boolean
-  readonly speed: "slow" | "normal" | "fast"
-  readonly onChange: (next: {
-    readonly enabled: boolean
-    readonly speed: "slow" | "normal" | "fast"
-  }) => void
+  readonly onChange: (enabled: boolean) => void
 }
-
-const bureauSpeedChoices = [
-  { label: "Lente", value: "slow" },
-  { label: "Normale", value: "normal" },
-  { label: "Rapide", value: "fast" },
-] as const
 
 const shellChoices = [
   { label: "CMD (par défaut)", value: "default" },
@@ -126,7 +116,6 @@ export const PersonalSettingsPanel = ({
   const [settings, setSettings] = useState<PersonalSettings>(defaultPersonalSettings)
   const [address, setAddress] = useState("")
   const [selectOpen, setSelectOpen] = useState(false)
-  const [bureauSpeedOpen, setBureauSpeedOpen] = useState(false)
   const [providerSelectOpen, setProviderSelectOpen] = useState(false)
   // The last test's outcome, or "testing" while one runs; cleared as the address changes.
   const [test, setTest] = useState<PhoneTestResult | "testing" | undefined>(undefined)
@@ -573,8 +562,7 @@ export const PersonalSettingsPanel = ({
               Bureau (pixel art)
             </h3>
             <p className={sectionDescriptionClasses}>
-              Affiche le bouton « Bureau » dans la barre latérale et règle la vitesse des animations
-              des personnages.
+              Affiche le bouton « Bureau » dans la barre latérale.
             </p>
           </header>
           <div className={settingsCardClasses}>
@@ -587,25 +575,10 @@ export const PersonalSettingsPanel = ({
               </span>
               <Switch
                 checked={bureau.enabled}
-                onChange={(enabled) => bureau.onChange({ enabled, speed: bureau.speed })}
+                onChange={bureau.onChange}
                 labelledBy="bureau-enabled-label"
               />
             </div>
-            <Select
-              className={`preference-row ${settingRowClasses} [&_[data-part=trigger]]:w-52`}
-              label="Vitesse des animations"
-              items={bureauSpeedChoices}
-              value={bureau.speed}
-              onValueChange={(speed) =>
-                bureau.onChange({
-                  enabled: bureau.enabled,
-                  speed: speed as "slow" | "normal" | "fast",
-                })
-              }
-              open={open && bureauSpeedOpen}
-              onOpenChange={setBureauSpeedOpen}
-              portalContainer={portalContainer}
-            />
           </div>
         </section>
       )}

@@ -67,6 +67,8 @@ const launch = (): DemoLaunch => ({
   setWorktrees: () => {},
   forges: true,
   setForges: () => {},
+  preferenceScenario: "normal",
+  setPreferenceScenario: () => {},
 })
 
 describe("the debug layer's demo", () => {
@@ -87,6 +89,19 @@ describe("the debug layer's demo", () => {
   it("offers forge integrations unless the launch says the backend has none", () => {
     expect(createDebugDemo(launch()).forges).toBeDefined()
     expect(createDebugDemo({ ...launch(), forges: false }).forges).toBeUndefined()
+  })
+
+  it.each([
+    ["normal", true, true, "0.0.79"],
+    ["voice", true, false, "0.0.79"],
+    ["murmur", false, true, "0.0.79"],
+    ["noEngines", false, false, "0.0.79"],
+    ["personal", false, false, "1.7.56-tony.4"],
+  ] as const)("boots Preferences as %s", async (preferenceScenario, voice, murmur, version) => {
+    const backend = createDebugDemo({ ...launch(), preferenceScenario })
+    expect(backend.voice?.state.getSnapshot().available).toBe(voice)
+    expect(backend.murmur?.state.getSnapshot().available).toBe(murmur)
+    expect(await backend.version?.()).toBe(version)
   })
 
   it("restarts the terminals of every session a crash loop failed, not only the last's", () => {

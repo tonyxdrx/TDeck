@@ -2,6 +2,7 @@ import { existsSync } from "node:fs"
 import type { OutgoingHttpHeaders } from "node:http"
 import { isAbsolute, relative } from "node:path/posix"
 
+import { personalBuild } from "@novadeck/core/desktop/update"
 import {
   parseUpdateOffer,
   updateChannels,
@@ -38,9 +39,6 @@ export const retryCheckMs = 5 * 60 * 1000
  * app holds a release against an older answer from the website for this long.
  */
 export const experimentalTrustMs = 6 * 60 * 60 * 1000
-
-/** Whether this copy is a personal build, which must not replace itself with a release. */
-export const personalBuild = (version: string): boolean => /-tony(?:\.|$)/.test(version)
 
 /** Why a check runs: the launch's, the schedule's, a channel switch's or a failed download's retry. */
 export type CheckReason = "launch" | "interval" | "switch" | "retry"

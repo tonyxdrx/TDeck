@@ -2,6 +2,9 @@ import type { HighlightIcon } from "@novadeck/protocol/release-notes"
 
 export type { HighlightIcon }
 
+/** A personal build keeps its installed version when a public release comes out. */
+export const personalBuild = (version: string): boolean => /-tony(?:\.|$)/.test(version)
+
 // An update the desktop app tells of. `downloading`: one the app is downloading, `percent`
 // (a whole number from 0 to 100) along, which turns `ready` once downloaded. `ready`:
 // downloaded, and installed on a restart. `retrying`: a download failed and the app tries

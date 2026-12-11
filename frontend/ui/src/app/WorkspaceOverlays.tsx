@@ -19,7 +19,6 @@ import {
 } from "react"
 
 import { Bureau } from "../bureau/Bureau"
-import type { BureauSpeed } from "../bureau/bureau-settings"
 import { AskAgent } from "../feedback/AskAgent"
 import { terminalElement } from "../interaction/dom"
 import type { MurmurAddonValue } from "../preferences/MurmurAddon"
@@ -92,12 +91,10 @@ const noInboxRows = createStore<InboxState>({ items: [], answering: {}, failed: 
 // Personal build: the Bureau, mounted only while open, so the roster and the Inbox it reads
 // re-render it alone, never the overlays, and it reads the time anew at each opening.
 const OpenBureau = ({
-  speed,
   inbox,
   onSelectTerminal,
   onClose,
 }: {
-  readonly speed: BureauSpeed
   readonly inbox: Store<InboxState>
   readonly onSelectTerminal: (terminalId: string) => void
   readonly onClose: () => void
@@ -110,7 +107,6 @@ const OpenBureau = ({
   return (
     <Bureau
       open
-      speed={speed}
       roster={roster}
       target={target}
       rows={rows}
@@ -556,7 +552,6 @@ export const WorkspaceOverlays = memo((): React.JSX.Element => {
       )}
       {bureauOpen && (
         <OpenBureau
-          speed={bureauSettings.speed}
           inbox={backend.inbox?.state ?? noInboxRows}
           onSelectTerminal={(terminalId) => {
             ui.update((state) => ({ ...state, bureauOpen: false }))
@@ -621,8 +616,12 @@ export const WorkspaceOverlays = memo((): React.JSX.Element => {
           {...(uninstall ? { uninstall } : {})}
           {...(backend.personal ? { personal: backend.personal } : {})}
           bureau={{
-            ...bureauSettings,
-            onChange: (next) => ui.update((state) => ({ ...state, bureauSettings: next })),
+            enabled: bureauSettings.enabled,
+            onChange: (enabled) =>
+              ui.update((state) => ({
+                ...state,
+                bureauSettings: { ...state.bureauSettings, enabled },
+              })),
           }}
           {...(backend.aiProfiles
             ? {

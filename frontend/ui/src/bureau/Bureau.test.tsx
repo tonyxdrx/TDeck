@@ -71,7 +71,6 @@ const roster: TerminalRoster = {
 
 const openBureau = (
   overrides: {
-    speed?: "slow" | "normal" | "fast"
     onSelectTerminal?: (terminalId: string) => void
     onClose?: () => void
   } = {},
@@ -79,7 +78,6 @@ const openBureau = (
   render(
     createElement(Bureau, {
       open: true,
-      speed: overrides.speed ?? "normal",
       roster,
       target,
       rows: [],
@@ -98,7 +96,6 @@ describe("Bureau", () => {
     render(
       createElement(Bureau, {
         open: false,
-        speed: "normal",
         roster,
         target,
         rows: [],

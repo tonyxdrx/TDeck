@@ -5,6 +5,7 @@ import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 
+import { personalBuild } from "@novadeck/core/desktop/update"
 import type { UpdateChannel, UpdateOffer } from "@novadeck/protocol/bridge"
 import type { IpcMainEvent } from "electron"
 import { afterEach, beforeEach, vi } from "vitest"
@@ -30,7 +31,6 @@ import {
   retryCheckMs,
   installOnlyOnOrderlyQuit,
   keepUpdateOnQuit,
-  personalBuild,
   portableOf,
   quitWithoutInstalling,
   registerUpdateIpc,
@@ -71,6 +71,9 @@ describe("how a build updates", () => {
     expect(updatePlan(build({ platform: "win32", version: "1.7.56-tony.1" }))).toBeUndefined()
     expect(updatePlan(build({ platform: "win32", version: "1.7.56" }))).toBeDefined()
     expect(personalBuild("1.7.56-tonyx")).toBe(false)
+    expect(personalBuild("1.7.56-tony.4")).toBe(true)
+    expect(personalBuild("1.7.56")).toBe(false)
+    expect(personalBuild("0.0.0")).toBe(false)
   })
 
   it("never looks in a development run or in a build that carries version 0.0.0", () => {

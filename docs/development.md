@@ -603,6 +603,12 @@ App:
   story shows there, as no real agent shows two; answering an added request for an
   agent that waits takes the agent past it. The group shows in every variant over the
   sample projects, so not in the content showcase.
+- **Preferences:** the App group's presets boot the demo with both add-on engines, just the voice
+  engine, just Murmur, or neither. Preferences only shows the cards with an engine and leaves out
+  the Addons tab when both are absent. The dictation shortcut follows the voice engine. Personal
+  build also gives About version `1.7.56-tony.4`, whose Experimental switch opens the tab with
+  a note about disabled automatic updates. In the preview address, `?prefsDemo=` takes `normal`,
+  `voice`, `murmur`, `noEngines` or `personal`.
 - **Murmur:** the demo starts with it installed and on, as the try demo shows it, and never
   offers it; `&murmur=uninstalled`, `unsupported`, `no-device`, `network-down` (the first install fails
   on the network, the second works) or `offered-out` (the offer already shown in three sessions)

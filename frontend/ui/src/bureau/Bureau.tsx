@@ -5,7 +5,6 @@ import type { TerminalRoster, WorkspaceTarget } from "@novadeck/core/types"
 import { X } from "lucide-react"
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 
-import type { BureauSpeed } from "./bureau-settings"
 import { bureauData } from "./iso/bureau-data"
 import { BureauSvg, type BureauZoomHandle } from "./iso/BureauSvg"
 import { STATE } from "./iso/palette"
@@ -14,7 +13,6 @@ import { roomFrames } from "./iso/scene-qg"
 
 export type BureauProps = {
   readonly open: boolean
-  readonly speed: BureauSpeed
   readonly roster: TerminalRoster
   readonly target: WorkspaceTarget
   readonly rows: readonly InboxRow[]
@@ -24,7 +22,6 @@ export type BureauProps = {
 
 export const Bureau = ({
   open,
-  speed,
   roster,
   target,
   rows,
@@ -112,7 +109,6 @@ export const Bureau = ({
       role="dialog"
       aria-modal="true"
       aria-label="Bureau des agents"
-      data-speed={speed}
       data-paused={paused}
     >
       <header className="bureau-header">

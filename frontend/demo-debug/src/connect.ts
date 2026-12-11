@@ -1,12 +1,14 @@
 import { clearPortableCardRaised } from "@novadeck/core/desktop/portable-card-raised"
 import type { SandboxState } from "@novadeck/core/desktop/sandbox"
 import type { BackendConnection, ConnectBackend, ThemeSource } from "@novadeck/core/port"
+import { addressParams } from "@novadeck/demo/address"
 import { keepVariant, rememberVariant, requestedVariant } from "@novadeck/demo/variants"
 
 import { bootFailures } from "./boot-failures"
 import type { BootRehearsals } from "./boot-rehearsal"
 import { createDebugDemo, type DemoLaunch } from "./debug-demo"
 import type { DemoPortable } from "./desktop/portable"
+import { preferenceScenarios, type PreferenceScenarioKey } from "./desktop/scenarios"
 import type { DemoUninstall } from "./desktop/uninstall"
 import { restoreIconGuides } from "./icon-guides"
 
@@ -33,6 +35,11 @@ export const connectDemo = (rehearsals: BootRehearsals, theme: ThemeSource): Con
   let worktrees = true
   let forges = true
   let play: DemoLaunch["play"]
+  const requestedPreferences = addressParams().get("prefsDemo")
+  let preferenceScenario: PreferenceScenarioKey =
+    requestedPreferences && Object.hasOwn(preferenceScenarios, requestedPreferences)
+      ? (requestedPreferences as PreferenceScenarioKey)
+      : "normal"
   return async (signal, progress): Promise<BackendConnection> => {
     await rehearsals.beforeConnect(signal, unavailable)
     progress("loading")
@@ -88,6 +95,11 @@ export const connectDemo = (rehearsals: BootRehearsals, theme: ThemeSource): Con
       forges,
       setForges: (next) => {
         forges = next
+        rehearsals.rehearse({ reboot: true })
+      },
+      preferenceScenario,
+      setPreferenceScenario: (next) => {
+        preferenceScenario = next
         rehearsals.rehearse({ reboot: true })
       },
     }

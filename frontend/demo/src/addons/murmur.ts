@@ -77,6 +77,7 @@ export const requestedMurmur = (): DemoMurmurStart => {
 // What the debug panel puts murmur in.
 export type DemoMurmurScenario =
   | DemoMurmurStart
+  | "no-engine"
   | "installing"
   | "network-failure"
   | "unsupported-after-install"
@@ -240,6 +241,8 @@ export const createDemoMurmur = (
     stop()
     choice = undefined
     if (scenario === "installed") keepOffers(state, installedState)
+    else if (scenario === "no-engine")
+      keepOffers(state, { ...demoMurmurState, available: false, wanted: false })
     else if (scenario === "unsupported")
       keepOffers(state, { ...demoMurmurState, unsupported: unsupportedSample })
     else if (scenario === "unsupported-app")

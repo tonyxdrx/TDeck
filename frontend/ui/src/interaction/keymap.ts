@@ -488,7 +488,7 @@ export type ShortcutGroup = {
 
 // The shortcut table Preferences shows. Canvas zoom keys stay in Canvas's own handler
 // and appear here only as rows.
-export const shortcutGroups = (platform: Platform): readonly ShortcutGroup[] => [
+export const shortcutGroups = (platform: Platform, hasVoice: boolean): readonly ShortcutGroup[] => [
   {
     title: "Navigating",
     description: "After Shift+Esc, until you type, press Enter or Esc, or click.",
@@ -506,7 +506,9 @@ export const shortcutGroups = (platform: Platform): readonly ShortcutGroup[] => 
     title: "Anywhere",
     description: "These also work while typing in a terminal.",
     items: [
-      ...Object.values(shortcutBindings(platform)),
+      ...Object.entries(shortcutBindings(platform))
+        .filter(([name]) => hasVoice || name !== "voice")
+        .map(([, shortcut]) => shortcut),
       {
         label: jumpShortcut("up", platform).label,
         display: [...jumpShortcut("up", platform).display.slice(0, -1), "↑", "↓", "←", "→"],

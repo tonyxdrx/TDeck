@@ -3,6 +3,7 @@ import type { ConnectFailure } from "@novadeck/core/port"
 import { bootFailures } from "./boot-failures"
 import type { DemoLaunch, DemoShell } from "./debug-demo"
 import { sampleFix } from "./desktop/sandbox"
+import { preferenceScenarios, type PreferenceScenarioKey } from "./desktop/scenarios"
 import { pageUpdateChannel } from "./desktop/updates"
 import { iconGuidesGroup } from "./icon-guides"
 import { paneTurnsGroup } from "./pane-turns"
@@ -35,6 +36,16 @@ export const shellGroups = ({
 }): readonly DemoActionGroup[] => {
   const { rehearsals } = launch
   return [
+    {
+      section: "App",
+      title: "Preferences",
+      actions: (Object.keys(preferenceScenarios) as PreferenceScenarioKey[]).map((scenario) => ({
+        label: preferenceScenarios[scenario].label,
+        hint: preferenceScenarios[scenario].hint,
+        reboots: true,
+        run: () => launch.setPreferenceScenario(scenario),
+      })),
+    },
     {
       section: "App",
       title: "Appearance",

@@ -1,6 +1,50 @@
 import type { DemoPortable } from "./portable"
 import type { DemoUpdates } from "./updates"
 
+export type PreferenceScenario = {
+  readonly label: string
+  readonly hint: string
+  readonly voice: boolean
+  readonly murmur: boolean
+  readonly version?: string
+}
+
+export const preferenceScenarios = {
+  normal: {
+    label: "Both engines",
+    hint: "Preferences shows both Addons cards and the dictation shortcut",
+    voice: true,
+    murmur: true,
+  },
+  voice: {
+    label: "Voice engine only",
+    hint: "Addons shows only Voice input, and Shortcuts lists dictation",
+    voice: true,
+    murmur: false,
+  },
+  murmur: {
+    label: "Murmur engine only",
+    hint: "Addons shows only Murmur, and Shortcuts leaves out dictation",
+    voice: false,
+    murmur: true,
+  },
+  noEngines: {
+    label: "No add-on engines",
+    hint: "Preferences has no Addons tab or dictation shortcut",
+    voice: false,
+    murmur: false,
+  },
+  personal: {
+    label: "Personal build",
+    hint: "About explains that automatic updates are disabled, and Addons and the dictation shortcut are absent",
+    voice: false,
+    murmur: false,
+    version: "1.7.56-tony.4",
+  },
+} as const satisfies Record<string, PreferenceScenario>
+
+export type PreferenceScenarioKey = keyof typeof preferenceScenarios
+
 // The named update and portable scenarios the demo can play, each defined once: the
 // debug panel lists every one (App › Updates, App › Portable) and a spec asks for one by
 // its key in the address (`?update=ready`, `?portable=failed`). A new state is one entry.

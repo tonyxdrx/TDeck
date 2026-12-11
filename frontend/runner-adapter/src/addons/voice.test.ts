@@ -7,7 +7,12 @@ import { context, describe, expect, it } from "../test"
 import { channel } from "../testing/channel"
 import { createRunnerVoice, flushMs, noVoice, type VoiceCalls } from "./voice"
 
-const installed: VoiceState = { ...noVoice, installed: ["small" as const], model: "small" as const }
+const installed: VoiceState = {
+  ...noVoice,
+  available: true,
+  installed: ["small"],
+  model: "small",
+}
 
 // The runner's voice calls, with the snapshots the test pushes streamed by `watch`.
 const runner = (overrides: Partial<VoiceCalls> = {}) => {
@@ -28,9 +33,10 @@ const runner = (overrides: Partial<VoiceCalls> = {}) => {
 }
 
 describe("the runner's voice input", () => {
-  it("shows nothing installed until the runner's first snapshot, then each one", async () => {
+  it("only exposes the engine once a snapshot confirms it is available", async () => {
     const { voice, follow, push } = runner()
     expect(voice.state.getSnapshot()).toEqual(noVoice)
+    expect(voice.state.getSnapshot().available).toBe(false)
     follow()
     push(installed)
     await vi.waitFor(() => expect(voice.state.getSnapshot()).toEqual(installed))

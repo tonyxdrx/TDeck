@@ -28,4 +28,15 @@ describe("bureau settings", () => {
     writeBureauSettings({ enabled: true, speed: "fast" })
     expect(readBureauSettings()).toEqual({ enabled: true, speed: "fast" })
   })
+
+  it.each(["slow", "normal", "fast"])(
+    "keeps a saved speed of %s when toggling the Bureau",
+    (speed) => {
+      localStorage.setItem(bureauStorageKey, JSON.stringify({ enabled: true, speed }))
+      const saved = readBureauSettings()
+      expect(saved.speed).toBe(speed)
+      writeBureauSettings({ ...saved, enabled: false })
+      expect(readBureauSettings()).toEqual({ enabled: false, speed })
+    },
+  )
 })

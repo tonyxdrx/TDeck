@@ -87,7 +87,7 @@ const navigating: Situation = { state: { navigate: true } }
 
 // Preferences rows as "label: keys", under each group title.
 const rows = (platform: Platform) =>
-  shortcutGroups(platform).map(({ title, items }) => [
+  shortcutGroups(platform, true).map(({ title, items }) => [
     title,
     ...items.map(({ label, display }) => `${label}: ${display.join(" ")}`),
   ])
@@ -651,6 +651,12 @@ describe("keymap", () => {
   }
 
   context("when listing shortcuts for Preferences", () => {
+    it("leaves out dictation when no engine is available", () => {
+      const anywhere = shortcutGroups("other", false).find(({ title }) => title === "Anywhere")
+      expect(anywhere?.items.map(({ label }) => label)).not.toContain("Hold to dictate")
+      expect(anywhere?.items.map(({ label }) => label)).toContain("Open preferences")
+    })
+
     it("lists the bare keys under Navigating and every chord under Anywhere", () => {
       const workspace = [
         "Navigating",
@@ -714,7 +720,7 @@ describe("keymap", () => {
           "Switch to pinned project: ⌘ 1–9",
         ],
       ])
-      expect(shortcutGroups("mac").map(({ description }) => description)).toEqual([
+      expect(shortcutGroups("mac", true).map(({ description }) => description)).toEqual([
         "After Shift+Esc, until you type, press Enter or Esc, or click.",
         "These also work while typing in a terminal.",
       ])

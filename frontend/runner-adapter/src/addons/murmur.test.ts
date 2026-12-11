@@ -10,6 +10,7 @@ import { createRunnerMurmur, noMurmur, type MurmurCalls } from "./murmur"
 const { refused: _none, ...wireNone } = noMurmur
 const installed: MurmurState = {
   ...wireNone,
+  available: true,
   installed: true,
   enabled: true,
   wanted: true,
@@ -33,9 +34,10 @@ const runner = (overrides: Partial<MurmurCalls> = {}) => {
 }
 
 describe("the runner's murmur", () => {
-  it("shows nothing installed until the runner's first snapshot, then each one", async () => {
+  it("only exposes the engine once a snapshot confirms it is available", async () => {
     const { murmur, follow, push } = runner()
     expect(murmur.state.getSnapshot()).toEqual(noMurmur)
+    expect(murmur.state.getSnapshot().available).toBe(false)
     follow()
     push(installed)
     await vi.waitFor(() =>
