@@ -704,8 +704,7 @@ const importantExceptions: readonly {
     declarations: [
       "*, *::before, *::after { scroll-behavior }",
       "*, *::before, *::after { transition }",
-      // A team wire's track follows the list's scroll, which is no motion of its own.
-      "*:not(.team-wire-track), *::before, *::after { animation }",
+      "*, *::before, *::after { animation }",
     ],
   },
   {

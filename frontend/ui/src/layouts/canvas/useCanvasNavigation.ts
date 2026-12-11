@@ -13,9 +13,9 @@ import {
   centerOf,
   chromeScaleAt,
   fitOptions,
+  nodeSize,
   onScreen,
   terminalHeaderHeight,
-  windowSize,
 } from "./geometry"
 import type { CanvasProps, CanvasViewport, TerminalNode } from "./types"
 import type { createCanvasVisit } from "./visit"
@@ -26,6 +26,7 @@ type NavigationProps = Pick<
 > & {
   // The canvas opens as it was left (Canvas.tsx): it keeps the camera it was left with.
   restored: boolean
+  authored: boolean
   initialViewport: CanvasViewport | undefined
   // Read when needed: it changes every frame while the sidebar slides.
   viewportSize: () => { width: number; height: number }
@@ -45,7 +46,7 @@ const focusButtonInView = (
   viewport: CanvasViewport,
   container: HTMLElement,
 ): boolean => {
-  const right = (node.position.x + windowSize.width) * viewport.zoom + viewport.x
+  const right = (node.position.x + nodeSize(node).width) * viewport.zoom + viewport.x
   const top = node.position.y * viewport.zoom + viewport.y
   const header = terminalHeaderHeight * chromeScaleAt(viewport.zoom) * viewport.zoom
   return (
@@ -65,6 +66,7 @@ export const useCanvasNavigation = ({
   fitAllOnNavigate = false,
   flyOnNavigate,
   restored,
+  authored,
   initialViewport,
   viewportSize,
   container,
@@ -110,8 +112,9 @@ export const useCanvasNavigation = ({
     if (created) {
       createdPositions.current.delete(selected)
       const viewport = getViewport()
-      if (onScreen(created, windowSize, viewport, viewportSize())) return
-      void setCenter(created.x + windowSize.width / 2, created.y + windowSize.height / 2, {
+      const { width, height } = nodeSize(node)
+      if (onScreen(created, { width, height }, viewport, viewportSize())) return
+      void setCenter(created.x + width / 2, created.y + height / 2, {
         zoom: viewport.zoom,
         duration,
         interpolate: "linear",
@@ -170,6 +173,16 @@ export const useCanvasNavigation = ({
     }
     const visible = instance.getNodes().filter((node) => !node.hidden)
     if (!visible.length) return
+    // Seeded cards that fit at their authored coordinates can open at 100%.
+    const origin = { x: 0, y: 0, zoom: 1 }
+    const room = { width: container.current.clientWidth, height: container.current.clientHeight }
+    if (
+      authored &&
+      !restored &&
+      !flyOnNavigate &&
+      visible.every((node) => onScreen(node.position, nodeSize(node), origin, room, 0))
+    )
+      return
     const bounds = getNodesBounds(target ? [target] : visible)
     // Compute the first camera before a view-transition snapshot, without waiting for paint.
     const framed = instance.setViewport(

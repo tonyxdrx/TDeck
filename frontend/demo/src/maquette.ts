@@ -124,7 +124,7 @@ const seedOf = (now: number, terminals: readonly TerminalMetadata[]): WorkspaceS
             geometry: Object.fromEntries(
               terminals.map(({ id }, index) => {
                 const { x, y } = agents[index]!
-                return [id, { position: { x, y }, width: 302, height: 172 }]
+                return [id, { position: { x, y }, width: 300, height: 172 }]
               }),
             ),
           },

@@ -37,10 +37,11 @@ import { legibleZoom, usePageVisible } from "../useSeen"
 import { useTerminalVisibility } from "../useTerminalVisibility"
 import { CanvasTeamWire } from "./CanvasTeamWire"
 import {
-  canvasStep,
+  authoredSize,
   chromeScaleAt,
   fitOptions,
   inSight,
+  nodeSize,
   terminalHeaderHeight,
   windowSize,
 } from "./geometry"
@@ -104,6 +105,15 @@ const TerminalCanvas = ({
   handleRef,
 }: TerminalCanvasProps): React.JSX.Element => {
   const removed = useTerminalVisibility(hidden)
+  const teamMembers = useMemo(() => {
+    if (!team) return new Set<string>()
+    const workersOf = new Map(teams.map(({ lead, workers }) => [lead, workers]))
+    const members = new Set([team.lead, ...team.workers])
+    for (const id of members) {
+      for (const worker of workersOf.get(id) ?? []) members.add(worker)
+    }
+    return members
+  }, [team, teams])
   const {
     fitView,
     zoomIn,
@@ -206,10 +216,17 @@ const TerminalCanvas = ({
   const [opened, setOpened] = useState<ReadonlyMap<string, XYPosition> | null>(null)
   useLayoutEffect(() => {
     if (stay.current) return
-    const first = kept ? continueStay(kept.stay, tiles) : beginStay(tiles, room())
+    let first = kept ? continueStay(kept.stay, tiles) : beginStay(tiles, room())
+    if (!kept) {
+      // Seeded cards carry dimensions. A normal drop only supplies a position.
+      for (const { id } of tiles) {
+        const geometry = layout.geometry[id]
+        if (geometry && authoredSize(geometry)) first = moveInStay(first, id, geometry.position)
+      }
+    }
     stay.current = first
     setOpened(stayPlaces(first))
-  }, [kept, room, tiles])
+  }, [kept, layout.geometry, room, tiles])
   // The sidebar's order the windows were last arranged afresh for.
   const arrangedFor = useRef(reordered)
   // Leaving, it hands its stay and camera to the stage, for coming back by a window's own
@@ -277,7 +294,7 @@ const TerminalCanvas = ({
       return getViewportForBounds(
         {
           ...node.position,
-          ...windowSize,
+          ...nodeSize(node),
         },
         size.width,
         size.height,
@@ -307,6 +324,7 @@ const TerminalCanvas = ({
     fitAllOnNavigate,
     flyOnNavigate,
     restored: kept !== undefined,
+    authored: tiles.length > 0 && tiles.every(({ id }) => authoredSize(layout.geometry[id])),
     initialViewport,
     viewportSize,
     container,
@@ -362,7 +380,7 @@ const TerminalCanvas = ({
       type: "terminal",
       hidden: removed[terminal.id] ?? false,
       position: position ?? origin,
-      ...windowSize,
+      ...(authoredSize(layout.geometry[terminal.id]) ?? windowSize),
       dragHandle: ".terminal-header",
       draggable: selected === terminal.id && !hidden[terminal.id],
       selectable: !hidden[terminal.id],
@@ -370,18 +388,19 @@ const TerminalCanvas = ({
       selected: selected === terminal.id,
       ariaLabel: `${terminal.name} terminal`,
       data: {
+        agent: isWindow(terminal)
+          ? undefined
+          : terminal.profile === "deepseek"
+            ? "deepseek"
+            : terminal.process,
         preview: preview === terminal.id,
         team:
-          team?.lead === terminal.id
-            ? "lead"
-            : team?.workers.includes(terminal.id)
-              ? "worker"
-              : undefined,
+          team?.lead === terminal.id ? "lead" : teamMembers.has(terminal.id) ? "worker" : undefined,
         focusRequest: selected === terminal.id ? keyboardFocusRequest : null,
         hiding: hidden[terminal.id] ?? false,
       },
     }),
-    [hidden, preview, removed, selected, team, keyboardFocusRequest],
+    [hidden, keyboardFocusRequest, layout.geometry, preview, removed, selected, team, teamMembers],
   )
 
   const contentOf = useCallback(
@@ -478,11 +497,19 @@ const TerminalCanvas = ({
     // The camera goes with the selected window when the arrangement moves it while it is
     // in sight, so the person keeps what they were looking at. A reorder moves them all,
     // and the camera stays.
-    const was = getNode(selected)?.position
+    const selectedNode = getNode(selected)
+    const was = selectedNode?.position
     const now = places.get(selected)
-    if (!afresh && was && now && !samePoint(was, now) && !dragging.current.has(selected)) {
+    if (
+      !afresh &&
+      selectedNode &&
+      was &&
+      now &&
+      !samePoint(was, now) &&
+      !dragging.current.has(selected)
+    ) {
       const viewport = getViewport()
-      if (inSight(was, viewport, viewportSize()))
+      if (inSight(was, viewport, viewportSize(), nodeSize(selectedNode)))
         void setViewport(
           {
             x: viewport.x - (now.x - was.x) * viewport.zoom,
@@ -629,18 +656,11 @@ const TerminalCanvas = ({
               <Background
                 id="grid"
                 className="canvas-grid"
-                gap={canvasStep}
-                size={1.6}
+                gap={18}
+                size={2}
                 bgColor="transparent"
               />
-              <Background
-                id="grid-spotlight"
-                className="canvas-grid-spotlight"
-                gap={canvasStep}
-                size={1.6}
-                bgColor="transparent"
-              />
-              <CanvasTeamWire teams={teams} team={team} />
+              <CanvasTeamWire teams={teams} team={team} pageVisible={pageVisible} />
               {ghost && (
                 <ViewportPortal>
                   <div

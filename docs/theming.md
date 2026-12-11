@@ -360,7 +360,7 @@ dash pattern. `tdeck-logo-slide` in `frontend/toolkit/src/tdeck-logo.css` scroll
 repeating wordmark gradient every 6 seconds in Bento, Prisme and Aurore. Its first
 and last colours match. The top strip uses the compositor via `tdeck-slide`.
 
-For reduced motion, `.lift` is gated behind `@media (prefers-reduced-motion: no-preference)` in `theme/motion.css`, and `theme/accessibility.css` (`layer(accessibility)`) disables transitions and animations (`transition: none !important`, `animation: none !important`, except `.team-wire-track`) under `@media (prefers-reduced-motion: reduce)`, including when Windows animations are turned off.
+For reduced motion, `.lift` is gated behind `@media (prefers-reduced-motion: no-preference)` in `theme/motion.css`, and `theme/accessibility.css` (`layer(accessibility)`) disables transitions and animations (`transition: none !important`, `animation: none !important`) under `@media (prefers-reduced-motion: reduce)`, including when Windows animations are turned off. The sidebar team wire follows the list's scroll position with a scroll listener in this mode.
 
 ## Exceptions
 

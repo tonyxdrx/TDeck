@@ -292,17 +292,29 @@ export const TeamWire = ({
       follow(settleMs)
     }
     const key = () => follow(settleMs)
-    // The list's scroll moves the wires: on the compositor through the list's scroll timeline,
-    // or, without one, by a listener that moves them and measures nothing.
-    const compositor = followsOnCompositor()
+    // With reduced motion or without scroll timelines, follow scroll without an animation.
+    const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)")
+    const canUseTimeline = followsOnCompositor()
+    const trackElement = track.current
     const scrolled = () => {
-      if (track.current) track.current.style.transform = `translateY(${-list.scrollTop}px)`
+      if (trackElement) trackElement.style.transform = `translateY(${-list.scrollTop}px)`
     }
-    if (compositor) list.style.setProperty("scroll-timeline", `${scrollTimeline} block`)
-    else {
-      scrolled()
-      list.addEventListener("scroll", scrolled, { passive: true })
+    const clearScroll = () => {
+      list.removeEventListener("scroll", scrolled)
+      list.style.removeProperty("scroll-timeline")
+      trackElement?.style.removeProperty("transform")
     }
+    const syncScroll = () => {
+      clearScroll()
+      if (canUseTimeline && !motion?.matches) {
+        list.style.setProperty("scroll-timeline", `${scrollTimeline} block`)
+      } else {
+        scrolled()
+        list.addEventListener("scroll", scrolled, { passive: true })
+      }
+    }
+    syncScroll()
+    motion?.addEventListener("change", syncScroll)
     measure()
     follow(settleMs)
     watch()
@@ -318,8 +330,8 @@ export const TeamWire = ({
       cancelAnimationFrame(frame)
       resized.disconnect()
       changed.disconnect()
-      if (compositor) list.style.removeProperty("scroll-timeline")
-      else list.removeEventListener("scroll", scrolled)
+      motion?.removeEventListener("change", syncScroll)
+      clearScroll()
       list.removeEventListener("pointerdown", drag)
       list.removeEventListener("keydown", key)
       window.removeEventListener("pointerup", drop, { capture: true })

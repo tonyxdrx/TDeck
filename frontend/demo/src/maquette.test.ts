@@ -60,6 +60,9 @@ describe("the maquette demo", () => {
         { x: 110, y: 320 },
         { x: 500, y: 300 },
       ])
+      expect(terminals.map(({ id }) => state.layout.canvas.geometry[id]?.width)).toEqual([
+        300, 300, 300, 300,
+      ])
       expect(backend.works!.state.getSnapshot().works[0]!.branch).toBe("main")
     } finally {
       close()

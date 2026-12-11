@@ -32,6 +32,7 @@ const TerminalNodeView = ({ id, data, selected }: NodeProps<TerminalNode>): Reac
       ref={content}
       data-workspace-canvas-node
       data-node={id}
+      data-canvas-agent={data.agent}
       data-preview={data.preview}
       data-team={data.team}
       inert={data.hiding}

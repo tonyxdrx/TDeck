@@ -1,20 +1,14 @@
 /* The accessibility layer: it comes after every theme, so no theme can defeat it.
    Imported into `layer(accessibility)`; see docs/theming.md. */
 
-/* Reduced motion: nothing moves. `!important`, one of the contract's exceptions, so it
-   beats the transitions libraries set inline or inject with `!important`, such as
-   dnd-kit's drag feedback. A team wire's track keeps its animation: it is no motion of its
-   own but the list's scroll, which it follows (team-wire.css). */
+/* Reduced motion: `!important` beats the transitions libraries set inline or inject
+   with `!important`, such as dnd-kit's drag feedback. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     scroll-behavior: auto !important;
     transition: none !important;
-  }
-  *:not(.team-wire-track),
-  *::before,
-  *::after {
     animation: none !important;
   }
 }
@@ -36,13 +30,20 @@
      and Canvas): a resting wire, its cursor and ticks in the grey of disabled text, the
      selected terminal's team's in the highlight, and an outline in place of the tint the
      selected terminal's other tabs and windows take. */
-  :is(.team-wire-shape, .grid-team-wire-shape, .canvas-team-wire-shape) > i {
+  :is(.team-wire-shape, .grid-team-wire-shape) > i {
     forced-color-adjust: none;
     box-shadow: none;
     background: GrayText;
   }
-  :is(.team-wire-shape, .grid-team-wire-shape, .canvas-team-wire-shape)[data-lit] > i {
+  :is(.team-wire-shape, .grid-team-wire-shape)[data-lit] > i {
     background: Highlight;
+  }
+  .canvas-team-wire {
+    forced-color-adjust: none;
+    color: GrayText;
+  }
+  .canvas-team-wire-line[data-selected] {
+    color: Highlight;
   }
   .terminal-tab[data-team]:not(.selected),
   :is(.grid-terminal, .canvas-node)[data-team]:not(.selected) .terminal-window {

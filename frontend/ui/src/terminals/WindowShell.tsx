@@ -55,6 +55,8 @@ export type WindowShellProps = {
   icon: ReactNode
   // Names the program the window presents as, for its styles and tests.
   processWindow?: string
+  // Canvas puts the program's display name before the task name.
+  titlePrefix?: string
   onFocus?: () => void
   switcher?: { onOpen: (button: HTMLButtonElement) => void }
   onFlyTo?: () => void
@@ -100,6 +102,7 @@ export const WindowShell = ({
   footer,
   icon,
   processWindow,
+  titlePrefix,
   onFocus,
   switcher,
   onFlyTo,
@@ -144,6 +147,7 @@ export const WindowShell = ({
   const renaming = Boolean(rename)
   const shell = isWindow(terminal) ? undefined : terminal
   const label = terminalLabel(terminal.name, shell?.handle)
+  const heading = titlePrefix ? `${titlePrefix} · ${terminal.name}` : terminal.name
   // Its phase, the need mark after its name, and its note for assistive technology, from the
   // same derivation as its tab: what the agent needs of the person, that Novadeck can't hear
   // from it, that it is paused at its limit, what it waits on that wakes it, that it reported
@@ -292,8 +296,12 @@ export const WindowShell = ({
             className={`terminal-title-text [&>h1]:truncate [&>h2]:truncate ${phase === "done" ? "[&>h1]:font-bold [&>h2]:font-bold" : "[&>h1]:font-medium [&>h2]:font-medium"}`}
             hidden={renaming}
           >
-            <Heading hidden={renaming} data-terminal-name="">
-              {terminal.name}
+            <Heading
+              hidden={renaming}
+              data-terminal-name=""
+              title={titlePrefix ? heading : undefined}
+            >
+              {heading}
             </Heading>
             {lead && !renaming && (
               <Tooltip

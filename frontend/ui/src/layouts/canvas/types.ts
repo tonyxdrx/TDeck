@@ -8,6 +8,7 @@ import type { HeldStay } from "./stay"
 
 export type TerminalNode = Node<
   {
+    agent: string | undefined
     hiding: boolean
     preview: boolean
     // What the window is in the selected terminal's team, if it is in it: those windows stay

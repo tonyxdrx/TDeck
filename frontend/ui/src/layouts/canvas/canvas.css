@@ -2,6 +2,11 @@
 @reference "../../styles.css";
 
 @layer components {
+  .canvas-viewport {
+    margin: 14px;
+    border: 1px solid var(--color-line);
+    border-radius: 16px;
+  }
   .canvas-viewport .react-flow {
     --xy-background-color: transparent;
   }
@@ -56,15 +61,49 @@
   .canvas-node .terminal-header {
     width: calc(100% / var(--_canvas-chrome-scale));
     height: var(--_canvas-header-height);
-    padding: 7px 16px;
-    gap: 6px;
+    padding: 0 8px;
+    gap: 4px;
     line-height: 16px;
     transform: scale(var(--_canvas-chrome-scale));
     transform-origin: top left;
     cursor: move;
   }
+  .canvas-node .terminal-title {
+    gap: 4px;
+  }
+  .canvas-node .terminal-switch.icon-button,
+  .canvas-node .terminal-actions > .icon-button {
+    min-width: 24px;
+    height: 24px;
+  }
+  .canvas-node .terminal-actions > .icon-button {
+    width: 24px;
+  }
+  .canvas-node:not(.selected, :hover, :focus-within) .terminal-actions {
+    position: absolute;
+    visibility: hidden;
+  }
+  .canvas-node .grid-terminal-status {
+    flex-shrink: 0;
+    font-size: 0;
+  }
+  .canvas-node .grid-terminal-status::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: currentColor;
+    vertical-align: middle;
+  }
+  .canvas-node .terminal-window[data-terminal-need] .grid-terminal-status::before {
+    content: none;
+  }
   .canvas-node .terminal-content {
     overscroll-behavior: contain;
+  }
+  .canvas-node .terminal-compact .terminal-content {
+    padding: 10px 12px;
   }
   .canvas-node:not(.selected) .terminal-content {
     pointer-events: none;
@@ -84,128 +123,22 @@
     cursor: text;
   }
 
-  /* Every team's wire (CanvasTeamWire.tsx), in the viewport's world, so it pans and zooms
-     with the windows. Its sizes are set in world units from the zoom, to stay as many
-     screen pixels at any zoom. Beneath the windows (their z-index is never below 0), and it
-     takes no pointer. The recipe is the sidebar's (team-wire.css), with its tokens:
-     --team-wire-fg (strong), --team-wire-glow (a 5px glow of the lit colour at 40%),
-     --team-wire-rest-fg (line-strong at 42% in the ground) and --team-wire-rest-cursor
-     (line-strong at 70% in the ground), whose ground here is the workspace's
-     (--workspace-bg, then canvas). Every wire rests, dim; the selected terminal's team's
-     `.canvas-team-wire-shape` has data-lit and lights, fading. Only a change to a team plays
-     (team-news.ts): a team forming (data-entering on its shape) blinks its cursor twice as
-     its ticks reach out, and a teammate joining (data-joining on its tick) reaches out its
-     tick. A wire recedes with its team's windows unless its team is the selected one, as
-     they do. */
+  /* The wire is drawn in the same viewport as the cards, below their hit targets. */
   .canvas-team-wire {
     position: absolute;
-    top: 0;
-    left: 0;
-    z-index: -2;
-    pointer-events: none;
-    opacity: var(--terminal-idle-opacity);
-    transition: opacity var(--motion-state) var(--ease-interface);
-    --_ground: var(--workspace-bg, var(--color-canvas));
-    --_fg: var(--team-wire-fg, var(--color-strong));
-    /* The glow is set in world units too, from the zoom the markup hands it as --_zoom, so
-       it stays 5 screen pixels at any zoom, as the lines stay one. A theme's own
-       --team-wire-glow is drawn in world units, so it grows and shrinks with the zoom. */
-    --_glow: var(
-      --team-wire-glow,
-      0 0 calc(5px / var(--_zoom, 1)) color-mix(in srgb, var(--_fg) 40%, transparent)
-    );
-    --_rest: var(
-      --team-wire-rest-fg,
-      color-mix(in srgb, var(--color-line-strong) 42%, var(--_ground))
-    );
-    --_rest-cursor: var(
-      --team-wire-rest-cursor,
-      color-mix(in srgb, var(--color-line-strong) 70%, var(--_ground))
-    );
-  }
-  .canvas-team-wire[data-selected],
-  .canvas-viewport[data-has-selection="false"] .canvas-team-wire {
-    opacity: 1;
-  }
-  /* The lit wire over any resting one it crosses, still beneath the windows. */
-  .canvas-team-wire[data-selected] {
+    inset: 0 auto auto 0;
     z-index: -1;
-  }
-  .canvas-team-wire-shape > i {
-    position: absolute;
-    display: block;
+    overflow: visible;
+    pointer-events: none;
+    color: var(--canvas-wire-color, var(--color-line-strong));
   }
   .canvas-team-wire-line {
-    background-color: var(--_rest);
-    transition:
-      background-color var(--motion-feedback) var(--ease-interface),
-      box-shadow var(--motion-feedback) var(--ease-interface);
+    stroke: currentColor;
+    transition: color var(--motion-state) var(--ease-interface);
   }
-  /* A tick fades towards its window. */
-  .canvas-team-wire-tick {
-    background: linear-gradient(to right, var(--_rest), transparent);
+  .canvas-team-wire-line[data-selected] {
+    color: var(--canvas-wire-color, var(--color-strong));
   }
-  .canvas-team-wire-tick[data-to="left"] {
-    background: linear-gradient(to left, var(--_rest), transparent);
-  }
-  .canvas-team-wire-cursor {
-    border-radius: 1px;
-    background-color: var(--_rest-cursor);
-    transition:
-      background-color var(--motion-feedback) var(--ease-interface),
-      box-shadow var(--motion-feedback) var(--ease-interface);
-  }
-  .canvas-team-wire-shape[data-lit] > :is(.canvas-team-wire-line, .canvas-team-wire-cursor) {
-    background-color: var(--_fg);
-    box-shadow: var(--_glow);
-  }
-  /* A lit tick fades without a glow, as the rail's do. */
-  .canvas-team-wire-shape[data-lit] > .canvas-team-wire-tick {
-    box-shadow: none;
-    background: linear-gradient(
-      to right,
-      var(--_fg),
-      color-mix(in srgb, var(--_fg) 55%, transparent)
-    );
-  }
-  .canvas-team-wire-shape[data-lit] > .canvas-team-wire-tick[data-to="left"] {
-    background: linear-gradient(
-      to left,
-      var(--_fg),
-      color-mix(in srgb, var(--_fg) 55%, transparent)
-    );
-  }
-  .canvas-team-wire-shape[data-entering] > .canvas-team-wire-cursor {
-    animation: canvas-team-wire-blink 520ms steps(1) both;
-  }
-  .canvas-team-wire-tick {
-    transform-origin: left;
-  }
-  .canvas-team-wire-tick[data-to="left"] {
-    transform-origin: right;
-  }
-  .canvas-team-wire-shape[data-entering] > .canvas-team-wire-tick {
-    animation: canvas-team-wire-reach 180ms var(--ease-interface) 260ms both;
-  }
-  .canvas-team-wire-shape:not([data-entering]) > .canvas-team-wire-tick[data-joining] {
-    animation: canvas-team-wire-reach 180ms var(--ease-interface) both;
-  }
-  @keyframes canvas-team-wire-reach {
-    from {
-      transform: scaleX(0);
-    }
-  }
-  @keyframes canvas-team-wire-blink {
-    0%,
-    50% {
-      opacity: 0;
-    }
-    25%,
-    75% {
-      opacity: 1;
-    }
-  }
-
   /* The ghost of a window a drop from a taskbar would open: on the canvas's viewport, which
      places and scales it like a window, above the windows. */
   .canvas-drop-ghost {
@@ -230,8 +163,7 @@
     }
   }
 
-  /* Atelier theme: flat light paper ground, pastel agent card headers, floating motion,
-     dashed team wires, and bottom-left zoom pill. */
+  /* Atelier uses a flat paper ground and keeps the cards at full opacity. */
   :root[data-theme="atelier"] .canvas-viewport {
     background-color: var(--workspace-bg);
     background-image: none;
@@ -240,80 +172,72 @@
   :root[data-theme="atelier"] .canvas-viewport::before {
     display: none;
   }
-  :root[data-theme="atelier"] .canvas-node {
-    --_recede: 1;
+  :root[data-theme="atelier"] .canvas-viewport .canvas-grid {
+    opacity: 1;
+  }
+  .canvas-node {
     --_agent: var(--color-ink);
     --_agent-soft: var(--color-soft);
+  }
+  :root[data-theme="atelier"] .canvas-node {
+    --_recede: 1;
   }
   :root[data-theme="atelier"] .canvas-node[data-preview="true"] {
     --_recede: 0.5;
   }
-  :root[data-theme="atelier"] .canvas-node:has(.terminal-window[data-process-window="claude"]) {
+  .canvas-node[data-canvas-agent="claude"] {
     --_agent: var(--agent-claude);
     --_agent-soft: var(--agent-claude-soft);
   }
-  :root[data-theme="atelier"] .canvas-node:has(.terminal-window[data-process-window="codex"]) {
+  .canvas-node[data-canvas-agent="codex"] {
     --_agent: var(--agent-codex);
     --_agent-soft: var(--agent-codex-soft);
   }
-  :root[data-theme="atelier"] .canvas-node:has(.terminal-window[data-process-window="agy"]),
-  :root[data-theme="atelier"] .canvas-node:has(.terminal-window[data-process-window="gemini"]) {
+  .canvas-node:is([data-canvas-agent="agy"], [data-canvas-agent="gemini"]) {
     --_agent: var(--agent-gemini);
     --_agent-soft: var(--agent-gemini-soft);
   }
-  :root[data-theme="atelier"] .canvas-node:has(.terminal-window[data-process-window="deepseek"]) {
+  .canvas-node[data-canvas-agent="deepseek"] {
     --_agent: var(--agent-deepseek);
     --_agent-soft: var(--agent-deepseek-soft);
   }
-  :root[data-theme="atelier"] .canvas-node .terminal-window {
-    border-radius: var(--radius-l);
+  .canvas-node .terminal-window {
+    --window-team-bg: transparent;
+    border-color: color-mix(in srgb, var(--_agent) 26.6667%, transparent);
+    border-radius: 14px;
     background-color: var(--color-paper);
-    box-shadow: var(--shadow-panel);
+    box-shadow: var(--canvas-card-shadow, var(--shadow-panel));
   }
-  :root[data-theme="atelier"] .canvas-node.selected .terminal-window,
-  :root[data-theme="atelier"] .canvas-node .terminal-window[data-terminal-need] {
-    --_border-color: var(--_agent);
-  }
-  :root[data-theme="atelier"] .canvas-node .terminal-header {
+  .canvas-node .terminal-header {
     background-color: var(--_agent-soft);
     border-bottom-color: color-mix(in srgb, var(--_agent) 18%, transparent);
     color: var(--_agent);
     font-family: var(--font-head);
     font-weight: 600;
   }
-  :root[data-theme="atelier"] .canvas-node .terminal-header svg,
-  :root[data-theme="atelier"] .canvas-node .terminal-title,
-  :root[data-theme="atelier"] .canvas-node .grid-terminal-status {
+  .canvas-node .terminal-header svg,
+  .canvas-node .terminal-title,
+  .canvas-node .grid-terminal-status {
     color: var(--_agent);
   }
-  :root[data-theme="atelier"] .canvas-node .grid-terminal-status::before {
-    content: "• ";
-  }
-  :root[data-theme="atelier"] .canvas-node > .terminal-visibility {
+  .canvas-node > .terminal-visibility {
     animation: tdeck-float 4s ease-in-out infinite;
   }
-  :root[data-theme="atelier"] .react-flow__node:nth-child(2) .canvas-node > .terminal-visibility {
+  .react-flow__node:nth-child(5n + 2) .canvas-node > .terminal-visibility {
     animation-delay: 0.8s;
   }
-  :root[data-theme="atelier"] .react-flow__node:nth-child(3) .canvas-node > .terminal-visibility {
+  .react-flow__node:nth-child(5n + 3) .canvas-node > .terminal-visibility {
     animation-delay: 1.6s;
   }
-  :root[data-theme="atelier"] .react-flow__node:nth-child(4) .canvas-node > .terminal-visibility {
+  .react-flow__node:nth-child(5n + 4) .canvas-node > .terminal-visibility {
     animation-delay: 2.4s;
   }
-  :root[data-theme="atelier"] .react-flow__node:nth-child(5) .canvas-node > .terminal-visibility {
+  .react-flow__node:nth-child(5n + 5) .canvas-node > .terminal-visibility {
     animation-delay: 3.2s;
   }
-  .canvas-viewport[data-page-hidden] .canvas-node > .terminal-visibility {
+  .canvas-viewport[data-page-hidden] .canvas-node > .terminal-visibility,
+  .react-flow__node.dragging .canvas-node > .terminal-visibility {
     animation-play-state: paused;
-  }
-  :root[data-theme="atelier"] .canvas-team-wire-line {
-    background-color: transparent;
-    background-image: repeating-linear-gradient(
-      90deg,
-      var(--color-graph-line) 0 4px,
-      transparent 4px 8px
-    );
   }
   .canvas-zoom {
     position: absolute;
@@ -322,15 +246,15 @@
     z-index: 5;
     display: inline-flex;
     align-items: center;
-    gap: 2px;
-    padding: 4px 6px;
+    gap: 4px;
+    padding: 4px;
     border: var(--border-width) solid var(--color-line);
-    border-radius: var(--radius-m);
+    border-radius: 10px;
     background-color: var(--color-paper);
     box-shadow: var(--shadow-control);
     color: var(--color-ink);
-    font-family: var(--font-mono);
-    font-size: 11px;
+    font-family: var(--font-head);
+    font-size: 12px;
     line-height: 1;
   }
   .canvas-zoom-button,
@@ -338,14 +262,18 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 22px;
-    height: 22px;
-    padding: 0 6px;
+    min-width: 30px;
+    height: 30px;
+    padding: 0;
     border: 0;
     border-radius: var(--radius-s);
     background: transparent;
     color: var(--color-ink);
     cursor: pointer;
+  }
+  .canvas-zoom-value {
+    padding-inline: 4px;
+    color: var(--color-muted);
   }
   .canvas-zoom-button:hover,
   .canvas-zoom-value:hover {

@@ -1,20 +1,36 @@
 import { canvasWindowSize } from "@novadeck/core/layout/terminal-size"
+import type { CanvasLayout } from "@novadeck/core/types"
 import type { XYPosition } from "@xyflow/react"
 
 import type { CanvasViewport, TerminalNode } from "./types"
 
 type Size = { readonly width: number; readonly height: number }
 
-export const canvasStep = 24
-export const terminalHeaderHeight = 52
+export const terminalHeaderHeight = 36
 // Apply half the canvas zoom strength to node headers.
 export const chromeScaleAt = (zoom: number): number => 1 / Math.sqrt(zoom)
-// Every window on Canvas is one size.
 export const windowSize: Size = canvasWindowSize
-export const centerOf = (node: TerminalNode): XYPosition => ({
-  x: node.position.x + windowSize.width / 2,
-  y: node.position.y + windowSize.height / 2,
+export const authoredSize = (geometry?: CanvasLayout["geometry"][string]): Size | undefined => {
+  const { width, height } = geometry ?? {}
+  if (
+    width === undefined ||
+    !Number.isFinite(width) ||
+    width <= 0 ||
+    height === undefined ||
+    !Number.isFinite(height) ||
+    height <= 0
+  )
+    return undefined
+  return { width, height }
+}
+export const nodeSize = (node: TerminalNode): Size => ({
+  width: node.width ?? windowSize.width,
+  height: node.height ?? windowSize.height,
 })
+export const centerOf = (node: TerminalNode): XYPosition => {
+  const { width, height } = nodeSize(node)
+  return { x: node.position.x + width / 2, y: node.position.y + height / 2 }
+}
 
 export const fitOptions = { padding: 0.08, maxZoom: 1 }
 
@@ -41,8 +57,13 @@ export const onScreen = (
 }
 
 // Whether any of a window at `position` shows on screen.
-export const inSight = (position: XYPosition, viewport: CanvasViewport, screen: Size): boolean =>
-  (position.x + windowSize.width) * viewport.zoom + viewport.x > 0 &&
+export const inSight = (
+  position: XYPosition,
+  viewport: CanvasViewport,
+  screen: Size,
+  size = windowSize,
+): boolean =>
+  (position.x + size.width) * viewport.zoom + viewport.x > 0 &&
   position.x * viewport.zoom + viewport.x < screen.width &&
-  (position.y + windowSize.height) * viewport.zoom + viewport.y > 0 &&
+  (position.y + size.height) * viewport.zoom + viewport.y > 0 &&
   position.y * viewport.zoom + viewport.y < screen.height

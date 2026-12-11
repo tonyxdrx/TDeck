@@ -18,6 +18,7 @@ import {
   runningLeads,
   terminalOrigins,
 } from "@novadeck/core/derivations"
+import { harnesses } from "@novadeck/core/harnesses"
 import { isWindow } from "@novadeck/core/roster"
 import { createStore } from "@novadeck/core/store"
 import { terminalGlance } from "@novadeck/core/terminals/ending"
@@ -290,20 +291,22 @@ export const WorkspaceTerminal = memo(
           state.preferences.appearance.followView ||
           state.preferences.appearance.theme === "prisme",
       ) && view === "grid"
-    const atelier =
-      useUiState(
-        (state) =>
-          state.preferences.appearance.followView ||
-          state.preferences.appearance.theme === "atelier",
-      ) && view === "canvas"
     const { icon: Icon } = terminalProfile(terminal)
+    const processWindow = presentedProgram(terminal)
+    const titlePrefix = useUiState((state) => {
+      if (view !== "canvas" || !processWindow) return undefined
+      return (
+        state.aiProfiles.find(({ id }) => id === terminal.profile)?.name ??
+        harnesses.find(({ id }) => id === processWindow)?.shortName
+      )
+    })
     // Agent avatars (experimental): the handle's critter in the program's place.
     const avatar = useUiState(agentAvatarsOn) ? terminal.handle : undefined
-    const processWindow = presentedProgram(terminal)
+    // useMicButton already follows voice.state.available through voiceClaimed.
     const mic = useMicButton(terminal, terminalKey)
     const windowFrame = useWindowFrame(terminal, controls)
     const glance =
-      prisme || atelier
+      prisme || view === "canvas"
         ? terminalGlance(
             terminal,
             {
@@ -356,6 +359,7 @@ export const WorkspaceTerminal = memo(
           <Icon size={14} strokeWidth={1.5} />
         ),
       ...(processWindow ? { processWindow } : {}),
+      ...(titlePrefix ? { titlePrefix } : {}),
     }
     // Chat is drawn over the mounted content, whose hidden terminal gets extra height for
     // dialogs while keeping its width and emulator state. The content is inert beneath, where

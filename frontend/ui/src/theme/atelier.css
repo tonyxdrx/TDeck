@@ -91,6 +91,8 @@
   /* TDeck */
   --color-track: #e1e4ee;
   --color-graph-line: #b8c0d6;
+  --canvas-wire-color: #9aa6c8;
+  --canvas-card-shadow: 0 6px 20px rgb(20 30 60 / 8%);
   --quota-ok: var(--color-success-fg);
   --quota-warn: #955014;
   --quota-danger: #b52e58;

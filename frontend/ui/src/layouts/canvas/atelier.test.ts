@@ -11,9 +11,10 @@ describe("Canvas Atelier style", () => {
   it("styles canvas viewport, pastel headers, floating nodes, dashed wires and zoom pill", () => {
     const css = read("layouts/canvas/canvas.css")
     expect(css).toContain(':root[data-theme="atelier"] .canvas-viewport')
-    expect(css).toContain(':root[data-theme="atelier"] .canvas-node .terminal-header')
-    expect(css).toContain(':root[data-theme="atelier"] .canvas-node > .terminal-visibility')
-    expect(css).toContain(':root[data-theme="atelier"] .canvas-team-wire-line')
+    expect(css).toContain('.canvas-node[data-canvas-agent="deepseek"]')
+    expect(css).toContain(".react-flow__node.dragging .canvas-node > .terminal-visibility")
+    expect(css).toContain("animation-play-state: paused")
+    expect(css).toContain("var(--canvas-wire-color, var(--color-line-strong))")
     expect(css).toContain(".canvas-zoom")
   })
 
