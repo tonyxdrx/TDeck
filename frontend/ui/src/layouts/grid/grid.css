@@ -72,6 +72,13 @@
     touch-action: none;
     user-select: none;
   }
+  .terminal-grid .grid-terminal:not(.selected, :hover, :focus-within) .terminal-actions {
+    position: absolute;
+    visibility: hidden;
+  }
+  .terminal-grid .grid-terminal:not(.selected, :hover, :focus-within) > .grid-resize {
+    visibility: hidden;
+  }
   .terminal-grid .grid-terminal:is([data-held], [aria-hidden="true"]) > .grid-resize {
     visibility: hidden;
   }
@@ -105,6 +112,9 @@
   :root[data-theme="prisme"] .grid-terminal:has(.grid-terminal-footer[data-agent="claude"]) {
     --_agent-accent: var(--agent-claude);
   }
+  :root[data-theme="prisme"] .grid-terminal:has(.grid-terminal-footer[data-agent="deepseek"]) {
+    --_agent-accent: var(--agent-deepseek);
+  }
   :root[data-theme="prisme"] .grid-terminal:has(.grid-terminal-footer[data-agent="codex"]) {
     --_agent-accent: var(--agent-codex);
   }
@@ -112,17 +122,40 @@
     --_agent-accent: var(--agent-gemini);
   }
   :root[data-theme="prisme"] .grid-terminal .terminal-window {
+    --terminal-bg: var(--color-shell);
     border-radius: var(--radius-l);
+    background-color: var(--color-shell);
     box-shadow: none;
   }
+  :root[data-theme="prisme"]
+    .grid-terminal
+    .terminal-window[data-terminal-phase="running"]:not(:focus-within, [data-terminal-need]) {
+    --_border-color: color-mix(in srgb, var(--_agent-accent) 45%, var(--color-line));
+  }
+  :root[data-theme="prisme"]
+    .grid-terminal
+    .terminal-window[data-terminal-phase="done"]:not(:focus-within, [data-terminal-need]) {
+    --_border-color: color-mix(in srgb, var(--color-success-fg) 40%, var(--color-line));
+  }
   :root[data-theme="prisme"] .grid-terminal .terminal-header {
-    height: 33px;
-    gap: 6px;
-    padding-inline: 8px;
+    height: auto;
+    min-height: 34px;
+    gap: 8px;
+    padding: 8px 10px;
+    background-color: var(--color-paper);
     font-family: var(--font-sans);
   }
   :root[data-theme="prisme"] .grid-terminal .terminal-title {
-    gap: 6px;
+    gap: 8px;
+  }
+  :root[data-theme="prisme"] .grid-terminal .terminal-title-text :is(h1, h2) {
+    --font-weight-medium: 600;
+    font-weight: 600;
+  }
+  :root[data-theme="prisme"] .grid-terminal .terminal-content {
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 21px;
   }
   :root[data-theme="prisme"] .grid-terminal .terminal-switch:has(.grid-terminal-dot) {
     inline-size: 12px;
@@ -131,9 +164,9 @@
   }
   .grid-terminal-dot {
     flex: none;
-    inline-size: 7px;
-    block-size: 7px;
-    border-radius: var(--radius-s);
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
     background: var(--_agent-accent);
   }
   .grid-terminal-status {
@@ -158,11 +191,14 @@
     align-items: center;
     gap: 10px;
     min-block-size: 26px;
-    padding-inline: 12px 28px;
+    padding: 6px 12px;
     border-block-start: var(--border-width) solid var(--color-line);
     background: var(--color-shell);
     color: var(--color-muted);
     font: 10px / 1.4 var(--font-mono);
+  }
+  .grid-terminal:is(.selected, :hover, :focus-within) .grid-terminal-footer {
+    padding-inline-end: 28px;
   }
   .grid-terminal-tokens {
     margin-inline-start: auto;

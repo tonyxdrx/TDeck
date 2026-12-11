@@ -4,19 +4,19 @@ import type { TerminalGlance, TerminalPhase } from "@novadeck/core/terminals/end
 import type { TerminalMetadata } from "@novadeck/core/types"
 import { useMemo, useSyncExternalStore } from "react"
 
-import { useWorkspaceServices } from "./controller/context"
+import { useUiState, useWorkspaceServices } from "./controller/context"
 
 const labels: Record<TerminalPhase, string> = {
-  starting: "Starting",
-  waking: "Waking",
-  sleeping: "Sleeping",
-  idle: "Idle",
-  done: "Done",
-  running: "Working",
-  waiting: "Waiting",
-  paused: "Paused",
-  unheard: "Unheard",
-  ended: "Ended",
+  starting: "démarrage",
+  waking: "réveil",
+  sleeping: "en veille",
+  idle: "inactif",
+  done: "terminé",
+  running: "écrit",
+  waiting: "en attente",
+  paused: "en pause",
+  unheard: "non suivi",
+  ended: "terminé",
 }
 
 export const GridTerminalStatus = ({
@@ -26,7 +26,7 @@ export const GridTerminalStatus = ({
   snoozed,
 }: TerminalGlance): React.JSX.Element => (
   <span className="grid-terminal-status">
-    {need ? "Awaiting reply" : snoozed ? "Snoozed" : failed ? "Failed" : labels[phase]}
+    {need ? "attend ta réponse" : snoozed ? "reporté" : failed ? "en échec" : labels[phase]}
   </span>
 )
 
@@ -44,14 +44,21 @@ export const GridTerminalFooter = ({
     [telemetry, context, terminalId],
   )
   const stats = agentStats(useSyncExternalStore(usage.subscribe, usage.getSnapshot))
-  const agentId = terminal.state === "sleeping" ? terminal.agent : terminal.process
-  const agent = harnesses.find(({ id }) => id === agentId)
+  const profileName = useUiState((state) =>
+    terminal.profile
+      ? state.aiProfiles.find((profile) => profile.id === terminal.profile)?.name
+      : undefined,
+  )
+  const harnessId = terminal.state === "sleeping" ? terminal.agent : terminal.process
+  const agent = harnesses.find(({ id }) => id === harnessId)
+  const agentId = terminal.profile ?? agent?.id
+  const agentLabel = profileName ?? agent?.shortName ?? "—"
   const share = stats?.context?.share
   return (
-    <footer className="grid-terminal-footer" data-agent={agent?.id}>
-      <span>{agent?.shortName ?? "—"}</span>
-      <span>Context {share == null ? "—" : stats?.context?.label}</span>
-      <span className="grid-terminal-tokens">{stats?.tokenUsage ?? "—"} tokens</span>
+    <footer className="grid-terminal-footer" data-agent={agentId}>
+      <span>{agentLabel}</span>
+      <span>contexte {share == null ? "—" : stats?.context?.label}</span>
+      <span className="grid-terminal-tokens">{stats?.tokenUsage ?? "—"} jetons</span>
     </footer>
   )
 }
