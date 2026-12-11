@@ -62,7 +62,7 @@
 .graphify-node {
   transform-box: fill-box;
   transform-origin: center;
-  animation: graphify-node-pulse 3.2s ease-in-out infinite;
+  animation: graphify-node-pulse 2.4s ease-in-out infinite;
 }
 
 .graphify-node[data-node="hub"] {

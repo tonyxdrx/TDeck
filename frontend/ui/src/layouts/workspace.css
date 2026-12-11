@@ -228,6 +228,12 @@
   color: var(--_agent, var(--color-strong));
   text-shadow: 0 0 12px color-mix(in srgb, var(--_agent, var(--color-strong)) 45%, transparent);
 }
+:root[data-theme="neon"] .focus-stage .terminal-title-text [data-terminal-name] {
+  text-shadow:
+    0 0 6px currentColor,
+    0 0 16px currentColor;
+  animation: tdeck-flick 5s infinite;
+}
 .focus-stage [data-agent-prefix="claude"] .terminal-title-text [data-terminal-name]::before {
   content: "CLAUDE // ";
 }

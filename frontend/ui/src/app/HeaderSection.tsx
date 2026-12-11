@@ -1,5 +1,4 @@
 import { nextLimitReset, noInbox } from "@novadeck/core/inbox"
-import { viewModes } from "@novadeck/core/state"
 import type { Project } from "@novadeck/core/types"
 import { memo, useMemo, useState } from "react"
 
@@ -23,6 +22,7 @@ const soonest = (a: number | undefined, b: number | undefined): number | undefin
   a === undefined ? b : b === undefined ? a : Math.min(a, b)
 
 const noIds: readonly string[] = []
+const screenOrder = Object.keys(themeOfView)
 
 const sameProjects = (a: readonly Project[], b: readonly Project[]): boolean =>
   a.length === b.length && a.every((project, index) => shallowEqual(project, b[index]))
@@ -139,15 +139,16 @@ export const HeaderSection = memo((): React.JSX.Element => {
         onOpenFolder={backend.pickDirectory ? () => void openFolder() : undefined}
         onProjectRemove={removeProject}
         onScreenChange={(id) => {
-          if (viewKeyOf(screen, view) === id) return
-          if (id === "home" || id === "quotas") {
-            setSwitcher(null)
-            setNavigate(false)
-            navigation.go({ screen: id })
-            return
-          }
-          const direction = viewModes.indexOf(id) > viewModes.indexOf(view) ? 1 : -1
-          transitionWorkspace(() => changeView(id), direction)
+          const current = viewKeyOf(screen, view)
+          if (current === id) return
+          const direction = screenOrder.indexOf(id) > screenOrder.indexOf(current) ? 1 : -1
+          transitionWorkspace(() => {
+            if (id === "home" || id === "quotas") {
+              setSwitcher(null)
+              setNavigate(false)
+              navigation.go({ screen: id })
+            } else changeView(id)
+          }, direction)
         }}
         onToggleFollowView={() => {
           const preferences = ui.getSnapshot().preferences

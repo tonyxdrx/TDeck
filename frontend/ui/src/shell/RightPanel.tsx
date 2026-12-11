@@ -1,9 +1,11 @@
 import type { AgentAccount } from "@novadeck/core/agents/account-usage"
 import { formatTokenTotal } from "@novadeck/core/agents/stats"
-import type { InboxRow } from "@novadeck/core/inbox"
+import { inboxType, type InboxRow } from "@novadeck/core/inbox"
 import type { ReactNode } from "react"
 
 import { subjectOf } from "../inbox/inbox-text"
+import { useStaggeredEntry } from "../layouts/staggered-entry"
+import type { ViewKey } from "../theme/view-theme"
 import {
   busiestWindows,
   percentUsed,
@@ -14,6 +16,7 @@ import {
 
 export const RightPanel = ({
   accounts,
+  screen,
   tokens,
   details,
   notifications,
@@ -21,12 +24,14 @@ export const RightPanel = ({
   graphify,
 }: {
   accounts: readonly AgentAccount[]
+  screen?: ViewKey
   tokens?: number | undefined
   details: ReactNode
   notifications: readonly InboxRow[]
   openNotification?: ((id: string) => void) | null
   graphify?: ReactNode
 }): React.JSX.Element => {
+  const entry = useStaggeredEntry<HTMLElement>(":scope > h2, :scope > p, :scope > ul > li", screen)
   const busiest = busiestWindows(accounts).slice(0, 2)
   const latest = notifications.toSorted((a, b) => b.at - a.at).slice(0, 3)
   return (
@@ -63,7 +68,7 @@ export const RightPanel = ({
         </header>
       </section>
       {graphify}
-      <section className="right-panel-card" aria-labelledby="right-panel-notifications">
+      <section ref={entry} className="right-panel-card" aria-labelledby="right-panel-notifications">
         <h2 id="right-panel-notifications">Notifications</h2>
         {latest.length === 0 ? (
           <p>Aucune notification.</p>
@@ -71,8 +76,11 @@ export const RightPanel = ({
           <ul>
             {latest.map((row) => {
               const subject = subjectOf(row).replaceAll("`", "")
+              const type = inboxType(row)
+              const waiting = !row.settled && !row.snoozed && (type === "ask" || type === "unblock")
               return (
                 <li key={row.id}>
+                  {waiting && <span className="status-dot is-live" aria-hidden="true" />}
                   {openNotification ? (
                     <button type="button" onClick={() => openNotification(row.id)} title={subject}>
                       {subject}

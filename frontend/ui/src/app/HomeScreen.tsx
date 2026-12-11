@@ -55,6 +55,8 @@ export const HomeScreen = (): React.JSX.Element => {
   const today = formatHomeDate(now)
   const [fileError, setFileError] = useState<string | null>(null)
   const waiting = useMemo(() => selectWaitingAgents(inboxRows, projectId), [inboxRows, projectId])
+  const active = terminals.find(({ id }) => id === waiting.primary?.terminalId)
+  const showCursor = active?.state === "running" && active.agent?.working
   const recentFiles = useMemo(
     () => deriveRecentFiles(works, terminals, projectId, projectDirectory, now),
     [works, terminals, projectId, projectDirectory, now],
@@ -98,6 +100,7 @@ export const HomeScreen = (): React.JSX.Element => {
   return (
     <section
       className="home-bento min-w-0 flex-1 overflow-y-auto p-3.5 flex flex-col gap-3"
+      data-workspace-area
       aria-labelledby="home-title"
     >
       <header className="flex items-end justify-between gap-4 px-1">
@@ -125,11 +128,14 @@ export const HomeScreen = (): React.JSX.Element => {
           >
             <div className="flex items-center gap-2">
               <span className="home-bento-agent-pill">{waiting.primary.agentLabel}</span>
+              <span className="status-dot is-live" aria-hidden="true" />
               <span className="home-bento-status">attend ta réponse</span>
             </div>
             <h2 className="home-bento-resume-title">{waiting.primary.title}</h2>
             <pre className="home-bento-excerpt flex-1 overflow-hidden">
-              {waiting.primary.excerpt}
+              <span className={showCursor && waiting.primary.excerpt ? "has-cursor" : undefined}>
+                {waiting.primary.excerpt}
+              </span>
             </pre>
             <div className="flex flex-wrap items-center gap-2.5">
               <button

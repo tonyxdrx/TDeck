@@ -2,6 +2,7 @@ import type { AgentAccount, UsageWindow } from "@novadeck/core/agents/account-us
 import { tokenPeriods, type TokenPeriod } from "@novadeck/core/agents/token-history"
 import { useState, type CSSProperties, type ReactNode } from "react"
 
+import { useStaggeredEntry } from "../layouts/staggered-entry"
 import {
   formatCountdown,
   percentUsed,
@@ -66,9 +67,10 @@ export const QuotaCards = ({
   unavailable: readonly (typeof unavailableProviders)[number][]
   history: QuotaHistory
   profiles?: readonly ReactNode[]
-}): React.JSX.Element =>
-  accounts.length || unavailable.length || profiles?.length ? (
-    <div className="quota-cards">
+}): React.JSX.Element => {
+  const entry = useStaggeredEntry<HTMLDivElement>(":scope > .quota-card")
+  return accounts.length || unavailable.length || profiles?.length ? (
+    <div ref={entry} className="quota-cards">
       {accounts.flatMap((account) =>
         account.windows.map((window) => (
           <QuotaCard
@@ -92,6 +94,7 @@ export const QuotaCards = ({
   ) : (
     <p>Aucune fenêtre de quota disponible.</p>
   )
+}
 
 export const QuotasScreen = (): React.JSX.Element => {
   const { accounts } = useQuotaUsage()
@@ -151,7 +154,11 @@ export const QuotasScreen = (): React.JSX.Element => {
         )),
   )
   return (
-    <section className="main-area quotas-screen min-w-0 flex-1" aria-labelledby="quotas-title">
+    <section
+      className="main-area quotas-screen min-w-0 flex-1"
+      data-workspace-area
+      aria-labelledby="quotas-title"
+    >
       <header className="quotas-heading">
         <h1 id="quotas-title">Quotas &amp; jetons</h1>
         <p>Vue détaillée, mise à jour en direct</p>

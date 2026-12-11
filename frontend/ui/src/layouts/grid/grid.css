@@ -31,12 +31,21 @@
       transform var(--motion-layout) ease,
       width var(--motion-layout) ease,
       height var(--motion-layout) ease,
-      opacity var(--motion-state) var(--ease-interface);
+      opacity var(--motion-state) var(--ease-interface),
+      translate 0.2s ease-out;
   }
   /* The tile in the hand is where the pointer holds it, with nothing to ease. */
   .terminal-grid .grid-terminal[data-held] {
     @apply z-3;
     transition: opacity var(--motion-state) var(--ease-interface);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-gesture] .grid-terminal {
+      --_entry-offset: 0px;
+    }
+    :not([data-gesture]) > .terminal-grid .grid-terminal:not([data-held], .drop-ghost):hover {
+      translate: 0 -3px;
+    }
   }
   /* A fixed header height keeps the card's outer borders aligned with the grid's rows. */
   .terminal-grid .grid-terminal .terminal-header {

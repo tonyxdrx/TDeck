@@ -87,7 +87,9 @@ const transitionView = (
     if (content && !content.hidden) mark(content, "terminal-content")
   }
 
-  mark(workspaceArea(), id ? "terminal-workspace" : "workspace-mode")
+  const name = id ? "terminal-workspace" : "workspace-mode"
+  const area = workspaceArea()
+  mark(area, name)
   markTerminal()
   const transition = document.startViewTransition(async () => {
     if (version !== revision) {
@@ -99,7 +101,11 @@ const transitionView = (
     // the new view's own measuring, since the screen stays frozen until this resolves.
     if (id) await waitForLayout(id)
     else await nextTick()
-    if (version === revision) markTerminal()
+    if (version === revision) {
+      const current = workspaceArea()
+      if (current !== area) mark(current, name)
+      markTerminal()
+    }
   })
   active = transition
   // Skipping a transition is an expected outcome when navigating again.

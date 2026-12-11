@@ -21,14 +21,20 @@ const deferred = <P extends object>(load: () => Promise<ComponentType<P>>) => {
 
 const grid = deferred(() => import("../layouts/grid/Grid").then((module) => module.Grid))
 const canvas = deferred(() => import("../layouts/canvas/Canvas").then((module) => module.Canvas))
+const home = deferred(() => import("./HomeScreen").then((module) => module.HomeScreen))
+const quotas = deferred(() => import("./QuotasScreen").then((module) => module.QuotasScreen))
 
 export const Grid = grid.View
 export const Canvas = canvas.View
+export const HomeScreen = home.View
+export const QuotasScreen = quotas.View
 
-// Fetches Grid and Canvas ahead of the first switch to them.
+// Fetches the deferred screens ahead of the first switch to them.
 export const preloadViews = (): void => {
   void grid.preload()
   void canvas.preload()
+  void home.preload()
+  void quotas.preload()
 }
 
 export const Preferences = lazy(() =>
@@ -39,10 +45,4 @@ export const TerminalSearch = lazy(() =>
 )
 export const RightPanelSection = lazy(() =>
   import("./RightPanelSection").then((module) => ({ default: module.RightPanelSection })),
-)
-export const HomeScreen = lazy(() =>
-  import("./HomeScreen").then((module) => ({ default: module.HomeScreen })),
-)
-export const QuotasScreen = lazy(() =>
-  import("./QuotasScreen").then((module) => ({ default: module.QuotasScreen })),
 )

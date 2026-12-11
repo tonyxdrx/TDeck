@@ -38,6 +38,15 @@
   font-size: 12px;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .quota-card {
+    transition: translate 0.2s ease-out;
+  }
+  .quota-card:hover {
+    translate: 0 -3px;
+  }
+}
+
 .quota-card header {
   display: flex;
   align-items: baseline;

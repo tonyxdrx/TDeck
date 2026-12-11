@@ -714,6 +714,23 @@
 .terminal-tab[data-dnd-dragging] {
   visibility: visible;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .terminal-tab-list {
+    padding-block-start: 3px;
+  }
+  .terminal-tab-list .terminal-tab:not([data-team-fold]) {
+    transition:
+      background-color var(--motion-feedback) var(--ease-interface),
+      border-color var(--motion-feedback) var(--ease-interface),
+      box-shadow var(--motion-feedback) var(--ease-interface),
+      translate 0.2s ease-out;
+  }
+  .terminal-tab-list:not(:has([data-dnd-dragging]))
+    .terminal-tab:not([data-team-fold="away"], [data-team-fold="preview"]):hover {
+    translate: 0 -3px;
+  }
+}
 [data-move-spring] {
   outline: var(--border-width) solid var(--color-strong);
   outline-offset: 1px;

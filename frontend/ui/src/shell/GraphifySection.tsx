@@ -27,13 +27,15 @@ const statusLabel = {
 
 const MiniGraph = (): React.JSX.Element => (
   <svg className="graphify-graph" viewBox="0 0 240 68" aria-hidden="true">
-    <line className="graphify-edge" x1="120" y1="34" x2="42" y2="20" />
-    <line className="graphify-edge" x1="120" y1="34" x2="72" y2="54" />
-    <line className="graphify-edge" x1="120" y1="34" x2="170" y2="16" />
-    <line className="graphify-edge" x1="120" y1="34" x2="202" y2="46" />
-    <line className="graphify-edge" x1="120" y1="34" x2="156" y2="56" />
-    <line className="graphify-edge" x1="42" y1="20" x2="72" y2="54" />
-    <line className="graphify-edge" x1="170" y1="16" x2="202" y2="46" />
+    <g className="flow">
+      <line className="graphify-edge" x1="120" y1="34" x2="42" y2="20" />
+      <line className="graphify-edge" x1="120" y1="34" x2="72" y2="54" />
+      <line className="graphify-edge" x1="120" y1="34" x2="170" y2="16" />
+      <line className="graphify-edge" x1="120" y1="34" x2="202" y2="46" />
+      <line className="graphify-edge" x1="120" y1="34" x2="156" y2="56" />
+      <line className="graphify-edge" x1="42" y1="20" x2="72" y2="54" />
+      <line className="graphify-edge" x1="170" y1="16" x2="202" y2="46" />
+    </g>
     <circle className="graphify-node" data-node="hub" cx="120" cy="34" r="5" />
     <circle className="graphify-node" data-node="a" cx="42" cy="20" r="3.5" />
     <circle className="graphify-node" data-node="b" cx="72" cy="54" r="3" />

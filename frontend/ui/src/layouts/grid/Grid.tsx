@@ -23,6 +23,7 @@ import {
 import { prefersReducedMotion } from "../../interaction/reduced-motion"
 import type { TerminalLayoutControls } from "../../terminals/WindowShell"
 import { backgroundPointerHandlers } from "../background"
+import { useStaggeredEntry } from "../staggered-entry"
 import { createTileVisibility, useTileOnScreen, type TileVisibility } from "../tileVisibility"
 import { usePageVisible } from "../useSeen"
 import { useTerminalVisibility } from "../useTerminalVisibility"
@@ -352,6 +353,10 @@ export const Grid = ({
   render,
 }: Props): React.JSX.Element => {
   const { ref: containerRef, width } = useWidth()
+  const entry = useStaggeredEntry<HTMLDivElement>(
+    ':scope > [data-grid-terminal]:not([aria-hidden="true"])',
+    width > 0,
+  )
   const pageVisible = usePageVisible()
   const removed = useTerminalVisibility(hidden)
   const stageRef = useRef<HTMLDivElement>(null)
@@ -687,7 +692,7 @@ export const Grid = ({
             />
           )}
           {width > 0 && (
-            <div className="terminal-grid" style={{ height }}>
+            <div ref={entry} className="terminal-grid" style={{ height }}>
               {held && boxOf.get(held.id) !== undefined && (
                 // Where the dragged tile will land, under the tile in the hand.
                 <div

@@ -21,11 +21,7 @@
 @keyframes tdeck-rise {
   from {
     opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+    translate: 0 var(--_entry-offset, 8px);
   }
 }
 
@@ -97,14 +93,31 @@
   animation: tdeck-pulse 1.6s ease-in-out infinite;
 }
 
+.status-dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--tile-accent, var(--color-warning-fg));
+}
+
 .has-cursor::after {
   content: "▋" / "";
+  margin-inline-start: 3px;
   animation: tdeck-blink 1s steps(1) infinite;
 }
 
-.enter > * {
+.enter > *,
+[data-staggered-entry] {
   animation: tdeck-rise 0.5s ease-out backwards;
+}
+
+.enter > * {
   animation-delay: calc((sibling-index() - 1) * 80ms);
+}
+
+[data-staggered-entry] {
+  animation-delay: var(--_entry-delay, 0ms);
 }
 
 @media (prefers-reduced-motion: no-preference) {

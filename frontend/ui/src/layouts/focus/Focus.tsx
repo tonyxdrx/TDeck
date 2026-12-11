@@ -4,6 +4,7 @@ import { useMemo, useState, type ReactNode } from "react"
 
 import type { TerminalLayoutControls } from "../../terminals/WindowShell"
 import { backgroundPointerHandlers } from "../background"
+import { useStaggeredEntry } from "../staggered-entry"
 import { useTerminalVisibility } from "../useTerminalVisibility"
 import { keptTerminals } from "./kept"
 import { agentKindOf, agentTitlePrefix, vignetteStatusOf } from "./vignettes"
@@ -23,6 +24,9 @@ export const Focus = ({
   onSelect: (id: string) => void
   render: (terminal: Tile, controls: TerminalLayoutControls) => ReactNode
 }): React.JSX.Element => {
+  const entry = useStaggeredEntry<HTMLDivElement>(
+    ":scope > .focus-frame, :scope > .focus-vignettes > button",
+  )
   const hidden = useMemo(
     () => Object.fromEntries(terminals.map((terminal) => [terminal.id, terminal.id !== displayed])),
     [terminals, displayed],
@@ -41,6 +45,7 @@ export const Focus = ({
     : undefined
   return (
     <div
+      ref={entry}
       data-workspace-viewport
       className="focus-stage relative flex min-h-0 flex-1 flex-col overflow-clip workspace-background"
       {...backgroundPointerHandlers}
