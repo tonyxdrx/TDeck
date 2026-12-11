@@ -229,8 +229,15 @@ Under Agents → Quotas et jetons, **Historique de jetons** fills the charts and
 session table. Switch among **24 h**, **7 jours** and **30 jours** to see hourly or
 daily columns. **Sans historique de jetons** restores the empty charts.
 **Profil DeepSeek** shows a profile card with tokens and an unavailable balance.
-Set a model's rates in Preferences → General → Tarifs des jetons to see an estimated
-cost for sessions that report that model.
+Preferences → General → Tarifs des jetons shows the dated default catalogue and lets you
+edit or restore each model and channel. The demo has a fixed exchange rate. Under
+App → Preferences, choose **Taux BCE du jour**, **Ancien taux BCE hors ligne**,
+**Aucun taux BCE** or **Taux saisi à la main** to compare conversion states. The Maquette
+demo provides measured costs once its token readings arrive.
+
+Costs use the hour of each token reading in UTC. DeepSeek direct also discounts Chinese
+public holidays. The app does not have that calendar, so costs can be too high on those
+days. Long-context surcharges require request sizes that session totals do not carry.
 
 Under App → Appearance, **Toggle auto theme** switches between the screen's theme
 and the fixed theme in Preferences.

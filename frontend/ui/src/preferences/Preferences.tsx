@@ -1,4 +1,5 @@
 import { MURMUR_NAME } from "@novadeck/core/addons/murmur"
+import type { ExchangeRate } from "@novadeck/core/desktop/exchange-rate"
 import { personalBuild } from "@novadeck/core/desktop/update"
 import type { ForgeName } from "@novadeck/core/forges"
 import type { AgentName } from "@novadeck/core/harnesses"
@@ -181,6 +182,7 @@ export const Preferences = ({
   uninstall,
   personal,
   aiProfiles,
+  automaticExchangeRate,
   bureau,
   notices = false,
   systemSounds = false,
@@ -271,6 +273,7 @@ export const Preferences = ({
   personal?: PersonalSettingsValue
   // This personal build's AI profiles; absent where the backend has none.
   aiProfiles?: AiProfilesValue
+  automaticExchangeRate?: ExchangeRate | undefined
   // Bureau pixel art preferences.
   bureau?: BureauPreferenceValue
 }): React.JSX.Element => {
@@ -691,6 +694,12 @@ export const Preferences = ({
               <div className={settingsCardClasses}>
                 <TokenPrices
                   prices={value.tokenPrices ?? []}
+                  automaticRate={automaticExchangeRate}
+                  manualRate={value.manualExchangeRate}
+                  onRateChange={(manualExchangeRate) => {
+                    const { manualExchangeRate: _previous, ...rest } = value
+                    onChange(manualExchangeRate ? { ...rest, manualExchangeRate } : rest)
+                  }}
                   onChange={(tokenPrices) => {
                     const { tokenPrices: _previous, ...rest } = value
                     onChange(tokenPrices.length > 0 ? { ...rest, tokenPrices } : rest)

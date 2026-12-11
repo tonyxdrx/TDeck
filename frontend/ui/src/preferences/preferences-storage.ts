@@ -1,4 +1,5 @@
 import { tokenPricesOf } from "@novadeck/core/agents/token-prices"
+import { parseExchangeRate } from "@novadeck/core/desktop/exchange-rate"
 import { viewModes } from "@novadeck/core/state"
 import type { PreferencesValue } from "@novadeck/core/types"
 
@@ -28,6 +29,7 @@ export const readPreferences = (): PreferencesValue => {
     if (raw === null) return defaults
     const saved = JSON.parse(raw) as Partial<PreferencesValue> | null
     const tokenPrices = tokenPricesOf(saved?.tokenPrices)
+    const manualExchangeRate = parseExchangeRate(saved?.manualExchangeRate)
     const greetingName =
       typeof saved?.greetingName === "string" ? saved.greetingName.trim().slice(0, 40) : ""
     const enabledViews = Array.isArray(saved?.enabledViews)
@@ -55,6 +57,7 @@ export const readPreferences = (): PreferencesValue => {
       agentAvatars:
         typeof saved?.agentAvatars === "boolean" ? saved.agentAvatars : defaults.agentAvatars,
       ...(tokenPrices.length > 0 && { tokenPrices }),
+      ...(manualExchangeRate && { manualExchangeRate }),
       ...(greetingName.length > 0 && { greetingName }),
     }
   } catch {

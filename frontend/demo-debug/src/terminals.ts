@@ -315,7 +315,7 @@ const quotaAgents = [
   {
     task: "Import SQL KPI_PAG",
     program: "claude",
-    model: "claude-sonnet",
+    model: "Sonnet 5.5",
     context: 0.68,
     slots: [0.5, 0.38],
   },
@@ -330,7 +330,7 @@ const quotaAgents = [
   {
     task: "Refonte du thème",
     program: "claude",
-    model: "deepseek/deepseek-v4-flash",
+    model: "deepseek-flash",
     context: 0.41,
     slots: [],
     profile: "deepseek",

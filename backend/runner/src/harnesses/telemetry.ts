@@ -64,16 +64,24 @@ const scopedReading = (
 }
 
 const tokenTotals = (telemetry: Telemetry | null, event: TelemetryObserved) => {
-  const { usage, dailyUsage, usageSample } = telemetry ?? {}
+  const { usage, dailyUsage, usageSample, tokenSampleAt, tokenModel } = telemetry ?? {}
   if (!event.usage)
     return {
       ...(usage && { usage }),
       ...(dailyUsage && { dailyUsage }),
       ...(usageSample && { usageSample }),
+      ...(tokenSampleAt !== undefined && { tokenSampleAt }),
+      ...(tokenModel !== undefined && { tokenModel }),
     }
   const day = tokenDay(event.startedAt)
+  const measuredModel =
+    event.startedAt < (tokenSampleAt ?? 0)
+      ? tokenModel
+      : (event.tokenModel ?? event.model ?? telemetry?.model)
   return {
     usage: addTokenUsage(usage, event.usage),
+    tokenSampleAt: Math.max(tokenSampleAt ?? 0, event.startedAt),
+    ...(measuredModel && { tokenModel: measuredModel }),
     ...(event.usageSample !== undefined && {
       usageSample: { fingerprint: event.usageSample, at: event.startedAt },
     }),
@@ -172,6 +180,8 @@ export const telemetrySummary = ({
   effort,
   usage,
   dailyUsage,
+  tokenSampleAt,
+  tokenModel,
 }: Telemetry): AgentTelemetry => ({
   context,
   limits,
@@ -179,6 +189,8 @@ export const telemetrySummary = ({
   effort,
   ...(usage && { usage }),
   ...(dailyUsage && { dailyUsage }),
+  ...(tokenSampleAt !== undefined && { tokenSampleAt }),
+  ...(tokenModel !== undefined && { tokenModel }),
 })
 
 /**

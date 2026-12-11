@@ -1,12 +1,18 @@
 import { stat } from "node:fs/promises"
 
-import { callId, versionName } from "@novadeck/harness-core/decode"
+import { callId, shortName, versionName } from "@novadeck/harness-core/decode"
 import type { ActivityEvent, EventBase, TelemetryObserved } from "@novadeck/harness-core/events"
 import { parseFields, splitTokenUsage } from "@novadeck/harness-core/fields"
 import { followLines } from "@novadeck/harness-core/follow"
 import type { Harness, Run, WrittenPlan } from "@novadeck/harness-core/harness"
 import { at } from "@novadeck/harness-core/items"
-import { addTokenUsage, tokenDay, type TokenUsage } from "@novadeck/protocol"
+import {
+  addTokenUsage,
+  telemetryLimits,
+  tokenDay,
+  tokenUsageFields,
+  type TokenUsage,
+} from "@novadeck/protocol"
 
 import { presentedPlan, shellOutputs, shellsEnded } from "./decode.js"
 import { interruptions, mentionsInterruption } from "./interruption.js"
@@ -49,7 +55,7 @@ const requestUsage = (
   const next = { ...previous }
   const delta: TokenUsage = {}
   // Several blocks can carry the same request, including an earlier streaming count.
-  for (const key of ["input", "output", "cacheRead", "cacheWrite"] as const) {
+  for (const key of tokenUsageFields) {
     const count = measured[key]
     const held = previous[key]
     if (count === undefined || (held !== undefined && count <= held)) continue
@@ -117,7 +123,11 @@ export const transcriptEvents = (
       : []
   if (type === "system" && subtype === "stop_hook_summary")
     return [{ type: "turn-ended", ...base, outcome: "completed", recorded: true }]
-  const { content, usage } = (message ?? {}) as { content?: unknown; usage?: unknown }
+  const { content, usage, model } = (message ?? {}) as {
+    content?: unknown
+    usage?: unknown
+    model?: unknown
+  }
   const blocks = (Array.isArray(content) ? content : []) as Record<string, unknown>[]
   if (type === "assistant") remember(calls, blocks, null)
   const settled =
@@ -138,6 +148,7 @@ export const transcriptEvents = (
       fields.sessionId === undefined || fields.sessionId === sessionId
         ? requestUsage(fields.requestId, usage, requests)
         : undefined
+    const tokenModel = measured && shortName(model, telemetryLimits.model)
     return occupied > 0 || measured
       ? [
           {
@@ -145,6 +156,7 @@ export const transcriptEvents = (
             ...base,
             ...(occupied > 0 && { context: { occupied, capacity: null } }),
             ...(measured && { usage: measured }),
+            ...(tokenModel && { tokenModel }),
           },
         ]
       : []

@@ -1,5 +1,6 @@
-import { addTokenUsage, type TokenUsage } from "../tokens"
+import { addTokenUsage, tokenUsageFields, type TokenUsage } from "../tokens"
 import { day, hour } from "../units"
+import type { PriceChannel } from "./token-prices"
 
 export const tokenFields = ["input", "output", "cacheRead", "cacheWrite"] as const
 export const historyDays = 30
@@ -9,6 +10,16 @@ export type TokenBucket = {
   readonly at: number
   readonly source: string
   readonly usage: TokenUsage
+  readonly billing?: TokenBilling
+  readonly firstSample?: number
+  readonly lastSample?: number
+}
+
+export type TokenBilling = {
+  readonly terminal: string
+  readonly model?: string
+  readonly channel?: PriceChannel
+  readonly subscription: boolean
 }
 export type TokenReading = TokenBucket & { readonly id: string; readonly run?: number }
 export type TokenHistory = {
@@ -19,6 +30,19 @@ export type TokenHistory = {
 export const emptyTokenHistory: TokenHistory = { buckets: [], readings: [] }
 
 const firstHour = (now: number, days: number): number => tokenHour(now) - days * day + hour
+const bucketKey = (bucket: TokenBucket): string => {
+  const { at, source, billing } = bucket
+  return billing
+    ? JSON.stringify([
+        at,
+        source,
+        billing.terminal,
+        billing.model,
+        billing.channel,
+        billing.subscription,
+      ])
+    : `${at}/${source}`
+}
 
 export const recordTokens = (
   history: TokenHistory,
@@ -28,9 +52,7 @@ export const recordTokens = (
 ): TokenHistory => {
   const first = firstHour(now, historyDays)
   const buckets = new Map(
-    history.buckets
-      .filter(({ at }) => at >= first)
-      .map((bucket) => [`${bucket.at}/${bucket.source}`, bucket]),
+    history.buckets.filter(({ at }) => at >= first).map((bucket) => [bucketKey(bucket), bucket]),
   )
   const active = new Set(readings.map(({ id }) => id))
   const checkpoints = new Map(
@@ -49,7 +71,7 @@ export const recordTokens = (
     )
     const counts = reset ? { ...usage } : { ...previous, ...usage }
     const delta: TokenUsage = {}
-    for (const field of tokenFields) {
+    for (const field of tokenUsageFields) {
       const count = usage[field]
       if (count === undefined || (!reset && count === previous?.[field])) continue
       delta[field] = count - (reset ? 0 : (previous?.[field] ?? 0))
@@ -59,8 +81,22 @@ export const recordTokens = (
     changed = true
     if (baseline && !previous) continue
     const start = tokenHour(at)
-    const key = `${start}/${source}`
-    buckets.set(key, { at: start, source, usage: addTokenUsage(buckets.get(key)?.usage, delta) })
+    const bucket = {
+      at: start,
+      source,
+      usage: delta,
+      ...(reading.billing && { billing: reading.billing }),
+    }
+    const key = bucketKey(bucket)
+    const previousBucket = buckets.get(key)
+    buckets.set(key, {
+      ...bucket,
+      usage: addTokenUsage(previousBucket?.usage, delta),
+      ...(reading.billing && {
+        firstSample: Math.min(previousBucket?.firstSample ?? at, at),
+        lastSample: Math.max(previousBucket?.lastSample ?? at, at),
+      }),
+    })
   }
   return changed ? { buckets: [...buckets.values()], readings: [...checkpoints.values()] } : history
 }

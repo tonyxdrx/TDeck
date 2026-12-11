@@ -229,7 +229,7 @@ const reportsOf = (now: number, terminals: readonly TerminalMetadata[]) =>
           ...limit,
           used: fillsIn ? used - ((1 - used) * minutesBefore * minute) / fillsIn : used,
         })),
-        model: null,
+        model: ["Opus 5.5", "deepseek-flash", "gpt-6-astra", "gemini-4-neon"][index]!,
         effort: null,
       }
     }

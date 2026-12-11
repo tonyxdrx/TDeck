@@ -8,6 +8,7 @@ import type {
   AiProfileTest,
   AiProfileView,
 } from "./desktop/ai-profiles"
+import type { ExchangeRate } from "./desktop/exchange-rate"
 import type {
   PersonalChange,
   PersonalSettings,
@@ -547,6 +548,7 @@ export type BackendFields = {
   // tries once more a couple of minutes later in the same launch, then on a later one); it
   // can take a couple of minutes. `dismiss` marks them seen, so no later launch offers them
   // again. Absent where the app does not say, as in a browser.
+  readonly exchangeRate?: () => Promise<ExchangeRate | undefined>
   readonly whatsNew?: {
     readonly get: () => Promise<WhatsNew | undefined>
     readonly dismiss: () => void

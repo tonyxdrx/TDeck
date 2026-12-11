@@ -1,5 +1,6 @@
 import type { AiProfile, AiProfileView } from "./ai-profiles.js"
 import type { PageTrouble } from "./companions.js"
+import type { ExchangeRate } from "./exchange-rate.js"
 import type { FeedbackKind } from "./feedback.js"
 import type { NoticeSound } from "./sounds.js"
 
@@ -221,6 +222,7 @@ export type DesktopBridge = {
    * came before it.
    */
   updateNews?(): Promise<WhatsNew | undefined>
+  exchangeRate?(): Promise<ExchangeRate | undefined>
   /**
    * What uninstalling this copy of the app would do, or why it can't be done from here.
    * Absent from apps that came before it. See `UninstallPlan`.

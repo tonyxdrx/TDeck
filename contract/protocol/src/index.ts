@@ -55,7 +55,7 @@ export {
   replyPreviewLength,
   telemetryLimits,
 } from "./agents.js"
-export { addTokenUsage, tokenDay, type TokenUsage } from "./token-usage.js"
+export { addTokenUsage, tokenDay, tokenUsageFields, type TokenUsage } from "./token-usage.js"
 export {
   type DiffHunk,
   type ChangedFile,

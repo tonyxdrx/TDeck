@@ -1,7 +1,7 @@
 import type { AiProfile } from "@novadeck/core/desktop/ai-profiles"
 import { Popover } from "@novadeck/toolkit/Popover"
 import { Users } from "lucide-react"
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 
 import { sidebarCreateClasses } from "../sidebar/SidebarPanel"
 import { teamPresets, type TeamPreset } from "./teams"
@@ -12,10 +12,12 @@ export const TeamMenu = ({
   onCreate,
   profiles = noProfiles,
   onLaunchProfile,
+  renderProfileCost,
 }: {
   readonly onCreate: (team: TeamPreset) => void
   readonly profiles?: readonly Pick<AiProfile, "id" | "name">[]
   readonly onLaunchProfile?: ((profile: Pick<AiProfile, "id" | "name">) => void) | undefined
+  readonly renderProfileCost?: ((id: string) => ReactNode) | undefined
 }): React.JSX.Element => {
   const [open, setOpen] = useState(false)
   return (
@@ -50,6 +52,7 @@ export const TeamMenu = ({
               }}
             >
               <span className="text-control font-medium">{`Claude · ${profile.name}`}</span>
+              {renderProfileCost?.(profile.id)}
             </button>
           ))}
           <div className="separator mt-1 h-px w-full" aria-hidden="true" />

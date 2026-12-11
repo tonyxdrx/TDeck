@@ -439,6 +439,7 @@ export const desktopOptions = (
     ...(windowFocus ? { windowFocus } : {}),
     ...(updates ? { updates } : {}),
     ...(whatsNew ? { whatsNew } : {}),
+    ...(app?.exchangeRate ? { exchangeRate: app.exchangeRate } : {}),
     ...(version ? { version } : {}),
     ...(openLogs ? { openLogs: () => openLogs() } : {}),
     ...(feedback ? { feedback } : {}),

@@ -21,6 +21,7 @@ const protocolData: Record<string, string> = {
   "command-text.ts": "@novadeck/protocol/text",
   "sounds.ts": "@novadeck/protocol/sounds",
   "tokens.ts": "@novadeck/protocol/token-usage",
+  "desktop/exchange-rate.ts": "@novadeck/protocol/exchange-rate",
   "desktop/update.ts": "@novadeck/protocol/release-notes",
   // Personal build: the AI profiles' presets and checks, data and pure functions alone.
   "desktop/ai-profiles.ts": "@novadeck/protocol/ai-profiles",

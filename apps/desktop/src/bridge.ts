@@ -173,6 +173,7 @@ export const showDataFolderChannel = "novadeck:show-data-folder"
  * answers a `WhatsNew` or undefined. See main/updates/whats-new.ts.
  */
 export const updateNewsChannel = "novadeck:update-news"
+export const exchangeRateChannel = "novadeck:exchange-rate"
 
 /**
  * Main-to-renderer report of the portable state, a `PortableState`, whenever it changes,

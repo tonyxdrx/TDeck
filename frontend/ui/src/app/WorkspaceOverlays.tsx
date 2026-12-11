@@ -18,7 +18,6 @@ import {
   useSyncExternalStore,
 } from "react"
 
-import { Bureau } from "../bureau/Bureau"
 import { AskAgent } from "../feedback/AskAgent"
 import { terminalElement } from "../interaction/dom"
 import type { MurmurAddonValue } from "../preferences/MurmurAddon"
@@ -51,10 +50,11 @@ import {
 } from "./controller/context"
 import { useRouteDialog, type RouteDialog } from "./controller/useRouteDialog"
 import { useStoreSelector } from "./controller/useStoreSelector"
-import { Preferences, TerminalSearch } from "./deferred-views"
+import { Bureau, Preferences, ProfileTokenCost, TerminalSearch } from "./deferred-views"
 import { dingOf } from "./ding"
 import { moveQuestionOf, sameMoveQuestion } from "./move-question"
 import { NameOffer } from "./NameOffer"
+import { useAutomaticExchangeRate } from "./QuotaUsageProvider"
 import {
   closeQuestion,
   crashLoopQuestion,
@@ -105,14 +105,16 @@ const OpenBureau = ({
   )
   const rows = useStoreSelector(inbox, (state) => state.items)
   return (
-    <Bureau
-      open
-      roster={roster}
-      target={target}
-      rows={rows}
-      onSelectTerminal={onSelectTerminal}
-      onClose={onClose}
-    />
+    <Suspense fallback={null}>
+      <Bureau
+        open
+        roster={roster}
+        target={target}
+        rows={rows}
+        onSelectTerminal={onSelectTerminal}
+        onClose={onClose}
+      />
+    </Suspense>
   )
 }
 // The backend's transcript setting, for Preferences; undefined where it keeps none.
@@ -328,6 +330,7 @@ const useUninstall = (
 // Dialogs and the terminal switcher, above the workspace.
 export const WorkspaceOverlays = memo((): React.JSX.Element => {
   const { backend, commands, navigation, ui, workspace: workspaceStore } = useWorkspaceServices()
+  const automaticExchangeRate = useAutomaticExchangeRate()
   const transcripts = useTranscripts(backend.transcripts)
   const hibernation = useHibernation(backend.hibernation)
   const worktrees = useWorktrees(backend.worktrees)
@@ -595,6 +598,7 @@ export const WorkspaceOverlays = memo((): React.JSX.Element => {
           onExitComplete={onExitComplete}
           open={settings}
           value={preferences}
+          automaticExchangeRate={automaticExchangeRate}
           tab={section}
           focusAgent={agentFocus}
           onFocusedAgent={() => ui.update((state) => ({ ...state, agentFocus: null }))}
@@ -627,6 +631,11 @@ export const WorkspaceOverlays = memo((): React.JSX.Element => {
             ? {
                 aiProfiles: {
                   ...backend.aiProfiles,
+                  renderCost: (profile) => (
+                    <Suspense fallback={null}>
+                      <ProfileTokenCost profile={profile} />
+                    </Suspense>
+                  ),
                   onChanged: (profiles) =>
                     ui.update((state) => ({ ...state, aiProfiles: profiles })),
                 },

@@ -2,13 +2,19 @@ import type { Telemetry, TelemetryReader } from "@novadeck/core/agents/telemetry
 import {
   emptyTokenHistory,
   recordTokens,
-  tokenFields,
   type TokenBucket,
   type TokenHistory,
   type TokenReading,
 } from "@novadeck/core/agents/token-history"
+import {
+  billingModel,
+  hasSubscriptionWindow,
+  profileChannel,
+} from "@novadeck/core/agents/token-prices"
+import type { AiProfileView } from "@novadeck/core/desktop/ai-profiles"
 import { createStore, type Store } from "@novadeck/core/store"
 import { isAgentProgram } from "@novadeck/core/terminals/process"
+import { tokenUsageFields } from "@novadeck/core/tokens"
 import type { Workspace } from "@novadeck/core/types"
 
 const storageKey = "novadeck.token-history.v1"
@@ -23,9 +29,19 @@ const isBucket = (value: unknown): value is TokenBucket =>
   object(value) &&
   count(value.at) &&
   typeof value.source === "string" &&
+  (!value.billing ||
+    (object(value.billing) &&
+      typeof value.billing.terminal === "string" &&
+      typeof value.billing.subscription === "boolean" &&
+      (value.billing.model === undefined || typeof value.billing.model === "string") &&
+      (value.billing.channel === undefined ||
+        value.billing.channel === "direct" ||
+        value.billing.channel === "ollama"))) &&
+  (value.firstSample === undefined || count(value.firstSample)) &&
+  (value.lastSample === undefined || count(value.lastSample)) &&
   object(value.usage) &&
   Object.entries(value.usage).every(
-    ([field, measured]) => tokenFields.some((key) => key === field) && count(measured),
+    ([field, measured]) => tokenUsageFields.some((key) => key === field) && count(measured),
   )
 
 const isReading = (value: unknown): value is TokenReading =>
@@ -47,7 +63,12 @@ const readStored = (raw: string | null): TokenHistory => {
   }
 }
 
-const readingsOf = (telemetry: Telemetry, workspace: Workspace, at: number): TokenReading[] => {
+const readingsOf = (
+  telemetry: Telemetry,
+  workspace: Workspace,
+  at: number,
+  profiles: readonly AiProfileView[],
+): TokenReading[] => {
   const readings: TokenReading[] = []
   for (const project of workspace.projects) {
     for (const session of project.history) {
@@ -59,11 +80,21 @@ const readingsOf = (telemetry: Telemetry, workspace: Workspace, at: number): Tok
         const profile = terminal.profile ?? report.profile
         const program = report.program ?? terminal.process
         if (!profile && !isAgentProgram(program)) continue
+        const configured = profiles.find(({ id }) => id === profile)
+        const model = report.tokenModel ?? report.model
+        const channel =
+          profile === undefined ? "direct" : configured && profileChannel(configured.provider)
         readings.push({
           id: terminal.id,
           source: profile === undefined ? program : `profile/${profile}`,
           at: report.tokenSampleAt ?? at,
           usage: report.usage,
+          billing: {
+            terminal: terminal.id,
+            ...(model && { model: billingModel(model) }),
+            ...(channel && { channel }),
+            subscription: hasSubscriptionWindow(report),
+          },
           ...(report.tokenRun !== undefined && { run: report.tokenRun }),
         })
       }
@@ -80,7 +111,7 @@ const sameReadings = (before: readonly TokenReading[], after: readonly TokenRead
       id === reading.id &&
       source === reading.source &&
       run === reading.run &&
-      tokenFields.every((field) => usage[field] === reading.usage[field])
+      tokenUsageFields.every((field) => usage[field] === reading.usage[field])
     )
   })
 
@@ -105,7 +136,11 @@ export const createTokenHistory = (demo: boolean) => {
   const sync = ({ key }: StorageEvent): void => {
     if (key === storageKey || key === null) store.update(() => read().buckets)
   }
-  const start = (telemetry: TelemetryReader, workspace: Store<Workspace>): (() => void) => {
+  const start = (
+    telemetry: TelemetryReader,
+    workspace: Store<Workspace>,
+    profiles: () => readonly AiProfileView[] = () => [],
+  ): (() => void) => {
     let active = true
     let previous: Telemetry | undefined
     let lastReadings: readonly TokenReading[] = []
@@ -114,7 +149,7 @@ export const createTokenHistory = (demo: boolean) => {
       if (snapshot === previous) return
       previous = snapshot
       const now = Date.now()
-      const readings = readingsOf(snapshot, workspace.getSnapshot(), now)
+      const readings = readingsOf(snapshot, workspace.getSnapshot(), now, profiles())
       if (!baseline && sameReadings(lastReadings, readings)) return
       lastReadings = readings
       const record = (): void => {

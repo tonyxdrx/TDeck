@@ -1,4 +1,5 @@
 import type { TokenPrice } from "./agents/token-prices"
+import type { ExchangeRate } from "./desktop/exchange-rate"
 import type { AgentName } from "./harnesses"
 import type { Item, ItemId } from "./items"
 import type { Bar } from "./items/companion-bar"
@@ -63,6 +64,7 @@ export type PreferencesValue = {
   // Messages pane draws, in its program's place.
   agentAvatars: boolean
   tokenPrices?: readonly TokenPrice[]
+  manualExchangeRate?: ExchangeRate
   // Optional first name shown in the Home screen greeting; absent means plain "Bonjour".
   greetingName?: string
 }
@@ -175,6 +177,7 @@ export type AgentUsage = {
   readonly tokenRun?: number
   // When the source replays an observation, use its time instead of the time it reaches the UI.
   readonly tokenSampleAt?: number
+  readonly tokenModel?: string
   readonly context: { readonly occupied: number; readonly capacity: number | null } | null
   readonly limits: readonly {
     readonly minutes: number | null

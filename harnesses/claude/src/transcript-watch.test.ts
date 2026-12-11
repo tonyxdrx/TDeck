@@ -96,6 +96,20 @@ describe("Claude Code's context, as its transcript records it", () => {
       input: 4,
     })
     expect(read("", counters)).not.toHaveProperty("usage")
+    expect(
+      read("req3", {
+        ...counters,
+        cache_creation_input_tokens: 40,
+        cache_creation: { ephemeral_5m_input_tokens: 30, ephemeral_1h_input_tokens: 10 },
+      }),
+    ).toHaveProperty("usage", {
+      input: 4,
+      output: 1,
+      cacheRead: 12,
+      cacheWrite: 40,
+      cacheWrite5m: 30,
+      cacheWrite1h: 10,
+    })
   })
 })
 

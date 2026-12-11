@@ -96,6 +96,8 @@ type Props = Omit<ComponentProps<typeof TerminalTabs>, "terminals"> & {
   onOpenBureau?: (() => void) | undefined
   aiProfiles?: readonly Pick<AiProfile, "id" | "name">[] | undefined
   onLaunchProfile?: ((profile: Pick<AiProfile, "id" | "name">) => void) | undefined
+  renderProfileCost?: ComponentProps<typeof TeamMenu>["renderProfileCost"]
+  pinnedSkills?: readonly string[] | undefined
 }
 // A closed terminal's icon: its agent's, or its last program's, or a plain terminal's.
 const historyIcon = (row: ClosedTerminal): React.JSX.Element => {
@@ -126,6 +128,8 @@ export const WorkspaceSidebar = ({
   onOpenBureau,
   aiProfiles,
   onLaunchProfile,
+  renderProfileCost,
+  pinnedSkills,
   renderTab,
   onReorder,
   moving,
@@ -227,11 +231,24 @@ export const WorkspaceSidebar = ({
         onReorder={onReorder}
         away={away}
       />
+      {pinnedSkills && pinnedSkills.length > 0 && (
+        <div className="sidebar-pinned-skills" aria-label="Skills épinglés">
+          <span className="section-label">Skills épinglés</span>
+          <div className="sidebar-pinned-skills-list">
+            {pinnedSkills.map((skill) => (
+              <span key={skill} className="sidebar-skill-pill">
+                {skill}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
       {onCreateTeam && (
         <TeamMenu
           onCreate={onCreateTeam}
           {...(aiProfiles ? { profiles: aiProfiles } : {})}
           {...(onLaunchProfile ? { onLaunchProfile } : {})}
+          renderProfileCost={renderProfileCost}
         />
       )}
       {onOpenBureau && (

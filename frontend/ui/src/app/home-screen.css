@@ -199,6 +199,16 @@
     background: color-mix(in srgb, var(--color-ink) 13%, transparent);
   }
 
+  .home-bento-profile-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    height: auto;
+    padding-block: 4px;
+  }
+
   .home-bento-launch-btn:disabled {
     opacity: 0.45;
     cursor: not-allowed;

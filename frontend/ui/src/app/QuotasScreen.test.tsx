@@ -171,7 +171,7 @@ describe("token details", () => {
     expect(page.container.querySelector("time")).toBeNull()
   })
 
-  it("keeps missing values and the price empty until a matching model is configured", () => {
+  it("keeps a cost empty when only the cumulative counters are available", () => {
     const usage = {
       model: "m",
       effort: null,
@@ -185,6 +185,6 @@ describe("token details", () => {
       [...page.container.querySelectorAll("tbody td")].map((cell) => cell.textContent)
     expect(cells()).toEqual(["Tâche", "100 k", "—", "—", "25%", "—"])
     page.rerender(<TokenTable rows={rows} prices={[{ model: "m", input: 10 }]} profiles={[]} />)
-    expect(cells().at(-1)).toMatch(/≈ 1,00\s€/)
+    expect(cells().at(-1)).toBe("—")
   })
 })

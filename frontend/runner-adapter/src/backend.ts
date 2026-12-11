@@ -154,6 +154,7 @@ export type RunnerBackendOptions = {
   readonly feedback?: Backend["feedback"]
   readonly sandbox?: Backend["sandbox"]
   readonly whatsNew?: Backend["whatsNew"]
+  readonly exchangeRate?: Backend["exchangeRate"]
   readonly portable?: Backend["portable"]
   readonly uninstall?: Backend["uninstall"]
   readonly personal?: Backend["personal"]
@@ -2095,6 +2096,7 @@ export const runnerBackend = (
       : {}),
     ...(options.sandbox ? { sandbox: options.sandbox } : {}),
     ...(options.whatsNew ? { whatsNew: options.whatsNew } : {}),
+    ...(options.exchangeRate ? { exchangeRate: options.exchangeRate } : {}),
     ...(options.portable ? { portable: options.portable } : {}),
     ...(options.uninstall ? { uninstall: options.uninstall } : {}),
     ...(options.personal ? { personal: options.personal } : {}),

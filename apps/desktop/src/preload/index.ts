@@ -17,6 +17,7 @@ import {
   type UninstallPlan,
   type UninstallResult,
 } from "@novadeck/protocol/bridge"
+import { parseExchangeRate } from "@novadeck/protocol/exchange-rate"
 import {
   pageSignInChannel,
   pageSignInMessage,
@@ -47,6 +48,7 @@ import {
   openPortableDownloadChannel,
   showDataFolderChannel,
   updateNewsChannel,
+  exchangeRateChannel,
   noticeChannel,
   noticeClickChannel,
   noticeCloseChannel,
@@ -394,6 +396,7 @@ const bridge = {
   },
   // Only an answer the contract allows reaches the page, as with `whatsNew`.
   updateNews: async () => parseWhatsNew(await ipcRenderer.invoke(updateNewsChannel)),
+  exchangeRate: async () => parseExchangeRate(await ipcRenderer.invoke(exchangeRateChannel)),
   uninstallPlan: async () => uninstallPlanOf(await ipcRenderer.invoke(uninstallPlanChannel)),
   // Only a boolean crosses; the main process keeps data unless it is told exactly `false`.
   uninstallApp: async (options) =>

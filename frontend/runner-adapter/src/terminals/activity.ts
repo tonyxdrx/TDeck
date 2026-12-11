@@ -80,6 +80,8 @@ const usageOf = (telemetry: AgentTelemetry | null, profile?: string): AgentUsage
         effort: telemetry.effort,
         ...(telemetry.usage && { usage: telemetry.usage }),
         ...(telemetry.dailyUsage && { dailyUsage: telemetry.dailyUsage }),
+        ...(telemetry.tokenSampleAt !== undefined && { tokenSampleAt: telemetry.tokenSampleAt }),
+        ...(telemetry.tokenModel !== undefined && { tokenModel: telemetry.tokenModel }),
         ...(profile !== undefined && { profile }),
       }
     : undefined

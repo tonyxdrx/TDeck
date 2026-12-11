@@ -141,6 +141,7 @@ export const QuotasScreen = (): React.JSX.Element => {
   const { backend } = useWorkspaceServices()
   const profiles = useUiState((state) => state.aiProfiles)
   const prices = useUiState((state) => state.preferences.tokenPrices)
+  const manualRate = useUiState((state) => state.preferences.manualExchangeRate)
   const [period, setPeriod] = useState<TokenPeriod>(1)
   const seats = useWorkspaceState<readonly TokenSeat[]>(
     ({ projects }) =>
@@ -230,7 +231,7 @@ export const QuotasScreen = (): React.JSX.Element => {
         ))}
       />
       <QuotaTokenCharts days={period} profiles={profiles} />
-      <TokenTable rows={rows} prices={prices ?? []} profiles={profiles} />
+      <TokenTable rows={rows} prices={prices ?? []} profiles={profiles} manualRate={manualRate} />
     </section>
   )
 }

@@ -46,3 +46,9 @@ export const TerminalSearch = lazy(() =>
 export const RightPanelSection = lazy(() =>
   import("./RightPanelSection").then((module) => ({ default: module.RightPanelSection })),
 )
+export const ProfileTokenCost = lazy(() =>
+  import("./ProfileTokenCost").then((module) => ({ default: module.ProfileTokenCost })),
+)
+export const Bureau = lazy(() =>
+  import("../bureau/Bureau").then((module) => ({ default: module.Bureau })),
+)

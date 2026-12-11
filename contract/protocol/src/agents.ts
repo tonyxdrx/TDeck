@@ -188,6 +188,8 @@ const tokenUsage = z.strictObject({
   output: tokenCount.optional(),
   cacheRead: tokenCount.optional(),
   cacheWrite: tokenCount.optional(),
+  cacheWrite5m: tokenCount.optional(),
+  cacheWrite1h: tokenCount.optional(),
 })
 
 export const agentTelemetry = z.strictObject({
@@ -212,6 +214,8 @@ export const agentTelemetry = z.strictObject({
   model: z.string().min(1).max(telemetryLimits.model).nullable(),
   effort: z.string().min(1).max(telemetryLimits.effort).nullable(),
   usage: tokenUsage.optional(),
+  tokenSampleAt: z.number().int().nonnegative().optional(),
+  tokenModel: z.string().min(1).max(telemetryLimits.model).optional(),
   dailyUsage: z.strictObject({ day: z.number().int(), usage: tokenUsage }).optional(),
 })
 

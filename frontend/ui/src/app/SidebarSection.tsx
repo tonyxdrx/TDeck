@@ -8,7 +8,7 @@ import { createStore } from "@novadeck/core/store"
 import { handleText } from "@novadeck/core/terminals/handle"
 import type { WorkspaceSession } from "@novadeck/core/types"
 import type { Work, WorksState } from "@novadeck/core/works"
-import { memo, useCallback, useMemo, useSyncExternalStore } from "react"
+import { memo, Suspense, useCallback, useMemo, useSyncExternalStore } from "react"
 
 import { useDesktop } from "../shell/desktop"
 import { sidebarVisible } from "../shell/shell-state"
@@ -18,6 +18,7 @@ import { latestTurnEnd } from "../sidebar/files-turns"
 import { projectPath, filesOfWorks } from "../sidebar/files-works"
 import { useUiState, useWorkspaceServices, useWorkspaceState } from "./controller/context"
 import { useStoreSelector } from "./controller/useStoreSelector"
+import { ProfileTokenCost } from "./deferred-views"
 import {
   copyOf,
   noFiles,
@@ -360,6 +361,14 @@ export const SidebarSection = memo((): React.JSX.Element => {
           : undefined
       }
       aiProfiles={aiProfiles}
+      renderProfileCost={(id) => {
+        const profile = aiProfiles.find((entry) => entry.id === id)
+        return profile ? (
+          <Suspense fallback={null}>
+            <ProfileTokenCost profile={profile} />
+          </Suspense>
+        ) : null
+      }}
       onLaunchProfile={(profile) =>
         add({
           title: `Claude · ${profile.name}`,

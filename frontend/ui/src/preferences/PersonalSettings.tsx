@@ -16,7 +16,7 @@ import {
 } from "@novadeck/core/desktop/personal"
 import { Select } from "@novadeck/toolkit/Select"
 import { Switch } from "@novadeck/toolkit/Switch"
-import { useEffect, useState, type RefObject } from "react"
+import { useEffect, useState, type ReactNode, type RefObject } from "react"
 
 import { settingRowClasses, settingsCardClasses } from "./settings"
 
@@ -33,6 +33,7 @@ export type AiProfilesValue = {
   readonly remove: (id: string) => Promise<readonly AiProfileView[]>
   readonly test: (draft: AiProfileDraft, key: string) => Promise<AiProfileTest>
   readonly onChanged?: (profiles: readonly AiProfileView[]) => void
+  readonly renderCost?: (profile: AiProfileView) => ReactNode
 }
 
 export type BureauPreferenceValue = {
@@ -337,6 +338,7 @@ export const PersonalSettingsPanel = ({
                   >
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="font-medium">{profile.name}</span>
+                      {aiProfiles.renderCost?.(profile)}
                       <span className="settings-description text-control leading-5">
                         {providerName} · {profile.model}
                         {profile.fastModel ? ` (rapide : ${profile.fastModel})` : ""} · clé{" "}

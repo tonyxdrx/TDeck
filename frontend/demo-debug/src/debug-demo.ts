@@ -238,6 +238,7 @@ export const createDebugDemo = (launch: DemoLaunch): Backend => {
   if (isDemoTour(tour)) tour.follow(states.agents.state, () => latest)
   const backend: Backend = installs.wrap({
     ...withoutWorktrees,
+    ...(preferences.exchangeRate && { exchangeRate: async () => preferences.exchangeRate?.() }),
     ...(version ? { version: () => Promise.resolve(version) } : {}),
     ...(launch.worktrees && offered ? { worktrees: offered } : {}),
     ...(launch.forges && forgesOffered ? { forges: forgesOffered } : {}),

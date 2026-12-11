@@ -1,20 +1,24 @@
 import { agentStats, formatTokenTotal } from "@novadeck/core/agents/stats"
 import { tokenTotal } from "@novadeck/core/agents/telemetry"
+import { measuredTokenCost } from "@novadeck/core/agents/token-costs"
 import {
   tokenHour,
   tokensInPeriod,
   type TokenBucket,
   type TokenPeriod,
 } from "@novadeck/core/agents/token-history"
-import { estimatedTokenCost, type TokenPrice } from "@novadeck/core/agents/token-prices"
+import type { TokenPrice } from "@novadeck/core/agents/token-prices"
+import { tokenPriceNote } from "@novadeck/core/agents/token-pricing"
 import type { AiProfileView } from "@novadeck/core/desktop/ai-profiles"
+import type { ExchangeRate } from "@novadeck/core/desktop/exchange-rate"
 import type { TokenUsage } from "@novadeck/core/tokens"
 import { day, hour } from "@novadeck/core/units"
 import { memo, useMemo, type CSSProperties } from "react"
 
 import { useNow } from "../shell/useNow"
+import { formatCost, rateTitle } from "./ProfileTokenCost"
 import { cacheTokens, tokenSource, type TokenRow } from "./quota-tokens"
-import { useTokenHistory } from "./QuotaUsageProvider"
+import { useAutomaticExchangeRate, useTokenHistory } from "./QuotaUsageProvider"
 
 type Profiles = readonly AiProfileView[]
 
@@ -22,11 +26,6 @@ const noTokens = "Aucun historique de jetons sur cette période."
 const nowLabel = "maintenant"
 const bucketAge = (age: number, days: TokenPeriod): string =>
   age === 0 ? nowLabel : `il y a ${age} ${days === 1 ? "h" : age === 1 ? "jour" : "jours"}`
-const currencies = new Intl.NumberFormat("fr-FR", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 4,
-})
 const thousands = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 })
 const fractionalThousands = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 3 })
 const chartCount = (count: number): string =>
@@ -195,18 +194,34 @@ export const TokenTable = ({
   rows,
   prices,
   profiles,
+  manualRate,
 }: {
   rows: readonly TokenRow[]
   prices: readonly TokenPrice[]
   profiles: Profiles
+  manualRate?: ExchangeRate | undefined
 }): React.JSX.Element => {
-  const byModel = new Map(prices.map((price) => [price.model, price]))
+  const automatic = useAutomaticExchangeRate()
+  const rate = manualRate ?? automatic
+  const now = useNow(1000)
+  const buckets = useTokenHistory()
+  const byTerminal = useMemo(() => {
+    const groups = new Map<string, TokenBucket[]>()
+    for (const bucket of buckets) {
+      const terminal = bucket.billing?.terminal
+      if (terminal === undefined) continue
+      const group = groups.get(terminal) ?? []
+      group.push(bucket)
+      groups.set(terminal, group)
+    }
+    return groups
+  }, [buckets])
   return (
     <section className="token-panel token-table-panel" aria-label="Jetons par session" tabIndex={0}>
       <table className="token-table">
         <thead>
           <tr>
-            {["Agent", "Tâche", "Entrée", "Sortie", "Cache", "Contexte", "Coût estimé"].map(
+            {["Agent", "Tâche", "Entrée", "Sortie", "Cache", "Contexte", "Coût du jour"].map(
               (heading) => (
                 <th key={heading} scope="col">
                   {heading}
@@ -225,8 +240,20 @@ export const TokenTable = ({
             const { name, style } = tokenSource(source, profiles)
             const model =
               usage?.model ?? profiles.find((profile) => source === `profile/${profile.id}`)?.model
-            const price = model === undefined ? undefined : byModel.get(model)
-            const cost = estimatedTokenCost(usage?.usage, price)
+            const samples = byTerminal.get(id) ?? []
+            const cost = measuredTokenCost(samples, prices, rate, now)
+            const notes = new Set(
+              samples.flatMap(({ billing }) => {
+                if (!billing?.model || !billing.channel) return []
+                const note = tokenPriceNote({ model: billing.model, channel: billing.channel })
+                return note ? [note] : []
+              }),
+            )
+            const costTip = [
+              rateTitle(rate, Boolean(manualRate)),
+              ...(cost?.minimum ? ["Au minimum : durée de cache inconnue."] : []),
+              ...notes,
+            ].join("\n")
             const context = agentStats(usage)?.context
             return (
               <tr key={id} style={style}>
@@ -250,7 +277,19 @@ export const TokenTable = ({
                     </span>
                   )}
                 </td>
-                <td>{cost === undefined ? "—" : `≈ ${currencies.format(cost)}`}</td>
+                <td title={cost ? costTip : undefined}>
+                  {cost ? (
+                    <>
+                      {`${formatCost(cost)} · mesuré`}
+                      {cost.subscription && <small> · équivalent API</small>}
+                      {cost.perHour !== undefined && (
+                        <small>{` · ${formatCost({ ...cost, amount: cost.perHour })}/h`}</small>
+                      )}
+                    </>
+                  ) : (
+                    "—"
+                  )}
+                </td>
               </tr>
             )
           })}

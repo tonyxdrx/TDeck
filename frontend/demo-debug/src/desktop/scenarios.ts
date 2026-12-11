@@ -1,3 +1,5 @@
+import type { ExchangeRate } from "@novadeck/core/desktop/exchange-rate"
+
 import type { DemoPortable } from "./portable"
 import type { DemoUpdates } from "./updates"
 
@@ -7,6 +9,7 @@ export type PreferenceScenario = {
   readonly voice: boolean
   readonly murmur: boolean
   readonly version?: string
+  readonly exchangeRate?: () => ExchangeRate | undefined
 }
 
 export const preferenceScenarios = {
@@ -40,6 +43,34 @@ export const preferenceScenarios = {
     voice: false,
     murmur: false,
     version: "1.7.56-tony.4",
+  },
+  exchangeCurrent: {
+    label: "Taux BCE du jour",
+    hint: "Les tarifs des jetons utilisent le taux de démonstration daté du jour",
+    voice: true,
+    murmur: true,
+    exchangeRate: () => ({ usdPerEuro: 1.17, date: new Date().toISOString().slice(0, 10) }),
+  },
+  exchangeOffline: {
+    label: "Ancien taux BCE hors ligne",
+    hint: "Les tarifs des jetons affichent la date de la dernière référence disponible",
+    voice: true,
+    murmur: true,
+    exchangeRate: () => ({ usdPerEuro: 1.17, date: "2026-12-10" }),
+  },
+  exchangeMissing: {
+    label: "Aucun taux BCE",
+    hint: "Les tarifs des jetons indiquent que les coûts sont en dollars",
+    voice: true,
+    murmur: true,
+    exchangeRate: () => undefined,
+  },
+  exchangeManual: {
+    label: "Taux saisi à la main",
+    hint: "Les tarifs des jetons affichent un taux manuel de 1,25 dollar pour un euro",
+    voice: true,
+    murmur: true,
+    exchangeRate: () => ({ usdPerEuro: 1.25, date: "2026-12-10", source: "manual" }),
   },
 } as const satisfies Record<string, PreferenceScenario>
 

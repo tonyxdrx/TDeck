@@ -19,6 +19,7 @@ import {
   formatHomeDate,
   selectWaitingAgents,
 } from "./home-state"
+import { ProfileTokenCost } from "./ProfileTokenCost"
 import { currentState, sameItems } from "./selectors"
 
 import "./home-screen.css"
@@ -184,7 +185,8 @@ export const HomeScreen = (): React.JSX.Element => {
                 <button
                   key={profile.id}
                   type="button"
-                  className="home-bento-launch-btn"
+                  className="home-bento-launch-btn home-bento-profile-btn"
+                  aria-label={profile.name}
                   onClick={() =>
                     commands.add({
                       title: `Claude · ${profile.name}`,
@@ -193,7 +195,8 @@ export const HomeScreen = (): React.JSX.Element => {
                     })
                   }
                 >
-                  {profile.name}
+                  <span>{profile.name}</span>
+                  <ProfileTokenCost profile={profile} />
                 </button>
               ))}
             {canLaunchAgent("claude") && (

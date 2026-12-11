@@ -1,3 +1,4 @@
+import type { AiProfileView } from "@novadeck/core/desktop/ai-profiles"
 import type { InboxRow, InboxState } from "@novadeck/core/inbox"
 import type { AgentConnection, Backend } from "@novadeck/core/port"
 import { createStore } from "@novadeck/core/store"
@@ -22,14 +23,7 @@ const setup = ({
   inboxItems?: readonly InboxRow[]
   works?: WorksState["works"]
   agents?: readonly AgentConnection[]
-  aiProfiles?: readonly {
-    id: string
-    name: string
-    provider: "openrouter"
-    url: string
-    model: string
-    keyHint: string
-  }[]
+  aiProfiles?: readonly AiProfileView[]
   greetingName?: string
   openInProjectImpl?: () => Promise<{ item: { id: string }; window: { id: string } }>
 } = {}) => {
@@ -95,7 +89,8 @@ const heading = (name: string): HTMLHeadingElement | undefined =>
 
 const button = (name: string): HTMLButtonElement | undefined =>
   Array.from(document.querySelectorAll("button")).find(
-    (el): el is HTMLButtonElement => el.textContent?.trim() === name,
+    (el): el is HTMLButtonElement =>
+      (el.getAttribute("aria-label") ?? el.textContent?.trim()) === name,
   )
 
 describe("HomeScreen", () => {
@@ -280,9 +275,9 @@ describe("HomeScreen", () => {
         {
           id: "deepseek",
           name: "DeepSeek",
-          provider: "openrouter",
-          url: "https://openrouter.ai/api",
-          model: "deepseek/deepseek-v4-flash",
+          provider: "deepseek",
+          url: "https://api.deepseek.com/anthropic",
+          model: "deepseek-flash",
           keyHint: "…4210",
         },
       ],
@@ -290,6 +285,7 @@ describe("HomeScreen", () => {
     const addSpy = vi.spyOn(withClaude.commands, "add")
     expect(button("Antigravity")).toBeUndefined()
     expect(button("Équipe")).toBeTruthy()
+    expect(button("DeepSeek")?.textContent).toContain("estimation")
     button("DeepSeek")!.click()
     expect(addSpy).toHaveBeenCalledWith({
       title: "Claude · DeepSeek",

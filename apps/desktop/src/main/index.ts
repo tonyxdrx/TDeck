@@ -33,6 +33,7 @@ import {
 import {
   apiUrlArgumentPrefix,
   directoryPickerChannel,
+  exchangeRateChannel,
   feedbackArgumentPrefix,
   noticeClickChannel,
   portableStateChannel,
@@ -42,6 +43,7 @@ import {
 import { openProcessLog, saltFileIn, type LogSetup } from "../logging.js"
 import { keepAiProfiles, registerAiProfilesIpc } from "./ai-profiles/store.js"
 import { dataFolderName, logsFolder } from "./data-folder.js"
+import { keepExchangeRate } from "./exchange-rate.js"
 import { feedbackAbout, feedbackOrigin, registerFeedbackIpc, sendFeedback } from "./feedback.js"
 import { detectSoftwareGraphics } from "./graphics/software.js"
 import { raiseWebglContexts, webglContextsArgument } from "./graphics/webgl.js"
@@ -688,6 +690,11 @@ const launch = async (): Promise<void> => {
   // And pictures of its own companion panes, to stand in while each builds again.
   registerPanePictureIpc(ipcMain, (event) => appWindow(event) !== undefined)
   // Only the app's own pages learn the version it runs.
+  const exchangeRate = keepExchangeRate(
+    join(app.getPath("userData"), "exchange-rate.json"),
+    (url, init) => net.fetch(url, init),
+  )
+  ipcMain.handle(exchangeRateChannel, (event) => (appWindow(event) ? exchangeRate() : undefined))
   ipcMain.handle(versionChannel, (event) => (appWindow(event) ? app.getVersion() : ""))
   ipcMain.handle(directoryPickerChannel, async (event) => {
     const window = appWindow(event)

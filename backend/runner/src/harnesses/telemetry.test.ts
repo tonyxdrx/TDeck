@@ -46,7 +46,26 @@ describe("observing telemetry", () => {
     expect(telemetrySummary(scoped)).toMatchObject({
       context,
       usage: { input: 10, cacheRead: 30, output: 0 },
+      tokenSampleAt: after,
       dailyUsage: { day: tokenDay(after), usage: { cacheRead: 30, output: 0 } },
+    })
+  })
+
+  it("keeps the model and time of the token sample when a later status line changes model", () => {
+    const reading = observeTelemetry(
+      null,
+      binding,
+      seen({
+        startedAt: 20,
+        usage: { input: 10 },
+        tokenModel: "claude-opus-5-5",
+      }),
+    )!
+    const status = observeTelemetry(reading, binding, seen({ startedAt: 21, model: "Sonnet 5.5" }))!
+    expect(telemetrySummary(status)).toMatchObject({
+      model: "Sonnet 5.5",
+      tokenModel: "claude-opus-5-5",
+      tokenSampleAt: 20,
     })
   })
 

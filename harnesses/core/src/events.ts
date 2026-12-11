@@ -419,6 +419,7 @@ export type TelemetryObserved = EventBase & {
   readonly usage?: AgentTelemetry["usage"]
   /** A snapshot's fingerprint when the source can redraw it without a new reading. */
   readonly usageSample?: string
+  readonly tokenModel?: string
   readonly limits?: AgentTelemetry["limits"]
   /**
    * Which of the session's windows `limits` replaces, as a record may speak for only some:

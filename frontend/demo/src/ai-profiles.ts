@@ -11,9 +11,9 @@ import type { Backend } from "@novadeck/core/port"
 export const deepseekDemoProfile: AiProfileView = {
   id: "deepseek",
   name: "DeepSeek",
-  provider: "openrouter",
-  url: "https://openrouter.ai/api",
-  model: "deepseek/deepseek-v4-flash",
+  provider: "deepseek",
+  url: "https://api.deepseek.com/anthropic",
+  model: "deepseek-flash",
   keyHint: "…4210",
 }
 
