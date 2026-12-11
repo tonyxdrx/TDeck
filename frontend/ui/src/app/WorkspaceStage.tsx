@@ -31,6 +31,11 @@ export const WorkspaceStage = memo(
   ({ canvas }: { readonly canvas: RefObject<CanvasHandle | null> }): React.JSX.Element => {
     const { commands, backend } = useWorkspaceServices()
     const screen = useUiState((state) => state.location.route.screen)
+    const aiProfiles = useUiState((state) => state.aiProfiles)
+    const profileName = useCallback(
+      (id: string) => aiProfiles.find((profile) => profile.id === id)?.name,
+      [aiProfiles],
+    )
     // Loads the other views once the workspace has settled after starting.
     useEffect(() => {
       if (typeof requestIdleCallback === "function") {
@@ -149,6 +154,7 @@ export const WorkspaceStage = memo(
                   displayed={displayed}
                   onSelect={setSelected}
                   render={renderTerminal}
+                  profileName={profileName}
                 />
               )}
               {view === "grid" && (

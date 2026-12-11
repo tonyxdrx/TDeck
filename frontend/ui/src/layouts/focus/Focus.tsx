@@ -7,7 +7,7 @@ import { backgroundPointerHandlers } from "../background"
 import { useStaggeredEntry } from "../staggered-entry"
 import { useTerminalVisibility } from "../useTerminalVisibility"
 import { keptTerminals } from "./kept"
-import { agentKindOf, agentTitlePrefix, vignetteStatusOf } from "./vignettes"
+import { agentKindOf, agentTitlePrefix, vignetteAgentLabel, vignetteStatusOf } from "./vignettes"
 
 // Focus offers its windows no layout controls; one object for all, so a window whose
 // terminal didn't change skips rendering again.
@@ -18,11 +18,13 @@ export const Focus = ({
   displayed,
   onSelect,
   render,
+  profileName,
 }: {
   terminals: readonly Tile[]
   displayed: string
   onSelect: (id: string) => void
   render: (terminal: Tile, controls: TerminalLayoutControls) => ReactNode
+  profileName?: (id: string) => string | undefined
 }): React.JSX.Element => {
   const entry = useStaggeredEntry<HTMLDivElement>(
     ":scope > .focus-frame, :scope > .focus-vignettes > button",
@@ -88,17 +90,20 @@ export const Focus = ({
         <nav className="focus-vignettes" aria-label="Agents en Focus">
           {terminals.map((terminal) => {
             const isSelected = terminal.id === displayed
+            const agent = agentKindOf(terminal)
             return (
               <button
                 key={terminal.id}
                 type="button"
                 className="focus-vignette lift"
-                data-agent={agentKindOf(terminal)}
+                data-agent={agent}
                 data-selected={isSelected || undefined}
                 aria-pressed={isSelected}
                 onClick={() => onSelect(terminal.id)}
               >
-                <span className="focus-vignette-name">{terminal.name}</span>
+                <span className="focus-vignette-name">
+                  {vignetteAgentLabel(terminal, agent, profileName)}
+                </span>
                 <span className="focus-vignette-sep" aria-hidden="true">
                   {" · "}
                 </span>

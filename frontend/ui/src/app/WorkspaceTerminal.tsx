@@ -329,7 +329,7 @@ export const WorkspaceTerminal = memo(
       ...windowFrame,
       ...(lead ? { lead } : {}),
       ...(leads ? { leads } : {}),
-      ...(mic ? { dictation: mic } : {}),
+      ...(mic && view !== "focus" ? { dictation: mic } : {}),
       titleExtra: glance ? (
         <>
           {nameChip}

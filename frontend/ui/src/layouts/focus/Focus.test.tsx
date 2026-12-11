@@ -68,4 +68,26 @@ describe("Focus", () => {
     vignettes[1]?.click()
     expect(onSelect).toHaveBeenCalledWith("t-2")
   })
+
+  it("shows the configured profile name on a profiled terminal vignette such as ollama-kimi", async () => {
+    const rendered = await render(
+      <Focus
+        terminals={[
+          makeTerminal({
+            id: "t-kimi",
+            name: "Revue du code",
+            process: "claude",
+            profile: "ollama-kimi",
+            agent: { working: true },
+          }),
+        ]}
+        displayed="t-kimi"
+        onSelect={() => {}}
+        profileName={(id) => (id === "ollama-kimi" ? "Kimi" : undefined)}
+        render={(terminal) => <div data-terminal={terminal.id}>{terminal.name}</div>}
+      />,
+    )
+    const vignette = rendered.container.querySelector(".focus-vignette-name")
+    expect(vignette?.textContent).toBe("Kimi")
+  })
 })

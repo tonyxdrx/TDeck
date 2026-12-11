@@ -14,11 +14,34 @@ const knownAgents: ReadonlySet<string> = new Set<AgentKind>([
 /** Maps a terminal tile to its known agent kind for Neon styling, if any. */
 export const agentKindOf = (tile: Tile): AgentKind | undefined => {
   if (isWindow(tile)) return undefined
+  if (tile.profile === "deepseek") return "deepseek"
   const process = tile.process.trim().toLowerCase()
+  if (process === "agy") return "gemini"
   if (knownAgents.has(process)) return process as AgentKind
   const restored = tile.restoredProcess?.trim().toLowerCase()
+  if (restored === "agy") return "gemini"
   if (restored && knownAgents.has(restored)) return restored as AgentKind
   return undefined
+}
+
+const agentLabels: Record<AgentKind, string> = {
+  claude: "Claude",
+  deepseek: "DeepSeek",
+  codex: "Codex",
+  gemini: "Antigravity",
+}
+
+/** Returns the display agent name for a Focus vignette, falling back to the tile name. */
+export const vignetteAgentLabel = (
+  tile: Tile,
+  agent: AgentKind | undefined,
+  profileName?: (id: string) => string | undefined,
+): string => {
+  if (!isWindow(tile) && tile.profile) {
+    const configured = profileName?.(tile.profile)
+    if (configured) return configured
+  }
+  return agent ? agentLabels[agent] : tile.name
 }
 
 /** Returns the agent kind when the terminal title does not already start with it. */

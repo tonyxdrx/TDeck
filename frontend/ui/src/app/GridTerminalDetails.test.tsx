@@ -24,8 +24,8 @@ const renderFooter = (
       name,
       provider: "ollama" as const,
       model: "kimi",
-      baseUrl: "http://localhost:11434",
-      hasKey: true,
+      url: "http://localhost:11434",
+      keyHint: "••••",
     })),
   }))
   const services = {
@@ -47,11 +47,12 @@ const renderFooter = (
 const baseTerminal: TerminalMetadata = {
   id: "t1",
   name: "Tâche",
+  directory: "/repo",
+  command: "",
   state: "running",
   process: "claude",
-  agent: "claude",
+  agent: { working: true },
   handle: "fox",
-  startedAt: 1,
 }
 
 describe("GridTerminalFooter", () => {
