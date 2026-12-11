@@ -334,6 +334,7 @@ export const SidebarSection = memo((): React.JSX.Element => {
   const sidebarPanel = useUiState((state) => state.location.route.panel)
   const visible = useUiState((state) => sidebarVisible(state.shell, desktop))
   const aiProfiles = useUiState((state) => state.aiProfiles)
+  const pinnedSkills = useUiState((state) => state.preferences.pinnedSkills)
   return (
     <WorkspaceSidebar
       projectId={projectId}
@@ -342,6 +343,7 @@ export const SidebarSection = memo((): React.JSX.Element => {
       sessionMarks={sessionMarks}
       terminalCount={ordered.length}
       ordered={ordered}
+      pinnedSkills={pinnedSkills}
       sidebarPanel={sidebarPanel}
       sidebarVisible={visible}
       files={files}

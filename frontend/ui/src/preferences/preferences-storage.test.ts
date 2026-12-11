@@ -112,4 +112,29 @@ describe("readPreferences", () => {
     writePreferences({ ...readPreferences(), greetingName: "  Tony  " })
     expect(readPreferences().greetingName).toBe("Tony")
   })
+
+  it("keeps dailyTokenBudget and pinnedSkills absent by default and reads them tolerantly", () => {
+    expect(readPreferences().dailyTokenBudget).toBeUndefined()
+    expect(readPreferences().pinnedSkills).toBeUndefined()
+
+    localStorage.setItem(
+      preferencesStorageKey,
+      JSON.stringify({
+        dailyTokenBudget: -5,
+        pinnedSkills: ["  ponytail ", 42, "", "  ", "review"],
+      }),
+    )
+    const tolerant = readPreferences()
+    expect(tolerant.dailyTokenBudget).toBeUndefined()
+    expect(tolerant.pinnedSkills).toEqual(["ponytail", "review"])
+
+    writePreferences({
+      ...readPreferences(),
+      dailyTokenBudget: 1_000_000,
+      pinnedSkills: ["ponytail", "review"],
+    })
+    const roundTrip = readPreferences()
+    expect(roundTrip.dailyTokenBudget).toBe(1_000_000)
+    expect(roundTrip.pinnedSkills).toEqual(["ponytail", "review"])
+  })
 })

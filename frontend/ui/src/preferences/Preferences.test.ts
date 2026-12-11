@@ -1,4 +1,5 @@
 import type { AiProfileView } from "@novadeck/core/desktop/ai-profiles"
+import type { PreferencesValue } from "@novadeck/core/types"
 import { nextFrame, render, type Rendered } from "@novadeck/test-kit/render"
 import { act, createElement, type ComponentProps } from "react"
 import { afterEach, vi } from "vitest"
@@ -699,5 +700,41 @@ describe("the Perso tab's AI profiles", () => {
       await Promise.resolve()
     })
     expect(panel?.textContent).toContain("Aucun profil enregistré.")
+  })
+
+  it("edits dailyTokenBudget and pinnedSkills in Général and omits them when empty", () => {
+    const onChange = vi.fn<(next: PreferencesValue) => void>()
+    render(preferences({ tab: "general", onChange }))
+
+    const budgetInput = document.querySelector<HTMLInputElement>(
+      'input[aria-labelledby="daily-token-budget-label"]',
+    )
+    const skillsInput = document.querySelector<HTMLInputElement>(
+      'input[aria-labelledby="pinned-skills-label"]',
+    )
+    expect(budgetInput?.value).toBe("")
+    expect(skillsInput?.value).toBe("")
+
+    const setInputValue = (input: HTMLInputElement, next: string): void => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, next)
+      input.dispatchEvent(new Event("input", { bubbles: true }))
+    }
+
+    act(() => {
+      if (budgetInput) setInputValue(budgetInput, "1000000")
+    })
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ dailyTokenBudget: 1_000_000 }),
+    )
+
+    act(() => {
+      if (skillsInput) {
+        setInputValue(skillsInput, "ponytail, review")
+        skillsInput.dispatchEvent(new FocusEvent("focusout", { bubbles: true }))
+      }
+    })
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ pinnedSkills: ["ponytail", "review"] }),
+    )
   })
 })

@@ -67,6 +67,10 @@ export type PreferencesValue = {
   manualExchangeRate?: ExchangeRate
   // Optional first name shown in the Home screen greeting; absent means plain "Bonjour".
   greetingName?: string
+  // Optional daily token budget shown in the right panel; absent means no budget line.
+  dailyTokenBudget?: number
+  // Optional pinned skill names shown at the foot of the Agents sidebar; absent/empty means hidden.
+  pinnedSkills?: readonly string[]
 }
 export type Project = { id: string; name: string; directory: string }
 

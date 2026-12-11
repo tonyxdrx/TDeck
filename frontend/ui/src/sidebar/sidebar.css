@@ -220,3 +220,32 @@
     opacity: 0;
   }
 }
+
+.sidebar-pinned-skills {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.sidebar-pinned-skills .section-label {
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  font-weight: 500;
+}
+
+.sidebar-pinned-skills-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.sidebar-skill-pill {
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-soft);
+  color: var(--color-ink);
+  font-size: 11px;
+  line-height: 1.3;
+}

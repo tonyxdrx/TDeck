@@ -32,6 +32,18 @@ export const readPreferences = (): PreferencesValue => {
     const manualExchangeRate = parseExchangeRate(saved?.manualExchangeRate)
     const greetingName =
       typeof saved?.greetingName === "string" ? saved.greetingName.trim().slice(0, 40) : ""
+    const dailyTokenBudget =
+      typeof saved?.dailyTokenBudget === "number" &&
+      Number.isFinite(saved.dailyTokenBudget) &&
+      saved.dailyTokenBudget > 0
+        ? Math.round(saved.dailyTokenBudget)
+        : undefined
+    const pinnedSkills = Array.isArray(saved?.pinnedSkills)
+      ? saved.pinnedSkills
+          .filter((item): item is string => typeof item === "string")
+          .map((item) => item.trim())
+          .filter((item) => item.length > 0)
+      : []
     const enabledViews = Array.isArray(saved?.enabledViews)
       ? viewModes.filter((mode) => saved.enabledViews!.includes(mode))
       : defaults.enabledViews
@@ -59,6 +71,8 @@ export const readPreferences = (): PreferencesValue => {
       ...(tokenPrices.length > 0 && { tokenPrices }),
       ...(manualExchangeRate && { manualExchangeRate }),
       ...(greetingName.length > 0 && { greetingName }),
+      ...(dailyTokenBudget !== undefined && { dailyTokenBudget }),
+      ...(pinnedSkills.length > 0 && { pinnedSkills }),
     }
   } catch {
     return raw === null

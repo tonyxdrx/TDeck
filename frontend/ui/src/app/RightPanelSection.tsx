@@ -1,4 +1,5 @@
-import { dailyTokenTotal, tokenDay } from "@novadeck/core/agents/telemetry"
+import { dailyTokenTotal, tokenDay, tokenTotal } from "@novadeck/core/agents/telemetry"
+import { tokensInPeriod } from "@novadeck/core/agents/token-history"
 import { useMemo } from "react"
 import { Link } from "react-router"
 
@@ -11,15 +12,39 @@ import { useUiState, useWorkspaceServices, useWorkspaceState } from "./controlle
 import { useStoreSelector } from "./controller/useStoreSelector"
 import { noWorks, sameWorks } from "./files-feed"
 import { deriveChangedFiles } from "./home-state"
-import { useQuotaUsage } from "./QuotaUsageProvider"
+import { tokenSource } from "./quota-tokens"
+import { useQuotaUsage, useTokenHistory } from "./QuotaUsageProvider"
 import { routeUrl } from "./routing"
 import { currentState } from "./selectors"
 
 export const RightPanelSection = (): React.JSX.Element => {
   const { backend, landing } = useWorkspaceServices()
   const { accounts } = useQuotaUsage()
-  const day = tokenDay(useNow(1000))
+  const now = useNow(1000)
+  const day = tokenDay(now)
   const tokens = useStoreSelector(backend.telemetry, (telemetry) => dailyTokenTotal(telemetry, day))
+  const buckets = useTokenHistory()
+  const profiles = useUiState((state) => state.aiProfiles)
+  const tokenBudget = useUiState((state) => state.preferences.dailyTokenBudget)
+  const { tokenSegments, tokenHourly } = useMemo(() => {
+    const { columns, totals } = tokensInPeriod(buckets, now, 1)
+    const entries = [...totals].flatMap(([source, usage]) => {
+      const count = tokenTotal(usage)
+      return count && count > 0 ? [{ source, count }] : []
+    })
+    const sum = entries.reduce((acc, item) => acc + item.count, 0)
+    const segments =
+      sum > 0
+        ? entries.map(({ source, count }) => {
+            const { name, style } = tokenSource(source, profiles)
+            return { id: source, label: name, share: (count / sum) * 100, style }
+          })
+        : []
+    const hourly = columns.map(({ sources }) =>
+      [...sources.values()].reduce((acc, usage) => acc + (tokenTotal(usage) ?? 0), 0),
+    )
+    return { tokenSegments: segments, tokenHourly: hourly }
+  }, [buckets, now, profiles])
   const projectId = useWorkspaceState((workspace) => workspace.activeProjectId)
   const view = useWorkspaceState((workspace) => currentState(workspace).view)
   const screen = useUiState(({ location }) => location.route.screen)
@@ -40,6 +65,9 @@ export const RightPanelSection = (): React.JSX.Element => {
       accounts={accounts}
       screen={viewKeyOf(screen, view)}
       tokens={tokens}
+      tokenSegments={tokenSegments}
+      tokenBudget={tokenBudget}
+      tokenHourly={tokenHourly}
       graphify={
         <GraphifySection
           {...(backend.graphify ? { client: backend.graphify } : {})}

@@ -690,6 +690,67 @@ export const Preferences = ({
                 </div>
               </div>
             </Section>
+            <Section title="Panneau et barre latérale">
+              <div className={settingsCardClasses}>
+                <div className={`preference-row ${settingRowClasses}`}>
+                  <SettingText
+                    id="daily-token-budget-label"
+                    label="Budget quotidien de jetons"
+                    description="Affiché dans Jetons du jour si renseigné. Vide par défaut."
+                    descriptionId="daily-token-budget-description"
+                  />
+                  <span className="field flex h-9 w-44 shrink-0 items-center px-2">
+                    <input
+                      type="number"
+                      min={1}
+                      step={1000}
+                      className="field-input min-w-0 flex-1 text-control"
+                      placeholder="Aucun"
+                      value={value.dailyTokenBudget ?? ""}
+                      aria-labelledby="daily-token-budget-label"
+                      aria-describedby="daily-token-budget-description"
+                      onChange={(event) => {
+                        const raw = event.target.value.trim()
+                        const parsed = Number(raw)
+                        const { dailyTokenBudget: _previous, ...rest } = value
+                        onChange(
+                          raw.length > 0 && Number.isFinite(parsed) && parsed > 0
+                            ? { ...rest, dailyTokenBudget: Math.round(parsed) }
+                            : rest,
+                        )
+                      }}
+                    />
+                  </span>
+                </div>
+                <div className={`preference-row ${settingRowClasses}`}>
+                  <SettingText
+                    id="pinned-skills-label"
+                    label="Skills épinglés"
+                    description="Liste séparée par des virgules. Vide par défaut."
+                    descriptionId="pinned-skills-description"
+                  />
+                  <span className="field flex h-9 w-44 shrink-0 items-center px-2">
+                    <input
+                      type="text"
+                      className="field-input min-w-0 flex-1 text-control"
+                      placeholder="Aucun"
+                      defaultValue={(value.pinnedSkills ?? []).join(", ")}
+                      key={(value.pinnedSkills ?? []).join(",")}
+                      aria-labelledby="pinned-skills-label"
+                      aria-describedby="pinned-skills-description"
+                      onBlur={(event) => {
+                        const skills = event.target.value
+                          .split(",")
+                          .map((item) => item.trim())
+                          .filter((item) => item.length > 0)
+                        const { pinnedSkills: _previous, ...rest } = value
+                        onChange(skills.length > 0 ? { ...rest, pinnedSkills: skills } : rest)
+                      }}
+                    />
+                  </span>
+                </div>
+              </div>
+            </Section>
             <Section title="Tarifs des jetons">
               <div className={settingsCardClasses}>
                 <TokenPrices

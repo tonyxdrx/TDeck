@@ -70,4 +70,33 @@ describe("the right panel", () => {
     expect(page.container.textContent).toContain("Aucune fenêtre disponible.")
     expect(page.container.textContent).toContain("Aucune notification.")
   })
+
+  it("renders segmented token bar, budget line and sparkline only when provided", () => {
+    const empty = render(
+      <RightPanel accounts={[]} tokens={452_000} details={null} notifications={[]} />,
+    )
+    expect(empty.container.querySelector(".right-panel-tokens-bar")).toBeNull()
+    expect(empty.container.querySelector(".right-panel-tokens-budget")).toBeNull()
+    expect(empty.container.querySelector(".right-panel-tokens-spark")).toBeNull()
+
+    const full = render(
+      <RightPanel
+        accounts={[]}
+        tokens={452_000}
+        tokenBudget={1_000_000}
+        tokenSegments={[
+          { id: "claude", label: "Claude", share: 60, style: { background: "red" } },
+          { id: "codex", label: "Codex", share: 40, style: { background: "blue" } },
+        ]}
+        tokenHourly={[10, 20, 30, 40]}
+        details={null}
+        notifications={[]}
+      />,
+    )
+    expect(full.container.querySelectorAll(".right-panel-tokens-bar span")).toHaveLength(2)
+    expect(full.container.querySelector(".right-panel-tokens-budget")?.textContent).toBe(
+      "45 % du budget quotidien (1 M jetons)",
+    )
+    expect(full.container.querySelector("svg.right-panel-tokens-spark polyline")).not.toBeNull()
+  })
 })

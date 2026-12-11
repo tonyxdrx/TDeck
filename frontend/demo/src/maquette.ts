@@ -264,7 +264,30 @@ const projectWorks = (seed: WorkspaceSeed, now: number) => {
   ])
 }
 
+const seedMaquettePreferences = (): void => {
+  try {
+    if (typeof localStorage === "undefined") return
+    const key = "novadeck.preferences"
+    const raw = localStorage.getItem(key)
+    const parsed = raw ? (JSON.parse(raw) as Record<string, unknown>) : {}
+    if (parsed.dailyTokenBudget !== undefined && parsed.pinnedSkills !== undefined) return
+    localStorage.setItem(
+      key,
+      JSON.stringify({
+        ...parsed,
+        ...(parsed.dailyTokenBudget === undefined && { dailyTokenBudget: 1_000_000 }),
+        ...(parsed.pinnedSkills === undefined && {
+          pinnedSkills: ["ponytail", "review", "import-sql", "caveman"],
+        }),
+      }),
+    )
+  } catch {
+    /* Ignore when storage is unavailable. */
+  }
+}
+
 export const maquetteDemo = (setup?: DemoTerminalSetup, turns = demoTurns()): Backend => {
+  seedMaquettePreferences()
   const now = Date.now()
   const terminals = terminalsOf(now)
   const seed = seedOf(now, terminals)
