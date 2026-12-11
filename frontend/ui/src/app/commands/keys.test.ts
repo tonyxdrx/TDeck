@@ -654,6 +654,18 @@ describe("key commands for voice input", () => {
         "passed",
       )
     })
+
+    it("ignores voice.press in Focus view", () => {
+      const dictation = fakeDictation()
+      const app = openKeys({
+        dictation,
+        url: "/projects/project/sessions/initial/focus",
+      })
+      expect(app.keydown({ ...chord, target: { editing: true, terminalInput: true } })).toBe(
+        "passed",
+      )
+      expect(dictation.calls).toEqual([])
+    })
   })
 
   context("while recording", () => {

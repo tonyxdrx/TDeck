@@ -568,7 +568,7 @@ export const WorkspaceTerminal = memo(
         {terminal.state === "running" && (
           <TerminalStats context={chatContext} terminalId={terminalId} />
         )}
-        {dictation && (
+        {dictation && view !== "focus" && (
           <DictationStrip
             controller={dictation}
             terminalKey={terminalKey}

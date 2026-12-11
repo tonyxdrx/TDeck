@@ -102,7 +102,8 @@ export const createKeyCommands = (
   // Where dictation pastes: the selected terminal, never a window undocked from a companion.
   const dictationTarget = (): TerminalKey | undefined => {
     const snapshot = workspace.getSnapshot()
-    const { roster, selected } = currentState(snapshot)
+    const { roster, selected, view } = currentState(snapshot)
+    if (view === "focus") return undefined
     const terminal = tilesOf(roster).find((tile) => tile.id === selected)
     return terminal && !isWindow(terminal)
       ? { ...currentTarget(snapshot), terminalId: terminal.id }
@@ -316,7 +317,7 @@ export const createKeyCommands = (
     // input or has not yet said, the key goes on to the terminal unprevented; a terminal sends
     // nothing for Ctrl+Shift+M, so that does no harm.
     "voice.press": {
-      available: () => dictation?.claims() ?? false,
+      available: () => state().view !== "focus" && (dictation?.claims() ?? false),
       run: (input) => {
         dictation?.press(dictationTarget(), input.code)
         return "handled"

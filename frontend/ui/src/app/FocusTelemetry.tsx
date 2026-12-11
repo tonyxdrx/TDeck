@@ -27,9 +27,10 @@ export const FocusTelemetry = ({
   )
   const stats = agentStats(useSyncExternalStore(usage.subscribe, usage.getSnapshot))
   const window = stats?.context
+  const contextText = window?.share == null ? "—" : `${Math.round(window.share * 100)} %`
   return (
     <span className="focus-header-telemetry">
-      contexte {window?.share == null ? "—" : window.label} · {stats?.tokenUsage ?? "—"} jetons
+      contexte {contextText} · {stats?.tokenUsage ?? "—"} jetons
     </span>
   )
 }

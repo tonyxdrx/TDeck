@@ -39,7 +39,7 @@ describe("FocusTelemetry", () => {
       </WorkspaceServicesContext>,
     )
     expect(withContext.container.querySelector(".focus-header-telemetry")?.textContent).toBe(
-      "contexte 68% · — jetons",
+      "contexte 68 % · — jetons",
     )
 
     const withoutContext = await render(
