@@ -38,10 +38,10 @@ describe("murmur's card when it is installed but has not passed its check", () =
     expect(container.querySelector("[role=switch]")?.getAttribute("aria-checked")).toBe("false")
     // Not a failure: a quiet note that the check is owed.
     expect(container.querySelector("[role=alert]")).toBeNull()
-    expect(container.textContent).toMatch(/has not passed its check/)
-    expect(container.textContent).not.toMatch(/Runs on/)
+    expect(container.textContent).toMatch(/n'a pas encore passé son contrôle/)
+    expect(container.textContent).not.toMatch(/Tourne sur/)
     const retry = [...container.querySelectorAll("button")].find(
-      (button) => button.textContent === "Try again",
+      (button) => button.textContent === "Réessayer",
     )
     retry?.click()
     expect(calls.install).toHaveBeenCalledOnce()
@@ -77,19 +77,19 @@ describe("murmur's card when an uninstall fails", () => {
       createElement(MurmurAddon, { murmur: { state: failed, actions: calls } }),
     )
     await act(async () => {
-      button("Uninstall", container)?.click()
+      button("Désinstaller", container)?.click()
       await Promise.resolve()
     })
     const dialog = document.querySelector("[role=alertdialog]")
-    act(() => button("Uninstall", dialog ?? document)?.click())
+    act(() => button("Désinstaller", dialog ?? document)?.click())
     await eventually(() => expect(calls.uninstall).toHaveBeenCalledOnce())
-    expect(button("Removing…", container)?.disabled).toBe(true)
+    expect(button("Suppression…", container)?.disabled).toBe(true)
     await act(async () => {
       removal.resolve()
       await removal.promise
     })
-    expect(button("Uninstall", container)?.disabled).toBe(false)
-    expect(button("Removing…", container)).toBeUndefined()
+    expect(button("Désinstaller", container)?.disabled).toBe(false)
+    expect(button("Suppression…", container)).toBeUndefined()
     unmount()
   })
 })
@@ -110,7 +110,7 @@ describe("murmur's card when murmur failed while running", () => {
       /graphics device went away/,
     )
     expect(container.textContent).toMatch(/Intel Arc Graphics/)
-    button("Try again", container)?.click()
+    button("Réessayer", container)?.click()
     expect(calls.install).toHaveBeenCalledOnce()
     unmount()
   })
@@ -131,7 +131,7 @@ describe("murmur's card on a computer that can't run it", () => {
     const { container, unmount } = render(
       createElement(MurmurAddon, { murmur: { state: unsupported, actions: actions() } }),
     )
-    expect(button("Remove", container)).toBeUndefined()
+    expect(button("Supprimer", container)).toBeUndefined()
     unmount()
   })
 
@@ -144,13 +144,15 @@ describe("murmur's card on a computer that can't run it", () => {
         murmur: { state: { ...unsupported, kept: true }, actions: calls },
       }),
     )
-    expect(button("Check again", container)?.disabled).toBe(false)
+    expect(button("Revérifier", container)?.disabled).toBe(false)
     await act(async () => {
-      button("Remove", container)?.click()
+      button("Supprimer", container)?.click()
       await Promise.resolve()
     })
-    act(() => button("Remove", document.querySelector("[role=alertdialog]") ?? document)?.click())
-    await eventually(() => expect(button("Check again", container)?.disabled).toBe(true))
+    act(() =>
+      button("Supprimer", document.querySelector("[role=alertdialog]") ?? document)?.click(),
+    )
+    await eventually(() => expect(button("Revérifier", container)?.disabled).toBe(true))
     await act(async () => {
       removal.resolve()
       await removal.promise
@@ -165,7 +167,7 @@ describe("murmur's card on a computer that can't run it", () => {
       createElement(MurmurAddon, { murmur: { state: kept, actions: calls } }),
     )
     await act(async () => {
-      button("Remove", container)?.click()
+      button("Supprimer", container)?.click()
       await Promise.resolve()
     })
     expect(document.querySelector("[role=alertdialog]")).not.toBeNull()
@@ -189,14 +191,14 @@ describe("murmur's card on a computer that can't run it", () => {
       }),
     )
     // Check again stays beside it.
-    expect(container.textContent).toMatch(/Not available on this computer/)
+    expect(container.textContent).toMatch(/Indisponible sur cet ordinateur/)
     await act(async () => {
-      button("Remove", container)?.click()
+      button("Supprimer", container)?.click()
       await Promise.resolve()
     })
     expect(calls.uninstall).not.toHaveBeenCalled()
     const dialog = document.querySelector("[role=alertdialog]")
-    act(() => button("Remove", dialog ?? document)?.click())
+    act(() => button("Supprimer", dialog ?? document)?.click())
     await eventually(() => expect(calls.uninstall).toHaveBeenCalledOnce())
     unmount()
   })
@@ -206,12 +208,12 @@ describe("murmur's card on a computer that can't run it", () => {
     const { container, unmount } = render(
       createElement(MurmurAddon, { murmur: { state: unsupported, actions: calls } }),
     )
-    expect(container.textContent).toMatch(/Not available on this computer/)
-    expect(button("Install", container)).toBeUndefined()
+    expect(container.textContent).toMatch(/Indisponible sur cet ordinateur/)
+    expect(button("Installer", container)).toBeUndefined()
     expect(container.querySelector("[role=switch]")).toBeNull()
     expect(container.textContent).not.toMatch(/GPU/)
     const details = container.querySelector("details")
-    expect(details?.querySelector("summary")?.textContent).toBe("Details")
+    expect(details?.querySelector("summary")?.textContent).toBe("Détails")
     expect(details?.open).toBe(false)
     expect(details?.textContent).toMatch(/Vulkan driver/)
     unmount()
@@ -223,9 +225,9 @@ describe("murmur's card on a computer that can't run it", () => {
       createElement(MurmurAddon, { murmur: { state: unsupported, actions: calls } }),
     )
     expect(
-      container.querySelector("details")?.contains(button("Check again", container) ?? null),
+      container.querySelector("details")?.contains(button("Revérifier", container) ?? null),
     ).toBe(true)
-    button("Check again", container)?.click()
+    button("Revérifier", container)?.click()
     expect(calls.install).toHaveBeenCalledOnce()
     unmount()
   })
@@ -242,7 +244,7 @@ describe("murmur's card on a computer that can't run it", () => {
         },
       }),
     )
-    expect(button("Check again", container)).toBeUndefined()
+    expect(button("Revérifier", container)).toBeUndefined()
     unmount()
   })
 })
@@ -257,7 +259,9 @@ describe("murmur's card before an install", () => {
         },
       }),
     )
-    expect(container.textContent).toMatch(/Downloads 1\.2 GB once, then works offline\./)
+    expect(container.textContent).toMatch(
+      /Télécharge 1\.2 GB une fois, puis fonctionne hors ligne\./,
+    )
     expect(container.textContent).not.toMatch(/GPU/)
     unmount()
   })
@@ -274,7 +278,7 @@ describe("murmur's card before an install", () => {
     const toggle = container.querySelector<HTMLButtonElement>("[role=switch]")
     expect(toggle?.getAttribute("aria-checked")).toBe("false")
     expect(toggle?.disabled).toBe(true)
-    expect(container.textContent).toContain("Turns on when you install it.")
+    expect(container.textContent).toContain("S'active après l'installation.")
     unmount()
   })
 })
@@ -296,11 +300,11 @@ describe("murmur's card when a verdict stands beside files", () => {
         },
       }),
     )
-    expect(container.textContent).toMatch(/Not available on this computer/)
+    expect(container.textContent).toMatch(/Indisponible sur cet ordinateur/)
     expect(container.querySelector("details")?.textContent).toMatch(/software rendering/)
     expect(container.querySelector("[role=switch]")).toBeNull()
-    expect(button("Uninstall", container)).toBeDefined()
-    expect(button("Try again", container)).toBeUndefined()
+    expect(button("Désinstaller", container)).toBeDefined()
+    expect(button("Réessayer", container)).toBeUndefined()
     unmount()
   })
 
@@ -323,7 +327,7 @@ describe("murmur's card when a verdict stands beside files", () => {
       }),
     )
     expect(container.querySelector("[role=switch]")).not.toBeNull()
-    expect(container.textContent).not.toMatch(/Not available/)
+    expect(container.textContent).not.toMatch(/Indisponible/)
     unmount()
   })
 })
@@ -344,7 +348,7 @@ describe("murmur's card when an install runs beside a standing verdict", () => {
       }),
     )
     expect(container.textContent).toMatch(/Checking this computer/)
-    expect(container.textContent).not.toMatch(/Not available/)
+    expect(container.textContent).not.toMatch(/Indisponible/)
     unmount()
   })
 })
@@ -369,8 +373,8 @@ describe("murmur's card under the app's verdict", () => {
       }),
     )
     expect(container.textContent).toMatch(/engine kept failing/)
-    expect(button("Try again", container)).toBeUndefined()
-    expect(button("Uninstall", container)).toBeDefined()
+    expect(button("Réessayer", container)).toBeUndefined()
+    expect(button("Désinstaller", container)).toBeDefined()
     unmount()
   })
 })

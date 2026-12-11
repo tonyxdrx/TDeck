@@ -559,7 +559,7 @@ export const PersonalSettingsPanel = ({
         <section className="flex flex-col gap-2.5" aria-labelledby="personal-bureau">
           <header className="px-0.5">
             <h3 id="personal-bureau" className={sectionTitleClasses}>
-              Bureau (pixel art)
+              Bureau isométrique
             </h3>
             <p className={sectionDescriptionClasses}>
               Affiche le bouton « Bureau » dans la barre latérale.

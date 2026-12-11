@@ -4,7 +4,7 @@ import type { ForgeName } from "@novadeck/core/forges"
 import type { AgentName } from "@novadeck/core/harnesses"
 import type { NoticeSound } from "@novadeck/core/sounds"
 import { viewModes } from "@novadeck/core/state"
-import type { PreferencesValue } from "@novadeck/core/types"
+import type { PreferencesValue, ViewMode } from "@novadeck/core/types"
 import { Checkbox } from "@novadeck/toolkit/Checkbox"
 import { Dialog } from "@novadeck/toolkit/Dialog"
 import { SegmentGroup } from "@novadeck/toolkit/SegmentGroup"
@@ -46,17 +46,19 @@ import { VoiceInput, type VoiceAddon } from "./VoiceInput"
 
 const themeItems = themes.map(({ id, name }) => ({ label: name, value: id }))
 const schemeItems = [
-  { label: "System", value: "system" },
-  { label: "Light", value: "light" },
-  { label: "Dark", value: "dark" },
+  { label: "Système", value: "system" },
+  { label: "Clair", value: "light" },
+  { label: "Sombre", value: "dark" },
 ] as const
+const schemeNames = { light: "clair", dark: "sombre" } as const
+const viewLabels: Record<ViewMode, string> = { focus: "Focus", grid: "Grille", canvas: "Canvas" }
 // How long an idle agent runs before it is stopped, in minutes; null for never.
 const idleChoices = [
-  { label: "Off", value: "off" },
+  { label: "Désactivé", value: "off" },
   { label: "15 minutes", value: "15" },
   { label: "30 minutes", value: "30" },
-  { label: "1 hour", value: "60" },
-  { label: "4 hours", value: "240" },
+  { label: "1 heure", value: "60" },
+  { label: "4 heures", value: "240" },
 ]
 
 // How agents show: in the chat, or as the terminal.
@@ -341,19 +343,19 @@ export const Preferences = ({
   const experimentalToggles = [
     {
       id: "agent-avatars",
-      label: "Agent avatars",
+      label: "Avatars des agents",
       description:
-        "Show each terminal's critter from Messages in its tab and window header. On a zoomed-out Canvas, it grows so you can still tell windows apart.",
+        "Affiche la créature de chaque terminal dans son onglet et son en-tête. En Canvas dézoomé, elle grandit pour rester lisible.",
       checked: value.agentAvatars,
       onToggle: (agentAvatars: boolean) => onChange({ ...value, agentAvatars }),
       disabled: false,
     },
     {
       id: "agent-worktrees",
-      label: "Agent worktrees",
+      label: "Worktrees des agents",
       description: worktrees
-        ? "Agents work in their own git worktrees, and the sidebar gets a Worktrees panel that lists each one with what it changed since main. TDeck cleans a worktree up once it's merged or its terminal is closed."
-        : "Not available here.",
+        ? "Les agents travaillent dans leurs propres worktrees git, et le panneau Worktrees liste ce que chacun a changé depuis main. TDeck nettoie un worktree une fois intégré ou quand son terminal est fermé."
+        : "Indisponible ici.",
       checked: worktrees?.enabled ?? false,
       onToggle: (enabled: boolean) => worktrees?.onChange(enabled),
       disabled: !worktrees,
@@ -367,7 +369,7 @@ export const Preferences = ({
   const onlyScheme = theme.schemes.length === 1 ? theme.schemes[0] : undefined
   // The first sound is the theme's own, which the choice follows; the rest override it.
   const soundItems = [
-    { label: `Theme's bell (${soundName(theme.sound)})`, value: "theme" },
+    { label: `Sonnerie du thème (${soundName(theme.sound)})`, value: "theme" },
     ...sounds.map(({ id, name }) => ({ label: name, value: id })),
   ]
   const { soundChoice } = value
@@ -385,7 +387,7 @@ export const Preferences = ({
         onExitComplete?.()
       }}
       contentRef={dialog}
-      label="Preferences"
+      label="Préférences"
       backdropClassName="overlay fixed inset-0 z-50"
       positionerClassName="fixed inset-0 z-50 flex items-center justify-center"
       className="modal flex h-[min(640px,calc(100dvh-48px))] w-[min(540px,calc(100vw-32px))] flex-col overflow-hidden max-[480px]:w-[calc(100vw-24px)]"
@@ -395,11 +397,11 @@ export const Preferences = ({
         <div className="modal-header preferences-heading shrink-0 px-6 pt-5 max-[480px]:px-4">
           <div className="flex items-center justify-between gap-4">
             <h2 id="preferences-title" className="modal-title m-0 text-title font-medium">
-              Preferences
+              Préférences
             </h2>
             <button
               className="icon-button -mr-2 size-8"
-              aria-label="Close preferences"
+              aria-label="Fermer les préférences"
               onClick={onClose}
             >
               <X size={16} />
@@ -409,14 +411,18 @@ export const Preferences = ({
             // On a phone the tabs are wider than the dialog: the list scrolls. Scrolling clips
             // what the indicator's glow draws outside the list, so the list pads out by the glow
             // and takes the padding back in its margin, and the indicator keeps its place.
-            className="preferences-tabs mt-3 flex gap-5 max-[480px]:-mx-2 max-[480px]:-mb-2 max-[480px]:overflow-x-auto max-[480px]:px-2 max-[480px]:pb-2 max-[480px]:[scrollbar-width:none]"
-            label="Preference sections"
+            className="preferences-tabs mt-3 flex gap-4 max-[480px]:-mx-2 max-[480px]:-mb-2 max-[480px]:overflow-x-auto max-[480px]:px-2 max-[480px]:pb-2 max-[480px]:[scrollbar-width:none]"
+            label="Sections des préférences"
             indicatorClassName="bottom-[-1px] h-0.5 max-[480px]:bottom-[calc(0.5rem-1px)]"
           >
             {preferencesTabs
               .filter(({ id }) => !hidden(id))
               .map(({ id, label }) => (
-                <Tab key={id} value={id} className="relative min-h-9 px-0.5 text-left text-body">
+                <Tab
+                  key={id}
+                  value={id}
+                  className="relative min-h-9 px-0.5 text-left text-body whitespace-nowrap"
+                >
                   {label}
                 </Tab>
               ))}
@@ -438,7 +444,7 @@ export const Preferences = ({
                   <div className={settingsCardClasses}>
                     <Select
                       className={`preference-row ${settingRowClasses} [&_[data-part=trigger]]:w-36`}
-                      label="Stop idle agents after"
+                      label="Arrêter les agents inactifs après"
                       items={idleChoices}
                       // A saved wait the list doesn't have shows as it is, without being chosen.
                       value={idleChoice(hibernation.minutes)}
@@ -456,11 +462,11 @@ export const Preferences = ({
             )}
           </TabPanel>
           <TabPanel value="appearance" className={panelClasses}>
-            <Section title="Theme">
+            <Section title="Thème">
               <div className={settingsCardClasses}>
                 <Select
                   className={`preference-row ${settingRowClasses} [&_[data-part=trigger]]:w-52`}
-                  label="Theme"
+                  label="Thème"
                   items={themeItems}
                   // A saved theme the app doesn't have shows as the one drawn, Coolant,
                   // without being chosen, so picking Coolant saves it.
@@ -490,8 +496,8 @@ export const Preferences = ({
                     label="Mode"
                     description={
                       onlyScheme
-                        ? `${theme.name} comes only in ${onlyScheme}.`
-                        : "Follow the system, or stay light or dark."
+                        ? `${theme.name} n'existe qu'en mode ${schemeNames[onlyScheme]}.`
+                        : "Suit le système, ou reste en clair ou en sombre."
                     }
                     descriptionId="theme-scheme-description"
                   />
@@ -517,24 +523,25 @@ export const Preferences = ({
                 </fieldset>
               </div>
             </Section>
-            <Section title="Layout">
+            <Section title="Disposition">
               <fieldset
                 className="view-preferences settings-fieldset m-0 min-w-0 p-0"
                 aria-describedby="view-modes-description"
               >
                 <legend className="float-left mb-1.5 w-full p-0 px-0.5">
-                  <span className={`block ${groupTitleClasses}`}>View modes</span>
+                  <span className={`block ${groupTitleClasses}`}>Vues affichées</span>
                 </legend>
                 <p
                   id="view-modes-description"
                   className={`clear-both px-0.5 ${sectionDescriptionClasses}`}
                 >
-                  Layouts shown in the header. At least one stays on; with one, the header has no
-                  switch.
+                  Vues affichées dans l&apos;en-tête. Au moins une reste active ; avec une seule, le
+                  sélecteur disparaît. Accueil et Quotas restent toujours accessibles.
                 </p>
                 <div className="view-preference-options mt-2.5 grid grid-cols-3 gap-2 max-[360px]:gap-1.5">
                   {viewModes.map((mode) => {
-                    const { label, icon: Icon } = views[mode]
+                    const { icon: Icon } = views[mode]
+                    const label = viewLabels[mode]
                     const checked = value.enabledViews.includes(mode)
                     const locked = checked && lastView
                     return (
@@ -571,14 +578,14 @@ export const Preferences = ({
                   aria-describedby="agent-chat-description"
                 >
                   <legend className="float-left mb-1.5 w-full p-0 px-0.5">
-                    <span className={`block ${groupTitleClasses}`}>Show agents as</span>
+                    <span className={`block ${groupTitleClasses}`}>Afficher les agents en</span>
                   </legend>
                   <p
                     id="agent-chat-description"
                     className={`clear-both px-0.5 ${sectionDescriptionClasses}`}
                   >
-                    Agent Chat: read and reply to agents in a chat instead of their terminal. When
-                    the chat can't handle something, answer in the terminal.
+                    Agent Chat : lis et réponds aux agents dans un chat plutôt que dans leur
+                    terminal. Si le chat ne gère pas une action, réponds dans le terminal.
                   </p>
                   <div className="mt-2.5 grid grid-cols-3 gap-2 max-[360px]:gap-1.5">
                     {agentPresentations.map(({ chatView, label, icon: Icon }) => {
@@ -617,11 +624,11 @@ export const Preferences = ({
                 </fieldset>
               )}
             </Section>
-            <Section title="Text">
+            <Section title="Texte">
               <div className={settingsCardClasses}>
                 <Select
                   className={`preference-row ${settingRowClasses} [&_[data-part=trigger]]:w-36`}
-                  label="Text size"
+                  label="Taille du texte des terminaux"
                   items={fontSizes}
                   value={String(value.fontSize)}
                   onValueChange={(size) => onChange({ ...value, fontSize: Number(size) })}
@@ -633,7 +640,7 @@ export const Preferences = ({
                   <SettingText
                     id="ligatures-label"
                     label="Ligatures"
-                    description="Join pairs such as => and != into one symbol in terminals and code."
+                    description="Relie les paires comme => et != en un seul symbole dans les terminaux et le code."
                     descriptionId="ligatures-description"
                   />
                   <Switch
@@ -663,11 +670,11 @@ export const Preferences = ({
                 <div className={`preference-row ${settingRowClasses}`}>
                   <SettingText
                     id="notify-needs-label"
-                    label="Notify when an agent needs you"
+                    label="Prévenir quand un agent a besoin de toi"
                     description={
                       notices
-                        ? "A toast in the corner while you're in TDeck, or a desktop notification while it's in the background, for a question, an approval or trouble that stopped an agent. Clicking either opens the Inbox."
-                        : "A toast in the corner for a question, an approval or trouble that stopped an agent. Clicking it opens the Inbox."
+                        ? "Une bulle en coin dans TDeck, ou une notification bureau en arrière-plan, pour une question, une validation ou un blocage. Cliquer ouvre la boîte de réception."
+                        : "Une bulle en coin pour une question, une validation ou un blocage. Cliquer ouvre la boîte de réception."
                     }
                     descriptionId="notify-needs-description"
                   />
@@ -681,11 +688,11 @@ export const Preferences = ({
                 <div className={`preference-row ${settingRowClasses}`}>
                   <SettingText
                     id="notify-finished-label"
-                    label="Notify when an agent finishes"
+                    label="Prévenir quand un agent a fini"
                     description={
                       notices
-                        ? "A desktop notification when an agent reports its task done (its subject) or a turn fails, while TDeck is in the background."
-                        : "Only in the desktop app."
+                        ? "Une notification bureau quand un agent termine sa tâche ou qu'un tour échoue, pendant que TDeck est en arrière-plan."
+                        : "Uniquement dans l'application bureau."
                     }
                     descriptionId="notify-finished-description"
                   />
@@ -701,13 +708,13 @@ export const Preferences = ({
             </Section>
             {/* Only where Novadeck rings through desktop notifications. */}
             {notices && (
-              <Section title="Bell">
+              <Section title="Sonnerie">
                 <div className={settingsCardClasses}>
                   <div className={`preference-row ${settingRowClasses}`}>
                     <SettingText
                       id="sound-label"
-                      label="Ring the bell"
-                      description="TDeck rings when an agent needs you or finishes. Holds off during Do Not Disturb where the system says so."
+                      label="Jouer la sonnerie"
+                      description="TDeck sonne quand un agent a besoin de toi ou a fini. Se tait en mode Ne pas déranger si le système l'indique."
                       descriptionId="sound-description"
                     />
                     <Switch
@@ -722,7 +729,7 @@ export const Preferences = ({
                     <>
                       <Select
                         className={`preference-row ${settingRowClasses} [&_[data-part=trigger]]:w-52`}
-                        label="Sound"
+                        label="Son"
                         items={soundItems}
                         value={soundChoice}
                         onValueChange={(next) => {
@@ -740,7 +747,7 @@ export const Preferences = ({
                           <SettingText
                             id="sound-volume-label"
                             label="Volume"
-                            description="For the bell inside TDeck. Desktop notifications play at the system's alert volume."
+                            description="Pour la sonnerie dans TDeck. Les notifications bureau utilisent le volume système."
                             descriptionId="sound-volume-description"
                           />
                         ) : (
@@ -768,7 +775,7 @@ export const Preferences = ({
                             className="button min-h-8 shrink-0 px-3 text-control"
                             onClick={() => hearSound?.(value.soundVolume)}
                           >
-                            Hear it
+                            Écouter
                           </button>
                         </span>
                       </div>
@@ -778,16 +785,16 @@ export const Preferences = ({
               </Section>
             )}
             {transcripts && (
-              <Section title="Storage">
+              <Section title="Stockage">
                 <div className={settingsCardClasses}>
                   <div className={`preference-row ${settingRowClasses}`}>
                     <SettingText
                       id="transcripts-label"
-                      label="Transcripts"
+                      label="Transcriptions"
                       description={
                         transcripts.available
-                          ? "Show recent output again after a restart. Saved encrypted on this computer."
-                          : "Not available on this computer: recent output is saved only encrypted, and TDeck can't keep a key safe here."
+                          ? "Réaffiche les sorties récentes après un redémarrage. Enregistrées chiffrées sur cet ordinateur."
+                          : "Indisponible sur cet ordinateur : les sorties récentes ne sont enregistrées que chiffrées, et TDeck ne peut pas y protéger la clé."
                       }
                       descriptionId="transcripts-description"
                     />
@@ -807,8 +814,8 @@ export const Preferences = ({
             <TabPanel value="addons" className={panelClasses}>
               {hasVoice && (
                 <Section
-                  title="Voice input"
-                  description="Speak prompts into agent terminals. Speech is transcribed on this computer and never leaves it."
+                  title="Dictée vocale"
+                  description="Dicte tes consignes dans les terminaux. La parole est transcrite sur cet ordinateur et n'en sort jamais."
                 >
                   <VoiceInput
                     voice={voice}
@@ -841,7 +848,7 @@ export const Preferences = ({
                 key={title}
                 title={title}
                 description={description}
-                label={`${title} shortcuts`}
+                label={`Raccourcis : ${title}`}
               >
                 <dl className={`shortcut-list m-0 ${settingsCardClasses}`}>
                   {items.map(({ label, display }) => (
@@ -878,16 +885,16 @@ export const Preferences = ({
                 </dl>
               )}
               {experimental && (
-                <Section title="Updates">
+                <Section title="Mises à jour">
                   <div className={settingsCardClasses}>
                     <div className={`preference-row ${settingRowClasses}`}>
                       <SettingText
                         id="experimental-label"
-                        label="Experimental"
+                        label="Expérimental"
                         description={
                           version && personalBuild(version)
-                            ? "Essaie les fonctionnalités en cours de développement dans l’onglet Experimental. Les mises à jour automatiques sont désactivées dans cette version personnelle."
-                            : "Get new releases as soon as they're published, before they're promoted to stable, and try features that are still being built in the Experimental tab. Turning this off doesn't go back to an older version."
+                            ? "Essaie les fonctionnalités en cours de développement dans l’onglet Expérimental. Les mises à jour automatiques sont désactivées dans cette version personnelle."
+                            : "Reçois les nouvelles versions dès leur sortie, avant le canal stable, et essaie les fonctions en cours de développement dans l'onglet Expérimental. Désactiver ne revient pas à une version précédente."
                         }
                         descriptionId="experimental-description"
                       />
@@ -909,8 +916,8 @@ export const Preferences = ({
                       <AddonRow
                         scope="about"
                         id="logs"
-                        label="Logs"
-                        description="What TDeck recorded of its recent runs, without anything your terminals showed. Attach them to a bug report."
+                        label="Journaux"
+                        description="Ce que TDeck a enregistré de ses derniers lancements, sans le contenu des terminaux en mode normal. À joindre à un signalement."
                       >
                         <button
                           type="button"
@@ -918,7 +925,7 @@ export const Preferences = ({
                           aria-describedby="about-logs-description"
                           onClick={logs}
                         >
-                          Open logs folder
+                          Ouvrir le dossier des journaux
                         </button>
                       </AddonRow>
                     </div>
@@ -952,7 +959,7 @@ export const Preferences = ({
                 )}
               </div>
               {forges && (
-                <Section title="Forge integrations" description={forgesExplanation}>
+                <Section title="Intégrations de forges" description={forgesExplanation}>
                   <ForgeSwitches
                     forges={forges.list}
                     onChange={forges.onChange}

@@ -58,7 +58,7 @@ export const ForgeSwitches = ({
               </span>
             )}
             {hosts.length > 0 && (
-              <ul className="m-0 mt-1 flex flex-col gap-1.5 p-0" aria-label={`${label} hosts`}>
+              <ul className="m-0 mt-1 flex flex-col gap-1.5 p-0" aria-label={`Hôtes ${label}`}>
                 {hosts.map((line) => {
                   const running = signingIn?.has(`${forge}/${line.host}`) === true
                   return (
@@ -81,8 +81,8 @@ export const ForgeSwitches = ({
                           className="button min-h-7 px-2.5 text-control"
                           aria-label={
                             running
-                              ? `Signing in to ${line.host}`
-                              : `Sign in to ${line.host} with ${forgeTitles[forge]}`
+                              ? `Connexion à ${line.host}`
+                              : `Se connecter à ${line.host} avec ${forgeTitles[forge]}`
                           }
                           data-forge-sign-in
                           aria-disabled={running || undefined}
@@ -91,7 +91,7 @@ export const ForgeSwitches = ({
                             if (!running) onSignIn(forge, line.host, line.signIn!)
                           }}
                         >
-                          {running ? "Signing in…" : "Sign in"}
+                          {running ? "Connexion…" : "Se connecter"}
                         </button>
                       )}
                     </li>
@@ -135,7 +135,7 @@ const InstallRow = ({
     <div className="flex min-w-0 flex-1 flex-col gap-1">
       <span id={`forge-${forge}`}>{label}</span>
       <span id={`forge-${forge}-note`} className="settings-note text-control leading-5">
-        {running ? "Installing in a terminal of its own." : "Not installed. Install runs"}
+        {running ? "Installation dans un terminal dédié." : "Non installé. L'installation lance"}
         {!running && (
           <code className="settings-installer mt-0.5 block [overflow-wrap:anywhere]">
             {command}
@@ -146,7 +146,7 @@ const InstallRow = ({
     <button
       type="button"
       className="button min-h-8 shrink-0 px-3 text-control"
-      aria-label={running ? `Installing ${label}` : `Install ${label}`}
+      aria-label={running ? `Installation de ${label}` : `Installer ${label}`}
       aria-describedby={`forge-${forge}-note`}
       data-forge-install
       aria-disabled={running || undefined}
@@ -155,7 +155,7 @@ const InstallRow = ({
         if (!running) onInstall()
       }}
     >
-      {running ? "Installing…" : "Install"}
+      {running ? "Installation…" : "Installer"}
     </button>
   </li>
 )

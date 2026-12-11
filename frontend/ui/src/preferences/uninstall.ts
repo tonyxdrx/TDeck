@@ -7,8 +7,8 @@ import type { AgentSwitch } from "./agent-switches"
 // What the uninstall row and its dialog say and do, as plain functions of the plan and of
 // the dialog's state.
 
-export const uninstallLabel = "Uninstall TDeck"
-export const uninstallDescription = "Removes the app from this computer."
+export const uninstallLabel = "Désinstaller TDeck"
+export const uninstallDescription = "Supprime l'application de cet ordinateur."
 
 // The dialog's state. `outcome` is set once the desktop app answered with something that ends the
 // page's part: the platform's uninstaller is taking over, or the app is gone.
@@ -42,7 +42,7 @@ export const noteDisconnected = (dialog: UninstallDialog, agent: AgentName): Uni
 export const disconnectedNote = (disconnected: readonly AgentName[]): string | undefined =>
   disconnected.length === 0
     ? undefined
-    : `${agentList(disconnected)} ${disconnected.length === 1 ? "was" : "were"} disconnected; connect ${disconnected.length === 1 ? "it" : "them"} again in Preferences if you keep TDeck.`
+    : `${agentList(disconnected)} ${disconnected.length === 1 ? "a été déconnecté" : "ont été déconnectés"} ; reconnecte-${disconnected.length === 1 ? "le" : "les"} dans Préférences si tu gardes TDeck.`
 
 // The agents the dialog names: those disconnected by an earlier try, and those still connected.
 export const namedAgents = (
@@ -74,23 +74,23 @@ export const dismissible = (dialog: UninstallDialog): boolean =>
   !dialog.busy && dialog.outcome === null
 
 export const confirmLabel = (plan: Extract<OfferedUninstall, { kind: "ready" }>): string =>
-  plan.handoff === "uninstaller" ? "Continue" : "Uninstall"
+  plan.handoff === "uninstaller" ? "Continuer" : "Désinstaller"
 
 const agentNames = new Map<AgentName, string>(harnesses.map(({ id, name }) => [id, name]))
 const nameOf = (agent: AgentName): string => agentNames.get(agent) ?? agent
 
-// Agent names as a sentence part: "Claude Code", "Claude Code and Codex", "A, B and C".
+// Agent names as a sentence part: "Claude Code", "Claude Code et Codex", "A, B et C".
 export const agentList = (agents: readonly AgentName[]): string => {
   const names = agents.map(nameOf)
   const last = names.pop()
-  return names.length === 0 ? (last ?? "") : `${names.join(", ")} and ${last}`
+  return names.length === 0 ? (last ?? "") : `${names.join(", ")} et ${last}`
 }
 
 // What the dialog says is removed: the app, and the agents' plugin where connected.
 export const removalText = (connected: readonly AgentName[]): string =>
   connected.length === 0
-    ? "TDeck is removed from this computer."
-    : `TDeck is removed from this computer and disconnected from ${agentList(connected)}.`
+    ? "TDeck est supprimé de cet ordinateur."
+    : `TDeck est supprimé de cet ordinateur et déconnecté de ${agentList(connected)}.`
 
 const idle = (list: readonly AgentSwitch[], agent: AgentName): AgentSwitch | undefined => {
   const toggle = list.find((each) => each.agent === agent)
@@ -126,7 +126,7 @@ export const disconnectAgent = async (
   agents.set(agent, false)
   const after = await settled(agents.state, agent)
   if (!after.connected) return undefined
-  return after.error ?? "It is still connected."
+  return after.error ?? "Il est encore connecté."
 }
 
 // Removes the app after disconnecting each agent in turn. The first agent that stays
@@ -150,7 +150,7 @@ export const runUninstall = async ({
     // eslint-disable-next-line no-await-in-loop -- Each change must settle before the next.
     const reason = await disconnect(agent)
     if (reason !== undefined) {
-      return { kind: "failed", reason: `Couldn't disconnect ${nameOf(agent)}: ${reason}` }
+      return { kind: "failed", reason: `Impossible de déconnecter ${nameOf(agent)} : ${reason}` }
     }
     onDisconnected?.(agent)
   }

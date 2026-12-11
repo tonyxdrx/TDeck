@@ -116,7 +116,7 @@ const InstallRow = ({
     <div className="flex min-w-0 flex-1 flex-col gap-1">
       <span id={`agent-${agent}`}>{label}</span>
       <span id={`agent-${agent}-note`} className="settings-note text-control leading-5">
-        {running ? "Installing in a terminal of its own." : "Not installed. Install runs"}
+        {running ? "Installation dans un terminal dédié." : "Non installé. L'installation lance"}
         {/* Whole, wrapping where it must, so nothing it will do is hidden. */}
         {!running && (
           <code className="settings-installer mt-0.5 block [overflow-wrap:anywhere]">
@@ -128,7 +128,7 @@ const InstallRow = ({
     <button
       type="button"
       className="button min-h-8 shrink-0 px-3 text-control"
-      aria-label={running ? `Installing ${label}` : `Install ${label}`}
+      aria-label={running ? `Installation de ${label}` : `Installer ${label}`}
       aria-describedby={`agent-${agent}-note`}
       // Focused from a row that needs this agent, as a switch is.
       data-agent-install
@@ -139,7 +139,7 @@ const InstallRow = ({
         if (!running) onInstall()
       }}
     >
-      {running ? "Installing…" : "Install"}
+      {running ? "Installation…" : "Installer"}
     </button>
   </li>
 )

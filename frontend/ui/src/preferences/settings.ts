@@ -1,13 +1,13 @@
 // The sections of Preferences, in the order its tabs show them.
 export const preferencesTabs = [
   { id: "agents", label: "Agents" },
-  { id: "appearance", label: "Appearance" },
-  { id: "general", label: "General" },
-  { id: "addons", label: "Addons" },
+  { id: "appearance", label: "Apparence" },
+  { id: "general", label: "Général" },
+  { id: "addons", label: "Extensions" },
   { id: "personal", label: "Perso" },
-  { id: "shortcuts", label: "Shortcuts" },
-  { id: "about", label: "About" },
-  { id: "experimental", label: "Experimental" },
+  { id: "shortcuts", label: "Raccourcis" },
+  { id: "about", label: "À propos" },
+  { id: "experimental", label: "Expérimental" },
 ] as const
 export type PreferencesTab = (typeof preferencesTabs)[number]["id"]
 
@@ -19,4 +19,4 @@ export const settingRowClasses =
 // What Preferences shows of the app's version: local and pull request builds carry 0.0.0,
 // which names no release.
 export const versionText = (version: string): string =>
-  version === "0.0.0" ? "Development build" : version
+  version === "0.0.0" ? "Version de développement" : version

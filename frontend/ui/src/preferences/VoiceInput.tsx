@@ -21,14 +21,14 @@ export type VoiceAddon = {
 
 // What the card says went wrong: the runner's failure, or the backend's refusal of any call.
 const told = (state: VoiceState): string | null =>
-  state.failure ?? (state.refused ? refusalText(state.refused, "voice input") : null)
+  state.failure ?? (state.refused ? refusalText(state.refused, "la dictée vocale") : null)
 
 // What the uninstall asks about, named as the card names it, and what it frees.
 const uninstallBar = (shown: VoiceState): React.JSX.Element => (
   <SubjectBar>
     <SubjectSide>
       <Mic size={14} strokeWidth={1.5} aria-hidden="true" />
-      <SubjectName>Voice input</SubjectName>
+      <SubjectName>Dictée vocale</SubjectName>
     </SubjectSide>
     <SubjectDetail end>{formatSize(installedSize(shown))}</SubjectDetail>
   </SubjectBar>
@@ -48,8 +48,8 @@ const Installing = ({
   const label = stepLabel(step)
   return (
     <InstallProgress
-      title={`${label}${step === "check" ? "" : `: ${step === "model" ? "speech model" : "speech engine"}`}`}
-      {...(step !== "check" && { detail: `${formatSize(received)} of ${formatSize(total)}` })}
+      title={`${label}${step === "check" ? "" : ` : ${step === "model" ? "modèle vocal" : "moteur vocal"}`}`}
+      {...(step !== "check" && { detail: `${formatSize(received)} sur ${formatSize(total)}` })}
       label={label}
       received={step === "check" ? 0 : received}
       total={total}
@@ -82,7 +82,9 @@ export const VoiceInput = ({
   if (!voice)
     return (
       <div className={settingsCardClasses}>
-        <p className={`${rowClasses} m-0 ${noteClasses}`}>Voice input isn't available here.</p>
+        <p className={`${rowClasses} m-0 ${noteClasses}`}>
+          La dictée vocale n'est pas disponible ici.
+        </p>
       </div>
     )
   const { state, actions } = voice
@@ -97,7 +99,7 @@ export const VoiceInput = ({
     return (
       <div className={settingsCardClasses}>
         <p className={`${rowClasses} m-0 ${noteClasses}`}>
-          This build has no voice engine for this platform.
+          Cette distribution ne contient aucun moteur vocal pour cette plateforme.
         </p>
       </div>
     )
@@ -114,8 +116,8 @@ export const VoiceInput = ({
   const uninstallRow = voiceOnDisk(state) && (
     <div className={rowClasses}>
       <span className="flex min-w-0 flex-col gap-1">
-        <span>Uninstall</span>
-        <span className={noteClasses}>{`Frees ${formatSize(installedSize(state))}.`}</span>
+        <span>Désinstaller</span>
+        <span className={noteClasses}>{`Libère ${formatSize(installedSize(state))}.`}</span>
       </span>
       <button
         type="button"
@@ -123,7 +125,7 @@ export const VoiceInput = ({
         disabled={busy}
         onClick={() => setConfirming(true)}
       >
-        {busy ? "Removing…" : "Uninstall"}
+        {busy ? "Suppression…" : "Désinstaller"}
       </button>
     </div>
   )
@@ -131,12 +133,12 @@ export const VoiceInput = ({
     <ConfirmDialog
       subject={confirming ? state : null}
       bar={uninstallBar}
-      title={() => "Uninstall this add-on?"}
+      title={() => "Désinstaller cet ajout ?"}
       description={(shown) =>
-        `The speech engine and its models are removed from this computer, freeing ${formatSize(installedSize(shown))}. You can install them again.`
+        `Le moteur vocal et ses modèles sont supprimés de cet ordinateur, ce qui libère ${formatSize(installedSize(shown))}. Tu peux les réinstaller plus tard.`
       }
-      confirmLabel="Uninstall"
-      cancelLabel="Cancel"
+      confirmLabel="Désinstaller"
+      cancelLabel="Annuler"
       onConfirm={() => {
         setConfirming(false)
         setRemoving({ failure })
@@ -153,9 +155,9 @@ export const VoiceInput = ({
           {/* Off until it is set up: an install turns it on. */}
           <div className={rowClasses}>
             <span className="flex min-w-0 flex-col gap-1">
-              <span id="voice-enabled">Enabled</span>
+              <span id="voice-enabled">Activé</span>
               <span id="voice-enabled-description" className={noteClasses}>
-                Turns on when you install it.
+                S'active après l'installation.
               </span>
             </span>
             <Switch
@@ -169,8 +171,8 @@ export const VoiceInput = ({
           <div className={rowClasses}>
             <span className={noteClasses}>
               {installSize(state) > 0
-                ? `Downloads ${formatSize(installSize(state))} once, then works offline.`
-                : "Finish setting up voice input."}
+                ? `Télécharge ${formatSize(installSize(state))} une fois, puis fonctionne hors ligne.`
+                : "Finalise la configuration de la dictée vocale."}
             </span>
             <button
               type="button"
@@ -178,7 +180,7 @@ export const VoiceInput = ({
               disabled={busy}
               onClick={actions.install}
             >
-              Install
+              Installer
             </button>
           </div>
           {uninstallRow}
@@ -192,9 +194,10 @@ export const VoiceInput = ({
       <div className={settingsCardClasses}>
         <div className={rowClasses}>
           <span className="flex min-w-0 flex-col gap-1">
-            <span id="voice-enabled">Enabled</span>
+            <span id="voice-enabled">Activé</span>
             <span id="voice-enabled-description" className={noteClasses}>
-              Hold <Chord keys={keys} /> in a terminal, or click its microphone, to speak.
+              Maintiens <Chord keys={keys} /> dans un terminal, ou clique sur son micro, pour
+              parler.
             </span>
           </span>
           <Switch
@@ -207,7 +210,7 @@ export const VoiceInput = ({
         </div>
         <Select
           className={`${rowClasses} [&_[data-part=trigger]]:w-36`}
-          label="Language"
+          label="Langue"
           items={languages}
           value={state.language}
           onValueChange={(language) => actions.set({ language })}
@@ -233,7 +236,7 @@ export const VoiceInput = ({
               disabled={busy}
               onClick={retry}
             >
-              Try again
+              Réessayer
             </button>
           </div>
         )}

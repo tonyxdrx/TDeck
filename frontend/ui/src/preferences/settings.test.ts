@@ -9,6 +9,6 @@ describe("the version Preferences shows", () => {
   })
 
   it("names a build that carries 0.0.0 a development build", () => {
-    expect(versionText("0.0.0")).toBe("Development build")
+    expect(versionText("0.0.0")).toBe("Version de développement")
   })
 })

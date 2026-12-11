@@ -41,7 +41,7 @@ const mount = (
 
 const open = async (container: HTMLElement): Promise<void> => {
   await act(async () => {
-    button("Uninstall…", container)?.click()
+    button("Désinstaller…", container)?.click()
     await Promise.resolve()
   })
 }
@@ -52,10 +52,10 @@ describe("the uninstall row of a package-managed copy", () => {
       kind: "manual",
       command: "brew uninstall --cask novadeck",
     })
-    expect(container.textContent).toMatch(/Homebrew installed TDeck/)
+    expect(container.textContent).toMatch(/Homebrew a installé TDeck/)
     expect(container.querySelector("code")?.textContent).toBe("brew uninstall --cask novadeck")
-    expect(button("Copy", container)).toBeDefined()
-    expect(button("Uninstall…", container)).toBeUndefined()
+    expect(button("Copier", container)).toBeDefined()
+    expect(button("Désinstaller…", container)).toBeUndefined()
     unmount()
   })
 })
@@ -63,25 +63,25 @@ describe("the uninstall row of a package-managed copy", () => {
 describe("the uninstall dialog of a copy the app removes", () => {
   it("says what goes, naming the connected agents, and keeps data by default", async () => {
     const { container, unmount } = mount(ready, { connected: ["claude", "codex"] })
-    expect(container.textContent).toMatch(/Uninstall TDeck/)
-    expect(container.textContent).toMatch(/Removes the app from this computer\./)
+    expect(container.textContent).toMatch(/Désinstaller TDeck/)
+    expect(container.textContent).toMatch(/Supprime l'application de cet ordinateur\./)
     await open(container)
-    expect(dialog()?.textContent).toMatch(/Uninstall this app\?/)
+    expect(dialog()?.textContent).toMatch(/Désinstaller l'application \?/)
     expect(dialog()?.textContent).toMatch(
-      /removed from this computer and disconnected from Claude Code and Codex\./,
+      /supprimé de cet ordinateur et déconnecté de Claude Code et Codex\./,
     )
-    expect(dialog()?.textContent).toMatch(/Running terminals will end/)
+    expect(dialog()?.textContent).toMatch(/Les terminaux actifs seront arrêtés/)
     expect(dialog()?.textContent).toMatch(/\/home\/me\/\.config\/novadeck/)
     const keep = dialog()?.querySelector<HTMLInputElement>("input[type=checkbox]")
     expect(keep?.checked).toBe(true)
-    expect(button("Uninstall", dialog()!)).toBeDefined()
+    expect(button("Désinstaller", dialog()!)).toBeDefined()
     unmount()
   })
 
   it("drops the agents sentence when none is connected", async () => {
     const { container, unmount } = mount(ready)
     await open(container)
-    expect(dialog()?.textContent).not.toMatch(/disconnected/)
+    expect(dialog()?.textContent).not.toMatch(/déconnecté/)
     unmount()
   })
 
@@ -96,12 +96,12 @@ describe("the uninstall dialog of a copy the app removes", () => {
       dialog()?.querySelector<HTMLInputElement>("input[type=checkbox]")?.click(),
     )
     await act(async () => {
-      button("Uninstall", dialog()!)?.click()
+      button("Désinstaller", dialog()!)?.click()
       await Promise.resolve()
     })
     expect(run).toHaveBeenCalledWith(expect.objectContaining({ keepData: false }))
-    expect(button("Removing…", dialog()!)?.disabled).toBe(true)
-    expect(button("Cancel", dialog()!)?.disabled).toBe(true)
+    expect(button("Suppression…", dialog()!)?.disabled).toBe(true)
+    expect(button("Annuler", dialog()!)?.disabled).toBe(true)
     await act(async () => finish({ kind: "uninstalling" }))
     unmount()
   })
@@ -113,13 +113,13 @@ describe("the uninstall dialog of a copy the app removes", () => {
     const { container, unmount } = mount(ready, { run })
     await open(container)
     await act(async () => {
-      button("Uninstall", dialog()!)?.click()
+      button("Désinstaller", dialog()!)?.click()
       await Promise.resolve()
     })
     await eventually(() =>
       expect(dialog()?.querySelector("[role=alert]")?.textContent).toBe("Disk busy."),
     )
-    expect(button("Uninstall", dialog()!)?.disabled).toBe(false)
+    expect(button("Désinstaller", dialog()!)?.disabled).toBe(false)
     unmount()
   })
 
@@ -129,13 +129,13 @@ describe("the uninstall dialog of a copy the app removes", () => {
       { run: () => Promise.resolve({ kind: "uninstalling" }) },
     )
     await open(container)
-    expect(dialog()?.textContent).toMatch(/Windows' uninstaller finishes the job/)
+    expect(dialog()?.textContent).toMatch(/Le désinstalleur Windows termine l'opération/)
     await act(async () => {
-      button("Continue", dialog()!)?.click()
+      button("Continuer", dialog()!)?.click()
       await Promise.resolve()
     })
     await eventually(() =>
-      expect(dialog()?.textContent).toMatch(/TDeck is closing for its uninstaller\./),
+      expect(dialog()?.textContent).toMatch(/TDeck se ferme pour lancer le désinstalleur\./),
     )
     expect(dialog()?.querySelectorAll("button")).toHaveLength(0)
     unmount()
@@ -149,14 +149,14 @@ describe("the uninstall dialog of a copy the app removes", () => {
     })
     await open(container)
     await act(async () => {
-      button("Uninstall", dialog()!)?.click()
+      button("Désinstaller", dialog()!)?.click()
       await Promise.resolve()
     })
-    await eventually(() => expect(dialog()?.textContent).toMatch(/TDeck is uninstalled\./))
+    await eventually(() => expect(dialog()?.textContent).toMatch(/TDeck est désinstallé\./))
     expect(dialog()?.querySelector("code")?.textContent).toBe("sudo rm /etc/apparmor.d/novadeck")
-    expect(button("Copy", dialog()!)).toBeDefined()
-    expect(button("Cancel", dialog()!)).toBeUndefined()
-    button("Quit", dialog()!)?.click()
+    expect(button("Copier", dialog()!)).toBeDefined()
+    expect(button("Annuler", dialog()!)).toBeUndefined()
+    button("Quitter", dialog()!)?.click()
     expect(quit).toHaveBeenCalledOnce()
     unmount()
   })
@@ -165,19 +165,19 @@ describe("the uninstall dialog of a copy the app removes", () => {
     const { container, unmount } = mount(ready)
     await open(container)
     await act(async () => {
-      button("Uninstall", dialog()!)?.click()
+      button("Désinstaller", dialog()!)?.click()
       await Promise.resolve()
     })
-    await eventually(() => expect(dialog()?.textContent).toMatch(/TDeck is uninstalled\./))
-    expect(button("Copy", dialog()!)).toBeUndefined()
-    expect(button("Quit", dialog()!)).toBeDefined()
+    await eventually(() => expect(dialog()?.textContent).toMatch(/TDeck est désinstallé\./))
+    expect(button("Copier", dialog()!)).toBeUndefined()
+    expect(button("Quitter", dialog()!)).toBeDefined()
     unmount()
   })
 
   it("closes on Cancel", async () => {
     const { container, unmount } = mount(ready)
     await open(container)
-    await act(async () => button("Cancel", dialog()!)?.click())
+    await act(async () => button("Annuler", dialog()!)?.click())
     await eventually(() => expect(dialog()).toBeNull())
     unmount()
   })
@@ -189,9 +189,9 @@ describe("the uninstall dialog of a copy the app removes", () => {
     const { container, unmount } = mount({ ...ready, dataFolders: [] }, { run })
     await open(container)
     expect(dialog()?.querySelector("input[type=checkbox]")).toBeNull()
-    expect(dialog()?.textContent).not.toMatch(/projects and sessions|Stays in/)
+    expect(dialog()?.textContent).not.toMatch(/projets et sessions|Conservé dans/)
     await act(async () => {
-      button("Uninstall", dialog()!)?.click()
+      button("Désinstaller", dialog()!)?.click()
       await Promise.resolve()
     })
     expect(run).toHaveBeenCalledWith(expect.objectContaining({ keepData: true }))
@@ -213,12 +213,12 @@ describe("the uninstall dialog of a copy the app removes", () => {
     const { container, rerender, unmount } = mount(ready, { run, connected: ["claude", "codex"] })
     await open(container)
     await act(async () => {
-      button("Uninstall", dialog()!)?.click()
+      button("Désinstaller", dialog()!)?.click()
       await Promise.resolve()
     })
     await eventually(() =>
       expect(dialog()?.querySelector("[role=alert]")?.textContent).toBe(
-        "Disk busy. Claude Code and Codex were disconnected; connect them again in Preferences if you keep TDeck.",
+        "Disk busy. Claude Code et Codex ont été déconnectés ; reconnecte-les dans Préférences si tu gardes TDeck.",
       ),
     )
     // The agents are off now, but the retry still names them.
@@ -227,7 +227,7 @@ describe("the uninstall dialog of a copy the app removes", () => {
         uninstall: { plan: ready, connected: [], run, quit: () => {} },
       }),
     )
-    expect(dialog()?.textContent).toMatch(/disconnected from Claude Code and Codex\./)
+    expect(dialog()?.textContent).toMatch(/déconnecté de Claude Code et Codex\./)
     unmount()
   })
 })

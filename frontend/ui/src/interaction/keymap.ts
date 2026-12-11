@@ -486,35 +486,65 @@ export type ShortcutGroup = {
   readonly items: readonly { readonly label: string; readonly display: readonly string[] }[]
 }
 
+export const shortcutLabelsFr: Readonly<Record<string, string>> = {
+  "Find a terminal": "Rechercher un terminal",
+  "Recent terminals": "Terminaux récents",
+  "Previous recent terminal": "Terminal récent précédent",
+  "Toggle Focus view": "Basculer en vue Focus",
+  "Open Home": "Ouvrir Accueil",
+  "Open Quotas": "Ouvrir Quotas",
+  "Toggle Zen mode": "Basculer en mode Zen",
+  "New terminal": "Nouveau terminal",
+  "New session": "Nouvelle session",
+  "Toggle Terminals": "Afficher / masquer Terminaux",
+  "Toggle Sessions": "Afficher / masquer Sessions",
+  "Toggle Inbox": "Afficher / masquer Notifications",
+  "Toggle Worktrees": "Afficher / masquer Worktrees",
+  "Toggle Files": "Afficher / masquer Fichiers",
+  "Toggle History": "Afficher / masquer Historique",
+  "Open preferences": "Ouvrir les préférences",
+  "Navigate the workspace": "Naviguer dans l'espace de travail",
+  "Hold to dictate": "Maintenir pour dicter",
+  "Rename active terminal": "Renommer le terminal actif",
+  "Terminal in that direction": "Terminal dans cette direction",
+  "Switch to pinned project": "Aller au projet épinglé",
+}
+
+const translateShortcut = (label: string): string => shortcutLabelsFr[label] ?? label
+
 // The shortcut table Preferences shows. Canvas zoom keys stay in Canvas's own handler
 // and appear here only as rows.
 export const shortcutGroups = (platform: Platform, hasVoice: boolean): readonly ShortcutGroup[] => [
   {
-    title: "Navigating",
-    description: "After Shift+Esc, until you type, press Enter or Esc, or click.",
+    title: "Navigation",
+    description:
+      "Après Maj+Échap, jusqu'à ce que tu tapes, appuies sur Entrée ou Échap, ou cliques.",
     items: [
-      { label: "Terminal in that direction", display: ["↑", "↓", "←", "→"] },
-      { label: "Previous / next view", display: ["Shift", "←", "→"] },
-      { label: "Back into the terminal", display: ["Enter", "Esc"] },
-      ...Object.values(workspaceShortcutBindings()),
-      { label: "Close active terminal", display: ["Delete"] },
-      { label: "Zoom canvas in / out", display: ["+", "−"] },
-      { label: "Fit canvas to all terminals", display: ["0"] },
+      { label: "Terminal dans cette direction", display: ["↑", "↓", "←", "→"] },
+      { label: "Vue précédente / suivante", display: ["Shift", "←", "→"] },
+      { label: "Revenir dans le terminal", display: ["Enter", "Esc"] },
+      ...Object.values(workspaceShortcutBindings()).map(({ label, display }) => ({
+        label: translateShortcut(label),
+        display,
+      })),
+      { label: "Fermer le terminal actif", display: ["Delete"] },
+      { label: "Zoomer / dézoomer le Canvas", display: ["+", "−"] },
+      { label: "Ajuster le Canvas à tous les terminaux", display: ["0"] },
     ],
   },
   {
-    title: "Anywhere",
-    description: "These also work while typing in a terminal.",
+    title: "Partout",
+    description: "Fonctionnent aussi pendant la saisie dans un terminal.",
     items: [
       ...Object.entries(shortcutBindings(platform))
         .filter(([name]) => hasVoice || name !== "voice")
-        .map(([, shortcut]) => shortcut),
+        .map(([, { label, display }]) => ({ label: translateShortcut(label), display })),
       {
-        label: jumpShortcut("up", platform).label,
+        label: translateShortcut(jumpShortcut("up", platform).label),
         display: [...jumpShortcut("up", platform).display.slice(0, -1), "↑", "↓", "←", "→"],
       },
       {
-        label: pinnedProjectShortcut(0, platform).label,
+        label: translateShortcut(pinnedProjectShortcut(0, platform).label),
         display: platform === "mac" ? ["⌘", "1–9"] : ["Ctrl", "Shift", "1–9"],
       },
     ],

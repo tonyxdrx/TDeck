@@ -12,21 +12,21 @@ const github: ForgeSwitch = {
 
 describe("a forge's switch note", () => {
   it("says which tool it reads with once the forge can be switched", () => {
-    expect(forgeNote(github)).toEqual({ text: "Uses your signed-in gh", error: false })
+    expect(forgeNote(github)).toEqual({ text: "Utilise ta session gh", error: false })
     expect(forgeNote({ ...github, forge: "azure", enabled: false })?.text).toBe(
-      "Uses your signed-in az",
+      "Utilise ta session az",
     )
   })
 
   it("says it is switching, in the direction it goes", () => {
-    expect(forgeNote({ ...github, busy: true })?.text).toBe("Switching off…")
-    expect(forgeNote({ ...github, enabled: false, busy: true })?.text).toBe("Switching on…")
+    expect(forgeNote({ ...github, busy: true })?.text).toBe("Désactivation…")
+    expect(forgeNote({ ...github, enabled: false, busy: true })?.text).toBe("Activation…")
   })
 
   it("gives the last failure as an error, and the tool a missing forge needs", () => {
     expect(forgeNote({ ...github, error: "no token" })).toEqual({ text: "no token", error: true })
     expect(forgeNote({ ...github, forge: "gitlab", available: false, enabled: false })).toEqual({
-      text: "Not installed. Needs glab",
+      text: "Non installé. Nécessite glab",
       error: false,
     })
   })
@@ -37,13 +37,13 @@ describe("a host's line", () => {
     const fix = "glab auth login --hostname gitlab.com"
     expect(hostLine({ host: "gitlab.com", state: "signed-out", fix })).toEqual({
       host: "gitlab.com",
-      words: "Signed out",
+      words: "Déconnecté",
       signIn: fix,
       fix: undefined,
     })
     expect(hostLine({ host: "gitlab.com", state: "refused", fix })).toEqual({
       host: "gitlab.com",
-      words: "Token refused",
+      words: "Jeton refusé",
       signIn: undefined,
       fix,
     })
@@ -52,7 +52,7 @@ describe("a host's line", () => {
   it("has nothing to run for a signed-in host or one with no command", () => {
     expect(hostLine({ host: "github.com", state: "signed-in", fix: "gh auth login" })).toEqual({
       host: "github.com",
-      words: "Signed in",
+      words: "Connecté",
       signIn: undefined,
       fix: undefined,
     })

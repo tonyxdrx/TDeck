@@ -30,7 +30,7 @@ describe("the forge switches", () => {
   it("has a switch per forge that can be switched, noting what it reads with", () => {
     const onChange = vi.fn<(forge: ForgeName, enabled: boolean) => void>()
     const { page, q } = show({ forges: [forge("github")], onChange })
-    expect(q("#forge-github-note")?.textContent).toBe("Uses your signed-in gh")
+    expect(q("#forge-github-note")?.textContent).toBe("Utilise ta session gh")
     const toggle = q<HTMLElement>('[role="switch"]')!
     expect(toggle.getAttribute("aria-labelledby")).toBe("forge-github")
     toggle.click()
@@ -63,14 +63,14 @@ describe("the forge switches", () => {
     })
     const hosts = [...page.container.querySelectorAll("[data-forge-host]")]
     expect(hosts.map((host) => host.textContent)).toEqual([
-      "github.com·Signed in",
-      "ghe.acme.dev·Signed outSign in",
-      "old.acme.dev·Token refusedgh auth refresh --hostname old.acme.dev",
+      "github.com·Connecté",
+      "ghe.acme.dev·DéconnectéSe connecter",
+      "old.acme.dev·Jeton refuségh auth refresh --hostname old.acme.dev",
     ])
     const buttons = page.container.querySelectorAll<HTMLButtonElement>("[data-forge-sign-in]")
     expect(buttons).toHaveLength(1)
     expect(q("[data-forge-sign-in]")?.getAttribute("aria-label")).toBe(
-      "Sign in to ghe.acme.dev with GitHub",
+      "Se connecter à ghe.acme.dev avec GitHub",
     )
     buttons[0]!.click()
     expect(onSignIn).toHaveBeenCalledWith(
@@ -102,7 +102,7 @@ describe("the forge switches", () => {
       signingIn: new Set(["gitlab/gitlab.com"]),
     })
     const button = q<HTMLButtonElement>("[data-forge-sign-in]")!
-    expect(button.textContent).toBe("Signing in…")
+    expect(button.textContent).toBe("Connexion…")
     expect(button.getAttribute("aria-disabled")).toBe("true")
     button.click()
     expect(onSignIn).not.toHaveBeenCalled()
@@ -120,14 +120,14 @@ describe("the forge switches", () => {
     mounted.pop()
     const running = show({ forges: [missing], onInstall, installing: new Set(["azure"]) })
     const button = running.q<HTMLButtonElement>("[data-forge-install]")!
-    expect(button.textContent).toBe("Installing…")
+    expect(button.textContent).toBe("Installation…")
     button.click()
     expect(onInstall).toHaveBeenCalledTimes(1)
   })
 
   it("names the tool a forge needs where nothing installs it, with its switch disabled", () => {
     const { q } = show({ forges: [forge("github", { available: false })] })
-    expect(q("#forge-github-note")?.textContent).toBe("Not installed. Needs gh")
+    expect(q("#forge-github-note")?.textContent).toBe("Non installé. Nécessite gh")
     expect(q('[role="switch"]')?.hasAttribute("disabled")).toBe(true)
   })
 
@@ -136,6 +136,6 @@ describe("the forge switches", () => {
     expect(failed.q('[role="alert"]')?.textContent).toBe("could not read its token")
     const busy = show({ forges: [forge("github", { busy: true })] })
     expect(busy.q('[role="switch"]')?.hasAttribute("disabled")).toBe(true)
-    expect(busy.q("#forge-github-note")?.textContent).toBe("Switching on…")
+    expect(busy.q("#forge-github-note")?.textContent).toBe("Activation…")
   })
 })

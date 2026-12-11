@@ -39,7 +39,7 @@ export type UninstallValue = {
   readonly quit: () => void
 }
 
-const failed = (): UninstallResult => ({ kind: "failed", reason: "Something went wrong." })
+const failed = (): UninstallResult => ({ kind: "failed", reason: "Une erreur s'est produite." })
 
 // The About section's row for removing Novadeck from this computer. Where a package
 // manager installed it, the row gives the command to run instead of a button.
@@ -61,10 +61,10 @@ export const UninstallApp = ({
           scope="uninstall"
           id="app"
           label={uninstallLabel}
-          description="Homebrew installed TDeck. To remove it, run this in a terminal."
+          description="Homebrew a installé TDeck. Pour le supprimer, lance ceci dans un terminal."
         />
         <div className={addonRowClasses}>
-          <CopyCommand command={plan.command} label="Command to uninstall TDeck" />
+          <CopyCommand command={plan.command} label="Commande pour désinstaller TDeck" />
         </div>
       </div>
     )
@@ -96,7 +96,7 @@ export const UninstallApp = ({
             aria-describedby="uninstall-app-description"
             onClick={() => setDialog(askUninstall())}
           >
-            Uninstall…
+            Désinstaller…
           </button>
         </AddonRow>
       </div>
@@ -133,10 +133,10 @@ export const UninstallApp = ({
 
 const heading = ({ outcome }: UninstallDialog): string =>
   outcome?.kind === "uninstalling"
-    ? "TDeck is closing for its uninstaller."
+    ? "TDeck se ferme pour lancer le désinstalleur."
     : outcome?.kind === "removed"
-      ? "TDeck is uninstalled."
-      : "Uninstall this app?"
+      ? "TDeck est désinstallé."
+      : "Désinstaller l'application ?"
 
 const UninstallBody = ({
   plan,
@@ -174,7 +174,7 @@ const UninstallBody = ({
       <>
         {title}
         <DialogDescription className="modal-description m-0 text-body">
-          Windows&apos; uninstaller finishes the job.
+          Le désinstalleur Windows termine l&apos;opération.
         </DialogDescription>
       </>
     )
@@ -185,17 +185,20 @@ const UninstallBody = ({
         {title}
         <DialogDescription className="modal-description m-0 text-body">
           {outcome.leftover
-            ? "One step is left for you. Run this in a terminal."
-            : "You can quit TDeck now."}
+            ? "Il reste une étape. Lance ceci dans un terminal."
+            : "Tu peux quitter TDeck maintenant."}
         </DialogDescription>
         {outcome.leftover && (
           <div className="mt-1">
-            <CopyCommand command={outcome.leftover} label="Command to finish uninstalling" />
+            <CopyCommand
+              command={outcome.leftover}
+              label="Commande pour terminer la désinstallation"
+            />
           </div>
         )}
         <div className="mt-3 flex justify-end gap-2">
           <button type="button" className="button primary" autoFocus onClick={onQuit}>
-            Quit
+            Quitter
           </button>
         </div>
       </>
@@ -208,9 +211,9 @@ const UninstallBody = ({
       <DialogDescription className="modal-description m-0 flex flex-col gap-2 text-body">
         <span>
           {removalText(namedAgents(dialog, connected))}
-          {plan.handoff === "uninstaller" ? " Windows' uninstaller finishes the job." : ""}
+          {plan.handoff === "uninstaller" ? " Le désinstalleur Windows termine l'opération." : ""}
         </span>
-        <span>Running terminals will end.</span>
+        <span>Les terminaux actifs seront arrêtés.</span>
       </DialogDescription>
       {plan.dataFolders.length > 0 && (
         <div className="mt-2 flex flex-col gap-1.5">
@@ -221,11 +224,11 @@ const UninstallBody = ({
               onChange={onKeepData}
               aria-describedby="uninstall-folders"
             />
-            Keep my projects and sessions
+            Conserver mes projets et sessions
           </label>
           <div id="uninstall-folders" className="flex min-w-0 flex-col gap-1.5 pl-6.5">
             <span className={addonNoteClasses}>
-              {keepData ? "Stays in" : "Deleted with TDeck, from"}
+              {keepData ? "Conservé dans" : "Supprimé avec TDeck, depuis"}
             </span>
             {plan.dataFolders.map((folder) => (
               <code key={folder} className="settings-command">
@@ -248,10 +251,10 @@ const UninstallBody = ({
           disabled={busy}
           onClick={onCancel}
         >
-          Cancel
+          Annuler
         </button>
         <button type="button" className="button primary" disabled={busy} onClick={onConfirm}>
-          {busy ? "Removing…" : confirmLabel(plan)}
+          {busy ? "Suppression…" : confirmLabel(plan)}
         </button>
       </div>
     </>

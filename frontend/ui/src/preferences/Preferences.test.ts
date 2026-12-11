@@ -49,16 +49,16 @@ describe("the preferences of a backend with no addons", () => {
   it("opens the first available tab when a URL names Addons", async () => {
     await show({})
 
-    expect(tabs()).not.toContain("Addons")
-    expect(selected()).toBe("Appearance")
+    expect(tabs()).not.toContain("Extensions")
+    expect(selected()).toBe("Apparence")
     expect(document.querySelector('[role="tabpanel"][aria-labelledby$="addons"]')).toBeNull()
   })
 
   it("has no Addons tab for the chat view, which is in Appearance", async () => {
     await show({ chat: true })
 
-    expect(tabs()).not.toContain("Addons")
-    expect(selected()).toBe("Appearance")
+    expect(tabs()).not.toContain("Extensions")
+    expect(selected()).toBe("Apparence")
   })
 
   it("opens Agents first when it is offered", async () => {
@@ -118,24 +118,24 @@ describe("engine availability in Preferences", () => {
   ])("shows exactly the available engines (voice %s, Murmur %s)", async (voice, murmur) => {
     const options = { voice: voiceAddon(voice), murmur: murmurAddon(murmur) }
     const page = await show(options)
-    expect(tabs().includes("Addons")).toBe(voice || murmur)
-    expect(selected()).toBe(voice || murmur ? "Addons" : "Appearance")
+    expect(tabs().includes("Extensions")).toBe(voice || murmur)
+    expect(selected()).toBe(voice || murmur ? "Extensions" : "Apparence")
     const panel = document.querySelector('[role="tabpanel"][aria-labelledby$="addons"]')
-    expect(panel?.textContent?.includes("Voice input") ?? false).toBe(voice)
+    expect(panel?.textContent?.includes("Dictée vocale") ?? false).toBe(voice)
     expect(panel?.textContent?.includes("Murmur") ?? false).toBe(murmur)
     page.rerender(preferences({ ...options, tab: "shortcuts" }))
     const shortcuts = document.querySelector('[role="tabpanel"][aria-labelledby$="shortcuts"]')
-    expect(shortcuts?.textContent?.includes("Hold to dictate")).toBe(voice)
+    expect(shortcuts?.textContent?.includes("Maintenir pour dicter")).toBe(voice)
   })
 
   it("keeps a direct link while waiting, then opens Addons once an engine is known", async () => {
     const onTabChange = vi.fn<PreferenceProps["onTabChange"]>()
     const waiting = { voice: voiceAddon(false), murmur: murmurAddon(false), onTabChange }
     const page = await show(waiting)
-    expect(tabs()).not.toContain("Addons")
-    expect(selected()).toBe("Appearance")
+    expect(tabs()).not.toContain("Extensions")
+    expect(selected()).toBe("Apparence")
     page.rerender(preferences({ ...waiting, voice: voiceAddon(true) }))
-    expect(selected()).toBe("Addons")
+    expect(selected()).toBe("Extensions")
     expect(onTabChange).not.toHaveBeenCalled()
   })
 })
@@ -165,11 +165,11 @@ describe("a tab the narrow window's list has scrolled out of sight", () => {
 
       page.rerender(createElement(Preferences, props(true, "about")))
       await nextFrame()
-      expect(brought).toEqual(["About"])
+      expect(brought).toEqual(["À propos"])
 
       page.rerender(createElement(Preferences, props(true, "general")))
       await nextFrame()
-      expect(brought).toEqual(["About", "General"])
+      expect(brought).toEqual(["À propos", "Général"])
     } finally {
       Element.prototype.scrollIntoView = scrollIntoView
     }
@@ -192,7 +192,7 @@ describe("the Agents tab", () => {
       agents: { list: [agent("claude")], onChange: () => {} },
     })
 
-    expect(tabs().slice(0, 3)).toEqual(["Agents", "Appearance", "General"])
+    expect(tabs().slice(0, 3)).toEqual(["Agents", "Apparence", "Général"])
     expect(selected()).toBe("Agents")
   })
 
@@ -204,9 +204,9 @@ describe("the Agents tab", () => {
     })
 
     expect(panel()?.querySelectorAll('ul[aria-label="Agents"] [role=switch]')).toHaveLength(3)
-    expect(panel()?.textContent).toContain("Stop idle agents after")
+    expect(panel()?.textContent).toContain("Arrêter les agents inactifs après")
     const general = document.querySelector('[role="tabpanel"][aria-labelledby$="general"]')
-    expect(general?.textContent).not.toContain("Stop idle agents after")
+    expect(general?.textContent).not.toContain("Arrêter les agents inactifs après")
     expect(general?.querySelector('ul[aria-label="Agents"]')).toBeNull()
   })
 
@@ -214,14 +214,14 @@ describe("the Agents tab", () => {
     await show({ tab: "agents" })
 
     expect(tabs()).not.toContain("Agents")
-    expect(selected()).toBe("General")
+    expect(selected()).toBe("Général")
   })
 
   it("is there for the idle wait alone", async () => {
     await show({ tab: "agents", hibernation: { minutes: null, onChange: () => {} } })
 
     expect(selected()).toBe("Agents")
-    expect(panel()?.textContent).toContain("Stop idle agents after")
+    expect(panel()?.textContent).toContain("Arrêter les agents inactifs après")
   })
 })
 
@@ -244,13 +244,13 @@ describe("the tab Preferences opens on when none is named", () => {
     await show({ tab: null })
 
     expect(tabs()).not.toContain("Agents")
-    expect(selected()).toBe("General")
+    expect(selected()).toBe("Général")
   })
 
   it("is General where General is named, though Agents is first", async () => {
     await show({ tab: "general", agents: { list: [agent], onChange: () => {} } })
 
-    expect(selected()).toBe("General")
+    expect(selected()).toBe("Général")
   })
 })
 
@@ -267,7 +267,7 @@ describe("the Agent Chat choice", () => {
       value: { ...readPreferences(), chatView: true },
     })
 
-    expect(tabs()).not.toContain("Experimental")
+    expect(tabs()).not.toContain("Expérimental")
     const panel = document.querySelector('[role="tabpanel"][aria-labelledby$="appearance"]')
     expect(panel?.contains(choice("Chat"))).toBe(true)
     expect(panel?.textContent).toContain("Agent Chat")
@@ -303,7 +303,7 @@ describe("the Agent Chat choice", () => {
 
     expect(choice("Chat")).toBeNull()
     expect(document.body.textContent).not.toContain("Agent Chat")
-    expect(document.body.textContent).toContain("View modes")
+    expect(document.body.textContent).toContain("Vues affichées")
   })
 })
 
@@ -311,8 +311,8 @@ describe("the About tab", () => {
   it("is absent where the backend has no version, updates, logs or removal", async () => {
     await show({ tab: "about" })
 
-    expect(tabs()).not.toContain("About")
-    expect(selected()).toBe("General")
+    expect(tabs()).not.toContain("À propos")
+    expect(selected()).toBe("Général")
   })
 
   it("holds the version, the Experimental switch and the logs, which General doesn't", async () => {
@@ -323,17 +323,17 @@ describe("the About tab", () => {
       experimental: { on: false, onChange: () => {} },
     })
 
-    expect(selected()).toBe("About")
+    expect(selected()).toBe("À propos")
     const panel = document.querySelector('[role="tabpanel"][aria-labelledby$="about"]')
     expect(panel?.textContent).toContain("0.4.2")
     expect(
       panel?.querySelector('[role="switch"][aria-labelledby="experimental-label"]'),
     ).not.toBeNull()
-    expect(panel?.textContent).toContain("Open logs folder")
-    expect(panel?.textContent).toContain("Get new releases as soon as they're published")
+    expect(panel?.textContent).toContain("Ouvrir le dossier des journaux")
+    expect(panel?.textContent).toContain("Reçois les nouvelles versions dès leur sortie")
     const general = document.querySelector('[role="tabpanel"][aria-labelledby$="general"]')
     expect(general?.textContent).not.toContain("0.4.2")
-    expect(general?.textContent).not.toContain("Experimental")
+    expect(general?.textContent).not.toContain("Expérimental")
   })
 
   it("describes Experimental as access to features on a personal build", async () => {
@@ -358,21 +358,21 @@ describe("the Experimental tab", () => {
   it("is absent while the Experimental switch is off, and a URL naming it opens General", async () => {
     await show({ tab: "experimental", experimental: experimental(false) })
 
-    expect(tabs()).not.toContain("Experimental")
-    expect(selected()).toBe("General")
+    expect(tabs()).not.toContain("Expérimental")
+    expect(selected()).toBe("Général")
   })
 
   it("is absent until the app has said whether the switch is on", async () => {
     await show({ tab: "experimental", experimental: experimental(undefined) })
 
-    expect(tabs()).not.toContain("Experimental")
+    expect(tabs()).not.toContain("Expérimental")
   })
 
   it("shows, last, while the switch is on, with agent avatars but not the chat view", async () => {
     await show({ tab: "experimental", chat: true, experimental: experimental(true) })
 
-    expect(tabs().at(-1)).toBe("Experimental")
-    expect(selected()).toBe("Experimental")
+    expect(tabs().at(-1)).toBe("Expérimental")
+    expect(selected()).toBe("Expérimental")
     const panel = document.querySelector('[role="tabpanel"][aria-labelledby$="experimental"]')
     expect(panel?.querySelector('input[name="agent-presentation"]')).toBeNull()
     expect(
@@ -413,7 +413,7 @@ describe("the Experimental tab", () => {
         worktreesSwitch()?.getAttribute("aria-disabled") === "true" ||
         worktreesSwitch()?.hasAttribute("data-disabled"),
     ).toBe(true)
-    expect(document.body.textContent).toContain("Not available here.")
+    expect(document.body.textContent).toContain("Indisponible ici.")
   })
 
   it("sits in the Experimental panel, which General's selection hides", async () => {
@@ -422,7 +422,7 @@ describe("the Experimental tab", () => {
       experimental: experimental(true),
       worktrees: { enabled: false, onChange: () => {} },
     })
-    expect(selected()).toBe("General")
+    expect(selected()).toBe("Général")
     const panel = worktreesSwitch()?.closest('[role="tabpanel"]')
     expect(panel?.getAttribute("aria-labelledby")).toMatch(/experimental$/)
     expect(panel?.hasAttribute("hidden")).toBe(true)
@@ -436,19 +436,19 @@ describe("the Appearance tab", () => {
   it("comes second, and a URL naming it opens it", async () => {
     await show({ tab: "appearance" })
 
-    expect(tabs().slice(0, 2)).toEqual(["Appearance", "General"])
-    expect(selected()).toBe("Appearance")
+    expect(tabs().slice(0, 2)).toEqual(["Apparence", "Général"])
+    expect(selected()).toBe("Apparence")
   })
 
   it("holds the theme, the layout and the text, and no bell", async () => {
     await show({ tab: "appearance", notices: true })
 
-    expect(panel()?.textContent).toContain("Theme")
-    expect(panel()?.textContent).toContain("View modes")
-    expect(panel()?.textContent).toContain("Text size")
+    expect(panel()?.textContent).toContain("Thème")
+    expect(panel()?.textContent).toContain("Vues affichées")
+    expect(panel()?.textContent).toContain("Taille du texte des terminaux")
     expect(panel()?.textContent).toContain("Ligatures")
-    expect(panel()?.textContent).not.toContain("Bell")
-    expect(panel()?.textContent).not.toContain("Hear it")
+    expect(panel()?.textContent).not.toContain("Sonnerie")
+    expect(panel()?.textContent).not.toContain("Écouter")
   })
 })
 
@@ -463,26 +463,26 @@ describe("the General tab", () => {
       agents: { list: [], onChange: () => {} },
     })
 
-    expect(panel()?.textContent).toContain("Notify when an agent needs you")
-    expect(panel()?.textContent).toContain("Notify when an agent finishes")
-    expect(panel()?.textContent).toContain("Transcripts")
-    expect(panel()?.textContent).not.toContain("Text size")
-    expect(panel()?.textContent).not.toContain("View modes")
+    expect(panel()?.textContent).toContain("Prévenir quand un agent a besoin de toi")
+    expect(panel()?.textContent).toContain("Prévenir quand un agent a fini")
+    expect(panel()?.textContent).toContain("Transcriptions")
+    expect(panel()?.textContent).not.toContain("Taille du texte des terminaux")
+    expect(panel()?.textContent).not.toContain("Vues affichées")
   })
 
   it("holds no bell where the backend shows no desktop notifications", async () => {
     await show({ tab: "general" })
 
-    expect(panel()?.textContent).not.toContain("Bell")
-    expect(panel()?.textContent).not.toContain("Hear it")
+    expect(panel()?.textContent).not.toContain("Sonnerie")
+    expect(panel()?.textContent).not.toContain("Écouter")
   })
 
   it("holds the bell, led by the theme's own sound, where it does", async () => {
     await show({ tab: "general", notices: true })
 
-    expect(panel()?.textContent).toContain("Ring the bell")
-    expect(panel()?.textContent).toContain("Theme's bell (Felt)")
-    expect(panel()?.textContent).toContain("Hear it")
+    expect(panel()?.textContent).toContain("Jouer la sonnerie")
+    expect(panel()?.textContent).toContain("Sonnerie du thème (Felt)")
+    expect(panel()?.textContent).toContain("Écouter")
   })
 
   it("names the sound of the theme in effect", async () => {
@@ -495,7 +495,7 @@ describe("the General tab", () => {
       },
     })
 
-    expect(panel()?.textContent).toContain("Theme's bell (Afterglow)")
+    expect(panel()?.textContent).toContain("Sonnerie du thème (Afterglow)")
   })
 })
 
@@ -549,7 +549,7 @@ describe("an agent that is not installed, in Preferences", () => {
       },
     })
 
-    expect(install()?.getAttribute("aria-label")).toBe("Install Claude Code")
+    expect(install()?.getAttribute("aria-label")).toBe("Installer Claude Code")
     expect(document.getElementById("agent-claude-note")?.textContent).toContain(command)
     expect(document.querySelector('ul[aria-label="Agents"] [role=switch]')).toBeNull()
     install()?.click()
@@ -568,7 +568,7 @@ describe("an agent that is not installed, in Preferences", () => {
       },
     })
 
-    expect(install()?.textContent).toBe("Installing…")
+    expect(install()?.textContent).toBe("Installation…")
     // Still in the tab order, as a pending switch is.
     expect(install()?.getAttribute("aria-disabled")).toBe("true")
     expect(install()?.disabled).toBe(false)
@@ -583,7 +583,7 @@ describe("an agent that is not installed, in Preferences", () => {
     expect(
       document.querySelector('ul[aria-label="Agents"] [role=switch]')?.hasAttribute("disabled"),
     ).toBe(true)
-    expect(document.getElementById("agent-claude-note")?.textContent).toBe("Not installed")
+    expect(document.getElementById("agent-claude-note")?.textContent).toBe("Non installé")
   })
 
   it("is focused by its Install from a row that needs it connected", async () => {
@@ -616,15 +616,15 @@ describe("the forge integrations, in Preferences", () => {
       forges: forges(),
     })
     const section = panel()?.querySelector(
-      'section[aria-labelledby="preferences-forge-integrations"]',
+      'section[aria-labelledby="preferences-intégrations-de-forges"]',
     )
-    expect(section?.querySelector("h3")?.textContent).toBe("Forge integrations")
+    expect(section?.querySelector("h3")?.textContent).toBe("Intégrations de forges")
     expect(section?.querySelector('ul[aria-label="Forges"] [role=switch]')).not.toBeNull()
   })
 
   it("has none where the backend has none", async () => {
     await show({ tab: "experimental", experimental: { on: true, onChange: () => {} } })
-    expect(panel()?.textContent).not.toContain("Forge integrations")
+    expect(panel()?.textContent).not.toContain("Intégrations de forges")
   })
 })
 

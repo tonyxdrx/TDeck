@@ -14,10 +14,10 @@ export const forgeNote = ({
   busy,
   error,
 }: ForgeSwitch): ForgeNote | undefined => {
-  if (busy) return { text: enabled ? "Switching off…" : "Switching on…", error: false }
+  if (busy) return { text: enabled ? "Désactivation…" : "Activation…", error: false }
   if (error) return { text: error, error: true }
-  if (!available) return { text: `Not installed. Needs ${forgePrograms[forge]}`, error: false }
-  return { text: `Uses your signed-in ${forgePrograms[forge]}`, error: false }
+  if (!available) return { text: `Non installé. Nécessite ${forgePrograms[forge]}`, error: false }
+  return { text: `Utilise ta session ${forgePrograms[forge]}`, error: false }
 }
 
 // What a host says of itself, under its forge: its state in words, and the command the person
@@ -33,11 +33,11 @@ export type HostLine = {
 export const hostLine = ({ host, state, fix }: ForgeHost): HostLine => ({
   host,
   words:
-    state === "signed-in" ? "Signed in" : state === "signed-out" ? "Signed out" : "Token refused",
+    state === "signed-in" ? "Connecté" : state === "signed-out" ? "Déconnecté" : "Jeton refusé",
   signIn: state === "signed-out" ? fix : undefined,
   fix: state === "refused" ? fix : undefined,
 })
 
 // What the section is, above the rows.
 export const forgesExplanation =
-  "Show each worktree's pull request in the Worktrees panel. TDeck reads them with the signed-in command-line tool of the forge (gh, glab or az), and never asks for a password or token."
+  "Affiche la pull request de chaque worktree dans le panneau Worktrees. TDeck les lit via l'outil en ligne de commande connecté de la forge (gh, glab ou az), sans jamais demander de mot de passe ni de jeton."

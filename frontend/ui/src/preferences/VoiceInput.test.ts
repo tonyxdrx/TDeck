@@ -46,16 +46,16 @@ describe("voice input's card in Addons", () => {
     const toggle = view.container.querySelector<HTMLButtonElement>("[role=switch]")
     expect(toggle?.getAttribute("aria-checked")).toBe("false")
     expect(toggle?.disabled).toBe(true)
-    expect(view.container.textContent).toContain("Turns on when you install it.")
+    expect(view.container.textContent).toContain("S'active après l'installation.")
     view.unmount()
   })
 
   it("offers Install, not a bare switch, for a model a cancel left on disk unchecked", () => {
     const view = render(card({ ...base, installed: ["small"] }))
-    expect(labels(view.container)).toContain("Install")
+    expect(labels(view.container)).toContain("Installer")
     // What is on disk can still be reclaimed.
-    expect(labels(view.container)).toContain("Uninstall")
-    expect(view.container.textContent).toContain("Frees")
+    expect(labels(view.container)).toContain("Désinstaller")
+    expect(view.container.textContent).toContain("Libère")
     view.unmount()
   })
 
@@ -63,25 +63,25 @@ describe("voice input's card in Addons", () => {
     const view = render(
       card({ ...base, engineInstalled: true, installed: ["small"], aim: "small" }),
     )
-    expect(view.container.textContent).toContain("Finish setting up voice input.")
+    expect(view.container.textContent).toContain("Finalise la configuration de la dictée vocale.")
     expect(view.container.textContent).not.toContain("0 MB")
     view.unmount()
   })
 
   it("offers Uninstall for an engine alone, and nothing to remove for an empty disk", () => {
     const engine = render(card({ ...base, engineInstalled: true }))
-    expect(labels(engine.container)).toContain("Uninstall")
+    expect(labels(engine.container)).toContain("Désinstaller")
     engine.unmount()
     const none = render(card(base))
-    expect(labels(none.container)).not.toContain("Uninstall")
+    expect(labels(none.container)).not.toContain("Désinstaller")
     none.unmount()
   })
 
   it("offers Uninstall once the model passed its check", () => {
     const check = { model: "small", milliseconds: 3000 } as const
     const view = render(card({ ...base, installed: ["small"], enabled: true, check }))
-    expect(labels(view.container)).toContain("Uninstall")
-    expect(labels(view.container)).not.toContain("Install")
+    expect(labels(view.container)).toContain("Désinstaller")
+    expect(labels(view.container)).not.toContain("Installer")
     view.unmount()
   })
 })

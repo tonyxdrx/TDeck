@@ -64,16 +64,16 @@ describe("the uninstall dialog", () => {
 describe("what the dialog says", () => {
   it("confirms with Continue where the platform's uninstaller finishes, else Uninstall", () => {
     const plan = { kind: "ready", dataFolders: [], handoff: "app" } as const
-    expect(confirmLabel(plan)).toBe("Uninstall")
-    expect(confirmLabel({ ...plan, handoff: "uninstaller" })).toBe("Continue")
+    expect(confirmLabel(plan)).toBe("Désinstaller")
+    expect(confirmLabel({ ...plan, handoff: "uninstaller" })).toBe("Continuer")
   })
 
   it("names the connected agents, and drops the sentence when none is", () => {
-    expect(removalText([])).toBe("TDeck is removed from this computer.")
+    expect(removalText([])).toBe("TDeck est supprimé de cet ordinateur.")
     expect(removalText(["claude"])).toBe(
-      "TDeck is removed from this computer and disconnected from Claude Code.",
+      "TDeck est supprimé de cet ordinateur et déconnecté de Claude Code.",
     )
-    expect(agentList(["claude", "codex", "agy"])).toBe("Claude Code, Codex and Antigravity")
+    expect(agentList(["claude", "codex", "agy"])).toBe("Claude Code, Codex et Antigravity")
   })
 })
 
@@ -160,7 +160,7 @@ describe("running an uninstall", () => {
       })
       expect(result).toEqual({
         kind: "failed",
-        reason: "Couldn't disconnect Claude Code: Permission denied.",
+        reason: "Impossible de déconnecter Claude Code : Permission denied.",
       })
       expect(disconnect).toHaveBeenCalledTimes(1)
       expect(uninstall).not.toHaveBeenCalled()
@@ -185,10 +185,10 @@ describe("the agents a failed removal had disconnected", () => {
     const dialog = noteDisconnected(noteDisconnected(askUninstall(), "claude"), "claude")
     expect(dialog.disconnected).toEqual(["claude"])
     expect(disconnectedNote(dialog.disconnected)).toBe(
-      "Claude Code was disconnected; connect it again in Preferences if you keep TDeck.",
+      "Claude Code a été déconnecté ; reconnecte-le dans Préférences si tu gardes TDeck.",
     )
     expect(disconnectedNote(["claude", "codex"])).toMatch(
-      /Claude Code and Codex were disconnected; connect them/,
+      /Claude Code et Codex ont été déconnectés ; reconnecte-les/,
     )
     expect(disconnectedNote([])).toBeUndefined()
     expect(namedAgents(dialog, ["codex", "claude"])).toEqual(["claude", "codex"])

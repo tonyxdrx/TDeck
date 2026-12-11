@@ -46,18 +46,18 @@ export const CopyCommand = ({
             )
           }}
         >
-          {copy === "copied" ? "Copied" : copy === "failed" ? "Copy failed" : "Copy"}
+          {copy === "copied" ? "Copié" : copy === "failed" ? "Échec de la copie" : "Copier"}
         </button>
       </div>
       <span aria-live="polite" aria-atomic className="sr-only">
         {copy === "failed"
-          ? "Copy failed. Select the command to copy it."
+          ? "Échec de la copie. Sélectionne la commande pour la copier."
           : copy === "copied"
-            ? "Copied"
+            ? "Copié"
             : ""}
       </span>
       {copy === "failed" && (
-        <span className="settings-note text-caption">Select the command and copy it.</span>
+        <span className="settings-note text-caption">Sélectionne la commande et copie-la.</span>
       )}
     </div>
   )

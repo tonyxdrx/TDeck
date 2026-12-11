@@ -101,7 +101,7 @@ export const TokenPrices = ({
             </label>
           ))}
         </div>
-        {error && <p role="alert">Renseignez le modèle et au moins un tarif.</p>}
+        {error && <p role="alert">Renseigne le modèle et au moins un tarif.</p>}
         <div className="token-price-actions">
           <button className="button" type="submit">
             {editing ? "Enregistrer" : "Ajouter le tarif"}

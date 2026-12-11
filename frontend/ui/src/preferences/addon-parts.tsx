@@ -60,7 +60,7 @@ export const InstallProgress = ({
   <div
     className={`${addonRowClasses} flex-col items-stretch gap-2.5`}
     role="group"
-    aria-label="Installing"
+    aria-label="Installation"
   >
     <div className="flex items-center justify-between gap-6">
       <span className="flex min-w-0 flex-col gap-1">
@@ -72,7 +72,7 @@ export const InstallProgress = ({
         className="button min-h-8 shrink-0 px-3 text-control"
         onClick={onCancel}
       >
-        Cancel
+        Annuler
       </button>
     </div>
     <Progress label={label} value={indeterminate ? null : received} max={total} />
@@ -100,7 +100,7 @@ export const AddonDetails = ({
   }
 }): React.JSX.Element => (
   <details className={`${addonNoteClasses} px-4 pb-3`}>
-    <summary className="cursor-pointer select-none">Details</summary>
+    <summary className="cursor-pointer select-none">Détails</summary>
     <p className="m-0 mt-1 break-words">{children}</p>
     {action && (
       <button

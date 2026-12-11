@@ -23,9 +23,9 @@ export const agentNote = ({
   busy,
   error,
 }: AgentSwitch): string | undefined => {
-  if (busy) return connected ? "Disconnecting…" : "Connecting…"
+  if (busy) return connected ? "Déconnexion…" : "Connexion…"
   if (error) return error
-  if (!available) return "Not installed"
+  if (!available) return "Non installé"
   return undefined
 }
 
@@ -33,7 +33,7 @@ export const agentNote = ({
 // where none, or while it changes.
 const limitNotes: Readonly<Record<NonNullable<AgentSwitch["limited"]>, string>> = {
   "own-status-line":
-    "It runs your own status line, which keeps Novadeck's out on Windows, so messages can't wake it until you've sent it a prompt. Removing your status line from its settings lifts this.",
+    "Cet agent utilise sa propre barre d'état, ce qui bloque celle de TDeck sous Windows : les messages ne peuvent pas le réveiller tant que tu ne lui as pas envoyé de consigne. Retire sa barre d'état dans ses réglages pour lever cette limite.",
 }
 
 export const agentLimit = ({ connected, busy, limited }: AgentSwitch): string | undefined =>
@@ -41,4 +41,4 @@ export const agentLimit = ({ connected, busy, limited }: AgentSwitch): string | 
 
 // What connecting means, shown above the switches.
 export const agentsExplanation =
-  "Unlock TDeck features inside your coding agents, like resuming sessions after a restart. Connecting adds a small plugin; switching it off removes it."
+  "Active les fonctions de TDeck dans tes agents, comme la reprise de session après redémarrage. Connecter ajoute un petit plugin ; désactiver le retire."

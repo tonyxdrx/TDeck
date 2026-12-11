@@ -4,12 +4,19 @@ import {
   keymapFor,
   routeKey,
   shortcutGroups,
+  shortcutLabelsFr,
   type KeyEnvironment,
   type KeyInput,
   type KeyPhase,
   type KeyState,
 } from "./keymap"
-import type { Platform } from "./shortcuts"
+import {
+  jumpShortcut,
+  pinnedProjectShortcut,
+  shortcutBindings,
+  workspaceShortcutBindings,
+  type Platform,
+} from "./shortcuts"
 
 const nowhere: KeyTarget = {
   editing: false,
@@ -652,78 +659,97 @@ describe("keymap", () => {
 
   context("when listing shortcuts for Preferences", () => {
     it("leaves out dictation when no engine is available", () => {
-      const anywhere = shortcutGroups("other", false).find(({ title }) => title === "Anywhere")
-      expect(anywhere?.items.map(({ label }) => label)).not.toContain("Hold to dictate")
-      expect(anywhere?.items.map(({ label }) => label)).toContain("Open preferences")
+      const anywhere = shortcutGroups("other", false).find(({ title }) => title === "Partout")
+      expect(anywhere?.items.map(({ label }) => label)).not.toContain("Maintenir pour dicter")
+      expect(anywhere?.items.map(({ label }) => label)).toContain("Ouvrir les préférences")
     })
 
     it("lists the bare keys under Navigating and every chord under Anywhere", () => {
       const workspace = [
-        "Navigating",
-        "Terminal in that direction: ↑ ↓ ← →",
-        "Previous / next view: Shift ← →",
-        "Back into the terminal: Enter Esc",
-        "Rename active terminal: F2",
-        "Close active terminal: Delete",
-        "Zoom canvas in / out: + −",
-        "Fit canvas to all terminals: 0",
+        "Navigation",
+        "Terminal dans cette direction: ↑ ↓ ← →",
+        "Vue précédente / suivante: Shift ← →",
+        "Revenir dans le terminal: Enter Esc",
+        "Renommer le terminal actif: F2",
+        "Fermer le terminal actif: Delete",
+        "Zoomer / dézoomer le Canvas: + −",
+        "Ajuster le Canvas à tous les terminaux: 0",
       ]
       expect(rows("other")).toEqual([
         workspace,
         [
-          "Anywhere",
-          "Find a terminal: Ctrl Shift K",
-          "Recent terminals: Ctrl Tab",
-          "Previous recent terminal: Ctrl Shift Tab",
-          "Toggle Focus view: Ctrl Shift Enter",
-          "Open Home: Ctrl Shift F7",
-          "Open Quotas: Ctrl Shift F8",
-          "Toggle Zen mode: Ctrl Shift Z",
-          "New terminal: Ctrl Shift T",
-          "New session: Ctrl Shift N",
-          "Toggle Terminals: Ctrl Shift E",
-          "Toggle Sessions: Ctrl Shift S",
-          "Toggle Inbox: Ctrl Shift B",
-          "Toggle Worktrees: Ctrl Shift G",
-          "Toggle Files: Ctrl Shift F",
-          "Toggle History: Ctrl Shift H",
-          "Open preferences: Ctrl ,",
-          "Navigate the workspace: Shift Esc",
-          "Hold to dictate: Ctrl Shift M",
-          "Terminal in that direction: Ctrl Shift ↑ ↓ ← →",
-          "Switch to pinned project: Ctrl Shift 1–9",
+          "Partout",
+          "Rechercher un terminal: Ctrl Shift K",
+          "Terminaux récents: Ctrl Tab",
+          "Terminal récent précédent: Ctrl Shift Tab",
+          "Basculer en vue Focus: Ctrl Shift Enter",
+          "Ouvrir Accueil: Ctrl Shift F7",
+          "Ouvrir Quotas: Ctrl Shift F8",
+          "Basculer en mode Zen: Ctrl Shift Z",
+          "Nouveau terminal: Ctrl Shift T",
+          "Nouvelle session: Ctrl Shift N",
+          "Afficher / masquer Terminaux: Ctrl Shift E",
+          "Afficher / masquer Sessions: Ctrl Shift S",
+          "Afficher / masquer Notifications: Ctrl Shift B",
+          "Afficher / masquer Worktrees: Ctrl Shift G",
+          "Afficher / masquer Fichiers: Ctrl Shift F",
+          "Afficher / masquer Historique: Ctrl Shift H",
+          "Ouvrir les préférences: Ctrl ,",
+          "Naviguer dans l'espace de travail: Shift Esc",
+          "Maintenir pour dicter: Ctrl Shift M",
+          "Terminal dans cette direction: Ctrl Shift ↑ ↓ ← →",
+          "Aller au projet épinglé: Ctrl Shift 1–9",
         ],
       ])
       expect(rows("mac")).toEqual([
         workspace,
         [
-          "Anywhere",
-          "Find a terminal: ⌘ K",
-          "Recent terminals: Ctrl Tab",
-          "Previous recent terminal: Ctrl Shift Tab",
-          "Toggle Focus view: ⌘ Enter",
-          "Open Home: ⌘ Shift F7",
-          "Open Quotas: ⌘ Shift F8",
-          "Toggle Zen mode: ⌘ Shift Z",
-          "New terminal: ⌘ T",
-          "New session: ⌘ Shift N",
-          "Toggle Terminals: ⌘ Shift E",
-          "Toggle Sessions: ⌘ Shift S",
-          "Toggle Inbox: ⌘ Shift B",
-          "Toggle Worktrees: ⌘ Shift G",
-          "Toggle Files: ⌘ Shift F",
-          "Toggle History: ⌘ Shift H",
-          "Open preferences: ⌘ ,",
-          "Navigate the workspace: Shift Esc",
-          "Hold to dictate: Ctrl Shift M",
-          "Terminal in that direction: ⌘ ⌥ ↑ ↓ ← →",
-          "Switch to pinned project: ⌘ 1–9",
+          "Partout",
+          "Rechercher un terminal: ⌘ K",
+          "Terminaux récents: Ctrl Tab",
+          "Terminal récent précédent: Ctrl Shift Tab",
+          "Basculer en vue Focus: ⌘ Enter",
+          "Ouvrir Accueil: ⌘ Shift F7",
+          "Ouvrir Quotas: ⌘ Shift F8",
+          "Basculer en mode Zen: ⌘ Shift Z",
+          "Nouveau terminal: ⌘ T",
+          "Nouvelle session: ⌘ Shift N",
+          "Afficher / masquer Terminaux: ⌘ Shift E",
+          "Afficher / masquer Sessions: ⌘ Shift S",
+          "Afficher / masquer Notifications: ⌘ Shift B",
+          "Afficher / masquer Worktrees: ⌘ Shift G",
+          "Afficher / masquer Fichiers: ⌘ Shift F",
+          "Afficher / masquer Historique: ⌘ Shift H",
+          "Ouvrir les préférences: ⌘ ,",
+          "Naviguer dans l'espace de travail: Shift Esc",
+          "Maintenir pour dicter: Ctrl Shift M",
+          "Terminal dans cette direction: ⌘ ⌥ ↑ ↓ ← →",
+          "Aller au projet épinglé: ⌘ 1–9",
         ],
       ])
       expect(shortcutGroups("mac", true).map(({ description }) => description)).toEqual([
-        "After Shift+Esc, until you type, press Enter or Esc, or click.",
-        "These also work while typing in a terminal.",
+        "Après Maj+Échap, jusqu'à ce que tu tapes, appuies sur Entrée ou Échap, ou cliques.",
+        "Fonctionnent aussi pendant la saisie dans un terminal.",
       ])
+    })
+
+    it("translates every shortcut binding label across all platforms", () => {
+      for (const platform of ["mac", "other"] as const) {
+        const labels = [
+          ...Object.values(shortcutBindings(platform)).map(({ label }) => label),
+          ...Object.values(workspaceShortcutBindings()).map(({ label }) => label),
+          jumpShortcut("up", platform).label,
+          pinnedProjectShortcut(0, platform).label,
+        ]
+        for (const label of labels) {
+          expect(shortcutLabelsFr[label]).toBeDefined()
+        }
+      }
+      for (const group of shortcutGroups("other", true)) {
+        for (const { label } of group.items) {
+          expect(Object.keys(shortcutLabelsFr)).not.toContain(label)
+        }
+      }
     })
   })
 })

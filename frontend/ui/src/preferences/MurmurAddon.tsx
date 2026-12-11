@@ -83,7 +83,7 @@ export const MurmurAddon = ({
     ((!murmur.state.installed && !murmur.state.kept) || murmur.state.refused !== removing.refused)
   )
     setRemoving(null)
-  if (!murmur) return <Note>{`${MURMUR_NAME} isn't available here.`}</Note>
+  if (!murmur) return <Note>{`${MURMUR_NAME} n'est pas disponible ici.`}</Note>
   const { state, actions } = murmur
   const { installing, installed, check, unsupported } = state
   // What went wrong: the runner's word, or else the backend's refusal of a call.
@@ -91,7 +91,9 @@ export const MurmurAddon = ({
   const recheck = unsupported?.source === "check"
   const owed = unchecked(state)
   if (!state.available)
-    return <Note>{`This build has no ${MURMUR_NAME} engine for this platform.`}</Note>
+    return (
+      <Note>{`Cette distribution ne contient aucun moteur ${MURMUR_NAME} pour cette plateforme.`}</Note>
+    )
   // An install under way is shown whatever the verdict said: Check again keeps it until the new check ends.
   if (installing)
     return (
@@ -99,7 +101,7 @@ export const MurmurAddon = ({
         <InstallProgress
           title={stepLabel(installing.step, murmurChecking)}
           {...(installing.step !== "check" && {
-            detail: `${formatSize(installing.received)} of ${formatSize(installing.total)}`,
+            detail: `${formatSize(installing.received)} sur ${formatSize(installing.total)}`,
           })}
           label={stepLabel(installing.step, murmurChecking)}
           received={installing.step === "check" ? 0 : installing.received}
@@ -116,14 +118,14 @@ export const MurmurAddon = ({
     <ConfirmDialog
       subject={confirming ? state : null}
       bar={(shown) => removalBar(shown, asking)}
-      title={() => (asking === "uninstall" ? "Uninstall this add-on?" : "Remove the model?")}
+      title={() => (asking === "uninstall" ? "Désinstaller cet ajout ?" : "Supprimer le modèle ?")}
       description={(shown) =>
         asking === "uninstall"
-          ? `The engine and the model are removed from this computer, freeing ${formatSize(murmurInstallSize(shown))}. You can install them again.`
-          : `The model is removed from this computer, freeing ${formatSize(shown.sizes.model)}. Checking again downloads it again.`
+          ? `Le moteur et le modèle sont supprimés de cet ordinateur, ce qui libère ${formatSize(murmurInstallSize(shown))}. Tu peux les réinstaller plus tard.`
+          : `Le modèle est supprimé de cet ordinateur, ce qui libère ${formatSize(shown.sizes.model)}. Revérifier le télécharge de nouveau.`
       }
-      confirmLabel={asking === "uninstall" ? "Uninstall" : "Remove"}
-      cancelLabel="Cancel"
+      confirmLabel={asking === "uninstall" ? "Désinstaller" : "Supprimer"}
+      cancelLabel="Annuler"
       onConfirm={() => {
         setConfirming(false)
         setRemoving({ refused: state.refused })
@@ -138,12 +140,12 @@ export const MurmurAddon = ({
       <>
         <div className={settingsCardClasses}>
           <div className={addonRowClasses}>
-            <span className={addonNoteClasses}>Not available on this computer</span>
+            <span className={addonNoteClasses}>Indisponible sur cet ordinateur</span>
           </div>
           <AddonDetails
             {...(recheck && {
               action: {
-                label: "Check again",
+                label: "Revérifier",
                 onClick: actions.install,
                 disabled: removing !== null,
               },
@@ -156,8 +158,8 @@ export const MurmurAddon = ({
             <AddonRow
               scope="murmur"
               id="remove-model"
-              label="Model"
-              description={`Downloaded earlier, ${formatSize(state.sizes.model)}.`}
+              label="Modèle"
+              description={`Téléchargé précédemment, ${formatSize(state.sizes.model)}.`}
             >
               <button
                 type="button"
@@ -168,7 +170,7 @@ export const MurmurAddon = ({
                   setConfirming(true)
                 }}
               >
-                {removing !== null ? "Removing…" : "Remove"}
+                {removing !== null ? "Suppression…" : "Supprimer"}
               </button>
             </AddonRow>
           )}
@@ -183,8 +185,8 @@ export const MurmurAddon = ({
         <AddonRow
           scope="murmur"
           id="enabled"
-          label="Enabled"
-          description="Turns on when you install it."
+          label="Activé"
+          description="S'active après l'installation."
         >
           <Switch
             checked={false}
@@ -201,7 +203,7 @@ export const MurmurAddon = ({
             className="button primary min-h-8 shrink-0 px-3 text-control"
             onClick={actions.install}
           >
-            Install
+            Installer
           </button>
         </div>
         {failure && <AddonFailure>{failure}</AddonFailure>}
@@ -218,18 +220,18 @@ export const MurmurAddon = ({
         {blocked ? (
           <>
             <div className={addonRowClasses}>
-              <span className={addonNoteClasses}>Not available on this computer</span>
+              <span className={addonNoteClasses}>Indisponible sur cet ordinateur</span>
             </div>
             <AddonDetails
               {...(recheck && {
-                action: { label: "Check again", onClick: actions.install, disabled: busy },
+                action: { label: "Revérifier", onClick: actions.install, disabled: busy },
               })}
             >
               {unsupported?.reason ?? ""}
             </AddonDetails>
           </>
         ) : (
-          <AddonRow scope="murmur" id="enabled" label="Enabled">
+          <AddonRow scope="murmur" id="enabled" label="Activé">
             <Switch
               checked={state.enabled}
               onChange={(enabled) => actions.set({ enabled })}
@@ -246,8 +248,8 @@ export const MurmurAddon = ({
         <AddonRow
           scope="murmur"
           id="uninstall"
-          label="Uninstall"
-          description={`Frees ${formatSize(murmurInstallSize(state))}.`}
+          label="Désinstaller"
+          description={`Libère ${formatSize(murmurInstallSize(state))}.`}
         >
           <button
             type="button"
@@ -258,7 +260,7 @@ export const MurmurAddon = ({
               setConfirming(true)
             }}
           >
-            {busy ? "Removing…" : "Uninstall"}
+            {busy ? "Suppression…" : "Désinstaller"}
           </button>
         </AddonRow>
         {(failure || (owed && !noRetry)) && (
@@ -277,7 +279,7 @@ export const MurmurAddon = ({
                 disabled={busy}
                 onClick={actions.install}
               >
-                Try again
+                Réessayer
               </button>
             )}
           </div>
