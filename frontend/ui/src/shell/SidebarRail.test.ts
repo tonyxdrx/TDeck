@@ -47,7 +47,7 @@ it("offers dictation on the rail when a terminal supports it", () => {
     "terminals-toggle",
     "files-toggle",
   ])
-  const mic = container.querySelector<HTMLButtonElement>('button[aria-label="Dictation"]')!
+  const mic = container.querySelector<HTMLButtonElement>('button[aria-label="Dictée vocale"]')!
   expect(mic.getAttribute("aria-pressed")).toBe("true")
   mic.click()
   expect(toggled).toBe(1)
@@ -102,18 +102,18 @@ describe("the rail's tooltips", () => {
       `Sessions · ${keys("S")}`,
     )
     expect(railTooltip({ panel: "sessions", open: true, back: "terminals" })).toBe(
-      `Sessions · back to Terminals · ${keys("S")}`,
+      `Sessions · retour vers Terminaux · ${keys("S")}`,
     )
     expect(railTooltip({ panel: "inbox", detail: "2 waiting", open: true, back: "inbox" })).toBe(
-      `Inbox · 2 waiting · hide sidebar · ${keys("B")}`,
+      `Notifications · 2 waiting · masquer le panneau · ${keys("B")}`,
     )
     expect(railTooltip({ panel: "history", open: true, back: null })).toBe(
-      `History · hide sidebar · ${keys("H")}`,
+      `Historique · masquer le panneau · ${keys("H")}`,
     )
     expect(railTooltip({ panel: "worktrees", open: false, back: null })).toBe(
       `Worktrees · ${keys("G")}`,
     )
-    expect(railTooltip({ panel: "files", open: false, back: null })).toBe(`Files · ${keys("F")}`)
+    expect(railTooltip({ panel: "files", open: false, back: null })).toBe(`Fichiers · ${keys("F")}`)
   })
 })
 

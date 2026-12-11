@@ -68,8 +68,8 @@ export const railTooltip = ({
 }): string => {
   const action = open
     ? back && back !== panel
-      ? `back to ${panelLabels[back]}`
-      : "hide sidebar"
+      ? `retour vers ${panelLabels[back]}`
+      : "masquer le panneau"
     : undefined
   // Its keys joined by no-break spaces, so a wrapping tooltip keeps them on one line.
   const keys = shortcutBindings()[panelShortcuts[panel]].display.join("\u00a0")
@@ -225,11 +225,11 @@ export const SidebarRail = ({
           />
         ))}
         {dictation && (
-          <Tooltip content="Dictation">
+          <Tooltip content="Dictée vocale">
             <button
               type="button"
               className={railButtonClasses}
-              aria-label="Dictation"
+              aria-label="Dictée vocale"
               aria-pressed={dictation.recording}
               onClick={dictation.onToggle}
             >

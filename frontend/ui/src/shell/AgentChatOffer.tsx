@@ -19,10 +19,10 @@ export type AgentChatOfferProps = {
 // to say the same.
 export const chatOfferText = {
   title: "Agent Chat",
-  line: "Read and reply to agents in a chat instead of their terminal.",
-  quiet: "You can change this any time in Preferences → Appearance → Layout.",
-  accept: "Turn on",
-  decline: "No thanks",
+  line: "Lis et réponds aux agents dans un chat plutôt que dans leur terminal.",
+  quiet: "Modifiable à tout moment dans Préférences → Apparence → Disposition.",
+  accept: "Activer",
+  decline: "Non merci",
 } as const
 
 const announcement = `${chatOfferText.title}: ${chatOfferText.line}`

@@ -201,7 +201,7 @@ export const WorkspaceSidebar = ({
     <SidebarPanel
       id="terminals-panel"
       title={panelLabels.terminals}
-      titleHint={`Recent · ${shortcutBindings().recent.display.join(" ")}`}
+      titleHint={`Récents · ${shortcutBindings().recent.display.join(" ")}`}
       count={terminalCount}
       // Which session's terminals these are, once the project has others to tell it from.
       scope={
@@ -215,8 +215,8 @@ export const WorkspaceSidebar = ({
         <button
           type="button"
           className="icon-button agent-create size-6"
-          aria-label="New terminal"
-          title={`New terminal · ${shortcutBindings().newTerminal.display.join(" ")}`}
+          aria-label="Nouveau terminal"
+          title={`Nouveau terminal · ${shortcutBindings().newTerminal.display.join(" ")}`}
           data-terminals-create
           onClick={onCreate}
         >

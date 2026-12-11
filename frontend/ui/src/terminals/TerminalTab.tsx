@@ -65,16 +65,16 @@ const actionClasses = "terminal-tab-action icon-button small dim quiet"
 const revealedActionClasses = `${actionClasses} terminal-tab-revealed`
 
 const agentStatus: Record<TerminalPhase, string> = {
-  starting: "Starting",
-  waking: "Waking",
-  sleeping: "Sleeping",
-  idle: "Idle",
-  done: "Done",
-  running: "Working",
-  waiting: "Waiting",
-  paused: "Paused",
-  unheard: "Unheard",
-  ended: "Ended",
+  starting: "Démarrage",
+  waking: "Réveil",
+  sleeping: "En veille",
+  idle: "Inactif",
+  done: "Terminé",
+  running: "Écrit",
+  waiting: "En attente",
+  paused: "En pause",
+  unheard: "Non lu",
+  ended: "Fermé",
 }
 
 export const TerminalTab = ({
@@ -215,7 +215,13 @@ export const TerminalTab = ({
   const waits = phase === "waiting" && shell ? waitingOf(shell) : undefined
   const passed = shell && (phase === "idle" || phase === "done") ? wakePassed(shell) : undefined
   const note = ended ?? text
-  const status = need ? "Needs reply" : snoozed ? "Snoozed" : failed ? "Failed" : agentStatus[phase]
+  const status = need
+    ? "Attend ta réponse"
+    : snoozed
+      ? "En sourdine"
+      : failed
+        ? "Erreur"
+        : agentStatus[phase]
   const messages = messageBadge ? messageBadgeLabel(messageBadge) : undefined
   // The subagents its agent runs: marked on its line, their kinds under it while selected,
   // and counted in words wherever it marks them.
@@ -319,11 +325,11 @@ export const TerminalTab = ({
                   : {})}
               />
               {phase === "starting" ? (
-                <span className="terminal-tab-starting truncate italic">starting…</span>
+                <span className="terminal-tab-starting truncate italic">démarrage…</span>
               ) : phase === "waking" ? (
                 // The agent is on its way back; hard-blinking cursor in the glyph's place.
                 <>
-                  <span className="terminal-tab-waking truncate">waking…</span>
+                  <span className="terminal-tab-waking truncate">réveil…</span>
                   {needMark}
                 </>
               ) : phase === "done" ? (
@@ -375,7 +381,7 @@ export const TerminalTab = ({
         emphasized={
           agentCard ? true : phase === "done" && (shell?.state === "sleeping" ? "soft" : true)
         }
-        selectLabel={`Select ${label}${hidden ? " (hidden)" : ""}`}
+        selectLabel={`Sélectionner ${label}${hidden ? " (masqué)" : ""}`}
         {...(description ? { description } : {})}
         {...(agentCard
           ? {
@@ -453,7 +459,7 @@ export const TerminalTab = ({
               <Tooltip content={hidden ? "Show" : "Hide"}>
                 <button
                   className={revealedActionClasses}
-                  aria-label={`${hidden ? "Show" : "Hide"} ${label} in Grid and Canvas`}
+                  aria-label={`${hidden ? "Afficher" : "Masquer"} ${label} en Grille et Canvas`}
                   aria-pressed={hidden}
                   disabled={editing}
                   onClick={() => onVisibilityChange(!hidden)}
@@ -466,11 +472,11 @@ export const TerminalTab = ({
                 </button>
               </Tooltip>
               {editing ? (
-                <Tooltip content="Save">
+                <Tooltip content="Enregistrer">
                   <button
                     className={actionClasses}
                     data-rename-terminal={terminal.id}
-                    aria-label={`Save name for ${label}`}
+                    aria-label={`Enregistrer le nom de ${label}`}
                     onClick={onRenameSave}
                   >
                     <Check size={14} strokeWidth={1.5} />
@@ -480,13 +486,13 @@ export const TerminalTab = ({
                 <Tooltip
                   content={
                     selected
-                      ? `Rename · ${workspaceShortcutBindings().rename.display.join(" ")}`
-                      : "Rename"
+                      ? `Renommer · ${workspaceShortcutBindings().rename.display.join(" ")}`
+                      : "Renommer"
                   }
                 >
                   <button
                     className={revealedActionClasses}
-                    aria-label={`Rename ${label}`}
+                    aria-label={`Renommer ${label}`}
                     onClick={onBeginRename}
                   >
                     <Pencil size={14} strokeWidth={1.5} />
@@ -495,11 +501,11 @@ export const TerminalTab = ({
               )}
             </div>
             {editing ? (
-              <Tooltip content="Cancel">
+              <Tooltip content="Annuler">
                 <button
                   className={actionClasses}
                   data-rename-terminal={terminal.id}
-                  aria-label={`Cancel renaming ${label}`}
+                  aria-label={`Annuler le renommage de ${label}`}
                   onClick={onRenameCancel}
                 >
                   <X size={14} strokeWidth={1.5} />
@@ -507,7 +513,7 @@ export const TerminalTab = ({
               </Tooltip>
             ) : (
               <Tooltip content={closeTip}>
-                <button className={actionClasses} aria-label={`Close ${label}`} onClick={onClose}>
+                <button className={actionClasses} aria-label={`Fermer ${label}`} onClick={onClose}>
                   <X size={14} strokeWidth={1.5} />
                 </button>
               </Tooltip>
@@ -517,5 +523,5 @@ export const TerminalTab = ({
       />
     </div>
   )
-  return <ContextMenu label={`${label} actions`} items={menu} trigger={tab} />
+  return <ContextMenu label={`Actions pour ${label}`} items={menu} trigger={tab} />
 }

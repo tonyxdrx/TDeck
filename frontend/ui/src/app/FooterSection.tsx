@@ -1,3 +1,5 @@
+import { formatTokenTotal } from "@novadeck/core/agents/stats"
+import { dailyTokenTotal, tokenDay } from "@novadeck/core/agents/telemetry"
 import { isAgentName } from "@novadeck/core/harnesses"
 import type { TerminalKey } from "@novadeck/core/port"
 import { activeProject } from "@novadeck/core/state"
@@ -20,6 +22,7 @@ import { busiestWindows, percentUsed, QuotaCountdown, windowLabel } from "../she
 import { nothingToCheck, restartCheck, riskKey } from "../shell/restart-check"
 import { screens } from "../shell/ScreenSwitch"
 import { SubscriptionUsage } from "../shell/SubscriptionUsage"
+import { useNow } from "../shell/useNow"
 import { WorkspaceFooter } from "../shell/WorkspaceFooter"
 import { programIcon } from "../terminals/processes/profiles"
 import { useRenderAt } from "../terminals/useRenderAt"
@@ -227,6 +230,10 @@ export const FooterSection = memo((): React.JSX.Element => {
       )?.branch ??
       works.find((work) => work.projectId === projectId && work.root === directory)?.branch,
   )
+  const day = tokenDay(useNow(1000))
+  const dailyTokens = useStoreSelector(backend.telemetry, (telemetry) =>
+    dailyTokenTotal(telemetry, day),
+  )
   const viewTheme = useUiState(({ location: { route }, preferences }) => {
     const { screen, view } = route
     const { theme, followView } = appearanceForView(preferences.appearance, screen, view)
@@ -244,7 +251,7 @@ export const FooterSection = memo((): React.JSX.Element => {
       branch={branch}
       activity={
         agents > 0
-          ? `${agents} agent${agents === 1 ? "" : "s"} · ${active} actif${active === 1 ? "" : "s"}`
+          ? `${agents} agent${agents === 1 ? "" : "s"} · ${active} actif${active === 1 ? "" : "s"}${dailyTokens !== undefined ? ` · ${formatTokenTotal(dailyTokens)} jetons` : ""}`
           : undefined
       }
       quota={

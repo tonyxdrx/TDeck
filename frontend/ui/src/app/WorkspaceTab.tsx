@@ -51,7 +51,7 @@ const AgentContext = ({
         </span>
       )}
       <span>
-        Context {window?.share == null ? "—" : window.label} · {stats?.tokenUsage ?? "—"} tokens
+        contexte {window?.share == null ? "—" : window.label} · {stats?.tokenUsage ?? "—"} jetons
       </span>
     </span>
   )
@@ -70,6 +70,11 @@ export const WorkspaceTab = memo(
         ? terminal.agent
         : terminal.process
     const agent = harnesses.find((harness) => harness.id === agentId)
+    const aiProfiles = useUiState((state) => state.aiProfiles)
+    const profileName =
+      !isWindow(terminal) && terminal.profile
+        ? aiProfiles.find((entry) => entry.id === terminal.profile)?.name
+        : undefined
     const { context, selected, hidden } = useWorkspaceState((workspace) => {
       const { selected: current, layout } = currentState(workspace)
       return {
@@ -137,7 +142,7 @@ export const WorkspaceTab = memo(
         agentCard={
           agent && {
             id: agent.id,
-            name: agent.shortName,
+            name: profileName ?? agent.shortName,
             context: <AgentContext id={contextLabelId} context={context} terminalId={id} />,
             contextLabelId,
           }

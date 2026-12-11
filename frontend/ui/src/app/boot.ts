@@ -10,11 +10,11 @@ export type BootStage =
 
 // What the splash says at each stage.
 export const bootLine = (stage: BootStage): string => {
-  if (stage.phase === "connecting") return "Powering the deck…"
-  if (stage.phase === "online") return "Deck online"
+  if (stage.phase === "connecting") return "Mise en route…"
+  if (stage.phase === "online") return "Prêt"
   if (stage.phase === "attaching" && stage.progress.total > 0)
-    return `Attaching terminals ${stage.progress.attached} of ${stage.progress.total}`
-  return "Jacking in…"
+    return `Connexion des terminaux ${stage.progress.attached} sur ${stage.progress.total}`
+  return "Connexion…"
 }
 
 // How full the hairline is, from 0 to 1: a little for each step before attaching, and
@@ -43,7 +43,7 @@ export const autoRetryDelay = (failure: ConnectFailure, failures: number): numbe
   failure.kind === "transient" ? retryDelaysMs[failures - 1] : undefined
 
 export const retryCountdown = (msLeft: number): string =>
-  `Retrying in ${Math.max(1, Math.ceil(msLeft / 1000))} s…`
+  `Nouvel essai dans ${Math.max(1, Math.ceil(msLeft / 1000))} s…`
 
 // What the person can do: quit a different version or a copy a newer Novadeck outdated,
 // retry anything else.
@@ -52,7 +52,7 @@ export const failureAction = (failure: ConnectFailure): "quit" | "retry" =>
 
 // The splash's heading: a copy a newer Novadeck outdated says so, as retrying won't help.
 export const failureTitle = (failure: ConnectFailure): string =>
-  failure.kind === "outdated" ? "This copy of TDeck is out of date" : "Couldn't power the deck"
+  failure.kind === "outdated" ? "Cette version de TDeck est obsolète" : "Impossible de démarrer"
 
 // The failure a rejected connect carries, or an unknown one.
 export const failureOf = (error: unknown): ConnectFailure => {

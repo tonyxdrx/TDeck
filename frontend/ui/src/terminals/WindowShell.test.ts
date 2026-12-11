@@ -54,7 +54,7 @@ describe("terminal frame header", () => {
         signal: null,
       })
       expect(frame.querySelector(".terminal-title")?.textContent).toBe("Terminal")
-      expect(frame.querySelector("section")?.getAttribute("aria-label")).toBe("Terminal terminal")
+      expect(frame.querySelector("section")?.getAttribute("aria-label")).toBe("Terminal Terminal")
     })
   })
 
@@ -74,7 +74,7 @@ describe("terminal frame header", () => {
 })
 
 const mic = (frame: HTMLElement): HTMLButtonElement | null =>
-  frame.querySelector<HTMLButtonElement>('button[aria-label^="Dictate into"]')
+  frame.querySelector<HTMLButtonElement>('button[aria-label^="Dicter dans"]')
 
 describe("terminal frame mic button", () => {
   it("is absent unless the window is given dictation controls", () => {
@@ -87,7 +87,7 @@ describe("terminal frame mic button", () => {
       dictation: { recording: false, onToggle: () => void calls.push("toggle") },
     })
     const button = mic(frame)!
-    expect(button.getAttribute("aria-label")).toBe("Dictate into Terminal")
+    expect(button.getAttribute("aria-label")).toBe("Dicter dans Terminal")
     expect(button.getAttribute("aria-pressed")).toBe("false")
     button.click()
     expect(calls).toEqual(["toggle"])

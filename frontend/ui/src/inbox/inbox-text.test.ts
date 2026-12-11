@@ -72,11 +72,11 @@ const asking = (subject: string | null, questions: number): InboxRow => ({
 
 describe("How long ago", () => {
   it.each([
-    [10_000, "now"],
+    [10_000, "à l'instant"],
     [7 * 60_000, "7m"],
     [72 * 60_000, "1h 12m"],
     [2 * 60 * 60_000, "2h"],
-    [3 * 24 * 60 * 60_000, "3d"],
+    [3 * 24 * 60 * 60_000, "3j"],
   ])("reads %i ms as %s", (elapsed, words) => {
     expect(waitLabel(0, elapsed)).toBe(words)
   })
@@ -111,20 +111,24 @@ describe("A recommended option", () => {
 
 describe("An Inbox row's subject", () => {
   it("says what a command or an edit would do", () => {
-    expect(subjectOf(permission("Bash", "pnpm test"))).toBe("Run `pnpm test`?")
-    expect(subjectOf(permission("Edit", "src/a.ts"))).toBe("Edit `src/a.ts`?")
+    expect(subjectOf(permission("Bash", "pnpm test"))).toBe("Exécuter `pnpm test` ?")
+    expect(subjectOf(permission("Edit", "src/a.ts"))).toBe("Modifier `src/a.ts` ?")
     // An MCP tool's name says nothing of files.
     expect(subjectOf(permission("mcp__codex_tui__create_thread", null))).toBe(
-      "Use mcp__codex_tui__create_thread?",
+      "Utiliser mcp__codex_tui__create_thread ?",
     )
-    expect(subjectOf(permission("mcp_server_write_note", null))).toBe("Use mcp_server_write_note?")
-    expect(subjectOf(permission("WebFetch", "example.com"))).toBe("Use WebFetch on `example.com`?")
+    expect(subjectOf(permission("mcp_server_write_note", null))).toBe(
+      "Utiliser mcp_server_write_note ?",
+    )
+    expect(subjectOf(permission("WebFetch", "example.com"))).toBe(
+      "Utiliser WebFetch sur `example.com` ?",
+    )
   })
 
   it("says how many more questions a call asks behind the first", () => {
     expect(subjectOf(asking(null, 1))).toBe("Question 1?")
-    expect(subjectOf(asking(null, 3))).toBe("Question 1? (+2 more)")
-    expect(subjectOf(asking("Which library?", 2))).toBe("Which library? (+1 more)")
+    expect(subjectOf(asking(null, 3))).toBe("Question 1? (+2 de plus)")
+    expect(subjectOf(asking("Which library?", 2))).toBe("Which library? (+1 de plus)")
   })
 
   it("names a form an MCP server asks for by what it says it is for", () => {
@@ -144,7 +148,7 @@ describe("An Inbox row's subject", () => {
       },
     })
     expect(subjectOf(form("Configure the deploy target"))).toBe("Configure the deploy target")
-    expect(subjectOf(form(" "))).toBe("A question for you")
+    expect(subjectOf(form(" "))).toBe("Une question pour toi")
   })
 
   it("names where a held message goes", () => {
@@ -160,7 +164,7 @@ describe("An Inbox row's subject", () => {
         heldFor: "loop",
       },
     }
-    expect(subjectOf(row)).toBe("Release a held message to B?")
+    expect(subjectOf(row)).toBe("Libérer le message en attente pour B ?")
   })
 
   it("names a limit's window and whose it is", () => {
@@ -169,7 +173,7 @@ describe("An Inbox row's subject", () => {
       kind: "trouble",
       trouble: { type: "limit", minutes: 300, resetsAt: 0, autoResume: true, evidence: [] },
     }
-    expect(subjectOf(row)).toBe("Hit Claude's 5-hour limit")
+    expect(subjectOf(row)).toBe("Limite 5-hour atteinte pour Claude")
     const fable: InboxRow = {
       ...row,
       trouble: {
@@ -181,7 +185,7 @@ describe("An Inbox row's subject", () => {
         evidence: [],
       },
     }
-    expect(subjectOf(fable)).toBe("Hit Claude's weekly Fable limit")
+    expect(subjectOf(fable)).toBe("Limite weekly Fable atteinte pour Claude")
   })
 
   it("counts the messages a hold keeps from the agent, and says what holds them", () => {
@@ -191,14 +195,16 @@ describe("An Inbox row's subject", () => {
       trouble: { type: "waits", waits, count },
     })
     expect(subjectOf(held(3, "draft"))).toBe(
-      `3 messages for @${base.source.handle} wait behind text in its box`,
+      `3 messages pour @${base.source.handle} en attente derrière text in its box`,
     )
     expect(subjectOf(held(1, "dialog"))).toBe(
-      `1 message for @${base.source.handle} waits behind a dialog or picker in its terminal`,
+      `1 message pour @${base.source.handle} en attente derrière a dialog or picker in its terminal`,
     )
     expect(
       subjectOf({ ...base, kind: "trouble", trouble: { type: "waits", waits: null, count: 2 } }),
-    ).toBe(`2 messages for @${base.source.handle} wait behind an idle agent TDeck can't wake yet`)
+    ).toBe(
+      `2 messages pour @${base.source.handle} en attente derrière an idle agent TDeck can't wake yet`,
+    )
   })
 })
 
@@ -241,8 +247,8 @@ describe("How a resolved row ended", () => {
 
 describe("A sheet's label", () => {
   it("says who wants what", () => {
-    expect(labelOf(permission("Bash", "x"))).toBe("Wants to run a command")
-    expect(labelOf(permission("Edit", "x"))).toBe("Wants to edit a file")
+    expect(labelOf(permission("Bash", "x"))).toBe("Veut exécuter une commande")
+    expect(labelOf(permission("Edit", "x"))).toBe("Veut modifier un fichier")
   })
 })
 
@@ -255,8 +261,8 @@ describe("An Inbox row's reading time", () => {
 
   it("is said only past about 120 words", () => {
     expect(readLabel(ask("a few words"))).toBeNull()
-    expect(readLabel(ask("word ".repeat(130)))).toBe("1 min read")
-    expect(readLabel(ask("word ".repeat(250)))).toBe("2 min read")
+    expect(readLabel(ask("word ".repeat(130)))).toBe("1 min de lecture")
+    expect(readLabel(ask("word ".repeat(250)))).toBe("2 min de lecture")
   })
 })
 
@@ -275,7 +281,7 @@ describe("A limit that resumes", () => {
   })
 
   it("says when, while TDeck resumes it", () => {
-    expect(resumesLabel(limit(true))).toBe("Resumes at 15:40")
+    expect(resumesLabel(limit(true))).toBe("Reprend à 15:40")
     expect(resumesLabel(limit(false))).toBeNull()
     expect(resumesLabel(limit(null))).toBeNull()
   })

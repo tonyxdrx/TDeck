@@ -139,19 +139,21 @@ export const WorkspaceFooter = ({
           </span>
         )}
         <span>
-          {count} {count === 1 ? "terminal" : "terminals"}
+          {count} {count === 1 ? "terminal" : "terminaux"}
         </span>
-        <span className="footer-running max-[701px]:hidden ml-2 pl-3">{running} running</span>
+        {!activity && (
+          <span className="footer-running max-[701px]:hidden ml-2 pl-3">{running} en cours</span>
+        )}
         {waiting > 0 && (
-          <span className="footer-running max-[701px]:hidden ml-2 pl-3">{waiting} waiting</span>
+          <span className="footer-running max-[701px]:hidden ml-2 pl-3">{waiting} en attente</span>
         )}
         {asleep > 0 && (
-          <span className="footer-sleeping max-[701px]:hidden ml-2 pl-3">{asleep} asleep</span>
+          <span className="footer-sleeping max-[701px]:hidden ml-2 pl-3">{asleep} en veille</span>
         )}
         {navigate && (
           <span role="status" className="footer-navigate ml-2 flex items-center gap-1.5 pl-3">
-            <span className="font-bold">Navigating</span>
-            <span className="max-[701px]:hidden">· arrows move · Enter to type</span>
+            <span className="font-bold">Navigation</span>
+            <span className="max-[701px]:hidden">· flèches pour déplacer · Entrée pour saisir</span>
           </span>
         )}
         {activity && <span className="footer-status footer-activity">{activity}</span>}
@@ -179,12 +181,12 @@ export const WorkspaceFooter = ({
             <button
               type="button"
               className="footer-update footer-chip cursor-pointer"
-              aria-label="Restart terminals"
-              title="Restart terminals"
+              aria-label="Redémarrer les terminaux"
+              title="Redémarrer les terminaux"
               onClick={onRetry}
             >
               <RotateCcw size={12} strokeWidth={1.75} aria-hidden="true" />
-              <span className="footer-chip-text max-[701px]:hidden">Restart terminals</span>
+              <span className="footer-chip-text max-[701px]:hidden">Redémarrer les terminaux</span>
             </button>
           )}
           <FooterMurmur murmur={murmur} hidden={hidden} onSheetChange={setMurmurSheet} />

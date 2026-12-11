@@ -93,14 +93,14 @@ describe("backend gate", () => {
   context("while the backend connects", () => {
     it("shows the splash powering up", () => {
       const { phase } = show(pending().selection)
-      expect(phase()).toBe("Powering the deck…")
+      expect(phase()).toBe("Mise en route…")
     })
 
     it("says it is jacking in once the workspace loads", () => {
       const { selection, attempts } = pending()
       const { phase } = show(selection)
       act(() => attempts.at(-1)!.loading())
-      expect(phase()).toBe("Jacking in…")
+      expect(phase()).toBe("Connexion…")
     })
   })
 
@@ -117,7 +117,7 @@ describe("backend gate", () => {
       const page = await connected()
       expect(page.container.textContent).toContain("workspace")
       page.report({ attached: 1, total: 3, done: false })
-      expect(page.phase()).toBe("Attaching terminals 1 of 3")
+      expect(page.phase()).toBe("Connexion des terminaux 1 sur 3")
     })
 
     it("lifts the splash once the terminals are attached", async () => {
@@ -125,7 +125,7 @@ describe("backend gate", () => {
       vi.useFakeTimers()
       page.report({ attached: 3, total: 3, done: true })
       act(() => vi.advanceTimersByTime(0))
-      expect(page.phase()).toBe("Deck online")
+      expect(page.phase()).toBe("Prêt")
       act(() => vi.advanceTimersByTime(onlineHoldMs + splashFadeMs))
       expect(page.phase()).toBeNull()
       expect(page.container.textContent).toBe("workspace")
@@ -173,7 +173,7 @@ describe("backend gate", () => {
 
     it("explains it in place of the phase line, keeping the splash", async () => {
       const page = await failed("transient", "DISCONNECTED")
-      expect(page.alert()?.textContent).toContain("Couldn't power the deck")
+      expect(page.alert()?.textContent).toContain("Impossible de démarrer")
       expect(page.alert()?.textContent).toContain("The runner didn't start.")
       expect(page.container.querySelector("[aria-busy]")).not.toBeNull()
       // The name stays whole: the lockup stands in its finished state.
@@ -196,16 +196,16 @@ describe("backend gate", () => {
       vi.useFakeTimers()
       const page = await failed("transient", "DISCONNECTED")
       for (const seconds of [2, 4, 8]) {
-        expect(page.alert()?.textContent).toContain(`Retrying in ${seconds} s…`)
+        expect(page.alert()?.textContent).toContain(`Nouvel essai dans ${seconds} s…`)
         const before = page.attempts.length
         // eslint-disable-next-line no-await-in-loop -- Each retry follows the last failure.
         await act(async () => vi.advanceTimersByTime(seconds * 1000))
         expect(page.attempts.length).toBeGreaterThan(before)
-        expect(page.phase()).toBe("Powering the deck…")
+        expect(page.phase()).toBe("Mise en route…")
         // eslint-disable-next-line no-await-in-loop -- Each retry follows the last failure.
         await page.fail()
       }
-      expect(page.alert()?.textContent).not.toContain("Retrying in")
+      expect(page.alert()?.textContent).not.toContain("Nouvel essai dans")
       const before = page.attempts.length
       await act(async () => vi.advanceTimersByTime(30_000))
       expect(page.attempts.length).toBe(before)
@@ -216,11 +216,11 @@ describe("backend gate", () => {
       const page = await failed("transient", "DISCONNECTED")
       await act(async () => vi.advanceTimersByTime(2_000))
       await page.fail()
-      expect(page.alert()?.textContent).toContain("Retrying in 4 s…")
+      expect(page.alert()?.textContent).toContain("Nouvel essai dans 4 s…")
       act(() => page.button("Retry now")!.click())
-      expect(page.phase()).toBe("Powering the deck…")
+      expect(page.phase()).toBe("Mise en route…")
       await page.fail()
-      expect(page.alert()?.textContent).toContain("Retrying in 2 s…")
+      expect(page.alert()?.textContent).toContain("Nouvel essai dans 2 s…")
     })
 
     it("continues into the normal boot once a retry connects", async () => {
@@ -236,7 +236,7 @@ describe("backend gate", () => {
       const close = vi.spyOn(window, "close").mockImplementation(() => {})
       const page = await failed("incompatible", "INCOMPATIBLE_PROTOCOL")
       expect(page.alert()?.textContent).toContain("This runner is from a different TDeck version.")
-      expect(page.alert()?.textContent).not.toContain("Retrying in")
+      expect(page.alert()?.textContent).not.toContain("Nouvel essai dans")
       expect(page.button("Retry now") ?? page.button("Retry")).toBeUndefined()
       act(() => page.button("Quit")!.click())
       expect(close).toHaveBeenCalled()
@@ -245,10 +245,10 @@ describe("backend gate", () => {
 
     it("offers only Quit when a newer TDeck has used the workspace", async () => {
       const page = await failed("outdated", "WORKSPACE_TOO_NEW")
-      expect(page.alert()?.textContent).toContain("This copy of TDeck is out of date")
+      expect(page.alert()?.textContent).toContain("Cette version de TDeck est obsolète")
       expect(page.alert()?.textContent).not.toContain("Couldn't power the deck")
       expect(page.alert()?.textContent).toContain("this copy is out of date")
-      expect(page.alert()?.textContent).not.toContain("Retrying in")
+      expect(page.alert()?.textContent).not.toContain("Nouvel essai dans")
       expect(page.button("Retry now") ?? page.button("Retry")).toBeUndefined()
       expect(page.button("Quit")).toBeDefined()
     })
@@ -289,7 +289,7 @@ describe("backend gate", () => {
       const before = attempts.length
       act(() => void reboots.update((count) => count + 1))
       expect(attempts.length).toBeGreaterThan(before)
-      expect(page.phase()).toBe("Powering the deck…")
+      expect(page.phase()).toBe("Mise en route…")
       expect(page.container.textContent).not.toContain("workspace")
     })
   })

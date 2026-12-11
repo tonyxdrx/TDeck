@@ -304,18 +304,16 @@ export const WindowShell = ({
               {heading}
             </Heading>
             {lead && !renaming && (
-              <Tooltip
-                content={`Directed by the agent in ${handleText(lead.handle)} · ${lead.name}`}
-              >
+              <Tooltip content={`Mené par l'agent dans ${handleText(lead.handle)} · ${lead.name}`}>
                 <span className="terminal-lead nodrag nopan" data-terminal-lead={lead.handle}>
-                  led by {handleText(lead.handle)}
+                  mené par {handleText(lead.handle)}
                 </span>
               </Tooltip>
             )}
             {leads && !renaming && (
-              <Tooltip content={`Directs the agents in ${leads.names}`}>
+              <Tooltip content={`Mène les agents dans ${leads.names}`}>
                 <span className="terminal-lead nodrag nopan" data-terminal-leads={leads.count}>
-                  leads {leads.count}
+                  mène {leads.count}
                 </span>
               </Tooltip>
             )}
@@ -375,8 +373,8 @@ export const WindowShell = ({
               className={`${headerActionClasses} dictation-action nodrag nopan ${dictation.recording ? "dictation-active" : ""}`}
               aria-label={
                 dictation.ready === false
-                  ? `Set up voice input for ${label}`
-                  : `Dictate into ${label}`
+                  ? `Configurer la dictée vocale pour ${label}`
+                  : `Dicter dans ${label}`
               }
               aria-pressed={dictation.ready === false ? undefined : dictation.recording}
               onClick={(event) => {
@@ -389,10 +387,10 @@ export const WindowShell = ({
           </Tooltip>
         )}
         {onFocus && (
-          <Tooltip content={`Focus${focusHint}`}>
+          <Tooltip content={`Mode Focus${focusHint}`}>
             <button
               className={`${headerActionClasses} terminal-view-action nodrag nopan`}
-              aria-label={`Focus ${label}`}
+              aria-label={`Focus sur ${label}`}
               onClick={(event) => {
                 event.stopPropagation()
                 onFocus()
@@ -403,10 +401,10 @@ export const WindowShell = ({
           </Tooltip>
         )}
         {windowed && (
-          <Tooltip content={`Open in ${windowed.destination}${focusHint}`}>
+          <Tooltip content={`Ouvrir en ${windowed.destination}${focusHint}`}>
             <button
               className={`${headerActionClasses} terminal-view-action`}
-              aria-label={`Open in ${windowed.destination}`}
+              aria-label={`Ouvrir en ${windowed.destination}`}
               onClick={windowed.onOpen}
             >
               <Minimize2 size={12} />
@@ -417,7 +415,7 @@ export const WindowShell = ({
           <Tooltip content={closeTip}>
             <button
               className={`${headerActionClasses} terminal-close nodrag nopan`}
-              aria-label={`Close ${label}`}
+              aria-label={`Fermer ${label}`}
               onClick={(event) => {
                 event.stopPropagation()
                 onClose()
@@ -433,7 +431,7 @@ export const WindowShell = ({
   return (
     <section
       className={`terminal-window flex h-full min-h-0 min-w-0 flex-col overflow-hidden ${compact ? "terminal-compact" : "terminal-focused"}`}
-      aria-label={`${label} terminal`}
+      aria-label={`Terminal ${label}`}
       data-terminal={terminal.id}
       data-terminal-phase={phase}
       {...(shell?.state === "sleeping" ? { "data-terminal-sleeping": true } : {})}

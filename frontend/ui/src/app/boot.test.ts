@@ -14,21 +14,21 @@ const attaching = (attached: number, total: number, done = false) =>
 describe("boot splash status", () => {
   context("while reaching the runner", () => {
     it("says the deck is powering up", () => {
-      expect(bootLine({ phase: "connecting" })).toBe("Powering the deck…")
+      expect(bootLine({ phase: "connecting" })).toBe("Mise en route…")
       expect(bootFill({ phase: "connecting" })).toBeGreaterThan(0)
     })
   })
 
   context("while the workspace loads", () => {
     it("says it is jacking in", () => {
-      expect(bootLine({ phase: "loading" })).toBe("Jacking in…")
+      expect(bootLine({ phase: "loading" })).toBe("Connexion…")
       expect(bootFill({ phase: "loading" })).toBeGreaterThan(bootFill({ phase: "connecting" }))
     })
   })
 
   context("while terminals attach", () => {
     it("counts the real attaches", () => {
-      expect(bootLine(attaching(2, 5))).toBe("Attaching terminals 2 of 5")
+      expect(bootLine(attaching(2, 5))).toBe("Connexion des terminaux 2 sur 5")
     })
 
     it("fills the hairline in step", () => {
@@ -38,13 +38,13 @@ describe("boot splash status", () => {
     })
 
     it("skips the count when there is nothing to attach", () => {
-      expect(bootLine(attaching(0, 0))).toBe("Jacking in…")
+      expect(bootLine(attaching(0, 0))).toBe("Connexion…")
     })
   })
 
   context("once ready", () => {
     it("says the deck is online with a full hairline", () => {
-      expect(bootLine({ phase: "online" })).toBe("Deck online")
+      expect(bootLine({ phase: "online" })).toBe("Prêt")
       expect(bootFill({ phase: "online" })).toBe(1)
     })
   })
@@ -69,9 +69,9 @@ describe("boot failures", () => {
 
   it("counts down in whole seconds", () => {
     expect([3_999, 3_001, 200].map(retryCountdown)).toEqual([
-      "Retrying in 4 s…",
-      "Retrying in 4 s…",
-      "Retrying in 1 s…",
+      "Nouvel essai dans 4 s…",
+      "Nouvel essai dans 4 s…",
+      "Nouvel essai dans 1 s…",
     ])
   })
 

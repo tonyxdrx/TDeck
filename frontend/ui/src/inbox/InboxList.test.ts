@@ -247,7 +247,7 @@ describe("The Inbox's list", () => {
       inbox.arrive(permission("b", 2))
 
       // The row added last is first.
-      expect(inbox.subjects()).toEqual(["Run b?", "Run a?"])
+      expect(inbox.subjects()).toEqual(["Exécuter b ?", "Exécuter a ?"])
       expect(inbox.pill()).toBeNull()
       await nextFrame()
       inbox.view.unmount()
@@ -396,7 +396,7 @@ describe("The Inbox's list", () => {
       const inbox = mount([told("u1", 1), permission("a", 2), told("u2", 3)])
 
       // The row added last is first, whatever it asks.
-      expect(inbox.subjects()).toEqual(["u2", "Run a?", "u1"])
+      expect(inbox.subjects()).toEqual(["u2", "Exécuter a ?", "u1"])
       expect(inbox.row("a").dataset.needs).toBe("true")
       expect(inbox.row("u1").dataset.needs).toBe("false")
       expect(inbox.row("u2").dataset.needs).toBe("false")
@@ -608,7 +608,7 @@ describe("The Inbox's list", () => {
       inbox.step("a", "ArrowDown")
 
       expect(inbox.order.getSnapshot()).toEqual(["b@2", "a@3"])
-      expect(inbox.subjects()).toEqual(["Run b?", "Run a?", "u"])
+      expect(inbox.subjects()).toEqual(["Exécuter b ?", "Exécuter a ?", "u"])
       // The last row that asks goes no further: the update below it never moves.
       inbox.step("a", "ArrowDown")
       expect(inbox.order.getSnapshot()).toEqual(["b@2", "a@3"])
@@ -622,7 +622,7 @@ describe("The Inbox's list", () => {
       inbox.step("a", "ArrowDown")
       inbox.arrive(permission("c", 3))
 
-      expect(inbox.subjects()).toEqual(["Run c?", "Run b?", "Run a?"])
+      expect(inbox.subjects()).toEqual(["Exécuter c ?", "Exécuter b ?", "Exécuter a ?"])
       await nextFrame()
       inbox.view.unmount()
     })
@@ -633,7 +633,7 @@ describe("The Inbox's list", () => {
       const inbox = mount([permission("a", 2), permission("b", 1)])
       inbox.step("a", "ArrowDown")
 
-      expect(inbox.subjects()).toEqual(["Run a?", "Run b?"])
+      expect(inbox.subjects()).toEqual(["Exécuter a ?", "Exécuter b ?"])
       expect(inbox.row("a").querySelector(".inbox-row-select")?.ariaKeyShortcuts).toBeNull()
       await nextFrame()
       inbox.view.unmount()
@@ -788,7 +788,7 @@ describe("The Inbox's list", () => {
 
       expect(inbox.row("a").dataset.snoozed).toBe("true")
       expect(inbox.row("a").textContent).toContain("Snoozed")
-      expect(inbox.subjects()).toEqual(["Run a?", "Run b?"])
+      expect(inbox.subjects()).toEqual(["Exécuter a ?", "Exécuter b ?"])
       expect(count(inbox)).toBe("1 waiting")
       // It still drags with the rest.
       expect(inbox.row("a").querySelector(".inbox-row-select")?.ariaKeyShortcuts).toContain(

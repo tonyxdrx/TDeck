@@ -163,8 +163,8 @@ describe("pings for what needs the person", () => {
       expect(shown).toEqual([
         {
           id: "t1",
-          title: "@moth wants to run a command: Checkout",
-          body: "Run pnpm test?",
+          title: "@moth veut exécuter une commande: Checkout",
+          body: "Exécuter pnpm test ?",
           silent: true,
         },
       ])
@@ -424,16 +424,16 @@ describe("what a notification says of a row", () => {
   it("leads with who it is from, in the row's own words, and gives its subject as the body", () => {
     expect(needNotice(ask("a"))).toEqual({
       id: "t1",
-      title: "@moth asks you: Checkout",
+      title: "@moth te pose une question: Checkout",
       body: "Which database?",
     })
     expect(needNotice(request("a", "Edit", "src/a.ts"))).toMatchObject({
-      title: "@moth wants to edit a file: Checkout",
-      body: "Edit src/a.ts?",
+      title: "@moth veut modifier un fichier: Checkout",
+      body: "Modifier src/a.ts ?",
     })
     expect(needNotice(request("a", "Fetch", null))).toMatchObject({
-      title: "@moth wants to use Fetch: Checkout",
-      body: "Use Fetch?",
+      title: "@moth veut utiliser Fetch: Checkout",
+      body: "Utiliser Fetch ?",
     })
   })
 
@@ -449,11 +449,11 @@ describe("what a notification says of a row", () => {
     }
     expect(needNotice(failed)).toEqual({
       id: "t1",
-      title: "TDeck noticed: Checkout",
-      body: "Its turn ended in an error",
+      title: "TDeck a détecté: Checkout",
+      body: "Son tour s'est terminé sur une erreur",
     })
     expect(needNotice({ ...ask("a"), source: { ...source, handle: "" } }).title).toBe(
-      "Checkout asks you",
+      "Checkout te pose une question",
     )
   })
 })

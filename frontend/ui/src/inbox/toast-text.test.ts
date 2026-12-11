@@ -35,11 +35,11 @@ describe("A toast's words", () => {
     const text = toastText(permission("Bash", "pnpm typecheck"), 5_000)
     expect(text).toMatchObject({
       handle: "crow",
-      said: "wants to run a command",
+      said: "veut exécuter une commande",
       command: "pnpm typecheck",
       type: "unblock",
       tint: "attention",
-      age: "now",
+      age: "à l'instant",
       title: "Typecheck sweep",
       project: "novadeck",
     })
@@ -48,8 +48,8 @@ describe("A toast's words", () => {
   it("reads an edit as a sentence, its file as code without the backticks", () => {
     const text = toastText(permission("Edit", "src/a.ts"), 0)
     expect(text.command).toBeNull()
-    expect(text.said).toBe("wants to edit a file")
-    expect(text.subject).toBe("Edit src/a.ts?")
+    expect(text.said).toBe("veut modifier un fichier")
+    expect(text.subject).toBe("Modifier src/a.ts ?")
   })
 
   it("ages as the Inbox's rows do", () => {
@@ -64,10 +64,10 @@ describe("A toast's words", () => {
     expect(text).toMatchObject({
       handle: undefined,
       novadeck: true,
-      said: "TDeck noticed",
+      said: "TDeck a détecté",
       type: "trouble",
       tint: "danger",
-      subject: "Its turn ended in an error",
+      subject: "Son tour s'est terminé sur une erreur",
     })
   })
 })

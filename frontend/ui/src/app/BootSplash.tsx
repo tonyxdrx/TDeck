@@ -5,7 +5,7 @@ import { fieldSlots } from "./boot-field"
 
 const slots = fieldSlots()
 
-// The full-window boot splash: the Nova lockup over a field of terminal slots jacking
+// The full-window boot splash: the TDeck lockup over a field of terminal slots jacking
 // in, a hairline that fills with real progress, and the current phase.
 export const BootSplash = ({
   line,
@@ -82,7 +82,7 @@ export const BootSplash = ({
           <span className="flex flex-col gap-2.5">
             <TDeckWord className="text-[52px] leading-none max-[440px]:text-[40px]" />
             <span className="boot-splash-tag pl-[3px] text-lead leading-[18px]">
-              Terminals, on deck.
+              Terminaux sur le pont.
             </span>
           </span>
         </div>

@@ -67,7 +67,7 @@ const chip = (page: Rendered) => page.container.querySelector<HTMLButtonElement>
 describe("workspace footer", () => {
   it("shows the counts, and says nothing of the runner's link", () => {
     const { bar } = show()
-    expect(bar().textContent).toContain("2 terminals")
+    expect(bar().textContent).toContain("2 terminaux")
     expect(bar().hasAttribute("data-tone")).toBe(false)
     expect(bar().querySelector("[role=status]:not(.sr-only)")).toBeNull()
   })
@@ -84,9 +84,9 @@ describe("workspace footer", () => {
       )
       mounted.push(page)
       const text = page.container.querySelector("footer")!.textContent
-      expect(text).toContain("3 running")
-      expect(text).toContain("2 waiting")
-      expect(show().bar().textContent).not.toContain("waiting")
+      expect(text).toContain("3 en cours")
+      expect(text).toContain("2 en attente")
+      expect(show().bar().textContent).not.toContain("en attente")
     })
   })
 
@@ -96,7 +96,7 @@ describe("workspace footer", () => {
         createElement(WorkspaceFooter, { hidden: false, count: 5, running: 1, asleep: 4 }),
       )
       mounted.push(page)
-      expect(page.container.querySelector(".footer-sleeping")?.textContent).toBe("4 asleep")
+      expect(page.container.querySelector(".footer-sleeping")?.textContent).toBe("4 en veille")
       expect(show().bar().querySelector(".footer-sleeping")).toBeNull()
     })
   })
@@ -114,7 +114,7 @@ describe("workspace footer", () => {
       )
       mounted.push(page)
       const action = [...page.container.querySelectorAll("button")].find(
-        (button) => button.textContent === "Restart terminals",
+        (button) => button.textContent === "Redémarrer les terminaux",
       )!
       act(() => action.click())
       expect(onRetry).toHaveBeenCalledOnce()

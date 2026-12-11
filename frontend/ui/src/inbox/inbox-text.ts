@@ -16,7 +16,7 @@ export const agentName = (agent: AgentName): string =>
 // How long ago, as a row's right edge says it: "now", "7m", "1h 12m", "2d".
 export const waitLabel = (at: number, now: number): string => {
   const elapsed = Math.max(0, now - at)
-  if (elapsed < minute) return "now"
+  if (elapsed < minute) return "à l'instant"
   if (elapsed < hour) return `${Math.floor(elapsed / minute)}m`
   if (elapsed < 24 * hour) {
     const minutes = Math.floor((elapsed % hour) / minute)
@@ -24,7 +24,7 @@ export const waitLabel = (at: number, now: number): string => {
       ? `${Math.floor(elapsed / hour)}h`
       : `${Math.floor(elapsed / hour)}h ${minutes}m`
   }
-  return `${Math.floor(elapsed / (24 * hour))}d`
+  return `${Math.floor(elapsed / (24 * hour))}j`
 }
 
 // A time of day, as `HH:MM` on the person's clock.
@@ -80,31 +80,31 @@ const firstQuestion = (dialog: ChatDialog | null): string | null =>
 // A call that asks several questions names the first, and how many more wait behind it.
 const moreQuestions = (dialog: ChatDialog | null): string =>
   dialog?.type === "questions" && dialog.questions.length > 1
-    ? ` (+${dialog.questions.length - 1} more)`
+    ? ` (+${dialog.questions.length - 1} de plus)`
     : ""
 
 const requestSubject = (request: ChatRequest): string => {
   if (request.kind === "question")
-    return `${request.subject ?? firstQuestion(request.dialog) ?? "A question for you"}${moreQuestions(request.dialog)}`
+    return `${request.subject ?? firstQuestion(request.dialog) ?? "Une question pour toi"}${moreQuestions(request.dialog)}`
   const action = actionOf(request)
   const subject = request.subject
-  if (action === "plan") return "Approve the plan?"
-  if (action === "run") return subject ? `Run \`${subject}\`?` : "Run a command?"
-  if (action === "edit") return subject ? `Edit \`${subject}\`?` : "Edit a file?"
-  return subject ? `Use ${request.tool} on \`${subject}\`?` : `Use ${request.tool}?`
+  if (action === "plan") return "Approuver le plan ?"
+  if (action === "run") return subject ? `Exécuter \`${subject}\` ?` : "Exécuter une commande ?"
+  if (action === "edit") return subject ? `Modifier \`${subject}\` ?` : "Modifier un fichier ?"
+  return subject ? `Utiliser ${request.tool} sur \`${subject}\` ?` : `Utiliser ${request.tool} ?`
 }
 
 const troubleSubject = (trouble: Trouble, source: InboxSource): string => {
-  if (trouble.type === "failed") return "Its turn ended in an error"
+  if (trouble.type === "failed") return "Son tour s'est terminé sur une erreur"
   if (trouble.type === "waits")
-    return `${trouble.count === 1 ? "1 message" : `${trouble.count} messages`} for @${source.handle} ${trouble.count === 1 ? "waits" : "wait"} behind ${trouble.waits ? waitsBehind[trouble.waits] : unsaidWaits.behind}`
+    return `${trouble.count === 1 ? "1 message" : `${trouble.count} messages`} pour @${source.handle} en attente derrière ${trouble.waits ? waitsBehind[trouble.waits] : unsaidWaits.behind}`
   if (trouble.type === "limit") {
-    return `Hit ${agentName(source.agent)}'s ${limitWindow(trouble.minutes, trouble.scope)} limit`
+    return `Limite ${limitWindow(trouble.minutes, trouble.scope)} atteinte pour ${agentName(source.agent)}`
   }
   const times = Math.max(...trouble.evidence.map((line) => line.times), 0)
   return times > 1
-    ? `Seems stuck: the same failure ${times} times`
-    : "Seems stuck: the same failure again"
+    ? `Semble bloqué : la même erreur ${times} fois`
+    : "Semble bloqué : la même erreur se répète"
 }
 
 // The row's subject, as the person reads it first: what is asked, or what happened.
@@ -113,7 +113,7 @@ export const subjectOf = (row: InboxRow): string => {
     case "request":
       return requestSubject(row.request)
     case "held":
-      return `Release a held message to ${row.held.to.title}?`
+      return `Libérer le message en attente pour ${row.held.to.title} ?`
     case "ask":
       return row.ask.subject
     case "trouble":
@@ -142,34 +142,34 @@ const readWords = (row: InboxRow): number => {
 // "N min read" only where a row runs past about 120 words.
 export const readLabel = (row: InboxRow): string | null => {
   const count = readWords(row)
-  return count > 120 ? `${Math.max(1, Math.round(count / 120))} min read` : null
+  return count > 120 ? `${Math.max(1, Math.round(count / 120))} min de lecture` : null
 }
 
 // Where an agent that Novadeck resumes picks up again.
 export const resumesLabel = (row: InboxRow): string | null =>
   row.kind === "trouble" && row.trouble.type === "limit" && row.trouble.autoResume
-    ? `Resumes at ${clock(row.trouble.resetsAt)}`
+    ? `Reprend à ${clock(row.trouble.resetsAt)}`
     : null
 
 // The small line over a sheet's title: who wants what, in words a person would use.
 export const labelOf = (row: InboxRow): string => {
   switch (row.kind) {
     case "request": {
-      if (row.request.kind === "question") return "Asks you"
+      if (row.request.kind === "question") return "Te pose une question"
       const action = actionOf(row.request)
-      if (action === "run") return "Wants to run a command"
-      if (action === "edit") return "Wants to edit a file"
-      if (action === "plan") return "Wants to go ahead with a plan"
-      return `Wants to use ${row.request.tool}`
+      if (action === "run") return "Veut exécuter une commande"
+      if (action === "edit") return "Veut modifier un fichier"
+      if (action === "plan") return "Veut lancer un plan"
+      return `Veut utiliser ${row.request.tool}`
     }
     case "held":
-      return "TDeck held a message"
+      return "TDeck a retenu un message"
     case "ask":
-      return row.ask.shape.type === "action" ? "Needs you" : "Asks you"
+      return row.ask.shape.type === "action" ? "A besoin de toi" : "Te pose une question"
     case "trouble":
-      return "TDeck noticed"
+      return "TDeck a détecté"
     case "update":
-      return row.update.type === "done" ? "Done" : "Heads-up"
+      return row.update.type === "done" ? "Terminé" : "Info"
   }
 }
 

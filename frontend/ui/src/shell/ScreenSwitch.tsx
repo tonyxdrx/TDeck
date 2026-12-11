@@ -33,7 +33,7 @@ export const ScreenSwitch = ({
   return (
     <div data-workspace-view-switch data-tour="views">
       <SegmentGroup
-        label="Workspace layout"
+        label="Vues de l'espace de travail"
         tooltips={compact}
         className="view-switch header-screen-switch"
         itemClassName="header-screen-choice"

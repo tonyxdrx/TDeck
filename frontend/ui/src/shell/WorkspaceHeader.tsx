@@ -110,7 +110,7 @@ export const WorkspaceHeader = ({
       className="app-header skin"
     >
       <div className="header-workspace flex min-w-0 items-center">
-        <Link to={homeTo} className="brand flex shrink-0 items-center" aria-label="TDeck home">
+        <Link to={homeTo} className="brand flex shrink-0 items-center" aria-label="Accueil TDeck">
           <TDeckLogo />
         </Link>
         <WorkspaceSwitcher
@@ -140,25 +140,25 @@ export const WorkspaceHeader = ({
           <button
             data-workspace-zen-enter
             className="icon-button zen-enter"
-            aria-label="Enter Zen mode"
+            aria-label="Passer en mode Zen"
             onClick={onZen}
           >
             <Scan size={16} />
           </button>
         </Tooltip>
-        <Tooltip content={`Preferences · ${shortcutBindings().preferences.display.join(" ")}`}>
+        <Tooltip content={`Préférences · ${shortcutBindings().preferences.display.join(" ")}`}>
           <button
             className="icon-button"
             onClick={onPreferences}
-            aria-label="Workspace preferences"
+            aria-label="Préférences de l'espace de travail"
           >
             <Settings2 size={16} />
           </button>
         </Tooltip>
-        <Tooltip content={`Search · ${searchShortcut}`} disabled={!iconOnly}>
+        <Tooltip content={`Rechercher · ${searchShortcut}`} disabled={!iconOnly}>
           <button
             className="icon-button header-search"
-            aria-label="Find a terminal"
+            aria-label="Rechercher un terminal"
             onClick={onSearch}
           >
             <Search size={14} />
