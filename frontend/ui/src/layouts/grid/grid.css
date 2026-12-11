@@ -72,7 +72,8 @@
     touch-action: none;
     user-select: none;
   }
-  .terminal-grid .grid-terminal:not(.selected, :hover, :focus-within) .terminal-actions {
+  .terminal-grid .grid-terminal:not(.selected, :hover, :focus-within) .terminal-actions,
+  .terminal-grid .grid-terminal:not(.selected, :hover, :focus-within) .taskbar {
     position: absolute;
     visibility: hidden;
   }
@@ -150,6 +151,7 @@
   }
   :root[data-theme="prisme"] .grid-terminal .terminal-title-text :is(h1, h2) {
     --font-weight-medium: 600;
+    --font-weight-bold: 600;
     font-weight: 600;
   }
   :root[data-theme="prisme"] .grid-terminal .terminal-content {

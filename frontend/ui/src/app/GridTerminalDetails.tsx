@@ -54,10 +54,12 @@ export const GridTerminalFooter = ({
   const agentId = terminal.profile ?? agent?.id
   const agentLabel = profileName ?? agent?.shortName ?? "—"
   const share = stats?.context?.share
+  const contextText = share == null ? "—" : `${Math.round(share * 100)} %`
   return (
     <footer className="grid-terminal-footer" data-agent={agentId}>
       <span>{agentLabel}</span>
-      <span>contexte {share == null ? "—" : stats?.context?.label}</span>
+      <span>contexte {contextText}</span>
+      <span aria-hidden="true">·</span>
       <span className="grid-terminal-tokens">{stats?.tokenUsage ?? "—"} jetons</span>
     </footer>
   )
