@@ -90,6 +90,7 @@ describe("murmur's card when an uninstall fails", () => {
     })
     expect(button("Désinstaller", container)?.disabled).toBe(false)
     expect(button("Suppression…", container)).toBeUndefined()
+    expect(container.textContent).toContain("Impossible de désinstaller Murmur : Disk busy.")
     unmount()
   })
 })

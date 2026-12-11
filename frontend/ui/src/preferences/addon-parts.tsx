@@ -1,3 +1,4 @@
+import type { Refusal } from "@novadeck/core/addons/addon"
 import { Progress } from "@novadeck/toolkit/Progress"
 
 import { settingRowClasses } from "./settings"
@@ -85,6 +86,17 @@ export const AddonFailure = ({ children }: { readonly children: string }): React
     {children}
   </p>
 )
+
+// French equivalent of @novadeck/core/addons/addon's refusalText for addon cards.
+export const refusalMessage = ({ call, message }: Refusal, name: string): string =>
+  `Impossible ${
+    {
+      install: `d'installer ${name}`,
+      cancel: "d'annuler l'installation",
+      uninstall: `de désinstaller ${name}`,
+      set: `de modifier ${name}`,
+    }[call]
+  } : ${message}`
 
 // Why an addon can't run on this computer, behind a disclosure: the words are technical.
 export const AddonDetails = ({

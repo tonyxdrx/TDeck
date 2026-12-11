@@ -354,7 +354,7 @@ export const Preferences = ({
       id: "agent-worktrees",
       label: "Worktrees des agents",
       description: worktrees
-        ? "Les agents travaillent dans leurs propres worktrees git, et le panneau Worktrees liste ce que chacun a changé depuis main. TDeck nettoie un worktree une fois intégré ou quand son terminal est fermé."
+        ? "Les agents travaillent dans leurs propres worktrees git, et le panneau Worktrees liste ce que chacun a changé depuis main. Un worktree fusionné est supprimé dès que son terminal est fermé ; s'il contient du travail hors de main, il reste jusqu'à ce que son terminal quitte l'historique, puis est supprimé en conservant ses refs."
         : "Indisponible ici.",
       checked: worktrees?.enabled ?? false,
       onToggle: (enabled: boolean) => worktrees?.onChange(enabled),
@@ -411,7 +411,7 @@ export const Preferences = ({
             // On a phone the tabs are wider than the dialog: the list scrolls. Scrolling clips
             // what the indicator's glow draws outside the list, so the list pads out by the glow
             // and takes the padding back in its margin, and the indicator keeps its place.
-            className="preferences-tabs mt-3 flex gap-4 max-[480px]:-mx-2 max-[480px]:-mb-2 max-[480px]:overflow-x-auto max-[480px]:px-2 max-[480px]:pb-2 max-[480px]:[scrollbar-width:none]"
+            className="preferences-tabs mt-3 flex gap-2 max-[480px]:-mx-2 max-[480px]:-mb-2 max-[480px]:overflow-x-auto max-[480px]:px-2 max-[480px]:pb-2 max-[480px]:[scrollbar-width:none]"
             label="Sections des préférences"
             indicatorClassName="bottom-[-1px] h-0.5 max-[480px]:bottom-[calc(0.5rem-1px)]"
           >
@@ -421,7 +421,7 @@ export const Preferences = ({
                 <Tab
                   key={id}
                   value={id}
-                  className="relative min-h-9 px-0.5 text-left text-body whitespace-nowrap"
+                  className="relative min-h-9 px-0 text-left text-body whitespace-nowrap"
                 >
                   {label}
                 </Tab>
@@ -536,7 +536,7 @@ export const Preferences = ({
                   className={`clear-both px-0.5 ${sectionDescriptionClasses}`}
                 >
                   Vues affichées dans l&apos;en-tête. Au moins une reste active ; avec une seule, le
-                  sélecteur disparaît. Accueil et Quotas restent toujours accessibles.
+                  sélecteur garde Accueil, la vue restante et Quotas.
                 </p>
                 <div className="view-preference-options mt-2.5 grid grid-cols-3 gap-2 max-[360px]:gap-1.5">
                   {viewModes.map((mode) => {

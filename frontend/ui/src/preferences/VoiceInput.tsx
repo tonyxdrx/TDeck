@@ -1,4 +1,3 @@
-import { refusalText } from "@novadeck/core/addons/addon"
 import { formatSize, stepLabel } from "@novadeck/core/addons/format"
 import { installSize, type Voice, type VoiceState } from "@novadeck/core/addons/voice"
 import { Chord } from "@novadeck/toolkit/Chord"
@@ -10,7 +9,13 @@ import { Mic } from "lucide-react"
 import { useState, type RefObject } from "react"
 
 import { dictationKeys } from "../interaction/shortcuts"
-import { AddonFailure, addonNoteClasses, addonRowClasses, InstallProgress } from "./addon-parts"
+import {
+  AddonFailure,
+  addonNoteClasses,
+  addonRowClasses,
+  InstallProgress,
+  refusalMessage,
+} from "./addon-parts"
 import { settingsCardClasses } from "./settings"
 import { checkText, installedSize, languages, voiceOnDisk, voiceSetUp } from "./voice-addon"
 
@@ -21,7 +26,7 @@ export type VoiceAddon = {
 
 // What the card says went wrong: the runner's failure, or the backend's refusal of any call.
 const told = (state: VoiceState): string | null =>
-  state.failure ?? (state.refused ? refusalText(state.refused, "la dictée vocale") : null)
+  state.failure ?? (state.refused ? refusalMessage(state.refused, "la dictée vocale") : null)
 
 // What the uninstall asks about, named as the card names it, and what it frees.
 const uninstallBar = (shown: VoiceState): React.JSX.Element => (

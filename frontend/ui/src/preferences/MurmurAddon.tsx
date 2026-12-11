@@ -1,4 +1,4 @@
-import { refusalText, type Refusal } from "@novadeck/core/addons/addon"
+import type { Refusal } from "@novadeck/core/addons/addon"
 import { formatSize, stepLabel } from "@novadeck/core/addons/format"
 import {
   MURMUR_NAME,
@@ -20,6 +20,7 @@ import {
   addonNoteClasses,
   addonRowClasses,
   InstallProgress,
+  refusalMessage,
 } from "./addon-parts"
 import {
   deviceText,
@@ -87,7 +88,8 @@ export const MurmurAddon = ({
   const { state, actions } = murmur
   const { installing, installed, check, unsupported } = state
   // What went wrong: the runner's word, or else the backend's refusal of a call.
-  const failure = state.failure ?? (state.refused ? refusalText(state.refused, MURMUR_NAME) : null)
+  const failure =
+    state.failure ?? (state.refused ? refusalMessage(state.refused, MURMUR_NAME) : null)
   const recheck = unsupported?.source === "check"
   const owed = unchecked(state)
   if (!state.available)
