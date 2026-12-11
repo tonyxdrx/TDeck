@@ -241,7 +241,7 @@ export const deriveRecentFiles = (
   return [...files]
     .map(([path, at]) => ({ path, label: path, at }))
     .toSorted((a, b) => b.at - a.at)
-    .slice(0, 3)
+    .slice(0, 4)
 }
 
 export const deriveSuggestion = (

@@ -261,6 +261,12 @@ describe("home-state", () => {
     }
     const files = deriveRecentFiles([work], [], "storefront")
     expect(files.map((f) => f.label)).toEqual(["theme/mix.css"])
+    const many = {
+      ...work,
+      files: ["a", "b", "c", "d", "e"].map((path) => ({ ...work.files[0]!, path })),
+    }
+    // The Home tile shows four, as the mockup does.
+    expect(deriveRecentFiles([many], [], "storefront")).toHaveLength(4)
     expect(
       deriveChangedFiles(
         [
