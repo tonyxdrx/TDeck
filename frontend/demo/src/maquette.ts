@@ -193,14 +193,22 @@ const progressOf = (agent: number): number[] => {
 
 const reportsOf = (now: number, terminals: readonly TerminalMetadata[]) =>
   agents.map((agent, index) => {
-    const limits = [
+    const limits: readonly (AgentUsage["limits"][number] & { fillsIn?: number })[] = [
       [
         { minutes: 300, used: 0.5, resetsAt: now + 8040 * second, fillsIn: 4 * hour },
         { minutes: 10_080, used: 0.38, resetsAt: now + 508_740 * second },
       ],
-      [],
+      [{ minutes: null, used: 0.32, resetsAt: null, scope: "credit" }],
       [{ minutes: 300, used: 0.22, resetsAt: now + 13_200 * second }],
-      [{ minutes: 1440, used: 0.61, resetsAt: now + 44_340 * second, fillsIn: 250 * minute }],
+      [
+        {
+          minutes: 1440,
+          used: 0.61,
+          resetsAt: now + 44_340 * second,
+          scope: "Gemini",
+          fillsIn: 250 * minute,
+        },
+      ],
     ][index]!
     const progress = progressOf(index)
     const { input, output, cacheRead } = agent.usage

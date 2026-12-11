@@ -1,5 +1,7 @@
+import "./quotas.css"
 import type { AgentAccount, UsageWindow } from "@novadeck/core/agents/account-usage"
 import { tokenPeriods, type TokenPeriod } from "@novadeck/core/agents/token-history"
+import { day, minute } from "@novadeck/core/units"
 import { useState, type CSSProperties, type ReactNode } from "react"
 
 import { useStaggeredEntry } from "../layouts/staggered-entry"
@@ -12,9 +14,16 @@ import {
 } from "../shell/quota-display"
 import { useUiState, useWorkspaceServices, useWorkspaceState } from "./controller/context"
 import { useStoreSelector } from "./controller/useStoreSelector"
-import { historyKey, quotaProjection, type QuotaHistory } from "./quota-history"
-import { isDeepSeek, profileTotals, tokenRows, tokenSource, type TokenSeat } from "./quota-tokens"
-import { QuotaTokenCharts, TokenProfileCard, TokenTable } from "./QuotaTokenDetails"
+import { historyKey, quotaPace, type QuotaHistory, type QuotaPace } from "./quota-history"
+import {
+  isDeepSeek,
+  profileCredits,
+  profileTotals,
+  tokenRows,
+  tokenSource,
+  type TokenSeat,
+} from "./quota-tokens"
+import { QuotaMeter, QuotaTokenCharts, TokenProfileCard, TokenTable } from "./QuotaTokenDetails"
 import { useQuotaHistory, useQuotaUsage } from "./QuotaUsageProvider"
 
 const unavailableProviders = [
@@ -27,35 +36,65 @@ const agentStyle = (program: string): CSSProperties =>
     "--quota-agent": `var(--agent-${program === "agy" ? "gemini" : program}, var(--color-ink))`,
   }) as CSSProperties
 
+const paceLabel = (pace: QuotaPace): string => {
+  switch (pace.kind) {
+    case "unknown":
+      return "Rythme inconnu"
+    case "margin":
+      return "Large marge"
+    case "lasting":
+      return "Tient jusqu’à la remise à zéro"
+    case "full":
+      return "Plafond atteint"
+    case "filling":
+      return `Au rythme actuel : plein dans ${formatCountdown(
+        Math.max(1, Math.round(pace.remaining / minute)) * minute,
+      ).replace(/ 00 s$/, "")}`
+  }
+}
+
 const QuotaCard = ({
   account,
   window,
-  projection,
+  pace,
 }: {
   account: AgentAccount
   window: UsageWindow
-  projection: number | undefined
-}): React.JSX.Element => (
-  <article className="quota-card" style={agentStyle(account.program)}>
-    <header>
-      <h2>{account.name}</h2>
-      <span>{windowLabel(window)}</span>
-    </header>
-    <div className="quota-ring" style={quotaStyle(window)}>
-      <span>{percentUsed(window)} %</span>
-    </div>
-    {window.resetsAt === null ? (
-      <p className="quota-countdown">Réinitialisation inconnue</p>
-    ) : (
-      <QuotaCountdown at={window.resetsAt} />
-    )}
-    <p className="quota-projection">
-      {projection === undefined
-        ? "Rythme inconnu"
-        : `Au rythme actuel · plein dans ${formatCountdown(projection)}`}
-    </p>
-  </article>
-)
+  pace: QuotaPace
+}): React.JSX.Element => {
+  const gemini = account.program === "agy" && window.scope === "Gemini"
+  const length = window.minutes === null ? null : window.minutes * minute
+  const dayLabel = length === day ? "jour" : length === 7 * day ? "semaine" : null
+  const subtitle =
+    (gemini || window.scope === undefined) && length !== null
+      ? (dayLabel ?? `fenêtre ${windowLabel({ ...window, label: window.name })}`)
+      : windowLabel(window)
+  const ceiling = dayLabel
+    ? `la ${dayLabel === "jour" ? "journée" : dayLabel}`
+    : length === null
+      ? undefined
+      : "la fenêtre"
+  return (
+    <article className="quota-card" style={agentStyle(account.program)}>
+      <header>
+        <h2>{gemini ? "Gemini" : account.program === "claude" ? "Claude" : account.name}</h2>
+        <span>{subtitle}</span>
+      </header>
+      <QuotaMeter percent={percentUsed(window)} style={quotaStyle(window)} ceiling={ceiling} />
+      {window.resetsAt === null ? (
+        <p className="quota-countdown">Réinitialisation inconnue</p>
+      ) : (
+        <QuotaCountdown at={window.resetsAt} />
+      )}
+      <p
+        className="quota-projection"
+        data-alert={pace.kind === "filling" || pace.kind === "full" || undefined}
+      >
+        {paceLabel(pace)}
+      </p>
+    </article>
+  )
+}
 
 export const QuotaCards = ({
   accounts,
@@ -77,7 +116,7 @@ export const QuotaCards = ({
             key={`${account.program}/${window.key}`}
             account={account}
             window={window}
-            projection={quotaProjection(history.get(historyKey(account.program, window)) ?? [])}
+            pace={quotaPace(window, history.get(historyKey(account.program, window)) ?? [])}
           />
         )),
       )}
@@ -130,13 +169,20 @@ export const QuotasScreen = (): React.JSX.Element => {
           row.usage === b[i]?.usage,
       ),
   )
+  const credits = profileCredits(rows)
   const cards = [...profileTotals(rows)].map(([source, usage]) => {
     const id = source.slice("profile/".length)
     const deepseek = isDeepSeek(
       profiles.find((profile) => profile.id === id),
       id,
     )
-    return { source, usage, deepseek, ...tokenSource(source, profiles) }
+    return {
+      source,
+      usage,
+      deepseek,
+      credit: credits.get(source),
+      ...tokenSource(source, profiles),
+    }
   })
   const unavailable = unavailableProviders.filter(
     ({ id }) =>
@@ -161,7 +207,7 @@ export const QuotasScreen = (): React.JSX.Element => {
     >
       <header className="quotas-heading">
         <h1 id="quotas-title">Quotas &amp; jetons</h1>
-        <p>Vue détaillée, mise à jour en direct</p>
+        <p>vue détaillée, mise à jour en direct</p>
         <div className="token-period" role="group" aria-label="Période des graphiques">
           {tokenPeriods.map((days) => (
             <button

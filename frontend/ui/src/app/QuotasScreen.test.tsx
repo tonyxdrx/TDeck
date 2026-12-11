@@ -3,8 +3,8 @@ import { hour } from "@novadeck/core/units"
 import { render } from "@novadeck/test-kit/render"
 
 import { describe, expect, it } from "../test"
-import { quotaProjection, recordQuotaUsage } from "./quota-history"
-import { profileTotals, tokenSource } from "./quota-tokens"
+import { quotaPace, quotaProjection, recordQuotaUsage } from "./quota-history"
+import { profileCredits, profileTotals, tokenSource } from "./quota-tokens"
 import { QuotaCards } from "./QuotasScreen"
 import { TokenCharts, TokenProfileCard, TokenTable } from "./QuotaTokenDetails"
 
@@ -36,7 +36,7 @@ describe("quota cards", () => {
     )
     const cards = [...page.container.querySelectorAll("article")]
     expect(cards.map((card) => card.querySelector("header span")?.textContent)).toEqual([
-      "5 h",
+      "fenêtre 5 h",
       "Fable",
       "Sonnet",
     ])
@@ -46,6 +46,7 @@ describe("quota cards", () => {
       "--quota-fill: var(--quota-danger); --quota-used: 80%;",
     ])
     expect(cards[0]?.querySelector("time")?.dateTime).toBe(new Date(now + hour).toISOString())
+    expect(cards[0]?.querySelector(".quota-used")?.textContent).toBe("utilisé42 %sur la fenêtre")
     expect(cards[1]?.textContent).toContain("Réinitialisation inconnue")
   })
 
@@ -73,6 +74,25 @@ describe("quota projection", () => {
     expect(quotaProjection([...third.values()][1]!)).toBeUndefined()
     const reset = recordQuotaUsage(third, quotaWindows(0.1, now + 2 * hour), now + hour)
     expect([...reset.values()][0]).toHaveLength(1)
+  })
+
+  it("uses the observed pace and compares it with the reset", () => {
+    const window = quotaWindows(0.6)[0]!.windows[0]!
+    const points = [0.4, 0.5, 0.6].map((used, index) => ({ at: now + index * 30_000, used }))
+    expect(quotaPace(window, points.slice(0, 2))).toEqual({ kind: "unknown" })
+    expect(quotaPace({ ...window, resetsAt: now + 90_000 }, points)).toEqual({ kind: "lasting" })
+    expect(
+      quotaPace(
+        window,
+        points.map((point) => ({ ...point, used: 0.6 })),
+      ),
+    ).toEqual({
+      kind: "margin",
+    })
+    expect(quotaPace(window, points)).toMatchObject({
+      kind: "filling",
+    })
+    expect(quotaPace({ ...window, used: 1 }, [])).toEqual({ kind: "full" })
   })
 })
 
@@ -121,6 +141,34 @@ describe("token details", () => {
     expect(page.container.textContent).toContain("1 k jetons")
     expect(page.container.textContent).toContain("Solde : non disponible")
     expect(page.container.querySelector(".quota-ring")).toBeNull()
+  })
+
+  it("shows a prepaid meter only with a specific credit reading", () => {
+    const source = "profile/work"
+    const usage = {
+      model: null,
+      effort: null,
+      context: null,
+      limits: [{ minutes: null, used: 0.32, resetsAt: null, scope: "credit" }],
+    }
+    const credits = profileCredits([
+      { id: "a", task: "Import", source, usage },
+      { id: "b", task: "Tests", source: "claude", usage },
+    ])
+    expect([...credits]).toEqual([[source, 0.32]])
+    const page = render(
+      <TokenProfileCard
+        {...tokenSource(source, [])}
+        usage={undefined}
+        deepseek
+        credit={credits.get(source)}
+      />,
+    )
+    expect(page.container.querySelector(".quota-ring")?.textContent).toBe("32%")
+    expect(page.container.textContent).toContain("sur le crédit")
+    expect(page.container.textContent).toContain("Crédit prépayé")
+    expect(page.container.textContent).toContain("Pas de remise à zéro")
+    expect(page.container.querySelector("time")).toBeNull()
   })
 
   it("keeps missing values and the price empty until a matching model is configured", () => {

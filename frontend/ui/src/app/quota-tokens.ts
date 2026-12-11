@@ -33,7 +33,7 @@ export const tokenSource = (
       : source === "agy"
         ? "gemini"
         : source
-  const name = profile?.name ?? agent?.name ?? profileId ?? source
+  const name = profile?.name ?? agent?.shortName ?? profileId ?? source
   const colorToken = /^[a-z-]+$/.test(color) ? `--agent-${color}` : "--agent-profile"
   return {
     name,

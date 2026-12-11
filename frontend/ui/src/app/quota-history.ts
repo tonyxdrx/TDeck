@@ -44,7 +44,6 @@ export const quotaPace = (window: UsageWindow, points: readonly QuotaPoint[]): Q
   if (!last || points.length < 3) return { kind: "unknown" }
   const remaining = quotaProjection(points)
   if (remaining === undefined) return { kind: "margin" }
-  if (window.resetsAt !== null && last.at + remaining >= window.resetsAt)
-    return { kind: "lasting" }
+  if (window.resetsAt !== null && last.at + remaining >= window.resetsAt) return { kind: "lasting" }
   return { kind: "filling", remaining }
 }

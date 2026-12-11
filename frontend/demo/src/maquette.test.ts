@@ -122,6 +122,10 @@ describe("the maquette demo", () => {
       expect(accounts.flatMap(({ windows }) => windows.map(({ used }) => used))).toEqual([
         0.5, 0.38, 0.22, 0.61,
       ])
+      expect(Object.values(telemetry["projet-kpi/initial"]!)[1]?.limits).toEqual([
+        { minutes: null, used: 0.32, resetsAt: null, scope: "credit" },
+      ])
+      expect(accounts.at(-1)?.windows[0]?.scope).toBe("Gemini")
     } finally {
       stop()
       close()

@@ -91,6 +91,7 @@ export const TokenCharts = memo(
                     <div
                       className="token-column"
                       key={at}
+                      data-current={age === 0 || undefined}
                       tabIndex={0}
                       aria-label={label}
                       role="img"
@@ -264,19 +265,59 @@ export const TokenProfileCard = ({
   style,
   usage,
   deepseek,
+  credit,
 }: {
   name: string
   style: CSSProperties
   usage: TokenUsage | undefined
   deepseek: boolean
+  credit?: number | undefined
+}): React.JSX.Element =>
+  deepseek && credit !== undefined ? (
+    <article className="quota-card quota-profile" style={style}>
+      <header>
+        <h2>{name}</h2>
+        <span>crédit</span>
+      </header>
+      <QuotaMeter
+        percent={Math.round(credit * 100)}
+        style={
+          { "--quota-fill": "var(--quota-ok)", "--quota-used": `${credit * 100}%` } as CSSProperties
+        }
+        ceiling="le crédit"
+      />
+      <p className="quota-countdown">Crédit prépayé</p>
+      <p className="quota-projection">Pas de remise à zéro</p>
+    </article>
+  ) : (
+    <article className="quota-card quota-profile" style={style}>
+      <header>
+        <h2>{name}</h2>
+      </header>
+      <p>
+        <strong>{formatTokenTotal(tokenTotal(usage))}</strong> jetons
+      </p>
+      {deepseek && <p>Solde : non disponible</p>}
+    </article>
+  )
+
+export const QuotaMeter = ({
+  percent,
+  style,
+  ceiling,
+}: {
+  percent: number
+  style: CSSProperties
+  ceiling?: string | undefined
 }): React.JSX.Element => (
-  <article className="quota-card quota-profile" style={style}>
-    <header>
-      <h2>{name}</h2>
-    </header>
-    <p>
-      <strong>{formatTokenTotal(tokenTotal(usage))}</strong> jetons
-    </p>
-    {deepseek && <p>Solde : non disponible</p>}
-  </article>
+  <div className="quota-meter">
+    <div className="quota-ring" style={style} aria-hidden="true">
+      <span>{percent}%</span>
+    </div>
+    <div className="quota-used">
+      <span>utilisé</span>
+      <strong>{percent} %</strong>
+      {ceiling && <span>sur {ceiling}</span>}
+    </div>
+  </div>
 )
