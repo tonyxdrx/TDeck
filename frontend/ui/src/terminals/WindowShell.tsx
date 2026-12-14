@@ -15,6 +15,7 @@ import { BellOff, Minimize2, Maximize2, Mic, X } from "lucide-react"
 import { lazy, Suspense, useMemo, useRef, type ReactNode } from "react"
 
 import { shortcutBindings } from "../interaction/shortcuts"
+import { AutoReplyBadge, type AutoReplyControls } from "./AutoReplyBadge"
 import { isProjectWindow } from "./project-window"
 import { TerminalRenameInput, type TerminalRename } from "./TerminalRenameInput"
 import { useRenderAt } from "./useRenderAt"
@@ -93,6 +94,7 @@ export type WindowShellProps = {
   menu?: ContextMenuItem[]
   // Beside the title, as Murmur's offer chip: it keeps its size while the name truncates.
   titleExtra?: ReactNode
+  autoReply?: AutoReplyControls
 }
 
 // The window every terminal shares, whatever program runs in it.
@@ -128,6 +130,7 @@ export const WindowShell = ({
   onRenameCancel,
   menu,
   titleExtra,
+  autoReply,
 }: WindowShellProps): React.JSX.Element => {
   const Heading = compact ? "h2" : "h1"
   const focusHint = active ? ` · ${shortcutBindings().focus.display.join(" ")}` : ""
@@ -331,6 +334,7 @@ export const WindowShell = ({
             </span>
           )}
           {!renaming && titleExtra}
+          {!renaming && autoReply && <AutoReplyBadge {...autoReply} />}
           {/* Paused at its usage limit, where the wait's line would be, with the reset. */}
           {!renaming && resets !== undefined && (
             <span aria-hidden className="terminal-paused nodrag nopan">

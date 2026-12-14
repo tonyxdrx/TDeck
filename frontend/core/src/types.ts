@@ -71,6 +71,8 @@ export type PreferencesValue = {
   dailyTokenBudget?: number
   // Optional pinned skill names shown at the foot of the Agents sidebar; absent/empty means hidden.
   pinnedSkills?: readonly string[]
+  // Allowed command prefixes for "Réponse auto" mode; absent uses defaultAutoReplyCommands.
+  autoReplyCommands?: readonly string[]
 }
 export type Project = { id: string; name: string; directory: string }
 

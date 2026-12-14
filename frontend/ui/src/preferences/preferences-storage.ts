@@ -44,6 +44,12 @@ export const readPreferences = (): PreferencesValue => {
           .map((item) => item.trim())
           .filter((item) => item.length > 0)
       : []
+    const autoReplyCommands = Array.isArray(saved?.autoReplyCommands)
+      ? saved.autoReplyCommands
+          .filter((item): item is string => typeof item === "string")
+          .map((item) => item.trim())
+          .filter((item) => item.length > 0)
+      : undefined
     const enabledViews = Array.isArray(saved?.enabledViews)
       ? viewModes.filter((mode) => saved.enabledViews!.includes(mode))
       : defaults.enabledViews
@@ -73,6 +79,7 @@ export const readPreferences = (): PreferencesValue => {
       ...(greetingName.length > 0 && { greetingName }),
       ...(dailyTokenBudget !== undefined && { dailyTokenBudget }),
       ...(pinnedSkills.length > 0 && { pinnedSkills }),
+      ...(autoReplyCommands !== undefined && { autoReplyCommands }),
     }
   } catch {
     return raw === null

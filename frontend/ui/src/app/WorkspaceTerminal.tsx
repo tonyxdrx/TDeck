@@ -81,7 +81,7 @@ import {
 } from "./selectors"
 import { useFoldTeam } from "./team-fold"
 import { useBarShells, useShellsHome, useTerminalBar } from "./terminal-bar"
-import { agentAvatarsOn, chatViewOn } from "./ui-store"
+import { agentAvatarsOn, chatViewOn, setAutoReplyLevel } from "./ui-store"
 import { useWorktreesShown } from "./use-worktrees-shown"
 import { useTerminalMarks } from "./useTerminalMarks"
 
@@ -93,7 +93,7 @@ const useWindowFrame = (
   tile: Tile,
   { onFlyTo }: TerminalLayoutControls,
 ): Omit<WindowShellProps, "children" | "icon"> => {
-  const { backend, commands } = useWorkspaceServices()
+  const { backend, commands, ui } = useWorkspaceServices()
   const { openWindowed, openFocus, close, startRename, openSwitcher } = commands
   const { resetTitle, changeRenameDraft, saveRename, cancelRename } = commands
   const id = tile.id
@@ -106,12 +106,14 @@ const useWindowFrame = (
       active: state.selected === id,
     }
   }, shallowEqual)
-  const { fresh, rename, enabledViews, unread } = useUiState(
+  const { fresh, rename, enabledViews, unread, autoReplyLevel, autoReplyLogs } = useUiState(
     (state) => ({
       fresh: state.created?.context === context && state.created.id === id,
       rename: state.rename?.context === context && state.rename.id === id ? state.rename : null,
       enabledViews: state.preferences.enabledViews,
       unread: unreadEnd(state.unread, context, id),
+      autoReplyLevel: state.autoReplyLevels[id] ?? ("manual" as const),
+      autoReplyLogs: state.autoReplyLogs[id] ?? [],
     }),
     shallowEqual,
   )
@@ -153,8 +155,24 @@ const useWindowFrame = (
       releaseLead,
       foldTeam,
       moveTo,
+      autoReply: isWindow(tile)
+        ? undefined
+        : {
+            level: autoReplyLevel,
+            onSelect: (level) => setAutoReplyLevel(ui, id, level),
+          },
       onClose: () => close(id),
     }),
+    ...(isWindow(tile)
+      ? {}
+      : {
+          autoReply: {
+            level: autoReplyLevel,
+            logs: autoReplyLogs,
+            onSelectLevel: (level) => setAutoReplyLevel(ui, id, level),
+            onStop: () => setAutoReplyLevel(ui, id, "manual"),
+          },
+        }),
     compact,
     switcher: { onOpen: (button) => openSwitcher(id, button) },
     onClose: () => close(id),

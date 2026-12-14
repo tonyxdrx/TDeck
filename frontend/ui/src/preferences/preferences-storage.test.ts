@@ -137,4 +137,10 @@ describe("readPreferences", () => {
     expect(roundTrip.dailyTokenBudget).toBe(1_000_000)
     expect(roundTrip.pinnedSkills).toEqual(["ponytail", "review"])
   })
+
+  it("keeps custom autoReplyCommands through a save", () => {
+    const preferences = readPreferences()
+    writePreferences({ ...preferences, autoReplyCommands: ["pnpm test", "git status"] })
+    expect(readPreferences().autoReplyCommands).toEqual(["pnpm test", "git status"])
+  })
 })

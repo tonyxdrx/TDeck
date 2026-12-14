@@ -432,5 +432,109 @@ export const inboxGroups = (
         },
       ],
     },
+    {
+      section: "Agents",
+      title: "Réponse auto",
+      actions: [
+        {
+          label: "Réponse auto : commande sûre (pnpm test)",
+          hint: "Ajoute une demande pnpm test sur le terminal sélectionné : validée seule en Réponse auto et notée au journal",
+          run: ({ selected, workspace, note }) => {
+            const key = selected()
+            if (!key) return note("Select a terminal first.")
+            const term = workspace()
+              ?.projects.find((p) => p.id === key.projectId)
+              ?.history.find((s) => s.id === key.workspaceSessionId)
+              ?.state.roster.terminals.find((t) => t.id === key.terminalId)
+            const now = Date.now()
+            inbox.add({
+              id: `demo-auto-safe-${now}`,
+              source: {
+                projectId: key.projectId,
+                workspaceSessionId: key.workspaceSessionId,
+                terminalId: key.terminalId,
+                handle: term?.handle ?? "demo",
+                agent: "claude",
+                title: term?.name ?? "Terminal",
+                projectName: "Demo",
+              },
+              at: now,
+              stopped: true,
+              seen: false,
+              kind: "request",
+              request: {
+                id: `demo-auto-safe-${now}`,
+                kind: "permission",
+                tool: "Bash",
+                subject: "pnpm test",
+                choices: ["Yes", "No"],
+                subagent: false,
+                answered: false,
+                askedAt: now,
+                dialog: {
+                  type: "choices",
+                  id: `d-safe-${now}`,
+                  title: null,
+                  detail: null,
+                  options: [
+                    { id: "y", label: "Yes", text: null },
+                    { id: "n", label: "No", text: null },
+                  ],
+                },
+              },
+            })
+          },
+        },
+        {
+          label: "Réponse auto : commande bloquée (git push)",
+          hint: "Ajoute une demande git push sur le terminal sélectionné : bloquée en Réponse auto, validée seulement en Full auto",
+          run: ({ selected, workspace, note }) => {
+            const key = selected()
+            if (!key) return note("Select a terminal first.")
+            const term = workspace()
+              ?.projects.find((p) => p.id === key.projectId)
+              ?.history.find((s) => s.id === key.workspaceSessionId)
+              ?.state.roster.terminals.find((t) => t.id === key.terminalId)
+            const now = Date.now()
+            inbox.add({
+              id: `demo-auto-push-${now}`,
+              source: {
+                projectId: key.projectId,
+                workspaceSessionId: key.workspaceSessionId,
+                terminalId: key.terminalId,
+                handle: term?.handle ?? "demo",
+                agent: "codex",
+                title: term?.name ?? "Terminal",
+                projectName: "Demo",
+              },
+              at: now,
+              stopped: true,
+              seen: false,
+              kind: "request",
+              request: {
+                id: `demo-auto-push-${now}`,
+                kind: "permission",
+                tool: "exec_command",
+                subject: "git push origin main",
+                choices: ["Yes, proceed.", "No"],
+                subagent: false,
+                answered: false,
+                askedAt: now,
+                dialog: {
+                  type: "choices",
+                  id: `d-push-${now}`,
+                  title: null,
+                  detail: null,
+                  options: [
+                    { id: "y", label: "Yes, proceed.", text: null },
+                    { id: "n", label: "No", text: null },
+                  ],
+                },
+              },
+            })
+          },
+        },
+      ],
+    },
   ]
 }

@@ -1,3 +1,4 @@
+import type { AutoReplyLevel, AutoReplyLogEntry } from "@novadeck/core/agents/auto-reply"
 import { writeChatOfferAnswered } from "@novadeck/core/agents/chat-offer"
 import type { AiProfileView } from "@novadeck/core/desktop/ai-profiles"
 import type { PortableState } from "@novadeck/core/desktop/portable"
@@ -131,6 +132,10 @@ export type UiState = {
   readonly aiProfiles: readonly AiProfileView[]
   readonly bureauOpen: boolean
   readonly bureauSettings: BureauSettings
+  // Per-terminal auto-reply level (only mutated by user UI actions, never by agents/MCP).
+  readonly autoReplyLevels: Readonly<Record<string, AutoReplyLevel>>
+  // Per-terminal log of auto-validated questions/permissions.
+  readonly autoReplyLogs: Readonly<Record<string, readonly AutoReplyLogEntry[]>>
 }
 
 // A file the project window was opened on to preview: the window's item, the project and the
@@ -218,6 +223,8 @@ export const initialUi = ({
   aiProfiles: [],
   bureauOpen: false,
   bureauSettings: readBureauSettings(),
+  autoReplyLevels: {},
+  autoReplyLogs: {},
 })
 
 export const updateShell = (ui: UiStore, change: (shell: ShellState) => ShellState): void =>
@@ -603,4 +610,36 @@ export const viewing = (
   if (!ui.pageFocused || ui.location.route.screen !== "workspace") return null
   const { selected } = currentState(workspace)
   return selected ? { context: currentContext(workspace), id: selected } : null
+}
+
+const maxAutoReplyLogEntries = 200
+
+// Sets a terminal's auto-reply level from a direct UI interaction by the person.
+export const setAutoReplyLevel = (ui: UiStore, terminalId: string, level: AutoReplyLevel): void => {
+  ui.update((state) => {
+    if ((state.autoReplyLevels[terminalId] ?? "manual") === level) return state
+    if (level === "manual") {
+      const { [terminalId]: _removed, ...rest } = state.autoReplyLevels
+      return { ...state, autoReplyLevels: rest }
+    }
+    return {
+      ...state,
+      autoReplyLevels: { ...state.autoReplyLevels, [terminalId]: level },
+    }
+  })
+}
+
+export const appendAutoReplyLog = (
+  ui: UiStore,
+  terminalId: string,
+  entry: AutoReplyLogEntry,
+): void => {
+  ui.update((state) => {
+    const existing = state.autoReplyLogs[terminalId] ?? []
+    const next = [...existing, entry].slice(-maxAutoReplyLogEntries)
+    return {
+      ...state,
+      autoReplyLogs: { ...state.autoReplyLogs, [terminalId]: next },
+    }
+  })
 }

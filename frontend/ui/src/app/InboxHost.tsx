@@ -8,6 +8,7 @@ import { PlanTextProvider } from "../inbox/plan-text"
 import { focusTerminalInput } from "../interaction/dom"
 import { anyAgentWorking } from "../projects/project-status"
 import { useDesktop } from "../shell/desktop"
+import { watchAutoReply } from "./auto-reply-watcher"
 import { useUiState, useWorkspaceServices, useWorkspaceState } from "./controller/context"
 import { dingOf } from "./ding"
 import { clickNotice, noticeBoard } from "./inbox-pings"
@@ -72,6 +73,7 @@ export const InboxHost = ({
   )
   // Only a backend that shows notices has a ping to take a row held as the person leaves.
   const pings = backend.notices !== undefined
+  useEffect(() => watchAutoReply(backend.inbox, ui), [backend.inbox, ui])
   const follow = useCallback(
     (board: ToastBoard) =>
       watchInboxToasts(inbox, ui, board, { pings, ding: dingOf(backend, ui).ring }),

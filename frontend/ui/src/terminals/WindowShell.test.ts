@@ -430,4 +430,50 @@ describe("terminal frame marks", () => {
       ).toEqual({ phase: "done", need: false, failed: true })
     })
   })
+
+  context("for auto-reply badge and journal", () => {
+    it("shows Auto and Full auto badges, stops in one click, and displays journal entries", () => {
+      const stopped: string[] = []
+      const selected: string[] = []
+      const frame = renderFrame(terminalFixture(1, "~/project"), {
+        autoReply: {
+          level: "auto",
+          logs: [
+            {
+              id: "l1",
+              at: new Date(2026, 0, 1, 12, 30, 45).getTime(),
+              question: "Bash : pnpm test",
+              answer: "Yes",
+              level: "auto",
+            },
+          ],
+          onSelectLevel: (level) => selected.push(level),
+          onStop: () => stopped.push("stop"),
+        },
+      })
+      const badge = frame.querySelector<HTMLButtonElement>(".terminal-auto-badge")!
+      expect(badge.textContent).toBe("Auto")
+      act(() => badge.click())
+      expect(frame.querySelector(".terminal-auto-log-question")?.textContent).toBe(
+        "Bash : pnpm test",
+      )
+      expect(frame.querySelector(".terminal-auto-log-answer")?.textContent).toBe("→ Yes")
+
+      const stopBtn = frame.querySelector<HTMLButtonElement>(
+        'button[aria-label="Arrêter le mode auto"]',
+      )!
+      act(() => stopBtn.click())
+      expect(stopped).toEqual(["stop"])
+
+      const fullFrame = renderFrame(terminalFixture(2, "~/project"), {
+        autoReply: {
+          level: "full",
+          logs: [],
+          onSelectLevel: (level) => selected.push(level),
+          onStop: () => stopped.push("stop"),
+        },
+      })
+      expect(fullFrame.querySelector(".terminal-auto-badge")?.textContent).toBe("Full auto")
+    })
+  })
 })

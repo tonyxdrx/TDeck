@@ -1,3 +1,8 @@
+import {
+  autoReplyLabels,
+  autoReplyLevels,
+  type AutoReplyLevel,
+} from "@novadeck/core/agents/auto-reply"
 import { titleSourceText } from "@novadeck/core/terminals/title-source"
 import type { Tile } from "@novadeck/core/types"
 import type { ContextMenuItem } from "@novadeck/toolkit/ContextMenu"
@@ -107,6 +112,11 @@ const moveItem = (moveTo: MoveTo): ContextMenuItem => ({
 // it offers Close alone. A window running an agent, on a backend that takes feedback, can
 // ask it to write some. The menu takes only text for a label, so the handle is plain
 // `@handle` there, not the chip.
+export type AutoReplyMenu = {
+  readonly level: AutoReplyLevel
+  readonly onSelect: (level: AutoReplyLevel) => void
+}
+
 export const windowMenu = ({
   terminal,
   onRename,
@@ -116,6 +126,7 @@ export const windowMenu = ({
   releaseLead,
   foldTeam,
   moveTo,
+  autoReply,
   onClose,
 }: {
   terminal: Tile
@@ -133,6 +144,7 @@ export const windowMenu = ({
   foldTeam?: FoldTeam | undefined
   // Present where the backend moves terminals between sessions, on a terminal, not a window.
   moveTo?: MoveTo | undefined
+  autoReply?: AutoReplyMenu | undefined
   onClose: () => void
 }): ContextMenuItem[] =>
   isProjectWindow(terminal)
@@ -195,5 +207,22 @@ export const windowMenu = ({
             ]
           : []),
         ...(moveTo ? [moveItem(moveTo)] : []),
+        ...(autoReply
+          ? [
+              {
+                value: "auto-reply",
+                label: `Mode auto : ${autoReplyLabels[autoReply.level]}`,
+                items: autoReplyLevels.map((level) => ({
+                  value: `auto-reply-${level}`,
+                  label:
+                    level === autoReply.level
+                      ? `${autoReplyLabels[level]} (actif)`
+                      : autoReplyLabels[level],
+                  disabled: level === autoReply.level,
+                  onSelect: () => autoReply.onSelect(level),
+                })),
+              },
+            ]
+          : []),
         { value: "close", label: "Fermer", onSelect: onClose },
       ]

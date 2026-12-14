@@ -1,4 +1,5 @@
 import { MURMUR_NAME } from "@novadeck/core/addons/murmur"
+import { defaultAutoReplyCommands, parseAutoReplyCommands } from "@novadeck/core/agents/auto-reply"
 import type { ExchangeRate } from "@novadeck/core/desktop/exchange-rate"
 import { personalBuild } from "@novadeck/core/desktop/update"
 import type { ForgeName } from "@novadeck/core/forges"
@@ -463,6 +464,44 @@ export const Preferences = ({
                 )}
               </Section>
             )}
+            <Section
+              title="Réponse auto"
+              description="Préfixes de commandes autorisés sans confirmation en mode Réponse auto (un par ligne). Push, suppression et réseau restent toujours bloqués."
+            >
+              <div className={settingsCardClasses}>
+                <div className="settings-row flex flex-col gap-2 px-4 py-3 text-body">
+                  <div className="flex items-center justify-between gap-4">
+                    <label htmlFor="auto-reply-commands-input" className="font-medium">
+                      Commandes autorisées
+                    </label>
+                    <button
+                      type="button"
+                      className="button min-h-7 shrink-0 px-2.5 text-control"
+                      onClick={() => {
+                        const { autoReplyCommands: _previous, ...rest } = value
+                        onChange(rest)
+                      }}
+                    >
+                      Réinitialiser
+                    </button>
+                  </div>
+                  <textarea
+                    id="auto-reply-commands-input"
+                    rows={4}
+                    className="field field-input min-h-20 w-full resize-y px-2.5 py-2 font-mono text-control leading-5"
+                    key={(value.autoReplyCommands ?? defaultAutoReplyCommands).join("\n")}
+                    defaultValue={(value.autoReplyCommands ?? defaultAutoReplyCommands).join("\n")}
+                    onBlur={(event) => {
+                      const commands = parseAutoReplyCommands(event.target.value)
+                      const { autoReplyCommands: _previous, ...rest } = value
+                      onChange(
+                        commands.length > 0 ? { ...rest, autoReplyCommands: commands } : rest,
+                      )
+                    }}
+                  />
+                </div>
+              </div>
+            </Section>
           </TabPanel>
           <TabPanel value="appearance" className={panelClasses}>
             <Section title="Thème">
