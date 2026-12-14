@@ -107,7 +107,7 @@ export const WindowShell = ({
   switcher,
   onFlyTo,
   onClose,
-  closeTip = "Close",
+  closeTip = "Fermer",
   windowed,
   dictation,
   compact = false,
@@ -270,10 +270,10 @@ export const WindowShell = ({
     >
       <div className="terminal-title flex min-w-0 flex-1 items-center">
         {switcher ? (
-          <Tooltip content="Switch terminal">
+          <Tooltip content="Changer de terminal">
             <button
               className={`${headerActionClasses} terminal-switch nodrag nopan`}
-              aria-label="Switch terminal"
+              aria-label="Changer de terminal"
               onClick={(event) => {
                 event.stopPropagation()
                 switcher.onOpen(event.currentTarget)

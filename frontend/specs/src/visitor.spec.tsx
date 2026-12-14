@@ -65,7 +65,7 @@ describe("the visitor build", () => {
     await openVisitor()
     await expect.element(workspaceSwitcher()).toBeVisible()
     expect(page.getByRole("button", { name: "Open the debug panel" }).query()).toBeNull()
-    await page.getByRole("button", { name: "Workspace preferences" }).click()
+    await page.getByRole("button", { name: "Préférences de l'espace de travail" }).click()
     const dialog = page.getByRole("dialog", { name: "Preferences" })
     await expect.element(dialog).toBeVisible()
     await expect.element(dialog.getByRole("tab", { name: "General" })).toBeVisible()
@@ -80,7 +80,7 @@ describe("the visitor build", () => {
     // Everything the person may have open when the window narrows.
     const openers: Record<string, () => Promise<unknown>> = {
       Preferences: async () => {
-        await page.getByRole("button", { name: "Workspace preferences" }).click()
+        await page.getByRole("button", { name: "Préférences de l'espace de travail" }).click()
         await expect.element(page.getByRole("dialog", { name: "Preferences" })).toBeVisible()
       },
       "the sidebar, as a drawer": async () => {
@@ -124,7 +124,7 @@ describe("the visitor build", () => {
 
     it("brings a dialog the address names back when the window widens, with focus inside", async () => {
       await openVisitor()
-      await page.getByRole("button", { name: "Workspace preferences" }).click()
+      await page.getByRole("button", { name: "Préférences de l'espace de travail" }).click()
       await expect.element(page.getByRole("dialog", { name: "Preferences" })).toBeVisible()
       await page.viewport(390, 800)
       await expect.element(panel()).toBeVisible()
@@ -148,7 +148,7 @@ describe("the visitor build", () => {
       await page.viewport(390, 800)
       await expect.element(panel()).toBeVisible()
       // Takes focus the moment the header mounts, ahead of the refocus a few frames on.
-      const button = "[aria-label='Workspace preferences']"
+      const button = '[aria-label="Préférences de l\'espace de travail"]'
       const taken = new Promise<HTMLElement>((resolve) => {
         const watch = new MutationObserver(() => {
           const element = document.querySelector<HTMLElement>(button)
@@ -256,9 +256,9 @@ describe("the visitor build", () => {
         const event = new WheelEvent("wheel", { deltaY: 60, cancelable: true, bubbles: true })
         target.dispatchEvent(event)
         expect(event.defaultPrevented).toBe(false)
-        await page.getByRole("button", { name: "Workspace preferences" }).click()
+        await page.getByRole("button", { name: "Préférences de l'espace de travail" }).click()
         await press("{Escape}")
-        await page.getByRole("button", { name: "Workspace preferences" }).click()
+        await page.getByRole("button", { name: "Préférences de l'espace de travail" }).click()
         await expect
           .poll(() => post.mock.calls.filter(([m]) => m?.type === "novadeck:clicked").length)
           .toBe(1)

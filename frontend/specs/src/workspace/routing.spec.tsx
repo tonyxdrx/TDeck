@@ -124,7 +124,7 @@ describe("deep links", () => {
 
     it("falls back from a link to a disabled view", async () => {
       await openWorkspace()
-      await page.getByRole("button", { name: "Workspace preferences" }).click()
+      await page.getByRole("button", { name: "Préférences de l'espace de travail" }).click()
       await preferencesDialog().getByRole("tab", { name: "Appearance" }).click()
       await preferencesDialog().getByText("Canvas", { exact: true }).click()
       await expect
@@ -247,7 +247,7 @@ describe("browser history", () => {
   context("when going Back and Forward through dialogs", () => {
     it("closes and reopens Preferences and its sections", async () => {
       await openWorkspace(home)
-      await page.getByRole("button", { name: "Workspace preferences" }).click()
+      await page.getByRole("button", { name: "Préférences de l'espace de travail" }).click()
       await preferencesDialog().getByRole("tab", { name: "Shortcuts" }).click()
       await expect
         .element(preferencesDialog().getByRole("tab", { name: "Shortcuts" }))
@@ -268,7 +268,7 @@ describe("browser history", () => {
     it("does not reopen a dialog that was closed in the app", async () => {
       await openWorkspace(home)
       await switchProject("api-service")
-      await page.getByRole("button", { name: "Workspace preferences" }).click()
+      await page.getByRole("button", { name: "Préférences de l'espace de travail" }).click()
       await expect.element(preferencesDialog()).toBeVisible()
       await page.getByRole("button", { name: "Close preferences" }).click()
       await expect.element(preferencesDialog()).not.toBeInTheDocument()

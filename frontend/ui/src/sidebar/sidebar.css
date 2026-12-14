@@ -20,7 +20,7 @@
 #terminals-panel .agent-create {
   background-color: var(--color-soft);
   color: var(--color-strong);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
 }
 
 #terminals-panel [data-sidebar-agent] {

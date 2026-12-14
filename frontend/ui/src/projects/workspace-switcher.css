@@ -99,6 +99,11 @@
   top: 8px;
   left: 19px;
 }
+.workspace-switcher-dot.is-inline {
+  position: static;
+  flex: none;
+  margin-inline-start: 2px;
+}
 .workspace-switcher-trigger[aria-expanded="true"] > .workspace-switcher-dot {
   --_dot-ground: var(--button-ghost-hover-bg, var(--color-soft));
 }

@@ -91,7 +91,7 @@ export const WorkspaceSwitcher = ({
             aria-description={elsewhere && `Another project: ${statusText[elsewhere]}`}
             data-project-status={elsewhere}
           >
-            {elsewhere && (
+            {!compact && elsewhere && (
               <span aria-hidden="true" className="attention-dot workspace-switcher-dot" />
             )}
             {compact ? (
@@ -100,6 +100,9 @@ export const WorkspaceSwitcher = ({
               <Folder aria-hidden="true" className="shrink-0" size={14} strokeWidth={1.55} />
             )}
             <span className="min-w-0 flex-1 truncate">{current.name}</span>
+            {compact && elsewhere && (
+              <span aria-hidden="true" className="attention-dot workspace-switcher-dot is-inline" />
+            )}
             {!compact && (
               <ChevronDown aria-hidden="true" className="shrink-0" size={14} strokeWidth={1.75} />
             )}

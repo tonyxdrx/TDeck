@@ -162,7 +162,7 @@ export const WorkspaceHeader = ({
             onClick={onSearch}
           >
             <Search size={14} />
-            <span>Rechercher un terminal…</span>
+            <span>Session, fichier, skill, commande…</span>
             <kbd className="hint">{searchShortcut}</kbd>
           </button>
         </Tooltip>

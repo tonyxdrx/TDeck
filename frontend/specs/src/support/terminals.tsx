@@ -5,7 +5,7 @@ import { labelled, sidebar, terminal, terminalTab } from "./workspace"
 // Vocabulary for creating, renaming, hiding, and closing terminals.
 
 export const newTerminalButton = (): Locator =>
-  sidebar().getByRole("button", { name: "New terminal" })
+  sidebar().getByRole("button", { name: "Nouveau terminal" })
 
 /** The name shown in a terminal's header. */
 export const headerName = (name: string): Locator =>
@@ -43,10 +43,12 @@ export const closeLeadOnly = async (handle: string): Promise<void> => {
 }
 
 export const hiddenTerminalTab = (name: string): Locator =>
-  page.getByRole("button", { name: labelled("Select ", name, " (hidden)") })
+  page.getByRole("button", { name: labelled("Sélectionner ", name, " (masqué)") })
 
 export const visibilityToggle = (name: string, action: "Hide" | "Show"): Locator =>
-  sidebar().getByRole("button", { name: labelled(`${action} `, name, " in Grid and Canvas") })
+  sidebar().getByRole("button", {
+    name: labelled(action === "Hide" ? "Masquer " : "Afficher ", name, " en Grille et Canvas"),
+  })
 
 /** The name text a person reads on a terminal's sidebar tab, hidden or not. */
 export const tabName = (name: string): Locator =>

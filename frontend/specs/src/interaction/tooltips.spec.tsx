@@ -78,7 +78,7 @@ describe("A tooltip beside one that shows", () => {
   it("still waits for the pointer to rest", async () => {
     await openWorkspace()
     const zen = page.getByRole("button", { name: "Enter Zen mode" })
-    const preferences = page.getByRole("button", { name: "Workspace preferences" })
+    const preferences = page.getByRole("button", { name: "Préférences de l'espace de travail" })
     await userEvent.hover(zen)
     await expect.element(page.getByText(/^Zen · /)).toBeVisible()
 

@@ -295,7 +295,9 @@ describe("sessions sidebar", () => {
       await expect.element(emptyWorkspace()).toBeVisible()
       await expect.element(sidebar()).toHaveAccessibleName("Terminals")
       await expect.element(sidebarPanel("Terminals")).toBeChecked()
-      await expect.element(sidebar().getByRole("button", { name: "New terminal" })).toHaveFocus()
+      await expect
+        .element(sidebar().getByRole("button", { name: "Nouveau terminal" }))
+        .toHaveFocus()
       await sidebarPanel("Sessions").click()
       const fresh = await newSessionName(original)
       await expect.poll(() => savedSessions().getByRole("listitem").elements()).toHaveLength(2)
@@ -321,7 +323,9 @@ describe("sessions sidebar", () => {
       await expect.element(emptyWorkspace()).toBeVisible()
       await expect.element(sidebarPanel("Terminals")).toBeChecked()
       await expect.element(sidebar()).toHaveAccessibleName("Terminals")
-      await expect.element(sidebar().getByRole("button", { name: "New terminal" })).toHaveFocus()
+      await expect
+        .element(sidebar().getByRole("button", { name: "Nouveau terminal" }))
+        .toHaveFocus()
       await sidebarPanel("Sessions").click()
       await expect.poll(() => savedSessions().getByRole("listitem").elements()).toHaveLength(2)
       await expect
@@ -373,7 +377,7 @@ describe("sessions sidebar", () => {
       const original = await currentSessionName()
       await page.getByRole("button", { name: "New session" }).click()
       await expect.element(emptyWorkspace()).toBeVisible()
-      await sidebar().getByRole("button", { name: "New terminal" }).click()
+      await sidebar().getByRole("button", { name: "Nouveau terminal" }).click()
       await expect.element(commandInput(newTerminalName)).toHaveFocus()
       await typeInto(newTerminalName, "new draft")
 
@@ -609,7 +613,7 @@ describe("narrow screens", () => {
         view("Canvas"),
         page.getByRole("button", { name: "Enter Zen mode" }),
         page.getByRole("button", { name: "Find a terminal" }),
-        page.getByRole("button", { name: "Workspace preferences" }),
+        page.getByRole("button", { name: "Préférences de l'espace de travail" }),
       ]
       for (const action of actions) {
         // eslint-disable-next-line no-await-in-loop -- Checks each header action in turn.
@@ -693,7 +697,9 @@ describe("narrow screens", () => {
 
       const terminals = page.getByRole("dialog", { name: "Terminals" })
       await expect.element(terminals).toBeVisible()
-      await expect.element(terminals.getByRole("button", { name: "New terminal" })).toHaveFocus()
+      await expect
+        .element(terminals.getByRole("button", { name: "Nouveau terminal" }))
+        .toHaveFocus()
       await escapeFrom(terminals)
       await expect.element(terminals).not.toBeInTheDocument()
       await pressShortcut("sessions")

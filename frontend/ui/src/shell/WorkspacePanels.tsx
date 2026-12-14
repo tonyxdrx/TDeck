@@ -6,7 +6,7 @@ import { useRef, useState, useSyncExternalStore, type ReactNode } from "react"
 import { useDesktop } from "./desktop"
 
 const storageKey = "novadeck.sidebar-width"
-const defaultWidth = 220
+const defaultWidth = 245
 const minWidth = 180
 const maxWidth = 400
 const rightQuery = "(min-width: 1100px)"

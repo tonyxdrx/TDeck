@@ -180,13 +180,12 @@ export const FooterSection = memo((): React.JSX.Element => {
   }, [restartable, backend])
   const zen = useUiState((state) => Boolean(state.shell.zen))
   const navigate = useUiState((state) => state.shell.navigate)
-  const { count, running, waiting, asleep, waitingChange, agents, active } = useWorkspaceState(
-    (workspace) => {
+  const { count, running, shellRunning, waiting, asleep, waitingChange, agents, active } =
+    useWorkspaceState((workspace) => {
       const { terminals } = currentState(workspace).roster
-      const agentTerminals = terminals.filter(
-        ({ process, restoredProcess, profile }) =>
-          isAgentName(process) || isAgentName(restoredProcess) || Boolean(profile),
-      )
+      const isAgent = ({ process, restoredProcess, profile }: TerminalMetadata): boolean =>
+        isAgentName(process) || isAgentName(restoredProcess) || Boolean(profile)
+      const agentTerminals = terminals.filter(isAgent)
       const now = Date.now()
       // Agents that ended their turn to wait on something count apart, never as running; a
       // wake-up passing makes one idle again, so the count is read again then.
@@ -206,10 +205,12 @@ export const FooterSection = memo((): React.JSX.Element => {
         count: terminals.length,
         // Not those that wait, which are counted apart.
         running: terminals.filter((terminal) => terminal.state === "running").length - waits.length,
+        // Shells running alongside agents, counted without duplicating agents in `activity`.
+        shellRunning: terminals.filter(
+          (terminal) => terminal.state === "running" && !isAgent(terminal),
+        ).length,
       }
-    },
-    shallowEqual,
-  )
+    }, shallowEqual)
   useRenderAt(waitingChange)
   const { accounts, move } = useQuotaUsage()
   const busiest = busiestWindows(accounts)[0]
@@ -245,6 +246,7 @@ export const FooterSection = memo((): React.JSX.Element => {
       hidden={zen}
       count={count}
       running={running}
+      shellRunning={shellRunning}
       waiting={waiting}
       asleep={asleep}
       navigate={navigate}

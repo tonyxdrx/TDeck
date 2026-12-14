@@ -66,7 +66,9 @@ describe("terminal frame header", () => {
       switcher: { onOpen: (button) => void opened.push(button) },
     })
     expect(frame.querySelector("article")?.textContent).toBe("Custom process content")
-    const button = frame.querySelector<HTMLButtonElement>('button[aria-label="Switch terminal"]')!
+    const button = frame.querySelector<HTMLButtonElement>(
+      'button[aria-label="Changer de terminal"]',
+    )!
     expect(button.querySelector("[data-custom-icon]")).not.toBeNull()
     act(() => button.click())
     expect(opened).toEqual([button])

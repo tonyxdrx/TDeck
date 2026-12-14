@@ -44,7 +44,7 @@ export const TerminalSwitcher = ({
       />
       <section
         role="dialog"
-        aria-label="Terminal switcher"
+        aria-label="Sélecteur de terminal"
         aria-modal={mode === "click"}
         data-state="open"
         className="modal relative flex max-h-[calc(84dvh-20px)] w-full max-w-130 flex-col overflow-hidden"
@@ -58,7 +58,7 @@ export const TerminalSwitcher = ({
         <header className="modal-header switcher-header flex min-h-17 shrink-0 items-center gap-3 px-5 py-3">
           <Layers size={16} className="shrink-0" aria-hidden="true" />
           <div className="min-w-0 flex-1">
-            <h2 className="m-0 text-heading leading-5 font-medium">Switch terminal</h2>
+            <h2 className="m-0 text-heading leading-5 font-medium">Changer de terminal</h2>
             <p className="modal-description m-0 mt-0.5 truncate text-caption">{project}</p>
           </div>
           <span className="switcher-count shrink-0 text-caption">
@@ -67,7 +67,7 @@ export const TerminalSwitcher = ({
           <button
             ref={close}
             className="icon-button"
-            aria-label="Close terminal switcher"
+            aria-label="Fermer le sélecteur de terminal"
             onClick={onClose}
           >
             <X size={16} />
@@ -76,7 +76,7 @@ export const TerminalSwitcher = ({
         <div
           ref={listbox}
           role="listbox"
-          aria-label="Recent terminals"
+          aria-label="Terminaux récents"
           aria-activedescendant={selected ? `recent-terminal-${selected}` : undefined}
           tabIndex={mode === "click" ? 0 : -1}
           className="flex min-h-0 max-h-[50vh] flex-col gap-1 overflow-y-auto p-2"

@@ -261,7 +261,7 @@ describe("Zen mode", () => {
 
     it("moves focus the header hides to New terminal", async () => {
       await openWorkspace()
-      page.getByRole("button", { name: "Workspace preferences" }).element().focus()
+      page.getByRole("button", { name: "Préférences de l'espace de travail" }).element().focus()
 
       await pressShortcut("zen")
       await expectInZen()

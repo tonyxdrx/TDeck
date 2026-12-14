@@ -115,7 +115,7 @@
   --logo-effect: gradient;
 
   /* Chrome & Workspace */
-  --region-header-bg: #16161d;
+  --region-header-bg: #121218;
   --region-footer-bg: var(--region-header-bg);
   --region-sidebar-bg: #121218;
   --region-rail-bg: var(--region-sidebar-bg);

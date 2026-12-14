@@ -1,7 +1,7 @@
 import type { AgentUsage } from "../types"
 import { tokenTotal } from "./telemetry"
 
-const percent = (fraction: number): string => `${Math.round(fraction * 100)}%`
+const percent = (fraction: number): string => `${Math.round(fraction * 100)} %`
 
 // Thousands of tokens, the way agents themselves show them: 30k, 1.2M.
 // The unit is picked after rounding, so 999,500 reads 1M, not 1000k.

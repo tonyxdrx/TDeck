@@ -87,7 +87,8 @@ export const expectSearchReady = async (): Promise<void> => {
   await expect.element(findDialog().getByRole("option").first()).toBeVisible()
 }
 
-export const recentSwitcher = (): Locator => page.getByRole("dialog", { name: "Terminal switcher" })
+export const recentSwitcher = (): Locator =>
+  page.getByRole("dialog", { name: "Sélecteur de terminal" })
 
 export const recentOption = (name: string): Locator =>
   recentSwitcher().getByRole("option", { name: labelled("", name) })
@@ -102,7 +103,7 @@ export const preferencesDialog = (): Locator => page.getByRole("dialog", { name:
  */
 export const openPreferences = async (): Promise<void> => {
   await closeToasts()
-  const button = page.getByRole("button", { name: "Workspace preferences" })
+  const button = page.getByRole("button", { name: "Préférences de l'espace de travail" })
   await expect.element(button).toBeVisible()
   button.element().focus()
   await expect.element(button).toHaveFocus()

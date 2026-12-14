@@ -133,7 +133,7 @@ describe("terminal switcher", () => {
         await chooseView(name)
 
         await terminal("Checkout implementation")
-          .getByRole("button", { name: "Switch terminal" })
+          .getByRole("button", { name: "Changer de terminal" })
           .click()
         await expectFocusWithin(recentSwitcher())
         await expect
@@ -155,7 +155,7 @@ describe("terminal switcher", () => {
     it("switches to the chosen terminal", async () => {
       await openWorkspace()
       await terminal("Checkout implementation")
-        .getByRole("button", { name: "Switch terminal" })
+        .getByRole("button", { name: "Changer de terminal" })
         .click()
 
       await recentOption("Tests").click()
@@ -170,7 +170,7 @@ describe("terminal switcher", () => {
     it("closes without switching and returns focus to the icon", async () => {
       await openWorkspace()
       const trigger = terminal("Checkout implementation").getByRole("button", {
-        name: "Switch terminal",
+        name: "Changer de terminal",
       })
       await trigger.click()
       await expectFocusWithin(recentSwitcher())

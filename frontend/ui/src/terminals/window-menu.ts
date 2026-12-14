@@ -136,7 +136,7 @@ export const windowMenu = ({
   onClose: () => void
 }): ContextMenuItem[] =>
   isProjectWindow(terminal)
-    ? [{ value: "close", label: "Close", onSelect: onClose }]
+    ? [{ value: "close", label: "Fermer", onSelect: onClose }]
     : [
         // A name nobody chose says nothing worth a line.
         ...(terminal.titleSource && terminal.titleSource.kind !== "default"
@@ -195,5 +195,5 @@ export const windowMenu = ({
             ]
           : []),
         ...(moveTo ? [moveItem(moveTo)] : []),
-        { value: "close", label: "Close", onSelect: onClose },
+        { value: "close", label: "Fermer", onSelect: onClose },
       ]

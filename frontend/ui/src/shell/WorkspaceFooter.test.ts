@@ -72,6 +72,24 @@ describe("workspace footer", () => {
     expect(bar().querySelector("[role=status]:not(.sr-only)")).toBeNull()
   })
 
+  context("with agents and running shells", () => {
+    it("counts running shells separately without duplicating agents", () => {
+      const page = render(
+        createElement(WorkspaceFooter, {
+          hidden: false,
+          count: 4,
+          running: 3,
+          shellRunning: 2,
+          activity: "2 agents · 1 actif",
+        }),
+      )
+      mounted.push(page)
+      const text = page.container.querySelector("footer")!.textContent
+      expect(text).toContain("2 shells en cours")
+      expect(text).toContain("2 agents · 1 actif")
+    })
+  })
+
   context("with agents that wait on something they started", () => {
     it("counts them apart from the running, and says nothing without any", () => {
       const page = render(

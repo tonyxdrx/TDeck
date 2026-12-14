@@ -117,7 +117,7 @@
   --logo-effect: neon;
 
   /* Chrome & Workspace */
-  --region-header-bg: #0b0f1e;
+  --region-header-bg: #080c18;
   --region-footer-bg: var(--region-header-bg);
   --region-sidebar-bg: #080c18;
   --region-rail-bg: var(--region-sidebar-bg);

@@ -79,9 +79,10 @@
   .canvas-node .terminal-actions > .icon-button {
     width: 24px;
   }
-  .canvas-node:not(.selected, :hover, :focus-within) .terminal-actions {
+  .canvas-node:not(:hover, :focus-within) .terminal-actions {
     position: absolute;
     visibility: hidden;
+    pointer-events: none;
   }
   .canvas-node .grid-terminal-status {
     flex-shrink: 0;

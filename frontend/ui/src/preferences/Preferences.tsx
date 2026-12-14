@@ -414,9 +414,9 @@ export const Preferences = ({
             // On a phone the tabs are wider than the dialog: the list scrolls. Scrolling clips
             // what the indicator's glow draws outside the list, so the list pads out by the glow
             // and takes the padding back in its margin, and the indicator keeps its place.
-            className="preferences-tabs mt-3 flex gap-2 max-[480px]:-mx-2 max-[480px]:-mb-2 max-[480px]:overflow-x-auto max-[480px]:px-2 max-[480px]:pb-2 max-[480px]:[scrollbar-width:none]"
+            className="preferences-tabs mt-3 flex gap-2 max-[520px]:-mx-2 max-[520px]:-mb-2 max-[520px]:overflow-x-auto max-[520px]:px-2 max-[520px]:pb-2 max-[520px]:[scrollbar-width:none]"
             label="Sections des préférences"
-            indicatorClassName="bottom-[-1px] h-0.5 max-[480px]:bottom-[calc(0.5rem-1px)]"
+            indicatorClassName="bottom-[-1px] h-0.5 max-[520px]:bottom-[calc(0.5rem-1px)]"
           >
             {preferencesTabs
               .filter(({ id }) => !hidden(id))

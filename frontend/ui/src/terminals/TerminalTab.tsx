@@ -73,7 +73,7 @@ const agentStatus: Record<TerminalPhase, string> = {
   running: "Écrit",
   waiting: "En attente",
   paused: "En pause",
-  unheard: "Non lu",
+  unheard: "Non suivi",
   ended: "Fermé",
 }
 
@@ -103,7 +103,7 @@ export const TerminalTab = ({
   onRenameSave,
   onRenameCancel,
   onClose,
-  closeTip = "Close",
+  closeTip = "Fermer",
   onResetTitle,
   dockIn,
   askFeedback,
@@ -221,7 +221,9 @@ export const TerminalTab = ({
       ? "En sourdine"
       : failed
         ? "Erreur"
-        : agentStatus[phase]
+        : brightened
+          ? "Non lu"
+          : agentStatus[phase]
   const messages = messageBadge ? messageBadgeLabel(messageBadge) : undefined
   // The subagents its agent runs: marked on its line, their kinds under it while selected,
   // and counted in words wherever it marks them.
@@ -456,7 +458,7 @@ export const TerminalTab = ({
           <div className="terminal-tab-actions flex items-center">
             {/* Hide and Rename (or Save) share the slot the handle holds at rest. */}
             <div className="terminal-tab-slot flex items-center">
-              <Tooltip content={hidden ? "Show" : "Hide"}>
+              <Tooltip content={hidden ? "Afficher" : "Masquer"}>
                 <button
                   className={revealedActionClasses}
                   aria-label={`${hidden ? "Afficher" : "Masquer"} ${label} en Grille et Canvas`}

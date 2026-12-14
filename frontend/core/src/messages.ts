@@ -97,18 +97,18 @@ export const waitsText: Readonly<Record<MessageWaits, string>> = {
 // What the messages wait behind, as the Inbox says it after "N messages for @x wait", and
 // where the doorbell hasn't said why it can't wake the idle agent.
 export const unsaidWaits = {
-  behind: "an idle agent TDeck can't wake yet",
+  behind: "un agent inactif que TDeck ne peut pas encore réveiller",
   text: "It is idle, but TDeck can't wake it yet, so they wait. They arrive at its next prompt.",
 }
 export const waitsBehind: Readonly<Record<MessageWaits, string>> = {
-  working: "its turn running",
-  queued: "a prompt queued in the agent",
-  shell: "its box in shell mode",
-  draft: "text in its box",
-  dialog: "a dialog or picker in its terminal",
-  asking: "a question it asks you",
-  failed: "a doorbell that failed three times",
-  away: "a terminal that isn't at its prompt",
+  working: "son tour en cours",
+  queued: "un prompt en file d'attente",
+  shell: "son terminal en mode shell",
+  draft: "du texte dans sa zone de saisie",
+  dialog: "une boîte de dialogue ouverte",
+  asking: "une question qu'il te pose",
+  failed: "une sonnette en échec trois fois",
+  away: "un terminal hors de son prompt",
 }
 
 // A terminal's messages: its own id and handle, whether an agent is there to take them, why the

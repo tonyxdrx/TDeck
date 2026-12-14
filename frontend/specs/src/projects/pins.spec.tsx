@@ -124,7 +124,7 @@ describe("pinned project shortcuts", () => {
       pinInOrder()
       await openWorkspace()
       await terminal("Checkout implementation")
-        .getByRole("button", { name: "Switch terminal" })
+        .getByRole("button", { name: "Changer de terminal" })
         .click()
       await expectFocusWithin(recentSwitcher())
 

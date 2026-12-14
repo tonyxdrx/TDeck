@@ -195,15 +195,15 @@ describe("An Inbox row's subject", () => {
       trouble: { type: "waits", waits, count },
     })
     expect(subjectOf(held(3, "draft"))).toBe(
-      `3 messages pour @${base.source.handle} en attente derrière text in its box`,
+      `3 messages pour @${base.source.handle} en attente derrière du texte dans sa zone de saisie`,
     )
     expect(subjectOf(held(1, "dialog"))).toBe(
-      `1 message pour @${base.source.handle} en attente derrière a dialog or picker in its terminal`,
+      `1 message pour @${base.source.handle} en attente derrière une boîte de dialogue ouverte`,
     )
     expect(
       subjectOf({ ...base, kind: "trouble", trouble: { type: "waits", waits: null, count: 2 } }),
     ).toBe(
-      `2 messages pour @${base.source.handle} en attente derrière an idle agent TDeck can't wake yet`,
+      `2 messages pour @${base.source.handle} en attente derrière un agent inactif que TDeck ne peut pas encore réveiller`,
     )
   })
 })

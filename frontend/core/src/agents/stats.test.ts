@@ -19,9 +19,9 @@ describe("an agent's usage", () => {
       effort: "high",
       context: {
         share: 0.15,
-        label: "15%",
+        label: "15 %",
         tokens: "30k/200k",
-        detail: "Context 15% full · 30k of 200k tokens",
+        detail: "Context 15 % full · 30k of 200k tokens",
       },
     })
   })

@@ -42,7 +42,7 @@ const afterTurn = 5000
 
 const preferencesMurmur = async (): Promise<Locator> => {
   await closeToasts()
-  await page.getByRole("button", { name: "Workspace preferences" }).click()
+  await page.getByRole("button", { name: "Préférences de l'espace de travail" }).click()
   await page.getByRole("tab", { name: "Addons" }).click()
   return page.getByRole("region", { name: "Murmur" })
 }

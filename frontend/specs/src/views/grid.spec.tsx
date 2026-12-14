@@ -165,7 +165,7 @@ describe("Grid view", () => {
       await openGrid()
       const before = tileBoxes()
 
-      await page.getByRole("button", { name: "New terminal" }).click()
+      await page.getByRole("button", { name: "Nouveau terminal" }).click()
 
       const name = await newTerminalName(Object.keys(before))
       await expect.poll(() => readingOrder()[0]).toBe(name)
@@ -418,7 +418,7 @@ describe("Grid view", () => {
       const sized = bounds(terminal(first!))
       const before = gridTerminalNames()
 
-      await page.getByRole("button", { name: "New terminal", exact: true }).click()
+      await page.getByRole("button", { name: "Nouveau terminal", exact: true }).click()
       await newTerminalName(before)
 
       await expectStaysTrue(
@@ -694,7 +694,7 @@ describe("Grid view", () => {
       await openGrid(560)
       const before = gridTerminalNames()
 
-      await page.getByRole("button", { name: "New terminal" }).click()
+      await page.getByRole("button", { name: "Nouveau terminal" }).click()
 
       const name = await newTerminalName(before)
       await expect.poll(() => isShownInGrid(name)).toBe(true)

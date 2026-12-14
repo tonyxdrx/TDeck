@@ -388,11 +388,7 @@ const TerminalCanvas = ({
       selected: selected === terminal.id,
       ariaLabel: `${terminal.name} terminal`,
       data: {
-        agent: isWindow(terminal)
-          ? undefined
-          : terminal.profile === "deepseek"
-            ? "deepseek"
-            : terminal.process,
+        agent: isWindow(terminal) ? undefined : (terminal.profile ?? terminal.process),
         preview: preview === terminal.id,
         team:
           team?.lead === terminal.id ? "lead" : teamMembers.has(terminal.id) ? "worker" : undefined,
@@ -678,11 +674,11 @@ const TerminalCanvas = ({
               )}
             </ReactFlow>
           )}
-          <div className="canvas-zoom" role="group" aria-label="Canvas zoom">
+          <div className="canvas-zoom" role="group" aria-label="Zoom du canevas">
             <button
               type="button"
               className="canvas-zoom-button"
-              aria-label="Zoom out"
+              aria-label="Dézoomer"
               onClick={() => {
                 visit.clear()
                 void zoomOut()
@@ -693,7 +689,7 @@ const TerminalCanvas = ({
             <button
               type="button"
               className="canvas-zoom-value"
-              aria-label="Fit all terminals"
+              aria-label="Ajuster à tous les terminaux"
               onClick={fitAll}
             >
               {zoomPercent} %
@@ -701,7 +697,7 @@ const TerminalCanvas = ({
             <button
               type="button"
               className="canvas-zoom-button"
-              aria-label="Zoom in"
+              aria-label="Zoomer"
               onClick={() => {
                 visit.clear()
                 void zoomIn()

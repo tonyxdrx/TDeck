@@ -218,7 +218,7 @@ describe("The Inbox's toasts", () => {
 
     it("holds one while Preferences is open, and rings it once closed", async () => {
       await open()
-      await page.getByRole("button", { name: "Workspace preferences" }).click()
+      await page.getByRole("button", { name: "Préférences de l'espace de travail" }).click()
       await expect.element(preferencesDialog()).toBeVisible()
 
       desktopWindow.arrive(demoInboxIds.webhook)
@@ -245,7 +245,7 @@ describe("The Inbox's toasts", () => {
   context("when the person doesn't want to be notified", () => {
     it("rings no toast, and no OS notice", async () => {
       await open()
-      await page.getByRole("button", { name: "Workspace preferences" }).click()
+      await page.getByRole("button", { name: "Préférences de l'espace de travail" }).click()
       await preferencesDialog().getByRole("tab", { name: "General" }).click()
       const toggle = preferencesDialog().getByRole("switch", {
         name: "Notify when an agent needs you",

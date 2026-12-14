@@ -20,21 +20,21 @@ describe("a window's menu", () => {
     const terminal = terminalFixture(1, "~/p")
     expect(labels(windowMenu({ terminal, onRename: ignore, onClose: ignore }))).toEqual([
       "Rename",
-      "Close",
+      "Fermer",
     ])
     const named = { ...terminal, titleSource: { kind: "person" as const } }
     expect(
       labels(
         windowMenu({ terminal: named, onRename: ignore, onResetTitle: ignore, onClose: ignore }),
       ),
-    ).toEqual(["Named by you (disabled)", "Rename", "Reset to automatic", "Close"])
+    ).toEqual(["Named by you (disabled)", "Rename", "Reset to automatic", "Fermer"])
   })
 
   it("says murmur named a terminal, which Reset leaves alone", () => {
     const terminal = { ...terminalFixture(2, "~/p"), titleSource: { kind: "murmur" as const } }
     expect(
       labels(windowMenu({ terminal, onRename: ignore, onResetTitle: ignore, onClose: ignore })),
-    ).toEqual([`Named by ${MURMUR_NAME} (disabled)`, "Rename", "Close"])
+    ).toEqual([`Named by ${MURMUR_NAME} (disabled)`, "Rename", "Fermer"])
   })
 
   it("offers to ask an agent's window for feedback, above Close", () => {
@@ -45,7 +45,7 @@ describe("a window's menu", () => {
       askFeedback: { handle: "moth", onAsk: () => asked.push("moth") },
       onClose: ignore,
     })
-    expect(labels(items)).toEqual(["Rename", "Ask @moth to write feedback…", "Close"])
+    expect(labels(items)).toEqual(["Rename", "Ask @moth to write feedback…", "Fermer"])
     action(items, "ask-feedback").onSelect()
     expect(asked).toEqual(["moth"])
   })
@@ -58,7 +58,7 @@ describe("a window's menu", () => {
       releaseLead: { lead: "moth", onRelease: () => released.push("moth") },
       onClose: ignore,
     })
-    expect(labels(items)).toEqual(["Rename", "Release from @moth", "Close"])
+    expect(labels(items)).toEqual(["Rename", "Release from @moth", "Fermer"])
     action(items, "release-lead").onSelect()
     expect(released).toEqual(["moth"])
   })
@@ -70,7 +70,7 @@ describe("a window's menu", () => {
       releaseLead: { lead: null, onRelease: ignore },
       onClose: ignore,
     })
-    expect(labels(items)).toEqual(["Rename", "Release from its lead", "Close"])
+    expect(labels(items)).toEqual(["Rename", "Release from its lead", "Fermer"])
   })
 
   context("for a window undocked from a terminal's companion", () => {
@@ -84,7 +84,7 @@ describe("a window's menu", () => {
         dockIn: { name: "Build Studio", onDock: () => returned.push("01") },
         onClose: ignore,
       })
-      expect(labels(items)).toEqual(["Rename", "Dock in Build Studio", "Close"])
+      expect(labels(items)).toEqual(["Rename", "Dock in Build Studio", "Fermer"])
       action(items, "dock").onSelect()
       expect(returned).toEqual(["01"])
     })
@@ -96,7 +96,11 @@ describe("a window's menu", () => {
         dockIn: { name: undefined, onDock: undefined },
         onClose: ignore,
       })
-      expect(labels(items)).toEqual(["Rename", "Dock in its terminal (closed) (disabled)", "Close"])
+      expect(labels(items)).toEqual([
+        "Rename",
+        "Dock in its terminal (closed) (disabled)",
+        "Fermer",
+      ])
     })
   })
 
@@ -119,7 +123,7 @@ describe("a window's menu", () => {
             onClose: ignore,
           }),
         ),
-      ).toEqual(["Close"])
+      ).toEqual(["Fermer"])
     })
   })
 
@@ -132,9 +136,9 @@ describe("a window's menu", () => {
         foldTeam: { count, folded, onToggle: () => toggled.push(`${count}`) },
         onClose: ignore,
       })
-    expect(labels(menu(3, false))).toEqual(["Rename", "Fold 3 teammates", "Close"])
-    expect(labels(menu(3, true))).toEqual(["Rename", "Show 3 teammates", "Close"])
-    expect(labels(menu(1, false))).toEqual(["Rename", "Fold 1 teammate", "Close"])
+    expect(labels(menu(3, false))).toEqual(["Rename", "Fold 3 teammates", "Fermer"])
+    expect(labels(menu(3, true))).toEqual(["Rename", "Show 3 teammates", "Fermer"])
+    expect(labels(menu(1, false))).toEqual(["Rename", "Fold 1 teammate", "Fermer"])
     action(menu(2, false), "fold-team").onSelect()
     expect(toggled).toEqual(["2"])
   })
@@ -164,7 +168,7 @@ describe("a window's menu", () => {
         moveTo: moveTo(0, false),
         onClose: ignore,
       })
-      expect(labels(items)).toEqual(["Rename", "Move to session", "Close"])
+      expect(labels(items)).toEqual(["Rename", "Move to session", "Fermer"])
       const move = submenu(items)
       expect(labels(move.items)).toEqual(["New session", "Nov 6, 22:11", "Payments"])
       action(move.items, "move-new").onSelect()

@@ -30,6 +30,7 @@ export const WorkspaceFooter = ({
   hidden,
   count,
   running,
+  shellRunning = 0,
   waiting = 0,
   asleep = 0,
   navigate = false,
@@ -56,6 +57,8 @@ export const WorkspaceFooter = ({
   readonly navigate?: boolean
   readonly count: number
   readonly running: number
+  // Running non-agent shells, shown alongside `activity` when agents are present.
+  readonly shellRunning?: number | undefined
   readonly branch?: string | null | undefined
   readonly activity?: string | undefined
   readonly quota?: ReactNode
@@ -141,8 +144,12 @@ export const WorkspaceFooter = ({
         <span>
           {count} {count === 1 ? "terminal" : "terminaux"}
         </span>
-        {!activity && (
-          <span className="footer-running max-[701px]:hidden ml-2 pl-3">{running} en cours</span>
+        {(!activity || shellRunning > 0) && (
+          <span className="footer-running max-[701px]:hidden ml-2 pl-3">
+            {activity
+              ? `${shellRunning} ${shellRunning === 1 ? "shell en cours" : "shells en cours"}`
+              : `${running} en cours`}
+          </span>
         )}
         {waiting > 0 && (
           <span className="footer-running max-[701px]:hidden ml-2 pl-3">{waiting} en attente</span>

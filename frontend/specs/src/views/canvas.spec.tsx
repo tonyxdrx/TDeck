@@ -386,7 +386,7 @@ describe("Canvas", () => {
       await openCanvas()
       const before = boxesOf(names)
 
-      await page.getByRole("button", { name: "New terminal", exact: true }).click()
+      await page.getByRole("button", { name: "Nouveau terminal", exact: true }).click()
 
       await expect.element(terminal(newTerminalName)).toBeVisible()
       // The camera may pan a moment later to reveal it; wait for what the person ends up seeing.
@@ -406,7 +406,7 @@ describe("Canvas", () => {
       onTestFinished(() => page.viewport(1440, 900))
       await openWorkspace()
       await chooseView("Grid")
-      await page.getByRole("button", { name: "New terminal" }).click()
+      await page.getByRole("button", { name: "Nouveau terminal" }).click()
       await expect.element(terminal(newTerminalName)).toBeVisible()
 
       await chooseView("Canvas")
