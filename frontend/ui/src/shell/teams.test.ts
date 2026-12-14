@@ -47,7 +47,7 @@ describe("team presets", () => {
       `codex --model gpt-6.2-sol "${teamBrief(team)}"`,
     )
     expect(teamCommand(team, [], { agent: "agy", model: "", profile: "" })).toBe(
-      `agy "${teamBrief(team)}"`,
+      `agy -i "${teamBrief(team)}"`,
     )
     expect(() =>
       teamCommand(team, [], { agent: "claude", model: "$(whoami)", profile: "" }),

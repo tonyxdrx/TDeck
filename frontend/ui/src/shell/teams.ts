@@ -117,5 +117,7 @@ export const teamCommand = (
   const brief = teamBrief(team, profiles)
   if (unsafeInQuotes(brief)) throw new Error(`The ${team.id} team's brief can't go in quotes.`)
   if (!/^[\w.:-]*$/.test(lead.model)) throw new Error("Modèle invalide")
-  return `${lead.agent}${lead.model ? ` --model ${lead.model}` : ""} "${brief}"`
+  // Antigravity takes its first prompt with -i; Claude Code and Codex as a plain argument.
+  const prompt = lead.agent === "agy" ? `-i "${brief}"` : `"${brief}"`
+  return `${lead.agent}${lead.model ? ` --model ${lead.model}` : ""} ${prompt}`
 }
