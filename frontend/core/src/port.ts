@@ -283,6 +283,14 @@ export type Tour = {
 }
 
 export type BackendFields = {
+  readonly skills?: (projectId: string) => Promise<
+    readonly {
+      readonly name: string
+      readonly description: string | null
+      readonly theme: string | null
+      readonly path: string
+    }[]
+  >
   readonly agentModels?: (agent: AgentName) => Promise<readonly { readonly id: string }[]>
   // The workspace to start from, available before the app first renders. It needs at
   // least one project, each with at least one session; mounting throws otherwise.
@@ -551,6 +559,8 @@ export type BackendFields = {
   // can take a couple of minutes. `dismiss` marks them seen, so no later launch offers them
   // again. Absent where the app does not say, as in a browser.
   readonly exchangeRate?: () => Promise<ExchangeRate | undefined>
+  // Optional. The DeepSeek profile's prepaid balance, read where its key lives.
+  readonly deepseekBalance?: () => Promise<DeepSeekBalance>
   readonly whatsNew?: {
     readonly get: () => Promise<WhatsNew | undefined>
     readonly dismiss: () => void
@@ -559,8 +569,6 @@ export type BackendFields = {
   // in a browser and in a desktop app that does not say.
   readonly version?: () => Promise<string>
   // Optional. Opens the folder of the desktop app's logs in the system's file manager, for
-  // Optional. The DeepSeek profile's prepaid balance, read where its key lives.
-  readonly deepseekBalance?: () => Promise<DeepSeekBalance>
   // the person to read them or attach them to a bug report. Absent in a browser and in a
   // desktop app that keeps none.
   readonly openLogs?: () => void

@@ -155,8 +155,8 @@ export type RunnerBackendOptions = {
   readonly sandbox?: Backend["sandbox"]
   readonly whatsNew?: Backend["whatsNew"]
   readonly exchangeRate?: Backend["exchangeRate"]
-  readonly portable?: Backend["portable"]
   readonly deepseekBalance?: Backend["deepseekBalance"]
+  readonly portable?: Backend["portable"]
   readonly uninstall?: Backend["uninstall"]
   readonly personal?: Backend["personal"]
   readonly aiProfiles?: Backend["aiProfiles"]
@@ -2081,6 +2081,7 @@ export const runnerBackend = (
     boot: boot.store,
     ...runnerSwitches(runner, options, track),
     agentModels: (agent) => runner.agents.models(agent),
+    skills: (projectId) => runner.agents.skills(projectId),
     ...(runner.tour && { tour: runnerTour(runner.tour, track) }),
     ...(options.pickDirectory ? { pickDirectory: options.pickDirectory } : {}),
     ...(options.showAppearance ? { showAppearance: options.showAppearance } : {}),
@@ -2099,10 +2100,10 @@ export const runnerBackend = (
     ...(options.sandbox ? { sandbox: options.sandbox } : {}),
     ...(options.whatsNew ? { whatsNew: options.whatsNew } : {}),
     ...(options.exchangeRate ? { exchangeRate: options.exchangeRate } : {}),
+    ...(options.deepseekBalance ? { deepseekBalance: options.deepseekBalance } : {}),
     ...(options.portable ? { portable: options.portable } : {}),
     ...(options.uninstall ? { uninstall: options.uninstall } : {}),
     ...(options.personal ? { personal: options.personal } : {}),
-    ...(options.deepseekBalance ? { deepseekBalance: options.deepseekBalance } : {}),
     ...(options.aiProfiles ? { aiProfiles: options.aiProfiles } : {}),
   }
   const busy = (): boolean => saves.busy() || pending.size > 0

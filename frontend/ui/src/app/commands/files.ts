@@ -15,7 +15,11 @@ export type FileCommands = {
   // own copy, which `openInProject` takes wherever it is.
   readonly openProjectFile: (
     path: string,
-    options?: { readonly preview?: boolean; readonly copy?: string | undefined },
+    options?: {
+      readonly preview?: boolean
+      readonly copy?: string | undefined
+      readonly skillCatalogue?: readonly { readonly path: string }[]
+    },
   ) => Promise<void>
 }
 
@@ -49,9 +53,15 @@ export const createFileCommands = (
     const had = known?.find((each) => each.home === "project")
     const asked = effects.newId()
     let backed = false
+    const cataloguePath = options?.skillCatalogue?.some((skill) => skill.path === path) ?? false
+    if (
+      (path.startsWith("/") || path.startsWith("\\") || /^[a-z]:[\\/]/i.test(path)) &&
+      !cataloguePath
+    )
+      throw new Error("Ce chemin ne vient pas du catalogue de skills.")
     const { item, window } = await open(
       target,
-      absolutePath(activeProject(before)!.directory, path),
+      cataloguePath ? path : absolutePath(activeProject(before)!.directory, path),
       asked,
     ).catch((error: unknown) => {
       // Main has no such file: an agent's copy of it stands behind the window.

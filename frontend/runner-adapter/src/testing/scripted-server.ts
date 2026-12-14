@@ -260,6 +260,7 @@ export const scriptedRunner = ({
       restart: api.terminals.restart.handler(unplayed("terminals.restart")),
     },
     agents: {
+      skills: api.agents.skills.handler(() => []),
       models: api.agents.models.handler(() => []),
       list: api.agents.list.handler(() => [
         { agent: "claude" as const, available: true, connected: true },

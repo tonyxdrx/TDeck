@@ -1,4 +1,5 @@
 import { homedir } from "node:os"
+import { join } from "node:path"
 
 import {
   contract,
@@ -19,6 +20,7 @@ import { planSaveFolders } from "./companions/plan-folders.js"
 import { DomainError } from "./errors.js"
 import type { Forges } from "./forges/service.js"
 import type { Harnesses } from "./harnesses/service.js"
+import { listSkills } from "./harnesses/skills.js"
 import type { History } from "./history.js"
 import { logs } from "./log.js"
 import type { Feedback } from "./messaging/feedback.js"
@@ -247,6 +249,11 @@ export const createRouter = (options: {
       resetTitle: api.terminals.resetTitle.handler(({ input }) => terminals.resetTitle(input)),
     },
     agents: {
+      skills: api.agents.skills.handler(({ input }) => {
+        const project = store.project(input.projectId).cwd
+        const home = homedir()
+        return listSkills([join(project, ".claude", "skills"), join(project, ".agents", "skills"), join(home, ".claude", "skills"), join(home, ".codex", "skills"), join(home, ".gemini", "antigravity", "skills"), join(home, "Projets", "skills")])
+      }),
       models: api.agents.models.handler(async ({ input }) =>
         (await agents.models(input.agent)).map(({ id, efforts }) => ({
           id,

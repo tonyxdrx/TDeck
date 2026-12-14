@@ -285,7 +285,9 @@ describe("HomeScreen", () => {
     const addSpy = vi.spyOn(withClaude.commands, "add")
     expect(button("Antigravity")).toBeUndefined()
     expect(button("Équipe")).toBeTruthy()
-    expect(button("DeepSeek")?.textContent).toContain("estimation")
+    expect(button("DeepSeek")?.textContent).toBe("DeepSeek")
+    expect(button("DeepSeek")?.title).toContain("estimation")
+    expect(button("DeepSeek")?.title).toContain("Moyen")
     button("DeepSeek")!.click()
     expect(addSpy).toHaveBeenCalledWith({
       title: "Claude · DeepSeek",

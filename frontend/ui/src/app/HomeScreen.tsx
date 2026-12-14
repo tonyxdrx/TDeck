@@ -1,3 +1,5 @@
+import { noTelemetry } from "@novadeck/core/agents/telemetry"
+import type { AiProfileView } from "@novadeck/core/desktop/ai-profiles"
 import { harnesses, isAgentName, type AgentName } from "@novadeck/core/harnesses"
 import type { HistoryState } from "@novadeck/core/history"
 import { noInbox } from "@novadeck/core/inbox"
@@ -22,14 +24,45 @@ import {
   formatHomeDate,
   selectWaitingAgents,
 } from "./home-state"
-import { ProfileTokenCost } from "./ProfileTokenCost"
-import { useQuotaHistory, useQuotaUsage } from "./QuotaUsageProvider"
+import { useProfileTokenCost } from "./ProfileTokenCost"
+import { tokenRows, type TokenSeat } from "./quota-tokens"
+import {
+  useAutomaticExchangeRate,
+  useQuotaHistory,
+  useQuotaUsage,
+  useTokenHistory,
+} from "./QuotaUsageProvider"
 import { currentState, sameItems } from "./selectors"
+import type { SkillItem } from "./skills-tile"
+import { SkillsTile } from "./SkillsTile"
+import { TokensTile } from "./TokensTile"
 
 import "./home-screen.css"
 
 const noHistory = createStore<HistoryState>({ rows: [] })
 const noAgents = createStore<readonly AgentConnection[]>([])
+const noTelemetryStore = createStore(noTelemetry)
+
+const ProfileLaunchButton = ({
+  profile,
+  onLaunch,
+}: {
+  readonly profile: AiProfileView
+  readonly onLaunch: () => void
+}): React.JSX.Element => {
+  const { text, title } = useProfileTokenCost(profile)
+  return (
+    <button
+      type="button"
+      className="home-bento-launch-btn home-bento-profile-btn"
+      aria-label={profile.name}
+      title={title === undefined ? text : `${text}\n${title}`}
+      onClick={onLaunch}
+    >
+      <span>{profile.name}</span>
+    </button>
+  )
+}
 
 const nextMidnight = (now: number): number => {
   const next = new Date(now)
@@ -51,6 +84,8 @@ export const HomeScreen = (): React.JSX.Element => {
   const projects = useWorkspaceState((workspace) => workspace.projects)
   const { accounts } = useQuotaUsage()
   const quotaHistory = useQuotaHistory()
+  const tokenBuckets = useTokenHistory()
+  const automaticRate = useAutomaticExchangeRate()
   const chargeNow = useNow(1000)
   const [capable, setCapable] = useState<Readonly<Record<AgentName, boolean>>>({
     claude: true,
@@ -58,11 +93,24 @@ export const HomeScreen = (): React.JSX.Element => {
     agy: true,
   })
   const aiProfiles = useUiState((state) => state.aiProfiles)
+  const prices = useUiState((state) => state.preferences.tokenPrices)
+  const manualRate = useUiState((state) => state.preferences.manualExchangeRate)
   const greetingName = useUiState((state) => state.preferences.greetingName)
   const inboxRows = useStoreSelector((backend.inbox ?? noInbox).state, (state) => state.items)
   const works = useStoreSelector(backend.works?.state ?? noWorks, (state) => state.works, sameWorks)
   const historyRows = useStoreSelector(backend.history?.state ?? noHistory, (state) => state.rows)
   const agentConnections = useStoreSelector(backend.agents?.state ?? noAgents, (state) => state)
+  const tokenSeats: readonly TokenSeat[] = projects.flatMap((project) =>
+    project.history.flatMap((session) =>
+      session.state.roster.terminals.map((terminal) => ({
+        context: `${project.id}/${session.id}`,
+        terminal,
+      })),
+    ),
+  )
+  const tokenUsageRows = useStoreSelector(backend.telemetry ?? noTelemetryStore, (telemetry) =>
+    tokenRows(tokenSeats, telemetry),
+  )
   const openAgents = projects.flatMap((project) =>
     project.history.flatMap((session) =>
       session.state.roster.terminals.flatMap((terminal) => {
@@ -96,6 +144,22 @@ export const HomeScreen = (): React.JSX.Element => {
   const today = formatHomeDate(now)
   const [fileError, setFileError] = useState<string | null>(null)
   const [leadError, setLeadError] = useState<string | null>(null)
+  const [skills, setSkills] = useState<readonly SkillItem[] | null>(null)
+  const [skillsError, setSkillsError] = useState<string | null>(null)
+  useEffect(() => {
+    let active = true
+    void backend
+      .skills?.(projectId)
+      .then((found) => {
+        if (active) setSkills(found)
+      })
+      .catch(() => {
+        if (active) setSkills(null)
+      })
+    return () => {
+      active = false
+    }
+  }, [backend, projectId])
   const waiting = useMemo(() => selectWaitingAgents(inboxRows, projectId), [inboxRows, projectId])
   const active = terminals.find(({ id }) => id === waiting.primary?.terminalId)
   const showCursor = active?.state === "running" && active.agent?.working
@@ -162,9 +226,40 @@ export const HomeScreen = (): React.JSX.Element => {
       </header>
 
       <div className="home-bento-grid enter">
+        <SkillsTile
+          skills={skills}
+          open={(skill) => {
+            if (!skills?.some(({ path }) => path === skill.path)) return
+            setSkillsError(null)
+            void commands
+              .openProjectFile(skill.path, { skillCatalogue: skills })
+              .catch(() => setSkillsError("Impossible d'ouvrir cette skill."))
+          }}
+        />
+        {skillsError && <p role="alert">{skillsError}</p>}
         <ChargeTile
           result={charge}
           onCapability={(agent, value) => setCapable((before) => ({ ...before, [agent]: value }))}
+        />
+        <TokensTile
+          rows={tokenUsageRows}
+          buckets={tokenBuckets}
+          prices={prices ?? []}
+          rate={manualRate ?? automaticRate}
+          now={chargeNow}
+          onApplyAdvice={(terminalId, advice) => {
+            if (advice.targetModel) {
+              const row = tokenUsageRows.find((entry) => entry.id === terminalId)
+              const program = row?.usage?.program
+              if (program === "claude" || program === "agy") {
+                backend.typeInto?.(
+                  { projectId, workspaceSessionId, terminalId },
+                  `/model ${advice.targetModel}`,
+                )
+              }
+            }
+            openTerminalInFocus(terminalId)
+          }}
         />
         {waiting.primary && (
           <article
@@ -223,22 +318,17 @@ export const HomeScreen = (): React.JSX.Element => {
               ))}
             {canLaunchAgent("claude") &&
               aiProfiles.map((profile) => (
-                <button
+                <ProfileLaunchButton
                   key={profile.id}
-                  type="button"
-                  className="home-bento-launch-btn home-bento-profile-btn"
-                  aria-label={profile.name}
-                  onClick={() =>
+                  profile={profile}
+                  onLaunch={() =>
                     commands.add({
                       title: `Claude · ${profile.name}`,
                       command: "claude",
                       profile: profile.id,
                     })
                   }
-                >
-                  <span>{profile.name}</span>
-                  <ProfileTokenCost profile={profile} />
-                </button>
+                />
               ))}
             {canLaunchAgent(readLead().agent) && (
               <button

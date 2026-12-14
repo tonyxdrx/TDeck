@@ -323,6 +323,7 @@ export type Runner = {
     ): Promise<AttachedTerminal>
   }
   readonly agents: {
+    skills(projectId: string): Promise<{ name: string; description: string | null; theme: string | null; path: string }[]>
     models(agent: AgentName): Promise<{ id: string; efforts: string[] }[]>
     /**
      * Where each agent stands. With `fresh` the runner reads the person's login environment
@@ -844,6 +845,7 @@ export const connectRunner = async (
         attachTerminal(connection, terminalId, mode),
     },
     agents: {
+      skills: (projectId) => call((client) => client.agents.skills({ projectId })),
       models: (agent) => call((client) => client.agents.models({ agent })),
       list: (look) => call((client) => client.agents.list(look)),
       detail: (terminalId) =>

@@ -42,6 +42,13 @@ const reply = () => Promise.resolve({ item: readme, window: windowOf("session-1"
 
 describe("files commands", () => {
   context("when opening a file", () => {
+    it("only opens an absolute skill path when it is in the supplied catalogue", async () => {
+      const app = open(reply)
+      const path = "/library/review/SKILL.md"
+      await expect(app.commands.openProjectFile(path)).rejects.toThrow("catalogue de skills")
+      await app.commands.openProjectFile(path, { skillCatalogue: [{ path }] })
+      expect(app.asked[0]!.path).toBe(path)
+    })
     it("opens it in a new project window by its absolute path, selected", async () => {
       const app = open(reply)
       await app.commands.openProjectFile("README.md")
