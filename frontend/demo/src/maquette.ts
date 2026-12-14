@@ -1,3 +1,4 @@
+import { writeChatOfferAnswered } from "@novadeck/core/agents/chat-offer"
 import { tokenDay } from "@novadeck/core/agents/telemetry"
 import { tokenHour } from "@novadeck/core/agents/token-history"
 import type { ChatRequest } from "@novadeck/core/conversation"
@@ -296,6 +297,8 @@ const seedMaquettePreferences = (): void => {
 
 export const maquetteDemo = (setup?: DemoTerminalSetup, turns = demoTurns()): Backend => {
   seedMaquettePreferences()
+  // The maquette has no Agent chat offer: its card would cover the Notifications corner.
+  writeChatOfferAnswered(true)
   const now = Date.now()
   const terminals = terminalsOf(now)
   const seed = seedOf(now, terminals)
