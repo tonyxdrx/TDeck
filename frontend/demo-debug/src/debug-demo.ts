@@ -239,6 +239,9 @@ export const createDebugDemo = (launch: DemoLaunch): Backend => {
   const backend: Backend = installs.wrap({
     ...withoutWorktrees,
     ...(preferences.exchangeRate && { exchangeRate: async () => preferences.exchangeRate?.() }),
+    ...(preferences.deepseekBalance && {
+      deepseekBalance: async () => preferences.deepseekBalance?.() ?? { ok: false, reason: "" },
+    }),
     ...(version ? { version: () => Promise.resolve(version) } : {}),
     ...(launch.worktrees && offered ? { worktrees: offered } : {}),
     ...(launch.forges && forgesOffered ? { forges: forgesOffered } : {}),

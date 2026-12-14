@@ -1,3 +1,4 @@
+import type { DeepSeekBalance } from "@novadeck/core/desktop/ai-profiles"
 import type { ExchangeRate } from "@novadeck/core/desktop/exchange-rate"
 
 import type { DemoPortable } from "./portable"
@@ -10,6 +11,7 @@ export type PreferenceScenario = {
   readonly murmur: boolean
   readonly version?: string
   readonly exchangeRate?: () => ExchangeRate | undefined
+  readonly deepseekBalance?: () => DeepSeekBalance
 }
 
 export const preferenceScenarios = {
@@ -71,6 +73,20 @@ export const preferenceScenarios = {
     voice: true,
     murmur: true,
     exchangeRate: () => ({ usdPerEuro: 1.25, date: "2026-12-10", source: "manual" }),
+  },
+  deepseekBalance: {
+    label: "Solde DeepSeek connu",
+    hint: "Quotas : la carte DeepSeek affiche « Solde : 42,50 CNY »",
+    voice: true,
+    murmur: true,
+    deepseekBalance: () => ({ ok: true, balances: [{ currency: "CNY", total: "42.50" }] }),
+  },
+  deepseekBalanceUnknown: {
+    label: "Solde DeepSeek inconnu",
+    hint: "Quotas : la carte DeepSeek affiche « Solde : inconnu (clé refusée) »",
+    voice: true,
+    murmur: true,
+    deepseekBalance: () => ({ ok: false, reason: "clé refusée" }),
   },
 } as const satisfies Record<string, PreferenceScenario>
 
