@@ -117,6 +117,14 @@
     min-height: 0;
   }
 
+  .home-bento-excerpt > span {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+
   .home-bento-btn-primary {
     height: 44px;
     border-radius: var(--radius-m);

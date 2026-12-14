@@ -84,7 +84,7 @@ const todayAt = (now: number, minutes: number): number => new Date(now).setHours
 
 const terminalsOf = (now: number): readonly TerminalMetadata[] => {
   const statuses: readonly AgentStatus[] = [
-    { working: true, attention: { kind: "question", count: 1 } },
+    { working: true, attention: { kind: "permission", count: 1 } },
     { working: true },
     {
       working: false,
@@ -140,29 +140,22 @@ const transcriptOf = (terminal: TerminalMetadata, index: number, now: number): D
   if (index !== 0) return { items, requests: [] }
   const request: ChatRequest = {
     id: "maquette-import",
-    kind: "question",
-    tool: "AskUserQuestion",
+    kind: "permission",
+    tool: "Bash",
     subject: question,
     choices: [],
     subagent: false,
     answered: false,
     askedAt: now,
+    // A plain yes among the options: the Home tile can then offer "Valider sans ouvrir".
     dialog: {
-      type: "questions",
+      type: "choices",
       id: "maquette-import-dialog",
-      chat: null,
-      questions: [
-        {
-          id: "insert",
-          header: null,
-          question,
-          multiSelect: false,
-          text: false,
-          options: [
-            { id: "yes", label: "Valider", description: null },
-            { id: "no", label: "Annuler", description: null },
-          ],
-        },
+      title: question,
+      detail: "python import_theia.py",
+      options: [
+        { id: "1", label: "Yes, proceed", text: null },
+        { id: "2", label: "No, and tell Claude what to do differently", text: "prompt" },
       ],
     },
   }
@@ -173,7 +166,7 @@ const transcriptOf = (terminal: TerminalMetadata, index: number, now: number): D
       [request.id]: (answer) => ({
         items: [],
         reply:
-          answer.type === "questions" && answer.answers[0]?.options.includes("yes")
+          answer.type === "choice" && answer.option === "1"
             ? "Insertion validée."
             : "Insertion annulée.",
       }),

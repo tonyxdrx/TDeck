@@ -43,11 +43,9 @@ export const rateTitle = (rate: ExchangeRate | undefined, manual: boolean): stri
     ? `${manual || rate.source === "manual" ? "Saisi à la main" : "BCE"} · ${rate.date} · 1 € = ${rate.usdPerEuro} $`
     : "Aucun taux de change disponible"
 
-export const ProfileTokenCost = ({
-  profile,
-}: {
-  readonly profile: PricedProfile
-}): React.JSX.Element => {
+export const useProfileTokenCost = (
+  profile: PricedProfile,
+): { readonly text: string; readonly title: string | undefined } => {
   const prices = useUiState((state) => state.preferences.tokenPrices)
   const manual = useUiState((state) => state.preferences.manualExchangeRate)
   const exchangeRate = useAutomaticExchangeRate()
@@ -65,23 +63,19 @@ export const ProfileTokenCost = ({
       measured.perHour === undefined
         ? ""
         : ` · ${formatCost({ ...measured, amount: measured.perHour })}/h`
-    return (
-      <small
-        className="settings-description text-caption"
-        title={[rateTip, measured.minimum && "Au minimum : durée de cache inconnue."]
-          .filter(Boolean)
-          .join("\n")}
-      >
-        {`${formatCost(measured)} · mesuré aujourd’hui${hourly}${measured.subscription ? " · équivalent API" : ""}`}
-      </small>
-    )
+    return {
+      text: `${formatCost(measured)} · mesuré aujourd’hui${hourly}${measured.subscription ? " · équivalent API" : ""}`,
+      title: [rateTip, measured.minimum && "Au minimum : durée de cache inconnue."]
+        .filter(Boolean)
+        .join("\n"),
+    }
   }
   const channel = profileChannel(profile.provider)
   const price =
     channel && buckets.length === 0
       ? effectiveTokenPrice({ model: profile.model, channel }, prices ?? [])
       : undefined
-  if (!price) return <small className="settings-description text-caption">—</small>
+  if (!price) return { text: "—", title: undefined }
   const estimate = (level: "bas" | "moyen" | "eleve"): string => {
     const amount = hourlyTokenEstimate(price, level, now)
     return amount === undefined
@@ -99,9 +93,18 @@ export const ProfileTokenCost = ({
   ]
     .filter(Boolean)
     .join("\n")
+  return { text: average === "—" ? average : `${average} · estimation`, title }
+}
+
+export const ProfileTokenCost = ({
+  profile,
+}: {
+  readonly profile: PricedProfile
+}): React.JSX.Element => {
+  const { text, title } = useProfileTokenCost(profile)
   return (
     <small className="settings-description text-caption" title={title}>
-      {average === "—" ? average : `${average} · estimation`}
+      {text}
     </small>
   )
 }
