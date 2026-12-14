@@ -1,4 +1,8 @@
-import { decideAutoReply, defaultAutoReplyCommands } from "@novadeck/core/agents/auto-reply"
+import {
+  decideAutoReply,
+  defaultAutoReplyCommands,
+  type AutoReplyLogEntry,
+} from "@novadeck/core/agents/auto-reply"
 import { rowKey, type Inbox } from "@novadeck/core/inbox"
 
 import { appendAutoReplyLog, type UiStore } from "./ui-store"
@@ -12,11 +16,36 @@ export const watchAutoReply = (
 ): (() => void) => {
   if (!inbox) return () => {}
   const attempted = new Set<string>()
+  // Answers sent and not yet settled: logged once the row settles or leaves the Inbox, or
+  // logged as failed when the answer ends without settling it (left to the person).
+  const pending = new Map<
+    string,
+    { terminalId: string; entry: AutoReplyLogEntry; answering: boolean }
+  >()
+
+  const settle = (inboxState: ReturnType<Inbox["state"]["getSnapshot"]>): void => {
+    for (const [key, sent] of pending) {
+      const row = inboxState.items.find((item) => rowKey(item) === key)
+      if (!row || row.settled) {
+        pending.delete(key)
+        appendAutoReplyLog(ui, sent.terminalId, sent.entry)
+      } else if (inboxState.answering[row.id]) {
+        sent.answering = true
+      } else if (sent.answering) {
+        pending.delete(key)
+        appendAutoReplyLog(ui, sent.terminalId, {
+          ...sent.entry,
+          answer: `Échec, laissé à la personne (${sent.entry.answer})`,
+        })
+      }
+    }
+  }
 
   const evaluate = (): void => {
     const inboxState = inbox.state.getSnapshot()
     const uiState = ui.getSnapshot()
     const allowedCommands = uiState.preferences.autoReplyCommands ?? defaultAutoReplyCommands
+    settle(inboxState)
 
     for (const row of inboxState.items) {
       if (row.settled || inboxState.answering[row.id]) continue
@@ -27,14 +56,18 @@ export const watchAutoReply = (
       const decision = decideAutoReply(row, level, allowedCommands)
       if (!decision) continue
       attempted.add(key)
-      inbox.answer(row.id, decision.answer)
-      appendAutoReplyLog(ui, row.source.terminalId, {
-        id: key,
-        at: now(),
-        question: decision.question,
-        answer: decision.answerLabel,
-        level,
+      pending.set(key, {
+        terminalId: row.source.terminalId,
+        answering: false,
+        entry: {
+          id: key,
+          at: now(),
+          question: decision.question,
+          answer: decision.answerLabel,
+          level,
+        },
       })
+      inbox.answer(row.id, decision.answer)
     }
   }
 

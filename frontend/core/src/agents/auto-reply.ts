@@ -49,9 +49,9 @@ export type AutoReplyDecision = {
   readonly note: string
 }
 
-const shellMetaPattern = /&&|\|\||[;|<>`\r\n]|\$\(/
+const shellMetaPattern = /[;&|<>`\r\n]|\$\(/
 const forbiddenCommandPattern =
-  /\b(push|rm|rmdir|del|erase|unlink|rd|remove-item|curl|wget|fetch|ssh|scp|sftp|rsync|nc|ncat|telnet|ftp|invoke-webrequest|invoke-restmethod|iwr|irm)\b|https?:\/\/|\bgit\s+(clean|reset\s+--hard)\b|--delete\b|\b(npm|pnpm|yarn|bun)\s+(install|add|publish|dlx|create|update)\b|\bpip\s+install\b/i
+  /\b(push|rm|rmdir|del|erase|unlink|rd|remove-item|curl|wget|fetch|ssh|scp|sftp|rsync|nc|ncat|telnet|ftp|invoke-webrequest|invoke-restmethod|iwr|irm)\b|https?:\/\/|\bgit\s+(clean|reset\s+--hard)\b|--delete\b|--pre(-glob)?\b|--output\b|--ext-diff\b|\s-exec\b|\b(npm|pnpm|yarn|bun)\s+(install|add|publish|dlx|create|update)\b|\bpip\s+install\b/i
 
 const normalizeSpaces = (text: string): string => text.trim().replace(/\s+/g, " ")
 
@@ -88,9 +88,35 @@ const unsafeToolPattern = /(delete|remove|unlink|rm|trash|erase|web|fetch|http|c
 const outsideProjectPattern = /(^|\s)(~\/\.|\/etc\/|\/usr\/|[a-z]:\\windows\b)/i
 const recommendedPattern = /\s*\(Recommended\)\s*$/i
 
-const isSafeProjectPath = (subject: string | null): boolean =>
-  subject === null ||
-  (!outsideProjectPattern.test(subject) && !forbiddenCommandPattern.test(subject))
+// A parent folder, the home folder, secrets and tools' own settings: never edited on auto.
+const sensitivePathPattern =
+  /(^|[\\/])(\.\.|~|\.ssh|\.claude|\.codex|\.gemini|\.git|\.env[^\\/]*|appdata)([\\/]|$)|^\/(etc|usr|root)\//i
+const absolutePathPattern = /^([a-z]:[\\/]|[\\/])/i
+const normalizePath = (path: string): string =>
+  path.replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase()
+
+// A path the agent reads or edits on auto: inside `projectRoot` when known, never a
+// sensitive one. An edit needs a path to check; a read may have none (a search).
+const isSafeProjectPath = (
+  subject: string | null,
+  { edit, projectRoot }: { readonly edit: boolean; readonly projectRoot: string | null },
+): boolean => {
+  if (subject === null) return !edit
+  if (outsideProjectPattern.test(subject) || forbiddenCommandPattern.test(subject)) return false
+  if (sensitivePathPattern.test(subject)) return false
+  if (projectRoot && absolutePathPattern.test(subject)) {
+    const root = normalizePath(projectRoot)
+    const path = normalizePath(subject)
+    return path === root || path.startsWith(`${root}/`)
+  }
+  return true
+}
+
+// Whether a suggested answer talks of a push, a deletion, the network or a package install.
+const mentionsForbidden = (...texts: readonly unknown[]): boolean =>
+  texts.some((text) =>
+    forbiddenCommandPattern.test(typeof text === "string" ? text : JSON.stringify(text ?? "")),
+  )
 
 const pickYesOption = (
   kind: ChatRequest["kind"],
@@ -123,6 +149,7 @@ const decideRequest = (
   request: ChatRequest,
   level: Exclude<AutoReplyLevel, "manual">,
   allowedCommands: readonly string[],
+  projectRoot: string | null,
 ): AutoReplyDecision | null => {
   const { dialog } = request
   if (!dialog || dialog.type === "raw") return null
@@ -144,10 +171,13 @@ const decideRequest = (
     if (request.kind === "permission" && dialog.type === "choices") {
       // A tool from an MCP server (mail, publishing, messages…) acts outside the project.
       if (/^mcp__/i.test(request.tool) || unsafeToolPattern.test(request.tool)) return null
+      // A patch that deletes a file is a deletion, whatever path it is shown under.
+      if (/delete file/i.test(`${dialog.title ?? ""} ${dialog.detail ?? ""}`)) return null
+      const edit = editToolPattern.test(request.tool)
       const allowed = runToolPattern.test(request.tool)
         ? isAllowedAutoCommand(request.subject, allowedCommands)
-        : (readToolPattern.test(request.tool) || editToolPattern.test(request.tool)) &&
-          isSafeProjectPath(request.subject)
+        : (readToolPattern.test(request.tool) || edit) &&
+          isSafeProjectPath(request.subject, { edit, projectRoot })
       if (!allowed) return null
       const option = pickYesOption("permission", dialog.options, false)
       if (!option) return null
@@ -168,7 +198,7 @@ const decideRequest = (
     ) {
       const [only] = dialog.questions
       const rec = only?.options.find((opt) => recommendedPattern.test(opt.label))
-      if (!only || !rec) return null
+      if (!only || !rec || mentionsForbidden(only, request.subject)) return null
       return {
         answer: {
           kind: "request",
@@ -257,7 +287,7 @@ const decideAsk = (
       return null
     }
     const chosen = ask.shape.options[ask.shape.recommend]
-    if (!chosen) return null
+    if (!chosen || mentionsForbidden(chosen, ask.subject, ask.body)) return null
     return {
       answer: {
         kind: "ask",
@@ -306,11 +336,12 @@ export const decideAutoReply = (
   row: InboxRow,
   level: AutoReplyLevel,
   allowedCommands: readonly string[] = defaultAutoReplyCommands,
+  projectRoot: string | null = null,
 ): AutoReplyDecision | null => {
   if (level === "manual" || row.settled) return null
   if (row.kind === "request") {
     if (row.request.answered) return null
-    return decideRequest(row.request, level, allowedCommands)
+    return decideRequest(row.request, level, allowedCommands, projectRoot)
   }
   if (row.kind === "ask") {
     return decideAsk(row.ask, level)

@@ -232,3 +232,73 @@ describe("auto-reply rules", () => {
     expect(formatAutoReplyTime(new Date(2026, 0, 1, 9, 5, 7).getTime())).toBe("09:05:07")
   })
 })
+
+describe("auto-reply holes found in control (6ec34c27)", () => {
+  const permission = (tool: string, subject: string | null, detail: string | null = null) =>
+    requestRow({
+      id: "r",
+      kind: "permission",
+      tool,
+      subject,
+      choices: ["Yes", "No"],
+      subagent: false,
+      answered: false,
+      askedAt: 1000,
+      dialog: {
+        type: "choices",
+        id: "d",
+        title: null,
+        detail,
+        options: [{ id: "y", label: "Yes", text: null }],
+      },
+    })
+
+  it("refuses a single & chain and tools' exec flags", () => {
+    expect(isAllowedAutoCommand("ls & python script.py")).toBe(false)
+    expect(isAllowedAutoCommand("rg --pre python motif .")).toBe(false)
+    expect(isAllowedAutoCommand("git diff --output=x")).toBe(false)
+  })
+
+  it("refuses edits with no path, a parent folder, secrets or outside the project root", () => {
+    expect(decideAutoReply(permission("Edit", null), "auto")).toBeNull()
+    expect(decideAutoReply(permission("Edit", "../secret"), "auto")).toBeNull()
+    expect(decideAutoReply(permission("Write", "C:\\Users\\me\\.ssh\\id"), "auto")).toBeNull()
+    expect(
+      decideAutoReply(permission("Edit", "/home/me/x.ts"), "auto", undefined, "/repo"),
+    ).toBeNull()
+    expect(
+      decideAutoReply(permission("Edit", "/repo/src/x.ts"), "auto", undefined, "/repo"),
+    ).not.toBeNull()
+  })
+
+  it("refuses a patch that deletes a file", () => {
+    expect(
+      decideAutoReply(permission("apply_patch", "src/a.ts", "*** Delete File: src/a.ts"), "auto"),
+    ).toBeNull()
+  })
+
+  it("refuses a recommended answer that pushes or deletes", () => {
+    const row = requestRow({
+      id: "q",
+      kind: "question",
+      tool: "AskUserQuestion",
+      subject: null,
+      choices: [],
+      subagent: false,
+      answered: false,
+      askedAt: 1000,
+      dialog: {
+        type: "questions",
+        id: "d",
+        questions: [
+          {
+            id: "q1",
+            question: "Next?",
+            options: [{ id: "a", label: "git push origin main (Recommended)" }],
+          },
+        ],
+      },
+    } as unknown as ChatRequest)
+    expect(decideAutoReply(row, "auto")).toBeNull()
+  })
+})

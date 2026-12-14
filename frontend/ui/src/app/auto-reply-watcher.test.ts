@@ -94,6 +94,15 @@ describe("watchAutoReply", () => {
       id: "r1",
       answer: { kind: "request", answer: { type: "choice", dialog: "d-r1", option: "y" } },
     })
+    // Logged only once the answer took: the row leaves the Inbox.
+    expect(ui.getSnapshot().autoReplyLogs.t1).toBeUndefined()
+
+    // Dangerous command stays unanswered in auto mode, then gets answered in full mode.
+    store.update(() => ({
+      ...emptyInbox,
+      items: [permissionRow("r2", "git push origin main", 2000)],
+    }))
+    expect(answers).toHaveLength(1)
     expect(ui.getSnapshot().autoReplyLogs.t1).toEqual([
       {
         id: "r1@1000",
@@ -104,16 +113,27 @@ describe("watchAutoReply", () => {
       },
     ])
 
-    // Dangerous command stays unanswered in auto mode, then gets answered in full mode.
-    store.update(() => ({
-      ...emptyInbox,
-      items: [permissionRow("r2", "git push origin main", 2000)],
-    }))
-    expect(answers).toHaveLength(1)
-
     setAutoReplyLevel(ui, "t1", "full")
     expect(answers).toHaveLength(2)
+    store.update(() => emptyInbox)
     expect(ui.getSnapshot().autoReplyLogs.t1).toHaveLength(2)
+
+    stop()
+  })
+
+  it("logs a failed answer as left to the person, never as validated", () => {
+    const store = createStore<InboxState>(emptyInbox)
+    const inbox: Inbox = { state: store, see: () => {}, answer: () => {} }
+    const ui = makeUi()
+    const stop = watchAutoReply(inbox, ui, { now: () => 5000 })
+    setAutoReplyLevel(ui, "t1", "auto")
+    const row = permissionRow("r1", "pnpm test")
+    store.update(() => ({ ...emptyInbox, items: [row] }))
+    store.update((state) => ({ ...state, answering: { r1: true } }))
+    store.update((state) => ({ ...state, answering: {} }))
+    expect(ui.getSnapshot().autoReplyLogs.t1?.[0]?.answer).toBe(
+      "Échec, laissé à la personne (Yes, proceed.)",
+    )
 
     stop()
   })
