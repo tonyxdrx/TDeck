@@ -51,7 +51,7 @@ export type AutoReplyDecision = {
 
 const shellMetaPattern = /[;&|<>`\r\n]|\$\(/
 const forbiddenCommandPattern =
-  /\b(push|rm|rmdir|del|erase|unlink|rd|remove-item|curl|wget|fetch|ssh|scp|sftp|rsync|nc|ncat|telnet|ftp|invoke-webrequest|invoke-restmethod|iwr|irm)\b|https?:\/\/|\bgit\s+(clean|reset\s+--hard)\b|--delete\b|--pre(-glob)?\b|--out[\w-]*|\s-o\b|--ext-diff\b|\s-exec\b|\b(npm|pnpm|yarn|bun)\s+(install|add|publish|dlx|create|update)\b|\bpip\s+install\b/i
+  /\b(push|rm|rmdir|del|erase|unlink|rd|remove-item|curl|wget|fetch|ssh|scp|sftp|rsync|nc|ncat|telnet|ftp|invoke-webrequest|invoke-restmethod|iwr|irm)\b|https?:\/\/|\bgit\s+(clean|reset\s+--hard)\b|--delete\b|--pre(-glob)?\b|--out[\w-]*|\s-o|--ext-diff\b|\s-exec\b|\b(npm|pnpm|yarn|bun)\s+(install|add|publish|dlx|create|update)\b|\bpip\s+install\b/i
 
 const normalizeSpaces = (text: string): string => text.trim().replace(/\s+/g, " ")
 
@@ -184,6 +184,12 @@ const decideRequest = (
         if (!/\*\*\* (Update|Add) File/.test(patch) || /delete file|\*\*\* Move to/i.test(patch)) {
           return null
         }
+        // Every file the patch writes must be a safe project path, not only its subject.
+        const paths = [...patch.matchAll(/\*\*\* (?:Update|Add) File: *(.+)/g)].map((m) =>
+          m[1]!.trim(),
+        )
+        if (!paths.every((path) => isSafeProjectPath(path, { edit: true, projectRoot })))
+          return null
       }
       const edit = editToolPattern.test(request.tool)
       const allowed = runToolPattern.test(request.tool)

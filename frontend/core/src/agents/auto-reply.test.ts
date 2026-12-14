@@ -258,6 +258,7 @@ describe("auto-reply holes found in control (6ec34c27)", () => {
     expect(isAllowedAutoCommand("rg --pre python motif .")).toBe(false)
     expect(isAllowedAutoCommand("git diff --output=x")).toBe(false)
     expect(isAllowedAutoCommand("git diff -o x")).toBe(false)
+    expect(isAllowedAutoCommand("git diff -ofichier")).toBe(false)
   })
 
   it("refuses edits with no path, a parent folder, secrets or outside the project root", () => {
@@ -265,6 +266,8 @@ describe("auto-reply holes found in control (6ec34c27)", () => {
     expect(decideAutoReply(permission("Edit", "../secret"), "auto")).toBeNull()
     expect(decideAutoReply(permission("Edit", "/repo/src/x.ts"), "auto")).toBeNull()
     expect(decideAutoReply(permission("apply_patch", "src/a.ts"), "auto")).toBeNull()
+    const sneaky = "*** Update File: src/a.ts\n*** Add File: ../hors-projet"
+    expect(decideAutoReply(permission("apply_patch", "src/a.ts", sneaky), "auto")).toBeNull()
     expect(decideAutoReply(permission("Write", "C:\\Users\\me\\.ssh\\id"), "auto")).toBeNull()
     expect(
       decideAutoReply(permission("Edit", "/home/me/x.ts"), "auto", undefined, "/repo"),
