@@ -270,11 +270,19 @@ const seedMaquettePreferences = (): void => {
     const key = "novadeck.preferences"
     const raw = localStorage.getItem(key)
     const parsed = raw ? (JSON.parse(raw) as Record<string, unknown>) : {}
-    if (parsed.dailyTokenBudget !== undefined && parsed.pinnedSkills !== undefined) return
+    if (
+      parsed.dailyTokenBudget !== undefined &&
+      parsed.pinnedSkills !== undefined &&
+      parsed.appearance !== undefined
+    )
+      return
     localStorage.setItem(
       key,
       JSON.stringify({
         ...parsed,
+        ...(parsed.appearance === undefined && {
+          appearance: { theme: "bento", scheme: "system", followView: true },
+        }),
         ...(parsed.dailyTokenBudget === undefined && { dailyTokenBudget: 1_000_000 }),
         ...(parsed.pinnedSkills === undefined && {
           pinnedSkills: ["ponytail", "review", "import-sql", "caveman"],

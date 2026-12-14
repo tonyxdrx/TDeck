@@ -141,4 +141,28 @@ describe("the maquette demo", () => {
       close()
     }
   })
+
+  it("seeds followView: true in preferences while keeping existing preferences", () => {
+    localStorage.clear()
+    const { close } = open()
+    try {
+      const seeded = JSON.parse(localStorage.getItem("novadeck.preferences") ?? "{}")
+      expect(seeded.appearance).toEqual({ theme: "bento", scheme: "system", followView: true })
+    } finally {
+      close()
+    }
+
+    localStorage.setItem(
+      "novadeck.preferences",
+      JSON.stringify({ appearance: { theme: "prisme", scheme: "dark", followView: false } }),
+    )
+    const again = open()
+    try {
+      const preserved = JSON.parse(localStorage.getItem("novadeck.preferences") ?? "{}")
+      expect(preserved.appearance).toEqual({ theme: "prisme", scheme: "dark", followView: false })
+      expect(preserved.dailyTokenBudget).toBe(1_000_000)
+    } finally {
+      again.close()
+    }
+  })
 })
