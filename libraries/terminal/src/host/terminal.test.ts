@@ -4,7 +4,13 @@ import { describe, expect, it, onTestFinished, vi } from "vitest"
 import type { TerminalEvent } from "../contract.js"
 import type { NativeSpawn } from "../pty/pty.js"
 import { nativeStandIn } from "../testing.js"
-import { createTerminal, type Attachment, type RunSpec, type TerminalOptions } from "./terminal.js"
+import {
+  createTerminal,
+  withoutColourReports,
+  type Attachment,
+  type RunSpec,
+  type TerminalOptions,
+} from "./terminal.js"
 
 // Each event as a transport would send it, in an envelope naming its terminal.
 const eventBytes = (event: TerminalEvent) =>
@@ -313,6 +319,25 @@ describe("a terminal's mode reports", () => {
 
   it("are not written to a Windows pseudoconsole, which would give its program the text of them", async () => {
     expect(await answered("win32")).toEqual(["write \u001b[1;1R"])
+  })
+})
+
+describe("a terminal's colour reports", () => {
+  const report = "\u001b]10;rgb:d8d8/e1e1/ffff\u001b\\\u001b]11;rgb:0707/0a0a/1414\u0007"
+  const typed = async (platform: NodeJS.Platform) => {
+    const { terminal, program, settled } = terminalOf({ platform })
+    terminal.input(`${report}hi`)
+    await settled()
+    return program.calls.filter((call) => call.startsWith("write"))
+  }
+
+  it("reach a program on a pty", async () => {
+    expect(await typed("linux")).toEqual([`write ${report}hi`])
+  })
+
+  it("never reach a Windows pseudoconsole, which would type them in the agent's input box", async () => {
+    expect(await typed("win32")).toEqual(["write hi"])
+    expect(withoutColourReports(report)).toBe("")
   })
 })
 

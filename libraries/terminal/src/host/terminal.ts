@@ -29,6 +29,15 @@ type Emitted = Event<"output"> | Event<"resized"> | Event<"exited">
 // eslint-disable-next-line no-control-regex -- Escape sequences are what it reads.
 const modeReport = /^\x1b\[\??\d+;\d+\$y$/
 
+// A colour report (OSC 10/11/12: `ESC ] 1x ; rgb:… BEL|ST`), as a terminal answers a program
+// asking for its colours. ConPTY's input does not know it either: it drops the ESC and the
+// program reads `]10;rgb:d8d8/e1e1/ffff\` as typed text, in an agent's input box.
+// eslint-disable-next-line no-control-regex -- Escape sequences are what it reads.
+const colourReports = /\x1b\]1[0-2];rgb:[^\x07\x1b]*(?:\x07|\x1b\\)/g
+
+/** `data` without the colour reports ConPTY would read as keys. */
+export const withoutColourReports = (data: string): string => data.replace(colourReports, "")
+
 // One output event's characters at most.
 const outputChars = 4096
 // How much read output may wait to be drawn before the program is paused, in characters.
@@ -471,7 +480,8 @@ export const createTerminal = (options: TerminalOptions): HostedTerminal => {
         // program reads `[?2027;0$y` as typed text (Antigravity's input box held it, so the
         // doorbell saw no box). No answer is better than a reply read as keys.
         if (conpty && modeReport.test(data)) return
-        pty.write(data)
+        const sent = conpty ? withoutColourReports(data) : data
+        if (sent) pty.write(sent)
       }),
       screen.onTitleChange((title) => fire("title", title, pty)),
       // A shell's integration reports the directory at each prompt: OSC 7 from bash, zsh and
@@ -738,7 +748,10 @@ export const createTerminal = (options: TerminalOptions): HostedTerminal => {
       return resizedAt
     },
     reporting,
-    input: (data) => {
+    input: (received) => {
+      // A colour report the viewer's screen answered would reach the program as typed text.
+      const data = conpty ? withoutColourReports(received) : received
+      if (!data) return
       // While a hold is in force, the person's keys wait their turn; the terminal's own
       // reports never do.
       const holding = held?.input ? held : undefined
