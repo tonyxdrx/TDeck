@@ -115,7 +115,7 @@ describe("A terminal's messages", () => {
   it("names a peer that's gone from the session by its handle alone", async () => {
     await openMessagesDemo()
     await terminalTab("Dev server").click()
-    await tabAction("Close Dev server").click()
+    await tabAction("Fermer Dev server").click()
     await confirmClose()
     const pane = await openMessages("Checkout implementation")
     await expect.element(conversationRow(pane, "@fox")).toBeVisible()
@@ -309,7 +309,7 @@ describe("A terminal an agent opened", () => {
   it("stops saying so once its lead's terminal is closed", async () => {
     await openMessagesDemo()
     await terminalTab("Checkout implementation").click()
-    await tabAction("Close Checkout implementation").click()
+    await tabAction("Fermer Checkout implementation").click()
     await closeLeadOnly("moth")
     await terminalTab("Checkout review").click()
     await expect.element(page.getByRole("heading", { name: "Checkout review" })).toBeVisible()
@@ -421,7 +421,7 @@ describe("A team in the sidebar", () => {
   it("ends once the lead's terminal is closed", async () => {
     await openMessagesDemo()
     await terminalTab("Checkout implementation").click()
-    await tabAction("Close Checkout implementation").click()
+    await tabAction("Fermer Checkout implementation").click()
     await closeLeadOnly("moth")
     await terminalTab("Checkout review").click()
     await expect.poll(() => teamMark("Checkout review")).toBeNull()

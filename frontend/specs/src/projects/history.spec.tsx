@@ -195,7 +195,7 @@ describe("The History panel", () => {
   context("when closing a terminal", () => {
     it("asks for a program that runs, and keeps what is closed in History", async () => {
       await openWorkspace(agents)
-      await tabAction("Close Dev server").click()
+      await tabAction("Fermer Dev server").click()
       await expect.element(closeConfirmation()).toBeVisible()
       await confirmClose()
       await expect.element(terminalTab("Dev server")).not.toBeInTheDocument()
@@ -208,7 +208,7 @@ describe("The History panel", () => {
     it("flares a dot on the History toggle for a moment, and names what landed", async () => {
       await openWorkspace(agents)
       const toggle = page.getByRole("radio", { name: "History" })
-      await tabAction("Close Dev server").click()
+      await tabAction("Fermer Dev server").click()
       await confirmClose()
       await expect.poll(() => toggle.element().querySelector(".flare-dot")).not.toBeNull()
       await expect
@@ -224,13 +224,13 @@ describe("The History panel", () => {
 
     it("says on its × where a closed terminal goes", async () => {
       await openWorkspace(agents)
-      await tabAction("Close Dev server").hover()
+      await tabAction("Fermer Dev server").hover()
       await expect.element(page.getByText("Fermer · reste dans l'Historique")).toBeVisible()
     })
 
     it("asks for an agent mid-turn, in words about its turn", async () => {
       await openWorkspace(agents)
-      await tabAction("Close Checkout implementation").click()
+      await tabAction("Fermer Checkout implementation").click()
       await expect
         .poll(() => closeConfirmation().element().textContent)
         .toMatch(/working on a turn/)

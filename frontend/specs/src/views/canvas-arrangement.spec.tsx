@@ -185,7 +185,7 @@ describe("Canvas's arrangement", () => {
       const others = storefront.filter((name) => name !== "Tests")
       const before = placesFrom(others, "Checkout implementation")
 
-      await headerAction("Tests", "Close Tests").click()
+      await headerAction("Tests", "Fermer Tests").click()
       await confirmClose()
 
       await expect.element(terminal("Tests")).not.toBeInTheDocument()

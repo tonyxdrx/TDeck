@@ -430,10 +430,10 @@ export const expectNothingSelected = async (): Promise<void> => {
     .toHaveLength(0)
 }
 
-/** Visible terminal counts such as `6 terminals`; hidden session entries use the same wording. */
+/** Visible terminal counts such as `6 terminaux`; hidden session entries use the same wording. */
 export const visibleTerminalCounts = (): (string | null)[] =>
   page
-    .getByText(/^\d+ terminals?$/)
+    .getByText(/^\d+ (?:terminal|terminaux)$/)
     .elements()
     .filter((count) => count.checkVisibility({ visibilityProperty: true }))
     .map((count) => count.textContent)

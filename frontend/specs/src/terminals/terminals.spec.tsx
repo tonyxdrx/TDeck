@@ -247,11 +247,11 @@ describe("terminal handles", () => {
           .element(page.getByRole("button", { name: "Select Dev server, @fox", exact: true }))
           .toBeVisible()
         await expect
-          .element(tabAction("Close Dev server"))
+          .element(tabAction("Fermer Dev server"))
           .toHaveAccessibleName("Close Dev server, @fox")
 
         await expect
-          .element(headerAction("Dev server", "Close Dev server"))
+          .element(headerAction("Dev server", "Fermer Dev server"))
           .toHaveAccessibleName("Close Dev server, @fox")
 
         await headerName("Dev server").dblClick()
@@ -357,7 +357,7 @@ describe("renaming terminals", () => {
       await expect.element(anyRenameField()).not.toBeInTheDocument()
       await expectStaysAbsent(terminalTab("Discarded"))
       await expect.element(terminalTab("Dev server")).toBeVisible()
-      await expect.element(tabAction("Close Dev server")).toBeVisible()
+      await expect.element(tabAction("Fermer Dev server")).toBeVisible()
     })
   })
 
@@ -458,7 +458,7 @@ describe("closing terminals", () => {
     it("removes the terminal, selects its neighbour, and updates the footer", async () => {
       await openWorkspace()
 
-      await headerAction("Checkout implementation", "Close Checkout implementation").click()
+      await headerAction("Checkout implementation", "Fermer Checkout implementation").click()
       await confirmClose()
 
       await expect.element(terminalTab("Checkout implementation")).not.toBeInTheDocument()
@@ -472,7 +472,7 @@ describe("closing terminals", () => {
     it("asks first, with Cancel ready, and keeps it when the person cancels", async () => {
       await openWorkspace()
 
-      await headerAction("Checkout implementation", "Close Checkout implementation").click()
+      await headerAction("Checkout implementation", "Fermer Checkout implementation").click()
 
       const dialog = closeConfirmation()
       await expect.element(dialog).toBeVisible()
@@ -492,7 +492,7 @@ describe("closing terminals", () => {
 
     it("holds app shortcuts back while it asks", async () => {
       await openWorkspace()
-      await headerAction("Checkout implementation", "Close Checkout implementation").click()
+      await headerAction("Checkout implementation", "Fermer Checkout implementation").click()
       await expect.element(closeConfirmation()).toBeVisible()
       const before = currentRoute()
 
@@ -505,7 +505,7 @@ describe("closing terminals", () => {
     it("keeps it when the person presses Escape", async () => {
       await openWorkspace()
 
-      await headerAction("Checkout implementation", "Close Checkout implementation").click()
+      await headerAction("Checkout implementation", "Fermer Checkout implementation").click()
       await escapeFrom(closeConfirmation())
 
       await expect.element(closeConfirmation()).not.toBeInTheDocument()
@@ -515,7 +515,7 @@ describe("closing terminals", () => {
     it("closes it once the person confirms", async () => {
       await openWorkspace()
 
-      await headerAction("Checkout implementation", "Close Checkout implementation").click()
+      await headerAction("Checkout implementation", "Fermer Checkout implementation").click()
       await confirmClose()
 
       await expect.element(terminalTab("Checkout implementation")).not.toBeInTheDocument()
@@ -526,7 +526,7 @@ describe("closing terminals", () => {
   context("when the terminal leads a team", () => {
     const openLead = async () => {
       await openWorkspace("/?demo=messages&nested=on")
-      await headerAction("Checkout implementation", "Close Checkout implementation").click()
+      await headerAction("Checkout implementation", "Fermer Checkout implementation").click()
     }
 
     it("asks as a lead, listing its team nested under the lead that leads each", async () => {
@@ -574,7 +574,7 @@ describe("closing terminals", () => {
       await chooseView("Grid")
       await expect.element(terminal("Tests")).toBeVisible()
 
-      await tabAction("Close Tests").click()
+      await tabAction("Fermer Tests").click()
       await confirmClose()
 
       await expect.element(terminalTab("Tests")).not.toBeInTheDocument()
@@ -672,7 +672,7 @@ describe("a tab's actions", () => {
     await openWorkspace()
     const hide = visibilityToggle("Dev server", "Hide")
     const rename = sidebar().getByRole("button", { name: labelled("Rename ", "Dev server") })
-    const close = tabAction("Close Dev server")
+    const close = tabAction("Fermer Dev server")
     await userEvent.unhover(terminalTab("Dev server"))
     await expect.poll(() => [opacity(hide), opacity(rename)]).toEqual([0, 0])
     expect(opacity(close)).toBe(1)
@@ -893,7 +893,7 @@ describe("reordering terminal tabs", () => {
       // The drop animation ends before the list is left to React.
       await new Promise((resolve) => setTimeout(resolve, 400))
 
-      await tabAction("Close Tests").click()
+      await tabAction("Fermer Tests").click()
       await confirmClose()
 
       await expect
