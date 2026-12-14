@@ -85,7 +85,7 @@ describe("the update progress bar", () => {
     it("waits for Zen mode to end with the footer", async () => {
       await openWorkspace("/?update=download")
       await expect.element(updating()).toBeVisible()
-      await page.getByRole("button", { name: "Enter Zen mode" }).click()
+      await page.getByRole("button", { name: "Passer en mode Zen" }).click()
       await expect.element(updating()).not.toBeInTheDocument()
       expect(bar()).toBeNull()
     })
@@ -178,7 +178,7 @@ const experimentalTab = () => preferencesDialog().getByRole("tab", { name: "Expe
 describe("the Experimental switch in Preferences", () => {
   it("is absent where the app has no updates, and so is its tab", async () => {
     await openWorkspace()
-    await openPreferencesOn("About")
+    await openPreferencesOn("À propos")
     await expect
       .element(preferencesDialog().getByRole("heading", { name: "Updates" }))
       .not.toBeInTheDocument()
@@ -188,13 +188,13 @@ describe("the Experimental switch in Preferences", () => {
 
   it("starts off, and stays on once turned on, also when Preferences opens again", async () => {
     await openWorkspace("/?update=ready")
-    await openPreferencesOn("About")
+    await openPreferencesOn("À propos")
     await expect.element(experimental()).toBeEnabled()
     await expect.element(experimental()).toHaveAttribute("aria-checked", "false")
     await experimental().click()
     await expect.element(experimental()).toHaveAttribute("aria-checked", "true")
     await closePreferences()
-    await openPreferencesOn("About")
+    await openPreferencesOn("À propos")
     await expect.element(experimental()).toHaveAttribute("aria-checked", "true")
     await experimental().click()
     await expect.element(experimental()).toHaveAttribute("aria-checked", "false")
@@ -202,14 +202,14 @@ describe("the Experimental switch in Preferences", () => {
 
   it("shows the Experimental tab, with agent avatars, while it is on", async () => {
     await openWorkspace("/?update=ready")
-    await openPreferencesOn("About")
+    await openPreferencesOn("À propos")
     expect(experimentalTab().query()).toBeNull()
     await experimental().click()
     await experimentalTab().click()
     await expect
       .element(preferencesDialog().getByRole("switch", { name: "Agent avatars" }))
       .toBeVisible()
-    await preferencesDialog().getByRole("tab", { name: "About" }).click()
+    await preferencesDialog().getByRole("tab", { name: "À propos" }).click()
     await experimental().click()
     await expect.element(experimentalTab()).not.toBeInTheDocument()
   })
@@ -217,13 +217,13 @@ describe("the Experimental switch in Preferences", () => {
   it("turns agent worktrees off with it, so they never stay on without their toggle", async () => {
     const worktrees = () => preferencesDialog().getByRole("switch", { name: "Agent worktrees" })
     await openWorkspace("/?update=ready")
-    await openPreferencesOn("About")
+    await openPreferencesOn("À propos")
     await experimental().click()
     await experimentalTab().click()
     await expect.element(worktrees()).toHaveAttribute("aria-checked", "false")
     await worktrees().click()
     await expect.element(worktrees()).toHaveAttribute("aria-checked", "true")
-    await preferencesDialog().getByRole("tab", { name: "About" }).click()
+    await preferencesDialog().getByRole("tab", { name: "À propos" }).click()
     await experimental().click()
     await experimental().click()
     await experimentalTab().click()
@@ -236,7 +236,7 @@ describe("the Experimental switch in Preferences", () => {
     await openWorkspace("/projects/storefront/sessions/initial/focus?update=ready&panel=worktrees")
     await expect.element(sidebar()).toHaveAccessibleName("Terminals")
     await expectStaysAbsent(sidebarPanel("Worktrees"))
-    await openPreferencesOn("About")
+    await openPreferencesOn("À propos")
     await experimental().click()
     await experimentalTab().click()
     await worktrees().click()
@@ -245,7 +245,7 @@ describe("the Experimental switch in Preferences", () => {
     await sidebarPanel("Worktrees").click()
     await expect.element(sidebar()).toHaveAccessibleName("Worktrees")
     // Turning them off again, with Worktrees open, takes the panel away and goes back to Terminals.
-    await openPreferencesOn("About")
+    await openPreferencesOn("À propos")
     await experimental().click()
     await closePreferences()
     await expect.element(sidebarPanel("Worktrees")).not.toBeInTheDocument()
@@ -254,7 +254,7 @@ describe("the Experimental switch in Preferences", () => {
 
   it("forgets a step back to the Worktrees panel once it is gone", async () => {
     await openWorkspace("/?update=ready")
-    await openPreferencesOn("About")
+    await openPreferencesOn("À propos")
     await experimental().click()
     await experimentalTab().click()
     await preferencesDialog().getByRole("switch", { name: "Agent worktrees" }).click()
@@ -262,7 +262,7 @@ describe("the Experimental switch in Preferences", () => {
     await sidebarPanel("Worktrees").click()
     await sidebarPanel("Inbox").click()
     await expect.element(sidebar()).toHaveAccessibleName("Inbox")
-    await openPreferencesOn("About")
+    await openPreferencesOn("À propos")
     await experimental().click()
     await closePreferences()
     await expect.element(sidebarPanel("Worktrees")).not.toBeInTheDocument()
@@ -274,14 +274,14 @@ describe("the Experimental switch in Preferences", () => {
   it("turns agent worktrees off when Preferences opens again and the channel reads stable", async () => {
     const worktrees = () => preferencesDialog().getByRole("switch", { name: "Agent worktrees" })
     await openWorkspace("/?update=ready")
-    await openPreferencesOn("About")
+    await openPreferencesOn("À propos")
     await experimental().click()
     await experimentalTab().click()
     await worktrees().click()
     await expect.element(worktrees()).toHaveAttribute("aria-checked", "true")
     await closePreferences()
     setChannelStable()
-    await openPreferencesOn("About")
+    await openPreferencesOn("À propos")
     await expect.element(experimental()).toHaveAttribute("aria-checked", "false")
     await expect.element(experimentalTab()).not.toBeInTheDocument()
     await experimental().click()

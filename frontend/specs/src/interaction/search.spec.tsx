@@ -42,7 +42,7 @@ describe("finding a terminal", () => {
     it("opens search", async () => {
       await openWorkspace()
 
-      await page.getByRole("button", { name: "Find a terminal" }).click()
+      await page.getByRole("button", { name: "Rechercher un terminal" }).click()
 
       await expect.element(findDialog()).toBeVisible()
     })
@@ -174,7 +174,7 @@ describe("finding a terminal", () => {
       it(`opens the result in ${name}`, async () => {
         await openWorkspace()
         await chooseView(name)
-        await page.getByRole("button", { name: "Find a terminal" }).click()
+        await page.getByRole("button", { name: "Rechercher un terminal" }).click()
         await expect.element(findDialog().getByText(`Open in ${name}`)).toBeVisible()
 
         await searchResult("Build").click()

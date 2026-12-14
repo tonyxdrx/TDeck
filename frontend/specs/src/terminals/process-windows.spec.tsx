@@ -24,7 +24,7 @@ describe("process windows", () => {
 
       await expect.element(terminal(name)).toHaveAttribute("data-process-window", program)
       await expect.element(headerName(name)).toBeVisible()
-      await expect.element(headerAction(name, `Close ${name}`)).toBeVisible()
+      await expect.element(headerAction(name, `Fermer ${name}`)).toBeVisible()
       await expect.element(commandInput(name)).toBeVisible()
       await typeInto(name, `Draft for ${program}`)
       await expect.element(terminal("Dev server")).not.toHaveAttribute("data-process-window")
@@ -39,7 +39,7 @@ describe("process windows", () => {
       await expect.element(terminal(name)).toHaveAttribute("data-process-window", program)
       await expect.element(headerName(name)).toBeVisible()
       await expect.poll(() => draftOf(name)).toBe(`Draft for ${program}`)
-      await expect.element(headerAction(name, "Open in Canvas")).toBeVisible()
+      await expect.element(headerAction(name, "Ouvrir en Canvas")).toBeVisible()
     },
   )
 })

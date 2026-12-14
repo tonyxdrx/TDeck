@@ -50,11 +50,11 @@ describe("Focus view", () => {
       await openWorkspace()
       await terminalTab("Runtime").click()
 
-      await terminal("Runtime").getByRole("button", { name: "Open in Grid" }).click()
+      await terminal("Runtime").getByRole("button", { name: "Ouvrir en Grid" }).click()
 
       await expect.element(view("Grid")).toBeChecked()
       await expect
-        .element(gridView().getByRole("region", { name: labelled("", "Runtime", " terminal") }))
+        .element(gridView().getByRole("region", { name: labelled("Terminal ", "Runtime") }))
         .toBeVisible()
       await expect.element(terminal("Build")).toBeInTheDocument()
       await expectSelected("Runtime")

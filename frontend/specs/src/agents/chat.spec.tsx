@@ -35,7 +35,7 @@ const answeredMs = 500
 
 // Chooses how agents show in Preferences → Appearance, Chat or Terminal, and closes Preferences.
 const setChatView = async (on: boolean): Promise<void> => {
-  await openPreferencesOn("Appearance")
+  await openPreferencesOn("Apparence")
   const dialog = preferencesDialog()
   const choice = dialog.getByRole("radio", { name: on ? "Chat" : "Terminal" })
   await choice.click()
@@ -63,7 +63,7 @@ describe("The chat view", () => {
   it("stays once Experimental is turned off, as it isn't one of the experimental features", async () => {
     await openChatDemo("/", { experimental: true })
     await openChat("Build")
-    await openPreferencesOn("About")
+    await openPreferencesOn("À propos")
     const dialog = preferencesDialog()
     const experimental = dialog.getByRole("switch", { name: "Experimental" })
     await expect.element(experimental).toHaveAttribute("aria-checked", "true")

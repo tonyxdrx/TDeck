@@ -47,14 +47,14 @@ export const viewBox = (): Box => {
 export const boxesOf = (names: string[]): Record<string, Box> =>
   Object.fromEntries(names.map((name) => [name, boxOf(terminal(name))]))
 
-const allTerminals = (): Element[] => page.getByRole("region", { name: / terminal$/ }).elements()
+const allTerminals = (): Element[] => page.getByRole("region", { name: /^Terminal / }).elements()
 
 /** The terminal a person sees at a point of the Canvas view, if any. */
 export const terminalAt = (point: Point): string | undefined => {
   const view = screenBox(canvasView())
   const hit = document.elementFromPoint(view.left + point.x, view.top + point.y)
   const owner = allTerminals().find((element) => hit && element.contains(hit))
-  return owner && nameOf(owner.getAttribute("aria-label")!.replace(/ terminal$/, ""))
+  return owner && nameOf(owner.getAttribute("aria-label")!.replace(/^Terminal /, ""))
 }
 
 /** Guards a gesture's starting point: it must be bare Canvas, not a terminal. */

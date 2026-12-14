@@ -119,7 +119,7 @@ describe("The project window", () => {
     await expect.element(terminal("package.json")).toBeVisible()
     await sidebarPanel("Terminals").click()
     const menu = await windowMenu("package.json")
-    await menu.getByRole("menuitem", { name: "Close" }).click()
+    await menu.getByRole("menuitem", { name: "Fermer" }).click()
     await expect.element(terminal("package.json")).not.toBeInTheDocument()
 
     await sidebarPanel("Files").click()
@@ -135,7 +135,7 @@ describe("The project window", () => {
 
     const menu = await windowMenu("package.json")
 
-    await expect.element(menu.getByRole("menuitem", { name: "Close" })).toBeVisible()
+    await expect.element(menu.getByRole("menuitem", { name: "Fermer" })).toBeVisible()
     await expect.element(menu.getByRole("menuitem", { name: "Rename" })).not.toBeInTheDocument()
     await expect.element(menu.getByRole("menuitem", { name: /^Dock in/ })).not.toBeInTheDocument()
   })

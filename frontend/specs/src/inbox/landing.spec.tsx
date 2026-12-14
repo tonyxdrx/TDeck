@@ -51,7 +51,7 @@ describe("The landing rule", () => {
     it("leaves it unread and lands it", async () => {
       await open(docs)
       const away = page
-        .getByRole("button", { name: /^Select / })
+        .getByRole("button", { name: /^Sélectionner / })
         .first()
         .element() as HTMLElement
 
@@ -95,7 +95,7 @@ describe("The landing rule", () => {
         .not.toContain(demoInboxIds.done)
 
       await page
-        .getByRole("button", { name: /^Select / })
+        .getByRole("button", { name: /^Sélectionner / })
         .first()
         .click()
       await sidebarPanel("Inbox").click()

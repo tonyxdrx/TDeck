@@ -7,7 +7,7 @@ import { context, describe, expect, it } from "../test"
 // while the person looks at storefront.
 const agents = "/?demo=agents"
 const bell = () => page.getByRole("radio", { name: /^Inbox, \d+ waiting$/ })
-const enterZen = () => page.getByRole("button", { name: "Enter Zen mode" })
+const enterZen = () => page.getByRole("button", { name: "Passer en mode Zen" })
 const zenBell = () =>
   page
     .getByRole("group", { name: "Zen controls" })

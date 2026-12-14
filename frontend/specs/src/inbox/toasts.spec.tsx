@@ -246,7 +246,7 @@ describe("The Inbox's toasts", () => {
     it("rings no toast, and no OS notice", async () => {
       await open()
       await page.getByRole("button", { name: "Préférences de l'espace de travail" }).click()
-      await preferencesDialog().getByRole("tab", { name: "General" }).click()
+      await preferencesDialog().getByRole("tab", { name: "Général" }).click()
       const toggle = preferencesDialog().getByRole("switch", {
         name: "Notify when an agent needs you",
       })

@@ -173,7 +173,7 @@ describe("pinned project shortcuts", () => {
     it("leaves the key to a tab's rename field", async () => {
       pinInOrder()
       await openWorkspace()
-      await tabAction("Rename Dev server").click()
+      await tabAction("Renommer Dev server").click()
       await expect.element(sidebarRenameField("Dev server")).toHaveFocus()
 
       const event = digitKeydown(2, {}, sidebarRenameField("Dev server").element())

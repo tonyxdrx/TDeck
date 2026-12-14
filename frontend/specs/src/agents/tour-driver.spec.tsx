@@ -175,7 +175,7 @@ describe("The tour's driver", () => {
   it("ends when its lead's terminal closes", async () => {
     await startTour(`${offered}&tourAgent=quiet&tourPatienceMs=60000`)
     await coachSays("Your agent is starting")
-    await tabAction(`Close ${terminalTabNames()[0]}`).click()
+    await tabAction(`Fermer ${terminalTabNames()[0]}`).click()
     // A running agent asks first.
     if (closeConfirmation().query()) await confirmClose()
     await expect.element(coach()).not.toBeInTheDocument()

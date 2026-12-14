@@ -86,7 +86,7 @@ describe("workspace motion", () => {
       await expect.poll(() => draftOf("Checkout review")).toBe("retained draft")
 
       await terminal("Checkout review")
-        .getByRole("button", { name: labelled("Focus ", "Checkout review") })
+        .getByRole("button", { name: labelled("Focus sur ", "Checkout review") })
         .click()
       await expect.element(view("Focus")).toBeChecked()
       await animationsFinished()
@@ -174,7 +174,7 @@ describe("A team's wire", () => {
       tab
         .querySelector(".sidebar-item-select")
         ?.getAttribute("aria-label")
-        ?.startsWith(`Select ${name}`),
+        ?.startsWith(`Sélectionner ${name}`),
     )!
   const laidOut = (name: string) => tabOf(name).getClientRects().length > 0
   const gutter = () => document.querySelector<HTMLElement>("[data-team-wire-gutter]")

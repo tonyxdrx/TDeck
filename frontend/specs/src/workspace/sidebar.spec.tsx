@@ -85,7 +85,7 @@ describe("sidebar settings", () => {
   context("when the project has more than one session", () => {
     it("names the open session after the Terminals heading's count", async () => {
       await openWorkspace()
-      const heading = () => sidebar().getByRole("heading", { name: /^Terminals/ })
+      const heading = () => sidebar().getByRole("heading", { name: /^Terminaux/ })
       const scope = () =>
         document.querySelector("#terminals-panel .sidebar-panel-scope")?.textContent ?? null
       await expect.element(heading()).toBeVisible()

@@ -382,9 +382,9 @@ describe("arrow navigation", () => {
     it("skips it", async () => {
       await openWorkspace()
       await pressShortcut("preferences")
-      await preferencesDialog().getByRole("tab", { name: "Appearance" }).click()
+      await preferencesDialog().getByRole("tab", { name: "Apparence" }).click()
       await preferencesDialog().getByRole("checkbox", { name: "Grid" }).click()
-      await preferencesDialog().getByRole("button", { name: "Close preferences" }).click()
+      await preferencesDialog().getByRole("button", { name: "Fermer les préférences" }).click()
       await expect.element(preferencesDialog()).not.toBeInTheDocument()
       await enterNavigateMode()
 
@@ -422,7 +422,7 @@ describe("navigate mode", () => {
     it("stops navigating, so Enter presses the control", async () => {
       await openWorkspace()
       await enterNavigateMode()
-      const enterZen = page.getByRole("button", { name: "Enter Zen mode" })
+      const enterZen = page.getByRole("button", { name: "Passer en mode Zen" })
       enterZen.element().focus()
       await expect.element(navigateChip()).not.toBeInTheDocument()
 
@@ -670,7 +670,7 @@ describe("typing in a terminal", () => {
       await expect.element(terminalCount(6)).toBeVisible()
       await expectStaysAbsent(findDialog())
       await expectStaysAbsent(page.getByRole("group", { name: "Zen controls" }))
-      await expect.element(page.getByRole("button", { name: "Enter Zen mode" })).toBeVisible()
+      await expect.element(page.getByRole("button", { name: "Passer en mode Zen" })).toBeVisible()
       await expect.element(view("Focus")).toBeChecked()
       await expect.element(sidebar()).toBeVisible()
       await expectSelected("Checkout review")

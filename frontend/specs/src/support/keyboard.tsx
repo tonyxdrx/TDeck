@@ -93,7 +93,7 @@ export const recentSwitcher = (): Locator =>
 export const recentOption = (name: string): Locator =>
   recentSwitcher().getByRole("option", { name: labelled("", name) })
 
-export const preferencesDialog = (): Locator => page.getByRole("dialog", { name: "Preferences" })
+export const preferencesDialog = (): Locator => page.getByRole("dialog", { name: "Préférences" })
 
 /**
  * Opens Preferences from the workspace's button, pressed from the keyboard, and waits for the
@@ -119,7 +119,7 @@ export const openPreferencesOn = async (tab: string): Promise<void> => {
 
 /** Closes Preferences with its close button, and waits for it to go. */
 export const closePreferences = async (): Promise<void> => {
-  await preferencesDialog().getByRole("button", { name: "Close preferences" }).click()
+  await preferencesDialog().getByRole("button", { name: "Fermer les préférences" }).click()
   await expect.element(preferencesDialog()).not.toBeInTheDocument()
 }
 
@@ -132,4 +132,4 @@ export const newTerminalName = "Terminal"
 
 /** The Terminals sidebar heading, which counts the open terminals. */
 export const terminalCount = (count: number): Locator =>
-  page.getByRole("heading", { name: `Terminals ${count}`, exact: true })
+  page.getByRole("heading", { name: `Terminaux ${count}`, exact: true })

@@ -114,7 +114,7 @@ export const dragCardToBar = async (
   await drag(pulled, taskbar(to))
 }
 
-const terminals = (): Element[] => page.getByRole("region", { name: / terminal$/ }).elements()
+const terminals = (): Element[] => page.getByRole("region", { name: /^Terminal / }).elements()
 
 /** A point in `view`, relative to it, where no terminal window covers it. */
 export const freeSpaceIn = (view: Locator): { x: number; y: number } => {

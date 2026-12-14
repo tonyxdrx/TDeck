@@ -388,7 +388,7 @@ describe("dictation", () => {
       expect(microphone.live()).toBe(0)
       // Addons still offers it.
       await pressShortcut("preferences")
-      await preferencesDialog().getByRole("tab", { name: "Addons" }).click()
+      await preferencesDialog().getByRole("tab", { name: "Extensions" }).click()
       await expect
         .element(
           preferencesDialog()
@@ -410,7 +410,7 @@ describe("dictation", () => {
 
       // Off until it is installed: the install is what turns it on again.
       await pressShortcut("preferences")
-      await preferencesDialog().getByRole("tab", { name: "Addons" }).click()
+      await preferencesDialog().getByRole("tab", { name: "Extensions" }).click()
       const card = preferencesDialog().getByRole("region", { name: "Voice input" })
       const enabled = card.getByRole("switch", { name: "Enabled" })
       await expect.element(enabled).toHaveAttribute("aria-checked", "false")

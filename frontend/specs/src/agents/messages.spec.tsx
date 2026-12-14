@@ -235,7 +235,7 @@ describe("Who named a terminal", () => {
 
   it("leaves a rename in progress alone when the person right-clicks in its field", async () => {
     await openMessagesDemo()
-    await tabAction("Rename Checkout review").click()
+    await tabAction("Renommer Checkout review").click()
     const field = sidebarRenameField("Checkout review")
     await expect.element(field).toHaveFocus()
     await userEvent.keyboard("Half")
@@ -248,7 +248,7 @@ describe("Who named a terminal", () => {
 
   it("leaves a rename in progress alone when the person long-presses its field", async () => {
     await openMessagesDemo()
-    await tabAction("Rename Checkout review").click()
+    await tabAction("Renommer Checkout review").click()
     const field = sidebarRenameField("Checkout review")
     await expect.element(field).toHaveFocus()
     await userEvent.keyboard("Draft")
@@ -273,7 +273,7 @@ describe("Who named a terminal", () => {
   it("keeps the tab itself through a rename", async () => {
     await openMessagesDemo()
     const before = terminalTab("Checkout review").element().closest("[data-terminal-tab-id]")
-    await tabAction("Rename Checkout review").click()
+    await tabAction("Renommer Checkout review").click()
     await expect.element(sidebarRenameField("Checkout review")).toHaveFocus()
     await userEvent.keyboard("Review{Enter}")
     await expect.element(terminalTab("Review")).toBeVisible()
@@ -298,12 +298,12 @@ describe("A terminal an agent opened", () => {
   it("says which terminal leads it by handle, and its name on hover", async () => {
     await openMessagesDemo()
     await terminalTab("Checkout review").click()
-    const lead = page.getByText("led by @moth", { exact: true })
+    const lead = page.getByText("mené par @moth", { exact: true })
     await expect.element(lead).toBeVisible()
     // Its tab keeps its own handle, which its lead names it by.
     await expect.element(terminalTab("Checkout review").getByText(/^@[a-z]+$/)).toBeVisible()
-    expect(await tooltipOf(lead)).toBe("Directed by the agent in @moth · Checkout implementation")
-    expect(page.getByText(/^led by @owl/).elements()).toHaveLength(0)
+    expect(await tooltipOf(lead)).toBe("Mené par l'agent dans @moth · Checkout implementation")
+    expect(page.getByText(/^mené par @owl/).elements()).toHaveLength(0)
   })
 
   it("stops saying so once its lead's terminal is closed", async () => {
@@ -313,7 +313,7 @@ describe("A terminal an agent opened", () => {
     await closeLeadOnly("moth")
     await terminalTab("Checkout review").click()
     await expect.element(page.getByRole("heading", { name: "Checkout review" })).toBeVisible()
-    await expectStaysAbsent(page.getByText(/^led by @moth/))
+    await expectStaysAbsent(page.getByText(/^mené par @moth/))
   })
 })
 
@@ -321,15 +321,15 @@ describe("A terminal that leads others", () => {
   it("says how many it leads, and whom on hover", async () => {
     await openMessagesDemo()
     await terminalTab("Checkout implementation").click()
-    const leads = page.getByText("leads 1", { exact: true })
+    const leads = page.getByText("mène 1", { exact: true })
     await expect.element(leads).toBeVisible()
-    expect(await tooltipOf(leads)).toBe("Directs the agents in @crow")
+    expect(await tooltipOf(leads)).toBe("Mène les agents dans @crow")
   })
 
   it("is said only in the lead's own window", async () => {
     await openMessagesDemo()
     await terminalTab("Checkout review").click()
-    await expect.element(page.getByText("led by @moth", { exact: true })).toBeVisible()
+    await expect.element(page.getByText("mené par @moth", { exact: true })).toBeVisible()
     const windows = [...document.querySelectorAll("[data-terminal-leads]")].map(
       (leads) =>
         leads.closest(".terminal-window")?.querySelector("[data-terminal-name]")?.textContent,
@@ -407,7 +407,7 @@ describe("A team in the sidebar", () => {
     const tap = document.querySelector<HTMLElement>(".team-wire-tap")!
     const name = () =>
       document
-        .querySelector('[aria-label^="Select Checkout review"]')!
+        .querySelector('[aria-label^="Sélectionner Checkout review"]')!
         .closest("[data-terminal-tab-id]")!
         .querySelector(".sidebar-item-copy strong")!
         .getBoundingClientRect()

@@ -210,14 +210,23 @@ export const chooseView = async (name: "Focus" | "Grid" | "Canvas"): Promise<voi
 
 export const sidebar = (): Locator => page.getByRole("complementary")
 
+const sidebarPanelLabel = {
+  Terminals: "Terminaux",
+  Files: "Fichiers",
+  Sessions: "Sessions",
+  History: "Historique",
+  Inbox: "Notifications",
+  Worktrees: "Worktrees",
+}
+
 export const sidebarPanel = (
-  name: "Terminals" | "Files" | "Sessions" | "History" | "Inbox" | "Worktrees",
+  name: keyof typeof sidebarPanelLabel,
 ): Locator =>
   page
     .getByRole("radiogroup", { name: "Sidebar actions" })
-    // The Inbox adds how many wait to its name, e.g. "Inbox, 3 waiting".
+    // The Inbox adds how many wait to its name.
     .getByRole("radio", {
-      name: name === "Inbox" ? new RegExp(`^${name}(,|$)`) : name,
+      name: name === "Inbox" ? /^(?:Notifications$|Inbox,)/ : sidebarPanelLabel[name],
     })
 
 /** `text` as a regular expression that matches it as written. */
@@ -235,11 +244,11 @@ export const labelled = (before: string, name: string, after = ""): RegExp =>
 
 /** A terminal as shown in the active Focus, Grid, or Canvas view. */
 export const terminal = (name: string): Locator =>
-  page.getByRole("region", { name: labelled("", name, " terminal") })
+  page.getByRole("region", { name: labelled("Terminal ", name) })
 
 /** A terminal's entry in the Terminals sidebar. */
 export const terminalTab = (name: string): Locator =>
-  page.getByRole("button", { name: labelled("Select ", name) })
+  page.getByRole("button", { name: labelled("Sélectionner ", name) })
 
 /**
  * Puts keyboard focus on a terminal's sidebar tab, as Tab or a screen reader would. A mouse
@@ -272,7 +281,7 @@ export const focusStage = async (): Promise<void> => {
 
 /** The footer's note while navigating. */
 export const navigateChip = (): Locator =>
-  page.getByRole("status").filter({ hasText: "Navigating" })
+  page.getByRole("status").filter({ hasText: "Navigation" })
 
 /** Presses Shift+Esc, the way a person starts navigating the workspace. */
 export const enterNavigateMode = async (): Promise<void> => {
@@ -320,7 +329,7 @@ export const terminalText = (name: string): string => terminalLines(name).join("
 
 // The terminals in view.
 const shownTerminals = (): Element[] =>
-  [...document.querySelectorAll('section[aria-label$=" terminal"]')].filter((region) =>
+  [...document.querySelectorAll('section[aria-label^="Terminal "]')].filter((region) =>
     region.checkVisibility({ visibilityProperty: true }),
   )
 
@@ -411,9 +420,9 @@ export const outputTextElement = (name: string, text: string): HTMLElement => {
 /** Terminal names in sidebar order. */
 export const terminalTabNames = (): string[] =>
   page
-    .getByRole("button", { name: /^Select / })
+    .getByRole("button", { name: /^Sélectionner / })
     .elements()
-    .map((element) => nameOf(element.getAttribute("aria-label")!.replace(/^Select /, "")))
+    .map((element) => nameOf(element.getAttribute("aria-label")!.replace(/^Sélectionner /, "")))
 
 export const expectSelected = async (name: string): Promise<void> => {
   await expect.element(terminalTab(name)).toHaveAttribute("aria-current", "true")
@@ -423,17 +432,17 @@ export const expectNothingSelected = async (): Promise<void> => {
   await expect
     .poll(() =>
       page
-        .getByRole("button", { name: /^Select / })
+        .getByRole("button", { name: /^Sélectionner / })
         .elements()
         .filter((tab) => tab.getAttribute("aria-current") === "true"),
     )
     .toHaveLength(0)
 }
 
-/** Visible terminal counts such as `6 terminaux`; hidden session entries use the same wording. */
+/** Visible terminal counts in the footer and in saved session entries. */
 export const visibleTerminalCounts = (): (string | null)[] =>
   page
-    .getByText(/^\d+ (?:terminal|terminaux)$/)
+    .getByText(/^\d+ (?:terminals?|terminaux)$/)
     .elements()
     .filter((count) => count.checkVisibility({ visibilityProperty: true }))
     .map((count) => count.textContent)

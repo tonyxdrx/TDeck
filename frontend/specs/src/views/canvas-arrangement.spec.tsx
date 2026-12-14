@@ -96,7 +96,7 @@ const dragTabOnto = async (source: string, destination: string): Promise<void> =
 }
 
 const focusButton = (name: string): Locator =>
-  terminal(name).getByRole("button", { name: labelled("Focus ", name) })
+  terminal(name).getByRole("button", { name: labelled("Focus sur ", name) })
 
 describe("Canvas's arrangement", () => {
   context("when opened over windows on no team and one team", () => {
@@ -141,7 +141,7 @@ describe("Canvas's arrangement", () => {
       await openCanvas()
       const before = placesFrom(storefront, "Checkout implementation")
 
-      await page.getByRole("button", { name: "New terminal", exact: true }).click()
+      await page.getByRole("button", { name: "Nouveau terminal", exact: true }).click()
 
       await expect.element(terminal(newTerminalName)).toBeVisible()
       await expectSelected(newTerminalName)
@@ -161,7 +161,7 @@ describe("Canvas's arrangement", () => {
     it("is still first in the block the next time Canvas opens", async () => {
       await openWorkspace()
       await openCanvas()
-      await page.getByRole("button", { name: "New terminal", exact: true }).click()
+      await page.getByRole("button", { name: "Nouveau terminal", exact: true }).click()
       await expect.element(terminal(newTerminalName)).toBeVisible()
 
       await chooseView("Grid")
@@ -226,7 +226,7 @@ describe("Canvas's arrangement", () => {
 
       await focusButton("Checkout implementation").click()
       await expect.element(view("Focus")).toBeChecked()
-      await page.getByRole("button", { name: "Open in Canvas" }).click()
+      await page.getByRole("button", { name: "Ouvrir en Canvas" }).click()
 
       await expect.element(view("Canvas")).toBeChecked()
       const after = await settled(() => boxesOf(storefront))

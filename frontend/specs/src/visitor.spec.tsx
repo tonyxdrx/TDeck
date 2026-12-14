@@ -66,14 +66,14 @@ describe("the visitor build", () => {
     await expect.element(workspaceSwitcher()).toBeVisible()
     expect(page.getByRole("button", { name: "Open the debug panel" }).query()).toBeNull()
     await page.getByRole("button", { name: "Préférences de l'espace de travail" }).click()
-    const dialog = page.getByRole("dialog", { name: "Preferences" })
+    const dialog = page.getByRole("dialog", { name: "Préférences" })
     await expect.element(dialog).toBeVisible()
-    await expect.element(dialog.getByRole("tab", { name: "General" })).toBeVisible()
+    await expect.element(dialog.getByRole("tab", { name: "Général" })).toBeVisible()
     expect(dialog.getByRole("tab", { name: "Agents" }).query()).toBeNull()
     await expect
-      .element(dialog.getByRole("tab", { name: "General" }))
+      .element(dialog.getByRole("tab", { name: "Général" }))
       .toHaveAttribute("aria-selected", "true")
-    expect(dialog.getByRole("tab", { name: "Addons" }).query()).toBeNull()
+    expect(dialog.getByRole("tab", { name: "Extensions" }).query()).toBeNull()
   })
 
   describe("in a window too narrow for the app", () => {
@@ -81,7 +81,7 @@ describe("the visitor build", () => {
     const openers: Record<string, () => Promise<unknown>> = {
       Preferences: async () => {
         await page.getByRole("button", { name: "Préférences de l'espace de travail" }).click()
-        await expect.element(page.getByRole("dialog", { name: "Preferences" })).toBeVisible()
+        await expect.element(page.getByRole("dialog", { name: "Préférences" })).toBeVisible()
       },
       "the sidebar, as a drawer": async () => {
         await sidebarPanel("Sessions").click()
@@ -125,11 +125,11 @@ describe("the visitor build", () => {
     it("brings a dialog the address names back when the window widens, with focus inside", async () => {
       await openVisitor()
       await page.getByRole("button", { name: "Préférences de l'espace de travail" }).click()
-      await expect.element(page.getByRole("dialog", { name: "Preferences" })).toBeVisible()
+      await expect.element(page.getByRole("dialog", { name: "Préférences" })).toBeVisible()
       await page.viewport(390, 800)
       await expect.element(panel()).toBeVisible()
       await page.viewport(1440, 900)
-      const dialog = page.getByRole("dialog", { name: "Preferences" })
+      const dialog = page.getByRole("dialog", { name: "Préférences" })
       await expect.element(dialog).toBeVisible()
       await expect.poll(() => dialog.element().contains(document.activeElement)).toBe(true)
     })
@@ -328,7 +328,7 @@ describe("the visitor build", () => {
     const waiting = (count: number) => page.getByRole("radio", { name: `Inbox, ${count} waiting` })
     // Answers what the agent in the terminal asks with its first option, on its screen.
     const answer = async (name: string): Promise<void> => {
-      await page.getByRole("button", { name: labelled("Select ", name) }).click()
+      await page.getByRole("button", { name: labelled("Sélectionner ", name) }).click()
       await typeInto(name, "1")
       await press("{Enter}")
     }
@@ -342,7 +342,7 @@ describe("the visitor build", () => {
       // The visitor looks at the asking terminal: its Inbox row lands on the bell at once, quietly.
       await expect.element(bell()).toHaveAccessibleName("Inbox, 1 waiting")
       await expect.element(workspaceSwitcher()).not.toHaveAttribute("data-project-status")
-      await page.getByRole("button", { name: labelled("Select ", "Checkout review") }).click()
+      await page.getByRole("button", { name: labelled("Sélectionner ", "Checkout review") }).click()
       await expect.element(bell()).toHaveAccessibleName("Inbox, 1 waiting")
     })
 

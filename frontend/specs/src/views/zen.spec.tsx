@@ -25,7 +25,7 @@ import {
 } from "../support/workspace"
 import { context, describe, expect, it } from "../test"
 
-const enterZen = () => page.getByRole("button", { name: "Enter Zen mode" })
+const enterZen = () => page.getByRole("button", { name: "Passer en mode Zen" })
 const dock = () => page.getByRole("group", { name: "Zen controls" })
 const showControls = () => dock().getByRole("button", { name: "Show Zen controls" })
 const hideControls = () => dock().getByRole("button", { name: "Hide Zen controls" })

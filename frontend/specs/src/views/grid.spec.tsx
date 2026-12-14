@@ -91,9 +91,9 @@ const dragTabOnto = async (source: string, destination: string): Promise<void> =
 /** Terminal names in the order the Grid presents them. */
 const gridTerminalNames = (): string[] =>
   gridView()
-    .getByRole("region", { name: / terminal$/ })
+    .getByRole("region", { name: /^Terminal / })
     .elements()
-    .map((element) => nameOf(element.getAttribute("aria-label")!.replace(/ terminal$/, "")))
+    .map((element) => nameOf(element.getAttribute("aria-label")!.replace(/^Terminal /, "")))
 
 /** Waits for a newly shown Grid terminal and returns its name. */
 const newTerminalName = async (before: string[]): Promise<string> => {
@@ -183,7 +183,7 @@ describe("Grid view", () => {
       const before = tileBoxes()
       const [first, second, third] = Object.keys(before)
 
-      await headerAction(second!, `Close ${second}`).click()
+      await headerAction(second!, `Fermer ${second}`).click()
       await confirmClose()
       await expect.poll(() => gridTerminalNames()).not.toContain(second)
 
@@ -834,11 +834,11 @@ describe("Grid view", () => {
     it("opens that terminal in Focus", async () => {
       await openGrid()
 
-      await page.getByRole("button", { name: labelled("Focus ", "Runtime") }).click()
+      await page.getByRole("button", { name: labelled("Focus sur ", "Runtime") }).click()
 
       await expect.element(view("Focus")).toBeChecked()
       await expect
-        .element(focusView().getByRole("region", { name: labelled("", "Runtime", " terminal") }))
+        .element(focusView().getByRole("region", { name: labelled("Terminal ", "Runtime") }))
         .toBeVisible()
       await expect.element(terminal("Checkout implementation")).not.toBeInTheDocument()
       await expectSelected("Runtime")

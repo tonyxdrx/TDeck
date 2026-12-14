@@ -283,7 +283,7 @@ describe("An agent that finishes", () => {
 
   it("offers a notification only in the desktop app, on unless turned off", async () => {
     await openWorkspace()
-    await openPreferencesOn("General")
+    await openPreferencesOn("Général")
     const toggle = preferencesDialog().getByRole("switch", {
       name: "Notify when an agent finishes",
     })
@@ -479,7 +479,7 @@ describe("Connecting agents", () => {
       await choice.click()
       await welcome().getByRole("button", { name: "Let’s build something" }).click()
       await expect.element(welcome()).not.toBeInTheDocument()
-      await openPreferencesOn("General")
+      await openPreferencesOn("Général")
       await expect
         .element(preferencesDialog().getByRole("switch", { name: "Transcripts" }))
         .toHaveAttribute("aria-checked", "false")
@@ -494,7 +494,7 @@ describe("Connecting agents", () => {
         .toHaveAccessibleDescription(/Chat with agents instead of a terminal/)
       await welcome().getByRole("button", { name: "Let’s build something" }).click()
       await expect.element(welcome()).not.toBeInTheDocument()
-      await openPreferencesOn("Appearance")
+      await openPreferencesOn("Apparence")
       await expect.element(preferencesDialog().getByRole("radio", { name: "Chat" })).toBeChecked()
     })
 
@@ -506,7 +506,7 @@ describe("Connecting agents", () => {
         .toBeVisible()
       await welcome().getByRole("button", { name: "Let’s build something" }).click()
       await expect.element(welcome()).not.toBeInTheDocument()
-      await openPreferencesOn("Appearance")
+      await openPreferencesOn("Apparence")
       await expect
         .element(preferencesDialog().getByRole("radio", { name: "Terminal" }))
         .toBeChecked()
@@ -516,7 +516,7 @@ describe("Connecting agents", () => {
       await openWorkspace("/?demo=welcome")
       await welcome().getByRole("button", { name: "Skip for now" }).click()
       await expect.element(welcome()).not.toBeInTheDocument()
-      await openPreferencesOn("Appearance")
+      await openPreferencesOn("Apparence")
       await expect
         .element(preferencesDialog().getByRole("radio", { name: "Terminal" }))
         .toBeChecked()
@@ -531,7 +531,7 @@ describe("Connecting agents", () => {
       await expect.element(welcome()).not.toBeInTheDocument()
       expect(document.documentElement.dataset.scheme).toBe("dark")
       await openPreferences()
-      await preferencesDialog().getByRole("tab", { name: "Appearance" }).click()
+      await preferencesDialog().getByRole("tab", { name: "Apparence" }).click()
       await expect.element(preferencesDialog().getByRole("radio", { name: "Dark" })).toBeChecked()
     })
 
@@ -546,7 +546,7 @@ describe("Connecting agents", () => {
       await welcome().getByRole("checkbox", { name: "Transcripts" }).click()
       await welcome().getByRole("button", { name: "Skip for now" }).click()
       await expect.element(welcome()).not.toBeInTheDocument()
-      await openPreferencesOn("General")
+      await openPreferencesOn("Général")
       await expect
         .element(preferencesDialog().getByRole("switch", { name: "Transcripts" }))
         .toHaveAttribute("aria-checked", "true")

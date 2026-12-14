@@ -22,7 +22,7 @@ import {
 import { context, describe, expect, it } from "../test"
 
 const disableView = async (name: "Focus" | "Grid" | "Canvas"): Promise<void> => {
-  await openPreferencesOn("Appearance")
+  await openPreferencesOn("Apparence")
   await page.getByRole("group", { name: "View modes" }).getByRole("checkbox", { name }).click()
   await closePreferences()
 }
@@ -48,7 +48,7 @@ describe("workspace views", () => {
         await chooseView(name)
 
         await expect
-          .poll(() => page.getByRole("region", { name: / terminal$/ }).elements())
+          .poll(() => page.getByRole("region", { name: /^Terminal / }).elements())
           .toHaveLength(6)
         await expectSelected("Dev server")
       })
@@ -99,13 +99,13 @@ describe("available view modes", () => {
 
     it("offers the remaining windowed view from the Focus header", async () => {
       await openWorkspace()
-      await expect.element(page.getByRole("button", { name: "Open in Grid" })).toBeVisible()
+      await expect.element(page.getByRole("button", { name: "Ouvrir en Grid" })).toBeVisible()
 
       await disableView("Grid")
 
-      await expect.element(page.getByRole("button", { name: "Open in Canvas" })).toBeVisible()
+      await expect.element(page.getByRole("button", { name: "Ouvrir en Canvas" })).toBeVisible()
       await expect
-        .element(page.getByRole("button", { name: "Open in Grid" }))
+        .element(page.getByRole("button", { name: "Ouvrir en Grid" }))
         .not.toBeInTheDocument()
     })
 
@@ -127,14 +127,14 @@ describe("available view modes", () => {
       await openWorkspace()
       await chooseView("Grid")
       await expect
-        .element(page.getByRole("button", { name: labelled("Focus ", "Tests") }))
+        .element(page.getByRole("button", { name: labelled("Focus sur ", "Tests") }))
         .toBeInTheDocument()
 
       await disableView("Focus")
 
       await expect.element(view("Focus")).not.toBeInTheDocument()
       await expect
-        .element(page.getByRole("button", { name: labelled("Focus ", "Tests") }))
+        .element(page.getByRole("button", { name: labelled("Focus sur ", "Tests") }))
         .not.toBeInTheDocument()
     })
   })
@@ -159,9 +159,9 @@ describe("available view modes", () => {
       await expect.element(viewSwitcher().getByRole("radio")).toHaveLength(3)
       await expect.element(viewSwitcher().getByRole("radio", { name: "Accueil" })).toBeVisible()
       await expect.element(viewSwitcher().getByRole("radio", { name: "Quotas" })).toBeVisible()
-      await expect.element(page.getByRole("button", { name: "Enter Zen mode" })).toBeVisible()
+      await expect.element(page.getByRole("button", { name: "Passer en mode Zen" })).toBeVisible()
 
-      await page.getByRole("button", { name: "Enter Zen mode" }).click()
+      await page.getByRole("button", { name: "Passer en mode Zen" }).click()
       const dock = page.getByRole("group", { name: "Zen controls" })
       await expect.element(dock.getByRole("button", { name: "Exit Zen" })).toBeVisible()
       await expect.element(dock.getByRole("button", { name: /view$/ })).not.toBeInTheDocument()

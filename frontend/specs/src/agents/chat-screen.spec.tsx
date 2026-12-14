@@ -53,7 +53,7 @@ describe("The terminal behind a chat", () => {
       if (project) await expect.element(card).toBeVisible()
       await expect.poll(() => rowsOf(name)).toBeGreaterThanOrEqual(40)
 
-      await openPreferencesOn("Appearance")
+      await openPreferencesOn("Apparence")
       await preferencesDialog().getByRole("radio", { name: "Terminal" }).click()
       await userEvent.keyboard("{Escape}")
       await expect.element(chatOf(name)).not.toBeInTheDocument()

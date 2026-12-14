@@ -7,7 +7,7 @@ import { context, describe, expect, it } from "../test"
 
 const tab = (name: "Agents" | "About"): Locator => preferencesDialog().getByRole("tab", { name })
 
-const about = (): Locator => preferencesDialog().getByRole("tabpanel", { name: "About" })
+const about = (): Locator => preferencesDialog().getByRole("tabpanel", { name: "À propos" })
 const row = (): Locator => about().getByRole("button", { name: "Uninstall…" })
 const dialog = (): Locator => page.getByRole("alertdialog")
 const slow = { timeout: 6000 }
@@ -16,7 +16,7 @@ describe("Preferences' Uninstall TDeck", () => {
   context("where the app offers none or nothing", () => {
     it.each([["/"], ["/?uninstall=unavailable"]])("is absent on %s", async (route) => {
       await openWorkspace(route)
-      await openPreferencesOn("About")
+      await openPreferencesOn("À propos")
       await expect.element(about().getByRole("heading", { name: "TDeck" })).toBeVisible()
       await expect.element(about().getByText("Version")).toBeVisible()
       await expectStaysAbsent(row())
@@ -27,7 +27,7 @@ describe("Preferences' Uninstall TDeck", () => {
   context("for a copy a package manager installed", () => {
     it("gives the command to copy, with no way to uninstall from here", async () => {
       await openWorkspace("/?uninstall=manual")
-      await openPreferencesOn("About")
+      await openPreferencesOn("À propos")
       await expect.element(about().getByText(/Homebrew installed TDeck/)).toBeVisible()
       await expect.element(about().getByText("brew uninstall --cask novadeck")).toBeVisible()
       vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined)
@@ -40,7 +40,7 @@ describe("Preferences' Uninstall TDeck", () => {
   context("for a copy the app removes", () => {
     it("asks first, keeping data by default, and cancels without a trace", async () => {
       await openWorkspace("/?uninstall=removed")
-      await openPreferencesOn("About")
+      await openPreferencesOn("À propos")
       await expect.element(about().getByText("Removes the app from this computer.")).toBeVisible()
       await row().click()
       await expect.element(dialog().getByText("Uninstall this app?")).toBeVisible()
@@ -56,7 +56,7 @@ describe("Preferences' Uninstall TDeck", () => {
 
     it("disconnects the connected agents, shows Removing…, then offers Quit", async () => {
       await openWorkspace("/?uninstall=removed")
-      await openPreferencesOn("About")
+      await openPreferencesOn("À propos")
       await tab("Agents").click()
       const claude = preferencesDialog().getByRole("switch", { name: "Claude Code" })
       await claude.click()
@@ -72,7 +72,7 @@ describe("Preferences' Uninstall TDeck", () => {
 
     it("has no data choice where the app has no data folder", async () => {
       await openWorkspace("/?uninstall=no-data")
-      await openPreferencesOn("About")
+      await openPreferencesOn("À propos")
       await row().click()
       await expect.element(dialog().getByText("Uninstall this app?")).toBeVisible()
       expect(dialog().getByRole("checkbox").query()).toBeNull()
@@ -80,7 +80,7 @@ describe("Preferences' Uninstall TDeck", () => {
 
     it("keeps the dialog open with the reason when the removal fails", async () => {
       await openWorkspace("/?uninstall=failed")
-      await openPreferencesOn("About")
+      await openPreferencesOn("À propos")
       await row().click()
       await dialog().getByRole("button", { name: "Uninstall", exact: true }).click()
       await expect
@@ -93,7 +93,7 @@ describe("Preferences' Uninstall TDeck", () => {
 
     it("keeps the advice of a failure after the terminals ended, on every retry", async () => {
       await openWorkspace("/?uninstall=stopped")
-      await openPreferencesOn("About")
+      await openPreferencesOn("À propos")
       await row().click()
       const retry = async (): Promise<void> => {
         await dialog().getByRole("button", { name: "Uninstall", exact: true }).click()
@@ -107,7 +107,7 @@ describe("Preferences' Uninstall TDeck", () => {
 
     it("lets a Trash refusal succeed on the second try", async () => {
       await openWorkspace("/?uninstall=trash")
-      await openPreferencesOn("About")
+      await openPreferencesOn("À propos")
       await row().click()
       await dialog().getByRole("button", { name: "Uninstall", exact: true }).click()
       await expect
@@ -119,7 +119,7 @@ describe("Preferences' Uninstall TDeck", () => {
 
     it("hands over to the platform's uninstaller, which finishes the job", async () => {
       await openWorkspace("/?uninstall=windows")
-      await openPreferencesOn("About")
+      await openPreferencesOn("À propos")
       await row().click()
       await expect
         .element(dialog().getByText(/Windows' uninstaller finishes the job/))
@@ -133,7 +133,7 @@ describe("Preferences' Uninstall TDeck", () => {
 
     it("gives the leftover command to copy before Quit", async () => {
       await openWorkspace("/?uninstall=leftover")
-      await openPreferencesOn("About")
+      await openPreferencesOn("À propos")
       await row().click()
       await dialog().getByRole("button", { name: "Uninstall", exact: true }).click()
       await expect

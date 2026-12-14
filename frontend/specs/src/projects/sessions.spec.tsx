@@ -611,8 +611,8 @@ describe("narrow screens", () => {
         view("Focus"),
         view("Grid"),
         view("Canvas"),
-        page.getByRole("button", { name: "Enter Zen mode" }),
-        page.getByRole("button", { name: "Find a terminal" }),
+        page.getByRole("button", { name: "Passer en mode Zen" }),
+        page.getByRole("button", { name: "Rechercher un terminal" }),
         page.getByRole("button", { name: "Préférences de l'espace de travail" }),
       ]
       for (const action of actions) {
@@ -647,7 +647,7 @@ describe("narrow screens", () => {
       await phone()
       await openWorkspace()
       await sidebarPanel("Terminals").click()
-      const drawer = page.getByRole("dialog", { name: "Terminals" })
+      const drawer = page.getByRole("dialog", { name: "Terminaux" })
       await expect.element(drawer).toBeVisible()
       const toggles = drawer.getByRole("radio")
       const place = () =>
@@ -674,10 +674,10 @@ describe("narrow screens", () => {
 
       await sidebarPanel("Terminals").click()
 
-      const drawer = page.getByRole("dialog", { name: "Terminals" })
+      const drawer = page.getByRole("dialog", { name: "Terminaux" })
       await expect.element(drawer).toBeVisible()
 
-      await drawer.getByRole("button", { name: labelled("Select ", "Runtime") }).click()
+      await drawer.getByRole("button", { name: labelled("Sélectionner ", "Runtime") }).click()
 
       await expect.element(drawer).not.toBeInTheDocument()
       await expect.element(terminal("Runtime")).toBeVisible()
@@ -695,7 +695,7 @@ describe("narrow screens", () => {
 
       await drawer.getByRole("button", { name: "New session" }).click()
 
-      const terminals = page.getByRole("dialog", { name: "Terminals" })
+      const terminals = page.getByRole("dialog", { name: "Terminaux" })
       await expect.element(terminals).toBeVisible()
       await expect
         .element(terminals.getByRole("button", { name: "Nouveau terminal" }))

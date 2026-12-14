@@ -88,14 +88,14 @@ const flownTo = (name: string): Promise<boolean> =>
   settled(() => boxOf(terminal(name))).then(fillsView)
 
 const focusButton = (name: string): Locator =>
-  terminal(name).getByRole("button", { name: labelled("Focus ", name) })
+  terminal(name).getByRole("button", { name: labelled("Focus sur ", name) })
 
 /** Opens `name` in Focus from its header and comes back with Open in Canvas, to the same camera. */
 const expectRoundTripKeepsCamera = async (name: string): Promise<void> => {
   const before = await settled(() => boxesOf(names))
   await focusButton(name).click()
   await expect.element(view("Focus")).toBeChecked()
-  await page.getByRole("button", { name: "Open in Canvas" }).click()
+  await page.getByRole("button", { name: "Ouvrir en Canvas" }).click()
 
   await expect.element(view("Canvas")).toBeChecked()
   const after = await settled(() => boxesOf(names))
@@ -566,11 +566,11 @@ describe("Canvas", () => {
       await doubleClickHeader("Checkout implementation")
       expect(await flownTo("Checkout implementation")).toBe(true)
       await terminal("Checkout implementation")
-        .getByRole("button", { name: labelled("Focus ", "Checkout implementation") })
+        .getByRole("button", { name: labelled("Focus sur ", "Checkout implementation") })
         .click()
       await expect.element(view("Focus")).toBeChecked()
 
-      await page.getByRole("button", { name: "Open in Canvas" }).click()
+      await page.getByRole("button", { name: "Ouvrir en Canvas" }).click()
       await expect.element(view("Canvas")).toBeChecked()
       const back = await settled(() => boxOf(terminal("Checkout implementation")))
       expect(fillsView(back)).toBe(false)
@@ -615,7 +615,7 @@ describe("Canvas", () => {
       await openCanvas()
 
       await terminal("Checkout review")
-        .getByRole("button", { name: labelled("Focus ", "Checkout review") })
+        .getByRole("button", { name: labelled("Focus sur ", "Checkout review") })
         .click()
 
       await expect.element(view("Focus")).toBeChecked()
@@ -683,7 +683,7 @@ describe("Canvas", () => {
       await terminalTab("Tests").click()
       await expectSelected("Tests")
 
-      await page.getByRole("button", { name: "Open in Canvas" }).click()
+      await page.getByRole("button", { name: "Ouvrir en Canvas" }).click()
 
       await expect.element(view("Canvas")).toBeChecked()
       // Zoomed in past the view's size, it comes back in the middle rather than inside.

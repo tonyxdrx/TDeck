@@ -82,7 +82,7 @@ describe("creating terminals", () => {
         it("adds a selected terminal that is shown right away and counted in the footer", async () => {
           await openWorkspace()
           await chooseView(name)
-          await expect.poll(visibleTerminalCounts).toEqual(["6 terminals"])
+          await expect.poll(visibleTerminalCounts).toEqual(["6 terminaux"])
 
           if (trigger === "new terminal shortcut") {
             await terminalTab("Dev server").click()
@@ -94,7 +94,7 @@ describe("creating terminals", () => {
           await expectSelected(newTerminalName)
           await expect.element(terminal(newTerminalName)).toBeInViewport()
           await expect.poll(() => draftOf(newTerminalName)).toBe("")
-          await expect.poll(visibleTerminalCounts).toEqual(["7 terminals"])
+          await expect.poll(visibleTerminalCounts).toEqual(["7 terminaux"])
         })
       })
     }
@@ -124,7 +124,7 @@ describe("creating terminals", () => {
       await openWorkspace()
       await newTerminalButton().click()
       await expect.element(commandInput(newTerminalName)).toHaveFocus()
-      await tabAction(`Rename ${newTerminalName}`).click()
+      await tabAction(`Renommer ${newTerminalName}`).click()
       await expect.element(sidebarRenameField(newTerminalName)).toHaveFocus()
 
       await press("My shell{Enter}")
@@ -136,7 +136,7 @@ describe("creating terminals", () => {
     it("keeps the original name when Escape is pressed", async () => {
       await openWorkspace()
       await newTerminalButton().click()
-      await tabAction(`Rename ${newTerminalName}`).click()
+      await tabAction(`Renommer ${newTerminalName}`).click()
       await expect.element(sidebarRenameField(newTerminalName)).toHaveFocus()
 
       await press("Discarded{Escape}")
@@ -151,12 +151,12 @@ describe("creating terminals", () => {
       await openWorkspace()
       await chooseView("Grid")
       await newTerminalButton().click()
-      await tabAction(`Rename ${newTerminalName}`).click()
+      await tabAction(`Renommer ${newTerminalName}`).click()
       await expect.element(sidebarRenameField(newTerminalName)).toHaveFocus()
 
       await press("Scratch")
       await sidebar()
-        .getByRole("heading", { name: /^Terminals/ })
+        .getByRole("heading", { name: /^Terminaux/ })
         .click()
 
       await expect.element(anyRenameField()).not.toBeInTheDocument()
@@ -169,7 +169,7 @@ describe("creating terminals", () => {
     it("opens the Terminals sidebar and focuses the new terminal", async () => {
       await openWorkspace()
       await chooseView("Grid")
-      await sidebar().getByRole("button", { name: "Hide terminals" }).click()
+      await sidebar().getByRole("button", { name: "Hide terminaux" }).click()
       await expect.element(sidebar()).not.toBeInTheDocument()
 
       await pressShortcut("newTerminal")
@@ -185,7 +185,7 @@ describe("creating terminals", () => {
     it("focuses the new terminal without opening its name editor", async () => {
       await openWorkspace()
       await chooseView("Grid")
-      await page.getByRole("button", { name: "Enter Zen mode" }).click()
+      await page.getByRole("button", { name: "Passer en mode Zen" }).click()
       await expect.element(sidebar()).not.toBeInTheDocument()
 
       await page.getByRole("button", { name: "New terminal" }).click()
@@ -244,15 +244,15 @@ describe("terminal handles", () => {
 
         // A screen reader names the tab by its handle all the same, right after its name.
         await expect
-          .element(page.getByRole("button", { name: "Select Dev server, @fox", exact: true }))
+          .element(page.getByRole("button", { name: "Sélectionner Dev server, @fox", exact: true }))
           .toBeVisible()
         await expect
           .element(tabAction("Fermer Dev server"))
-          .toHaveAccessibleName("Close Dev server, @fox")
+          .toHaveAccessibleName("Fermer Dev server, @fox")
 
         await expect
           .element(headerAction("Dev server", "Fermer Dev server"))
-          .toHaveAccessibleName("Close Dev server, @fox")
+          .toHaveAccessibleName("Fermer Dev server, @fox")
 
         await headerName("Dev server").dblClick()
         await expect
@@ -266,7 +266,7 @@ describe("terminal handles", () => {
           .element(terminal("Renamed server").getByText("@fox", { exact: true }))
           .toBeVisible()
         await expect
-          .element(page.getByRole("button", { name: "Select Renamed server, @fox", exact: true }))
+          .element(page.getByRole("button", { name: "Sélectionner Renamed server, @fox", exact: true }))
           .toBeVisible()
       })
     })
@@ -325,10 +325,10 @@ describe("renaming terminals", () => {
       await openWorkspace()
       await chooseView("Grid")
 
-      await tabAction("Rename Dev server").click()
+      await tabAction("Renommer Dev server").click()
       await expect.element(sidebarRenameField("Dev server")).toHaveFocus()
       await press("  Local shell  ")
-      await tabAction("Save name for Dev server").click()
+      await tabAction("Enregistrer le nom de Dev server").click()
 
       await expect.element(terminalTab("Local shell")).toBeVisible()
       await expect.element(headerName("Local shell")).toBeVisible()
@@ -337,7 +337,7 @@ describe("renaming terminals", () => {
     it("keeps arrows and Shift+arrows in the field", async () => {
       await openWorkspace()
       await chooseView("Grid")
-      await tabAction("Rename Dev server").click()
+      await tabAction("Renommer Dev server").click()
       await expect.element(sidebarRenameField("Dev server")).toHaveFocus()
 
       await press("{ArrowDown}{Shift>}{ArrowLeft}{/Shift}")
@@ -350,9 +350,9 @@ describe("renaming terminals", () => {
     it("discards the draft with the Cancel button", async () => {
       await openWorkspace()
 
-      await tabAction("Rename Dev server").click()
+      await tabAction("Renommer Dev server").click()
       await press("Discarded")
-      await tabAction("Cancel renaming Dev server").click()
+      await tabAction("Annuler le renommage de Dev server").click()
 
       await expect.element(anyRenameField()).not.toBeInTheDocument()
       await expectStaysAbsent(terminalTab("Discarded"))
@@ -379,7 +379,7 @@ describe("renaming terminals", () => {
       await openWorkspace()
       await chooseView("Grid")
       await terminalTab("Tests").click()
-      await sidebar().getByRole("button", { name: "Hide terminals" }).click()
+      await sidebar().getByRole("button", { name: "Hide terminaux" }).click()
       await expect.element(sidebar()).not.toBeInTheDocument()
       await enterNavigateMode()
 
@@ -409,7 +409,7 @@ describe("renaming terminals", () => {
     it("shows the same draft in both fields and keeps editing when moving between them", async () => {
       await openWorkspace()
       await chooseView("Grid")
-      await tabAction("Rename Dev server").click()
+      await tabAction("Renommer Dev server").click()
       await expect.element(sidebarRenameField("Dev server")).toHaveFocus()
 
       await press("Shared")
@@ -424,7 +424,7 @@ describe("renaming terminals", () => {
     it("ends the edit in both places when Escape is pressed in either", async () => {
       await openWorkspace()
       await chooseView("Grid")
-      await tabAction("Rename Dev server").click()
+      await tabAction("Renommer Dev server").click()
       await press("Discarded")
       await headerRenameField("Dev server").click()
 
@@ -464,7 +464,7 @@ describe("closing terminals", () => {
       await expect.element(terminalTab("Checkout implementation")).not.toBeInTheDocument()
       await expectSelected("Dev server")
       await expect.element(terminal("Dev server")).toBeVisible()
-      await expect.poll(visibleTerminalCounts).toEqual(["5 terminals"])
+      await expect.poll(visibleTerminalCounts).toEqual(["5 terminaux"])
     })
   })
 
@@ -486,7 +486,7 @@ describe("closing terminals", () => {
 
       await expect.element(dialog).not.toBeInTheDocument()
       await expect.element(terminalTab("Checkout implementation")).toBeInTheDocument()
-      await expect.poll(visibleTerminalCounts).toEqual(["6 terminals"])
+      await expect.poll(visibleTerminalCounts).toEqual(["6 terminaux"])
       await expect.element(commandInput("Checkout implementation")).toHaveFocus()
     })
 
@@ -519,7 +519,7 @@ describe("closing terminals", () => {
       await confirmClose()
 
       await expect.element(terminalTab("Checkout implementation")).not.toBeInTheDocument()
-      await expect.poll(visibleTerminalCounts).toEqual(["5 terminals"])
+      await expect.poll(visibleTerminalCounts).toEqual(["5 terminaux"])
     })
   })
 
@@ -580,7 +580,7 @@ describe("closing terminals", () => {
       await expect.element(terminalTab("Tests")).not.toBeInTheDocument()
       await expect.element(terminal("Tests")).not.toBeInTheDocument()
       await expectSelected("Checkout implementation")
-      await expect.poll(visibleTerminalCounts).toEqual(["5 terminals"])
+      await expect.poll(visibleTerminalCounts).toEqual(["5 terminaux"])
     })
   })
 
@@ -589,14 +589,14 @@ describe("closing terminals", () => {
       await openWorkspace()
       for (const name of terminalTabNames()) {
         // eslint-disable-next-line no-await-in-loop -- Each close changes the list.
-        await tabAction(`Close ${name}`).click()
+        await tabAction(`Fermer ${name}`).click()
         // Every demo terminal but Build runs a program, so closing it asks first.
         // eslint-disable-next-line no-await-in-loop -- Answers this close before the next.
         if (name !== "Build") await confirmClose()
       }
 
       await expect.element(page.getByRole("heading", { name: "No terminals open" })).toBeVisible()
-      await expect.poll(visibleTerminalCounts).toEqual(["0 terminals"])
+      await expect.poll(visibleTerminalCounts).toEqual(["0 terminaux"])
 
       await newTerminalButton().click()
       await press("{Enter}")
@@ -609,7 +609,7 @@ describe("closing terminals", () => {
       await openWorkspace()
       for (const name of terminalTabNames().slice(1)) {
         // eslint-disable-next-line no-await-in-loop -- Each close changes the list.
-        await tabAction(`Close ${name}`).click()
+        await tabAction(`Fermer ${name}`).click()
         // Every demo terminal but Build runs a program, so closing it asks first.
         // eslint-disable-next-line no-await-in-loop -- Answers this close before the next.
         if (name !== "Build") await confirmClose()
@@ -632,7 +632,7 @@ describe("closing terminals", () => {
 
         await expect.element(terminalTab("Dev server")).not.toBeInTheDocument()
         await expect.element(terminal("Dev server")).not.toBeInTheDocument()
-        await expect.poll(visibleTerminalCounts).toEqual(["5 terminals"])
+        await expect.poll(visibleTerminalCounts).toEqual(["5 terminaux"])
       })
 
       it("does nothing outside navigate mode", async () => {
@@ -645,7 +645,7 @@ describe("closing terminals", () => {
 
         await expectStaysAbsent(closeConfirmation())
         await expectSelected("Dev server")
-        await expect.poll(visibleTerminalCounts).toEqual(["6 terminals"])
+        await expect.poll(visibleTerminalCounts).toEqual(["6 terminaux"])
       })
 
       it("leaves the terminal open when Delete is pressed in its command input", async () => {
@@ -659,9 +659,9 @@ describe("closing terminals", () => {
         await press("{Delete}")
 
         await expect.poll(() => draftOf("Checkout review")).toBe("pm run")
-        await expectStaysAbsent(page.getByText("5 terminals", { exact: true }))
+        await expectStaysAbsent(page.getByText("5 terminaux", { exact: true }))
         await expectSelected("Checkout review")
-        await expect.poll(visibleTerminalCounts).toEqual(["6 terminals"])
+        await expect.poll(visibleTerminalCounts).toEqual(["6 terminaux"])
       })
     })
   }
@@ -671,7 +671,7 @@ describe("a tab's actions", () => {
   it("show Hide and Rename under the pointer, and Close always", async () => {
     await openWorkspace()
     const hide = visibilityToggle("Dev server", "Hide")
-    const rename = sidebar().getByRole("button", { name: labelled("Rename ", "Dev server") })
+    const rename = sidebar().getByRole("button", { name: labelled("Renommer ", "Dev server") })
     const close = tabAction("Fermer Dev server")
     await userEvent.unhover(terminalTab("Dev server"))
     await expect.poll(() => [opacity(hide), opacity(rename)]).toEqual([0, 0])
@@ -694,7 +694,7 @@ describe("hiding terminals from Grid and Canvas", () => {
 
       await userEvent.unhover(show)
 
-      const rename = sidebar().getByRole("button", { name: labelled("Rename ", "Dev server") })
+      const rename = sidebar().getByRole("button", { name: labelled("Renommer ", "Dev server") })
       await expect.poll(() => look(show.element())).toEqual(look(rename.element()))
     })
 

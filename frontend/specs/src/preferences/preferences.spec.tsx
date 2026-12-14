@@ -22,13 +22,13 @@ import { context, describe, expect, it } from "../test"
 
 /** Opens Preferences on its Appearance tab, which holds the theme, the mode, the layout and the text. */
 const openAppearance = async (): Promise<void> => {
-  await openPreferencesOn("Appearance")
+  await openPreferencesOn("Apparence")
   await expect.element(tab("Appearance")).toHaveAttribute("aria-selected", "true")
 }
 
 /** Opens Preferences on its General tab, which holds the notifications, the bell and the transcripts. */
 const openGeneral = async (): Promise<void> => {
-  await openPreferencesOn("General")
+  await openPreferencesOn("Général")
   await expect.element(tab("General")).toHaveAttribute("aria-selected", "true")
 }
 
@@ -100,7 +100,7 @@ describe("Preferences' version", () => {
     await openWorkspace()
     await openPreferences()
     await tab("About").click()
-    const about = preferencesDialog().getByRole("tabpanel", { name: "About" })
+    const about = preferencesDialog().getByRole("tabpanel", { name: "À propos" })
     await expect.element(about.getByText("Version")).toBeVisible()
     await expect.element(about.getByText("0.0.79")).toBeVisible()
     expect(getComputedStyle(about.getByText("0.0.79").element()).userSelect).toBe("text")
@@ -110,7 +110,7 @@ describe("Preferences' version", () => {
     await openWorkspace("/?version=dev")
     await openPreferences()
     await tab("About").click()
-    const about = preferencesDialog().getByRole("tabpanel", { name: "About" })
+    const about = preferencesDialog().getByRole("tabpanel", { name: "À propos" })
     await expect.element(about.getByText("Development build")).toBeVisible()
     await expect.element(about.getByText("0.0.0")).not.toBeInTheDocument()
   })
@@ -119,7 +119,7 @@ describe("Preferences' version", () => {
     await openWorkspace()
     await openPreferences()
     await tab("About").click()
-    const about = preferencesDialog().getByRole("tabpanel", { name: "About" })
+    const about = preferencesDialog().getByRole("tabpanel", { name: "À propos" })
     await expect.element(about.getByText("Logs", { exact: true })).toBeVisible()
     await expect
       .element(about.getByRole("button", { name: "Open logs folder" }))
@@ -138,7 +138,7 @@ describe("Preferences", () => {
   context("when choosing whether terminals keep transcripts", () => {
     it("keeps them by default, says they are saved encrypted, and turns them off", async () => {
       await openWorkspace()
-      await openPreferencesOn("General")
+      await openPreferencesOn("Général")
       await expect.element(transcriptsSwitch()).toHaveAttribute("aria-checked", "true")
       await expect
         .element(transcriptsSwitch())
@@ -146,7 +146,7 @@ describe("Preferences", () => {
       await transcriptsSwitch().click()
       await expect.element(transcriptsSwitch()).toHaveAttribute("aria-checked", "false")
       await closePreferences()
-      await openPreferencesOn("General")
+      await openPreferencesOn("Général")
       await expect.element(transcriptsSwitch()).toHaveAttribute("aria-checked", "false")
     })
   })
@@ -173,7 +173,7 @@ describe("Preferences", () => {
   context("when the app cannot keep transcripts encrypted", () => {
     it("shows the switch off and disabled, and says why", async () => {
       await openWorkspace("/?transcripts=unavailable")
-      await openPreferencesOn("General")
+      await openPreferencesOn("Général")
       await expect.element(transcriptsSwitch()).toHaveAttribute("aria-checked", "false")
       await expect.element(transcriptsSwitch()).toBeDisabled()
       await expect
@@ -188,7 +188,7 @@ describe("Preferences", () => {
       await outputDrawn()
       expect(outputStyle("fontFamily")).toMatch(/^"JetBrains Mono Variable"/)
       expect(outputStyle("fontVariantLigatures")).toBe("none")
-      await openPreferencesOn("Appearance")
+      await openPreferencesOn("Apparence")
       await expect.element(ligaturesSwitch()).toHaveAttribute("aria-checked", "false")
       await ligaturesSwitch().click()
       await expect.element(ligaturesSwitch()).toHaveAttribute("aria-checked", "true")
@@ -215,11 +215,11 @@ describe("Preferences", () => {
     it("opens General, which holds the notifications and the transcripts, when it is chosen", async () => {
       await openWorkspace()
 
-      await openPreferencesOn("General")
+      await openPreferencesOn("Général")
 
       await expect.element(tab("General")).toHaveAttribute("aria-selected", "true")
       await expect.element(tab("Shortcuts")).toHaveAttribute("aria-selected", "false")
-      const general = preferencesDialog().getByRole("tabpanel", { name: "General" })
+      const general = preferencesDialog().getByRole("tabpanel", { name: "Général" })
       await expect
         .element(general.getByRole("switch", { name: "Notify when an agent needs you" }))
         .toBeVisible()
@@ -276,11 +276,11 @@ describe("Preferences", () => {
 
       await showShortcuts()
 
-      const shortcuts = preferencesDialog().getByRole("tabpanel", { name: "Shortcuts" })
+      const shortcuts = preferencesDialog().getByRole("tabpanel", { name: "Raccourcis" })
       await expect.element(shortcuts.getByRole("heading", { name: "Navigating" })).toBeVisible()
       await expect.element(shortcuts.getByRole("heading", { name: "Anywhere" })).toBeVisible()
       await expect
-        .element(preferencesDialog().getByRole("tabpanel", { name: "General" }))
+        .element(preferencesDialog().getByRole("tabpanel", { name: "Général" }))
         .not.toBeInTheDocument()
     })
   })
@@ -304,7 +304,7 @@ describe("Preferences", () => {
 })
 
 /** The Addons tab's panel. */
-const addons = (): Locator => preferencesDialog().getByRole("tabpanel", { name: "Addons" })
+const addons = (): Locator => preferencesDialog().getByRole("tabpanel", { name: "Extensions" })
 
 /** The Addons tab's voice input card, with its heading. */
 const voiceCard = (): Locator => addons().getByRole("region", { name: "Voice input" })
@@ -838,7 +838,7 @@ describe("Appearance preference", () => {
       await openWorkspace()
       await openAppearance()
 
-      const appearance = preferencesDialog().getByRole("tabpanel", { name: "Appearance" })
+      const appearance = preferencesDialog().getByRole("tabpanel", { name: "Apparence" })
       await expect
         .element(appearance.getByRole("combobox", { name: "Theme" }))
         .toHaveTextContent("Coolant")
@@ -947,7 +947,7 @@ describe("Appearance preference", () => {
 
     it("is left out where the app shows no desktop notifications", async () => {
       await openWorkspace()
-      await openPreferencesOn("General")
+      await openPreferencesOn("Général")
 
       await expect
         .element(

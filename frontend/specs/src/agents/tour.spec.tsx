@@ -49,7 +49,7 @@ describe("The tour", () => {
     await expect.element(welcome()).toBeVisible()
     expect(welcome().getByRole("button", { name: "Take the tour" }).query()).toBeNull()
     await welcome().getByRole("button", { name: "Skip for now" }).click()
-    await openPreferencesOn("About")
+    await openPreferencesOn("À propos")
     expect(preferencesDialog().getByRole("button", { name: "Take the tour" }).query()).toBeNull()
   })
 

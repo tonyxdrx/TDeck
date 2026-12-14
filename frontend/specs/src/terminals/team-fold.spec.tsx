@@ -17,7 +17,7 @@ const tabOf = (name: string) =>
     tab
       .querySelector(".sidebar-item-select")
       ?.getAttribute("aria-label")
-      ?.startsWith(`Select ${name}`),
+      ?.startsWith(`Sélectionner ${name}`),
   )!
 const foldOf = (name: string) => tabOf(name).getAttribute("data-team-fold")
 const laidOut = (name: string) => tabOf(name).getClientRects().length > 0

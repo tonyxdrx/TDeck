@@ -87,14 +87,14 @@ describe("deep links", () => {
 
       await expect.element(preferencesDialog()).toBeVisible()
       await expect
-        .element(preferencesDialog().getByRole("tab", { name: "Shortcuts" }))
+        .element(preferencesDialog().getByRole("tab", { name: "Raccourcis" }))
         .toHaveAttribute("aria-selected", "true")
     })
 
     it("returns to the linked workspace when the dialog closes", async () => {
       await openWorkspace(`${apiCanvas}&dialog=preferences&section=shortcuts`)
 
-      await page.getByRole("button", { name: "Close preferences" }).click()
+      await page.getByRole("button", { name: "Fermer les préférences" }).click()
 
       await expect.element(preferencesDialog()).not.toBeInTheDocument()
       await expect.element(view("Canvas")).toBeChecked()
@@ -125,12 +125,12 @@ describe("deep links", () => {
     it("falls back from a link to a disabled view", async () => {
       await openWorkspace()
       await page.getByRole("button", { name: "Préférences de l'espace de travail" }).click()
-      await preferencesDialog().getByRole("tab", { name: "Appearance" }).click()
+      await preferencesDialog().getByRole("tab", { name: "Apparence" }).click()
       await preferencesDialog().getByText("Canvas", { exact: true }).click()
       await expect
         .element(preferencesDialog().getByRole("checkbox", { name: "Canvas" }))
         .not.toBeChecked()
-      await page.getByRole("button", { name: "Close preferences" }).click()
+      await page.getByRole("button", { name: "Fermer les préférences" }).click()
       await expect.element(view("Canvas")).not.toBeInTheDocument()
 
       visit(home.replace("focus", "canvas"))
@@ -248,9 +248,9 @@ describe("browser history", () => {
     it("closes and reopens Preferences and its sections", async () => {
       await openWorkspace(home)
       await page.getByRole("button", { name: "Préférences de l'espace de travail" }).click()
-      await preferencesDialog().getByRole("tab", { name: "Shortcuts" }).click()
+      await preferencesDialog().getByRole("tab", { name: "Raccourcis" }).click()
       await expect
-        .element(preferencesDialog().getByRole("tab", { name: "Shortcuts" }))
+        .element(preferencesDialog().getByRole("tab", { name: "Raccourcis" }))
         .toHaveAttribute("aria-selected", "true")
 
       history.back()
@@ -270,7 +270,7 @@ describe("browser history", () => {
       await switchProject("api-service")
       await page.getByRole("button", { name: "Préférences de l'espace de travail" }).click()
       await expect.element(preferencesDialog()).toBeVisible()
-      await page.getByRole("button", { name: "Close preferences" }).click()
+      await page.getByRole("button", { name: "Fermer les préférences" }).click()
       await expect.element(preferencesDialog()).not.toBeInTheDocument()
 
       history.back()

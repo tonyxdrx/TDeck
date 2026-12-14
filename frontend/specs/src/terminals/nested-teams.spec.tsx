@@ -20,7 +20,7 @@ const tabOf = (name: string) =>
     tab
       .querySelector(".sidebar-item-select")
       ?.getAttribute("aria-label")
-      ?.startsWith(`Select ${name}`),
+      ?.startsWith(`Sélectionner ${name}`),
   )!
 const idOf = (name: string) => tabOf(name).getAttribute("data-terminal-tab-id")!
 const levelOf = (name: string) => tabOf(name).getAttribute("data-team-level")

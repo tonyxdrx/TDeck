@@ -102,7 +102,7 @@ describe("The agents demo's Inbox", () => {
     await openWorkspace("/?demo=agents")
     await expect.poll(() => tabDescription("Checkout review") ?? "").toContain("Needs permission")
     await sidebarPanel("Inbox").click()
-    await expect.element(row("Approve the plan?").first()).toBeVisible()
+    await expect.element(row("Approuver le plan ?").first()).toBeVisible()
     await expect.element(row("Which approach should I take?")).toBeVisible()
 
     await row("Run pnpm test").click()
@@ -121,16 +121,16 @@ describe("The Inbox's list", () => {
 
     await expect.element(rows()).toHaveLength(settledRows)
     await expect
-      .element(rows().filter({ hasText: "Seems stuck" }))
-      .toMatchTextContent(/Seems stuck: the same failure 3 times[\s\S]*7m[\s\S]*api-service/)
+      .element(rows().filter({ hasText: "Semble bloqué" }))
+      .toMatchTextContent(/Semble bloqué : la même erreur 3 fois[\s\S]*7m[\s\S]*api-service/)
     // Newest first: the held message (3m) before the stuck agent (7m) before the login (11m).
     const order = (): string[] =>
       Array.from(document.querySelectorAll("[data-inbox-row]")).map(
         (each) => each.textContent ?? "",
       )
     const at = (words: string): number => order().findIndex((each) => each.includes(words))
-    expect(at("Release a held message")).toBeLessThan(at("Seems stuck"))
-    expect(at("Seems stuck")).toBeLessThan(at("vercel login"))
+    expect(at("Libérer le message en attente")).toBeLessThan(at("Semble bloqué"))
+    expect(at("Semble bloqué")).toBeLessThan(at("vercel login"))
     // Open and resolved rows share the list, and nothing divides them.
     expect(
       document.querySelector("[data-updates-start], [data-settled-start], .inbox-rule"),
@@ -144,9 +144,9 @@ describe("The Inbox's list", () => {
       rows().filter({ hasText: words }).element().getAttribute("data-tint")
 
     expect(tint("Run pnpm add")).toBe("attention")
-    expect(tint("Release a held message")).toBe("attention")
+    expect(tint("Libérer le message en attente")).toBe("attention")
     expect(tint("Hit Claude")).toBe("note")
-    expect(tint("Seems stuck")).toBe("danger")
+    expect(tint("Semble bloqué")).toBe("danger")
     expect(tint("Search index rebuilt")).toBe("success")
     expect(tint("Heads-up")).toBe("ink")
     // One icon per kind: the permission and the plan differ, and so do a question and a login.
@@ -157,7 +157,7 @@ describe("The Inbox's list", () => {
         .querySelector(".inbox-row-icon svg")!
         .getAttribute("class") ?? ""
     expect(icon("Run pnpm add")).toContain("shield-question")
-    expect(icon("Release a held message")).toContain("message-square-lock")
+    expect(icon("Libérer le message en attente")).toContain("message-square-lock")
     expect(icon("Hit Claude")).toContain("gauge")
     expect(icon("Search index rebuilt")).toContain("flag")
     expect(icon("Could you run vercel login")).toContain("square-terminal")
@@ -554,7 +554,7 @@ describe("An Inbox entry's sheet", () => {
   context("when TDeck holds a message", () => {
     it("shows who wrote to whom, and releases it", async () => {
       await openInbox()
-      await row("Release a held message").click()
+      await row("Libérer le message en attente").click()
       const open = sheet("Tests")
 
       await expect
@@ -571,7 +571,7 @@ describe("An Inbox entry's sheet", () => {
   context("when an agent is stuck", () => {
     it("shows exactly what Nudge sends, and lets the person write their own", async () => {
       await openInbox()
-      await row("Seems stuck").click()
+      await row("Semble bloqué").click()
       const open = sheet("Runtime")
 
       await expect.element(open).toMatchTextContent("×3")

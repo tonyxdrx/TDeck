@@ -128,7 +128,7 @@ describe("The History panel", () => {
       plug.element().focus()
       await expect.element(plug).toHaveFocus()
       await userEvent.keyboard("{Enter}")
-      await expect.element(page.getByRole("dialog", { name: /Preferences/ })).toBeVisible()
+      await expect.element(page.getByRole("dialog", { name: /Préférences/ })).toBeVisible()
       // At that agent's own switch, in the Agents section.
       await expect.element(page.getByRole("switch", { name: "Codex" })).toHaveFocus()
     })
@@ -187,7 +187,7 @@ describe("The History panel", () => {
       // However long the runner takes, one terminal was made from the row.
       await sleep(300)
       // The footer counts six terminals and the one restored, not two.
-      await expect.poll(() => document.body.textContent).toMatch(/7 terminals/)
+      await expect.poll(() => document.body.textContent).toMatch(/7 terminaux/)
       expect(document.body.textContent).not.toMatch(/8 terminals/)
     })
   })
@@ -207,7 +207,7 @@ describe("The History panel", () => {
 
     it("flares a dot on the History toggle for a moment, and names what landed", async () => {
       await openWorkspace(agents)
-      const toggle = page.getByRole("radio", { name: "History" })
+      const toggle = page.getByRole("radio", { name: "Historique" })
       await tabAction("Fermer Dev server").click()
       await confirmClose()
       await expect.poll(() => toggle.element().querySelector(".flare-dot")).not.toBeNull()

@@ -18,7 +18,7 @@ describe("workspace commands", () => {
   context("when creating a terminal while another name is being edited", () => {
     it("saves the existing name and creates the new terminal in the same interaction", async () => {
       await openWorkspace()
-      await tabAction("Rename Dev server").click()
+      await tabAction("Renommer Dev server").click()
       await sidebarRenameField("Dev server").fill("API server")
 
       await newTerminalButton().click()

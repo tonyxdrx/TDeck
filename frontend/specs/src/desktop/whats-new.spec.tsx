@@ -104,7 +104,7 @@ describe("the what's-new card", () => {
     it("leaves nothing to browse while it waits, and does not announce again on its return", async () => {
       await openWorkspace("/?update=whatsNew")
       await expect.element(announcer()).toBeInTheDocument()
-      await page.getByRole("button", { name: "Enter Zen mode" }).click()
+      await page.getByRole("button", { name: "Passer en mode Zen" }).click()
       await expect.element(card()).not.toBeInTheDocument()
       await expect.element(announcer()).not.toBeInTheDocument()
       await dock().getByRole("button", { name: "Exit Zen" }).click()
@@ -160,7 +160,7 @@ describe("the what's-new card", () => {
     it("waits out Zen mode with the footer, and is there after", async () => {
       await openWorkspace("/?update=whatsNew")
       await expect.element(card()).toBeVisible()
-      await page.getByRole("button", { name: "Enter Zen mode" }).click()
+      await page.getByRole("button", { name: "Passer en mode Zen" }).click()
       await expect.element(card()).not.toBeInTheDocument()
       expect(cardElement()).toBeNull()
       expect(whatsNewCalls().dismissed).toBe(0)

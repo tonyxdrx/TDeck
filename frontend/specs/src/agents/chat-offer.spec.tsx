@@ -18,8 +18,8 @@ import { context, describe, expect, it } from "../test"
 // view off and no note that it was offered. The agents demo's terminals "Build" and
 // "Checkout implementation" run agents; "Dev server" is a shell.
 const card = (): Locator => page.getByRole("region", { name: "Agent Chat", exact: true })
-const turnOn = (): Locator => card().getByRole("button", { name: "Turn on" })
-const noThanks = (): Locator => card().getByRole("button", { name: "No thanks" })
+const turnOn = (): Locator => card().getByRole("button", { name: "Activer" })
+const noThanks = (): Locator => card().getByRole("button", { name: "Non merci" })
 const announcer = (): Locator => page.getByRole("status").filter({ hasText: /^Agent Chat: / })
 const answeredKey = "novadeck.agent-chat-offer-answered"
 
@@ -33,11 +33,11 @@ describe("Agent Chat's offer", () => {
       await terminalTab("Build").click()
       await expect.element(card()).toBeVisible()
       await expect
-        .element(card().getByText("Read and reply to agents in a chat instead of their terminal."))
+        .element(card().getByText("Lis et réponds aux agents dans un chat plutôt que dans leur terminal."))
         .toBeVisible()
       await expect
         .element(
-          card().getByText("You can change this any time in Preferences → Appearance → Layout."),
+          card().getByText("Modifiable à tout moment dans Préférences → Apparence → Disposition."),
         )
         .toBeVisible()
       await expect.element(turnOn()).toBeVisible()
@@ -84,7 +84,7 @@ describe("Agent Chat's offer", () => {
       await expect.element(card()).not.toBeInTheDocument()
       await expect.element(chatOf("Build")).toBeVisible()
       // It is the chat view's own setting from now on: a person who turns it off is not asked.
-      await openPreferencesOn("Appearance")
+      await openPreferencesOn("Apparence")
       await expect.element(preferencesDialog().getByRole("radio", { name: "Chat" })).toBeChecked()
       await preferencesDialog().getByRole("radio", { name: "Terminal" }).click()
       await closePreferences()
@@ -147,7 +147,7 @@ describe("Agent Chat's offer", () => {
       await openAsExistingUser()
       await terminalTab("Build").click()
       await expect.element(card()).toBeVisible()
-      await openPreferencesOn("Appearance")
+      await openPreferencesOn("Apparence")
       // A dialog holds the corner.
       await expect.element(card()).not.toBeInTheDocument()
       await preferencesDialog().getByRole("radio", { name: "Chat" }).click()

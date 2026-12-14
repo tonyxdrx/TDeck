@@ -38,7 +38,7 @@ const sweep = (target: Locator, duration: number): void => {
 describe("A tooltip", () => {
   it("waits for the pointer to rest on its trigger", async () => {
     await openWorkspace()
-    const zen = page.getByRole("button", { name: "Enter Zen mode" })
+    const zen = page.getByRole("button", { name: "Passer en mode Zen" })
     await expect.element(zen).toBeVisible()
 
     const tooltip = page.getByText(/^Zen · /)
@@ -54,7 +54,7 @@ describe("A tooltip", () => {
 describe("A tooltip for keyboard focus", () => {
   it("opens without waiting", async () => {
     await openWorkspace()
-    const zen = page.getByRole("button", { name: "Enter Zen mode" })
+    const zen = page.getByRole("button", { name: "Passer en mode Zen" })
     await expect.element(zen).toBeVisible()
 
     // The page's timers stand still, so it opens with no time passing for it, however long
@@ -77,14 +77,14 @@ describe("A tooltip for keyboard focus", () => {
 describe("A tooltip beside one that shows", () => {
   it("still waits for the pointer to rest", async () => {
     await openWorkspace()
-    const zen = page.getByRole("button", { name: "Enter Zen mode" })
+    const zen = page.getByRole("button", { name: "Passer en mode Zen" })
     const preferences = page.getByRole("button", { name: "Préférences de l'espace de travail" })
     await userEvent.hover(zen)
     await expect.element(page.getByText(/^Zen · /)).toBeVisible()
 
     sweep(preferences, 600)
 
-    await expectStaysAbsent(page.getByText(/^Preferences · /))
+    await expectStaysAbsent(page.getByText(/^Préférences · /))
   })
 })
 
