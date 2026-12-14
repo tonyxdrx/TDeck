@@ -568,7 +568,7 @@ const TerminalCanvas = ({
           "--_canvas-header-height": `${terminalHeaderHeight}px`,
         } as CSSProperties
       }
-      aria-label="Terminal canvas"
+      aria-label="Canvas des terminaux"
       data-has-selection={Boolean(selected)}
       data-page-hidden={!pageVisible || undefined}
       tabIndex={0}

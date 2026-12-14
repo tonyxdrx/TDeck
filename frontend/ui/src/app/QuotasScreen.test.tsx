@@ -183,7 +183,7 @@ describe("token details", () => {
     const page = render(<TokenTable rows={rows} prices={[]} profiles={[]} />)
     const cells = () =>
       [...page.container.querySelectorAll("tbody td")].map((cell) => cell.textContent)
-    expect(cells()).toEqual(["Tâche", "100 k", "—", "—", "25%", "—"])
+    expect(cells()).toEqual(["Tâche", "100 k", "—", "—", "25 %", "—"])
     page.rerender(<TokenTable rows={rows} prices={[{ model: "m", input: 10 }]} profiles={[]} />)
     expect(cells().at(-1)).toBe("—")
   })

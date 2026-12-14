@@ -169,7 +169,7 @@ describe("Folding a lead's teammates out of the list", () => {
     await pressShortcut("terminals")
     await expect.poll(gutterElement).toBeNull()
     // The pointer moves on to the header while it's hidden, then the sidebar comes back.
-    await userEvent.hover(page.getByRole("radiogroup", { name: "Workspace layout" }))
+    await userEvent.hover(page.getByRole("radiogroup", { name: "Vues de l'espace de travail" }))
     await pressShortcut("terminals")
     await expect.poll(gutterElement).not.toBeNull()
     await expect.poll(() => foldOf(worker)).toBe("shown")

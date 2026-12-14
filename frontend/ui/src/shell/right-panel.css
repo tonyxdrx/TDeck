@@ -107,10 +107,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.right-panel-quota .quota-countdown {
-  font-size: 9px;
-}
-
 .right-panel-card li {
   display: flex;
   align-items: center;

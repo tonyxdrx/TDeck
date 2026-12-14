@@ -225,7 +225,7 @@ describe("The History panel", () => {
     it("says on its × where a closed terminal goes", async () => {
       await openWorkspace(agents)
       await tabAction("Close Dev server").hover()
-      await expect.element(page.getByText("Close · stays in History")).toBeVisible()
+      await expect.element(page.getByText("Fermer · reste dans l'Historique")).toBeVisible()
     })
 
     it("asks for an agent mid-turn, in words about its turn", async () => {

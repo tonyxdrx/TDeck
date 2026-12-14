@@ -107,11 +107,13 @@ context("the close button's tooltip", () => {
   }
 
   it("says a terminal stays in History where the backend keeps closed terminals", () => {
-    expect(closeTip(keeps, terminalFixture(1, "~/project"))).toBe("Close · stays in History")
-    expect(closeTip({}, terminalFixture(1, "~/project"))).toBe("Close")
+    expect(closeTip(keeps, terminalFixture(1, "~/project"))).toBe(
+      "Fermer · reste dans l'Historique",
+    )
+    expect(closeTip({}, terminalFixture(1, "~/project"))).toBe("Fermer")
   })
 
   it("says only Close for a companion's window, which History doesn't keep", () => {
-    expect(closeTip(keeps, window)).toBe("Close")
+    expect(closeTip(keeps, window)).toBe("Fermer")
   })
 })

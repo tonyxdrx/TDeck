@@ -20,7 +20,7 @@ export type Box = {
 export const canvasView = (): Locator => page.getByRole("region", { name: "canvas view" })
 
 /** The Canvas surface behind the terminals, which receives background gestures. */
-export const canvasBackground = (): Locator => page.getByLabelText("Terminal canvas")
+export const canvasBackground = (): Locator => page.getByLabelText("Canvas des terminaux")
 
 const screenBox = (locator: Locator): DOMRect => locator.element().getBoundingClientRect()
 

@@ -59,6 +59,7 @@
     height: calc(24px * var(--_canvas-chrome-scale));
   }
   .canvas-node .terminal-header {
+    position: relative;
     width: calc(100% / var(--_canvas-chrome-scale));
     height: var(--_canvas-header-height);
     padding: 0 8px;
@@ -79,8 +80,15 @@
   .canvas-node .terminal-actions > .icon-button {
     width: 24px;
   }
-  .canvas-node:not(:hover, :focus-within) .terminal-actions {
+  .canvas-node .terminal-actions {
     position: absolute;
+    inset-block: 0;
+    inset-inline-end: 6px;
+    align-items: center;
+    padding-inline-start: 10px;
+    background: linear-gradient(to right, transparent, var(--_agent-soft) 10px);
+  }
+  .canvas-node:not(:hover, :focus-within) .terminal-actions {
     visibility: hidden;
     pointer-events: none;
   }

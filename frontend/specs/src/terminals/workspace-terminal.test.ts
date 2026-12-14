@@ -147,7 +147,7 @@ const visibleWindow = (container: HTMLElement): HTMLElement => {
 
 // The header icon, which the window's program picks.
 const headerIcon = (window: HTMLElement): string | null | undefined =>
-  window.querySelector('button[aria-label="Switch terminal"] svg')?.getAttribute("class")
+  window.querySelector('button[aria-label="Changer de terminal"] svg')?.getAttribute("class")
 
 // Types a draft into the header's name field, the way React sees input.
 const typeDraft = (field: HTMLInputElement, value: string): void =>
@@ -172,7 +172,7 @@ describe("a terminal window across foreground processes", () => {
         const terminal = visibleWindow(page.container)
         expect(terminal.querySelector("[data-terminal-input]")).not.toBeNull()
         // The switcher keeps the button it opened from.
-        const switcher = terminal.querySelector('button[aria-label="Switch terminal"]')
+        const switcher = terminal.querySelector('button[aria-label="Changer de terminal"]')
 
         page.process("claude")
         expect(visibleWindow(page.container).dataset.processWindow).toBe("claude")
@@ -190,7 +190,7 @@ describe("a terminal window across foreground processes", () => {
 
         page.process("zsh")
         expect(visibleWindow(page.container)).toBe(terminal)
-        expect(terminal.querySelector('button[aria-label="Switch terminal"]')).toBe(switcher)
+        expect(terminal.querySelector('button[aria-label="Changer de terminal"]')).toBe(switcher)
         expect(visibleWindow(page.container).dataset.processWindow).toBeUndefined()
         expect(headerIcon(visibleWindow(page.container))).toContain("lucide-terminal")
         expect(visibleWindow(page.container).querySelector("[data-terminal-input]")).not.toBeNull()

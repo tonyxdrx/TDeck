@@ -194,7 +194,7 @@ export const reloadWorkspace = async (): Promise<void> => {
 }
 
 export const viewSwitcher = (): Locator =>
-  page.getByRole("radiogroup", { name: "Workspace layout" })
+  page.getByRole("radiogroup", { name: "Vues de l'espace de travail" })
 
 export const view = (name: "Focus" | "Grid" | "Canvas"): Locator =>
   viewSwitcher().getByRole("radio", { name: name === "Grid" ? "Grille" : name })

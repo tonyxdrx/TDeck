@@ -48,7 +48,7 @@ export const watchHistoryDrops = (
 // What closing a tile's terminal does, for its × tooltip: one that History keeps says it stays
 // there. A companion item's window isn't kept.
 export const closeTip = (backend: Pick<Backend, "history">, tile: Tile): string =>
-  historyShown(backend) && !isWindow(tile) ? "Close · stays in History" : "Close"
+  historyShown(backend) && !isWindow(tile) ? "Fermer · reste dans l'Historique" : "Fermer"
 
 // The words for a landed terminal: who closed it, for the History toggle's tooltip.
 export const dropWords = ({

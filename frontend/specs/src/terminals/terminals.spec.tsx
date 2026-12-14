@@ -239,7 +239,7 @@ describe("terminal handles", () => {
         ).toHaveLength(0)
         const handle = terminal("Dev server").getByText("@fox", { exact: true })
         await expect.element(handle).not.toBeVisible()
-        await headerAction("Dev server", "Switch terminal").hover()
+        await headerAction("Dev server", "Changer de terminal").hover()
         await expect.element(handle).toBeVisible()
 
         // A screen reader names the tab by its handle all the same, right after its name.
@@ -261,7 +261,7 @@ describe("terminal handles", () => {
         await press("Renamed server{Enter}")
 
         await expect.element(headerName("Renamed server")).toBeVisible()
-        await headerAction("Renamed server", "Switch terminal").hover()
+        await headerAction("Renamed server", "Changer de terminal").hover()
         await expect
           .element(terminal("Renamed server").getByText("@fox", { exact: true }))
           .toBeVisible()
