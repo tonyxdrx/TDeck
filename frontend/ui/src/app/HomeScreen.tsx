@@ -1,4 +1,4 @@
-import { harnesses } from "@novadeck/core/harnesses"
+import { harnesses, isAgentName, type AgentName } from "@novadeck/core/harnesses"
 import type { HistoryState } from "@novadeck/core/history"
 import { noInbox } from "@novadeck/core/inbox"
 import type { AgentConnection } from "@novadeck/core/port"
@@ -8,6 +8,9 @@ import type { CSSProperties } from "react"
 import { useEffect, useMemo, useState } from "react"
 
 import { readLead, teamCommand, teamPresets } from "../shell/teams"
+import { useNow } from "../shell/useNow"
+import { distributeCharge } from "./charge"
+import { ChargeTile } from "./ChargeTile"
 import { useUiState, useWorkspaceServices, useWorkspaceState } from "./controller/context"
 import { useStoreSelector } from "./controller/useStoreSelector"
 import { copyOf, noWorks, sameWorks } from "./files-feed"
@@ -20,6 +23,7 @@ import {
   selectWaitingAgents,
 } from "./home-state"
 import { ProfileTokenCost } from "./ProfileTokenCost"
+import { useQuotaHistory, useQuotaUsage } from "./QuotaUsageProvider"
 import { currentState, sameItems } from "./selectors"
 
 import "./home-screen.css"
@@ -44,12 +48,44 @@ export const HomeScreen = (): React.JSX.Element => {
     (workspace) => currentState(workspace).roster.terminals,
     sameItems,
   )
+  const projects = useWorkspaceState((workspace) => workspace.projects)
+  const { accounts } = useQuotaUsage()
+  const quotaHistory = useQuotaHistory()
+  const chargeNow = useNow(1000)
+  const [capable, setCapable] = useState<Readonly<Record<AgentName, boolean>>>({
+    claude: true,
+    codex: true,
+    agy: true,
+  })
   const aiProfiles = useUiState((state) => state.aiProfiles)
   const greetingName = useUiState((state) => state.preferences.greetingName)
   const inboxRows = useStoreSelector((backend.inbox ?? noInbox).state, (state) => state.items)
   const works = useStoreSelector(backend.works?.state ?? noWorks, (state) => state.works, sameWorks)
   const historyRows = useStoreSelector(backend.history?.state ?? noHistory, (state) => state.rows)
   const agentConnections = useStoreSelector(backend.agents?.state ?? noAgents, (state) => state)
+  const openAgents = projects.flatMap((project) =>
+    project.history.flatMap((session) =>
+      session.state.roster.terminals.flatMap((terminal) => {
+        if (terminal.profile) return []
+        const agent = terminal.state === "sleeping" ? terminal.agent : terminal.process
+        return isAgentName(agent) ? [{ agent }] : []
+      }),
+    ),
+  )
+  const charge = distributeCharge(
+    harnesses.map(({ id }) => ({
+      agent: id,
+      capable: capable[id],
+      available: agentConnections.some(
+        (connection) => connection.agent === id && connection.available,
+      ),
+    })),
+    accounts,
+    quotaHistory,
+    openAgents,
+    chargeNow,
+    undefined,
+  )
 
   // The day the screen shows, read again at midnight so the date and feed move on.
   const [now, setNow] = useState(() => Date.now())
@@ -126,6 +162,10 @@ export const HomeScreen = (): React.JSX.Element => {
       </header>
 
       <div className="home-bento-grid enter">
+        <ChargeTile
+          result={charge}
+          onCapability={(agent, value) => setCapable((before) => ({ ...before, [agent]: value }))}
+        />
         {waiting.primary && (
           <article
             className="home-bento-tile home-bento-resume lift flex flex-col gap-3"
