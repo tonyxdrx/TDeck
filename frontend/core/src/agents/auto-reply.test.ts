@@ -114,7 +114,7 @@ describe("auto-reply rules", () => {
           type: "choices",
           id: "d2",
           title: null,
-          detail: null,
+          detail: "*** Begin Patch\n*** Update File: src/app.ts\n@@\n-a\n+b\n*** End Patch",
           options: [{ id: "y", label: "Yes, proceed.", text: null }],
         },
       },
@@ -257,11 +257,14 @@ describe("auto-reply holes found in control (6ec34c27)", () => {
     expect(isAllowedAutoCommand("ls & python script.py")).toBe(false)
     expect(isAllowedAutoCommand("rg --pre python motif .")).toBe(false)
     expect(isAllowedAutoCommand("git diff --output=x")).toBe(false)
+    expect(isAllowedAutoCommand("git diff -o x")).toBe(false)
   })
 
   it("refuses edits with no path, a parent folder, secrets or outside the project root", () => {
     expect(decideAutoReply(permission("Edit", null), "auto")).toBeNull()
     expect(decideAutoReply(permission("Edit", "../secret"), "auto")).toBeNull()
+    expect(decideAutoReply(permission("Edit", "/repo/src/x.ts"), "auto")).toBeNull()
+    expect(decideAutoReply(permission("apply_patch", "src/a.ts"), "auto")).toBeNull()
     expect(decideAutoReply(permission("Write", "C:\\Users\\me\\.ssh\\id"), "auto")).toBeNull()
     expect(
       decideAutoReply(permission("Edit", "/home/me/x.ts"), "auto", undefined, "/repo"),
@@ -294,7 +297,7 @@ describe("auto-reply holes found in control (6ec34c27)", () => {
           {
             id: "q1",
             question: "Next?",
-            options: [{ id: "a", label: "git push origin main (Recommended)" }],
+            options: [{ id: "a", label: "Supprimer les fichiers (Recommended)" }],
           },
         ],
       },

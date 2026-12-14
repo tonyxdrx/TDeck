@@ -51,7 +51,7 @@ export type AutoReplyDecision = {
 
 const shellMetaPattern = /[;&|<>`\r\n]|\$\(/
 const forbiddenCommandPattern =
-  /\b(push|rm|rmdir|del|erase|unlink|rd|remove-item|curl|wget|fetch|ssh|scp|sftp|rsync|nc|ncat|telnet|ftp|invoke-webrequest|invoke-restmethod|iwr|irm)\b|https?:\/\/|\bgit\s+(clean|reset\s+--hard)\b|--delete\b|--pre(-glob)?\b|--output\b|--ext-diff\b|\s-exec\b|\b(npm|pnpm|yarn|bun)\s+(install|add|publish|dlx|create|update)\b|\bpip\s+install\b/i
+  /\b(push|rm|rmdir|del|erase|unlink|rd|remove-item|curl|wget|fetch|ssh|scp|sftp|rsync|nc|ncat|telnet|ftp|invoke-webrequest|invoke-restmethod|iwr|irm)\b|https?:\/\/|\bgit\s+(clean|reset\s+--hard)\b|--delete\b|--pre(-glob)?\b|--out[\w-]*|\s-o\b|--ext-diff\b|\s-exec\b|\b(npm|pnpm|yarn|bun)\s+(install|add|publish|dlx|create|update)\b|\bpip\s+install\b/i
 
 const normalizeSpaces = (text: string): string => text.trim().replace(/\s+/g, " ")
 
@@ -104,7 +104,9 @@ const isSafeProjectPath = (
   if (subject === null) return !edit
   if (outsideProjectPattern.test(subject) || forbiddenCommandPattern.test(subject)) return false
   if (sensitivePathPattern.test(subject)) return false
-  if (projectRoot && absolutePathPattern.test(subject)) {
+  if (absolutePathPattern.test(subject)) {
+    // With no project root to check against, an absolute path is read, never edited, on auto.
+    if (!projectRoot) return !edit
     const root = normalizePath(projectRoot)
     const path = normalizePath(subject)
     return path === root || path.startsWith(`${root}/`)
@@ -113,7 +115,12 @@ const isSafeProjectPath = (
 }
 
 // Whether a suggested answer talks of a push, a deletion, the network or a package install.
+const riskyWordPattern =
+  /\b(supprim\w*|effac\w*|d[ée]trui\w*|delete\w*|remov\w*|eras\w*|drop\w*|wipe\w*|purge\w*|force\w*|publi\w*|deploy\w*|d[ée]ploy\w*|merge\w*|envoy\w*|send\w*|e?-?mail\w*|reset\w*|overwrit\w*|[ée]cras\w*)\b/i
 const mentionsForbidden = (...texts: readonly unknown[]): boolean =>
+  texts.some((text) =>
+    riskyWordPattern.test(typeof text === "string" ? text : JSON.stringify(text ?? "")),
+  ) ||
   texts.some((text) =>
     forbiddenCommandPattern.test(typeof text === "string" ? text : JSON.stringify(text ?? "")),
   )
@@ -171,8 +178,13 @@ const decideRequest = (
     if (request.kind === "permission" && dialog.type === "choices") {
       // A tool from an MCP server (mail, publishing, messages…) acts outside the project.
       if (/^mcp__/i.test(request.tool) || unsafeToolPattern.test(request.tool)) return null
-      // A patch that deletes a file is a deletion, whatever path it is shown under.
-      if (/delete file/i.test(`${dialog.title ?? ""} ${dialog.detail ?? ""}`)) return null
+      // A patch goes on auto only when its content shows and deletes no file.
+      if (/^(apply_)?patch/i.test(request.tool)) {
+        const patch = `${dialog.title ?? ""}\n${dialog.detail ?? ""}`
+        if (!/\*\*\* (Update|Add) File/.test(patch) || /delete file|\*\*\* Move to/i.test(patch)) {
+          return null
+        }
+      }
       const edit = editToolPattern.test(request.tool)
       const allowed = runToolPattern.test(request.tool)
         ? isAllowedAutoCommand(request.subject, allowedCommands)

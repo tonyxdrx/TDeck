@@ -73,7 +73,15 @@ export const InboxHost = ({
   )
   // Only a backend that shows notices has a ping to take a row held as the person leaves.
   const pings = backend.notices !== undefined
-  useEffect(() => watchAutoReply(backend.inbox, ui), [backend.inbox, ui])
+  useEffect(
+    () =>
+      watchAutoReply(backend.inbox, ui, {
+        rootOf: (projectId) =>
+          workspace.getSnapshot().projects.find((project) => project.id === projectId)?.directory ??
+          null,
+      }),
+    [backend.inbox, ui, workspace],
+  )
   const follow = useCallback(
     (board: ToastBoard) =>
       watchInboxToasts(inbox, ui, board, { pings, ding: dingOf(backend, ui).ring }),

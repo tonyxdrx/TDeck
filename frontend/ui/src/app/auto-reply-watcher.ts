@@ -12,7 +12,14 @@ import { appendAutoReplyLog, type UiStore } from "./ui-store"
 export const watchAutoReply = (
   inbox: Inbox | undefined,
   ui: UiStore,
-  { now = Date.now }: { readonly now?: () => number } = {},
+  {
+    now = Date.now,
+    rootOf = () => null,
+  }: {
+    readonly now?: () => number
+    // The project folder a row's edits must stay in; null when unknown.
+    readonly rootOf?: (projectId: string) => string | null
+  } = {},
 ): (() => void) => {
   if (!inbox) return () => {}
   const attempted = new Set<string>()
@@ -53,7 +60,7 @@ export const watchAutoReply = (
       if (level === "manual") continue
       const key = rowKey(row)
       if (attempted.has(key)) continue
-      const decision = decideAutoReply(row, level, allowedCommands)
+      const decision = decideAutoReply(row, level, allowedCommands, rootOf(row.source.projectId))
       if (!decision) continue
       attempted.add(key)
       pending.set(key, {
