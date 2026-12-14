@@ -21,6 +21,7 @@ import { DomainError } from "./errors.js"
 import type { Forges } from "./forges/service.js"
 import type { Harnesses } from "./harnesses/service.js"
 import { listSkills } from "./harnesses/skills.js"
+import { readSkillUsage, type SkillUsageSource } from "./harnesses/skills-usage.js"
 import type { History } from "./history.js"
 import { logs } from "./log.js"
 import type { Feedback } from "./messaging/feedback.js"
@@ -253,6 +254,23 @@ export const createRouter = (options: {
         const project = store.project(input.projectId).cwd
         const home = homedir()
         return listSkills([join(project, ".claude", "skills"), join(project, ".agents", "skills"), join(home, ".claude", "skills"), join(home, ".codex", "skills"), join(home, ".gemini", "antigravity", "skills"), join(home, "Projets", "skills")])
+      }),
+      skillUsage: api.agents.skillUsage.handler(({ input }) => {
+        const sessions = store.sessions(input.projectId)
+        const sources: SkillUsageSource[] = []
+        for (const session of sessions) {
+          for (const terminal of store.terminals(session.id)) {
+            for (const [agent, report] of Object.entries(terminal.agents)) {
+              if (
+                (agent === "claude" || agent === "codex" || agent === "agy") &&
+                report?.transcript
+              ) {
+                sources.push({ agent, path: report.transcript })
+              }
+            }
+          }
+        }
+        return readSkillUsage(sources)
       }),
       models: api.agents.models.handler(async ({ input }) =>
         (await agents.models(input.agent)).map(({ id, efforts }) => ({

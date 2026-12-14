@@ -2082,6 +2082,7 @@ export const runnerBackend = (
     ...runnerSwitches(runner, options, track),
     agentModels: (agent) => runner.agents.models(agent),
     skills: (projectId) => runner.agents.skills(projectId),
+    skillUsage: (projectId) => runner.agents.skillUsage(projectId),
     ...(runner.tour && { tour: runnerTour(runner.tour, track) }),
     ...(options.pickDirectory ? { pickDirectory: options.pickDirectory } : {}),
     ...(options.showAppearance ? { showAppearance: options.showAppearance } : {}),

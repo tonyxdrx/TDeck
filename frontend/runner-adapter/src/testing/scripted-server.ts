@@ -261,6 +261,7 @@ export const scriptedRunner = ({
     },
     agents: {
       skills: api.agents.skills.handler(() => []),
+      skillUsage: api.agents.skillUsage.handler(() => ({ entries: [], startupCounts: [] })),
       models: api.agents.models.handler(() => []),
       list: api.agents.list.handler(() => [
         { agent: "claude" as const, available: true, connected: true },

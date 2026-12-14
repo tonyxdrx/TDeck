@@ -180,6 +180,7 @@ export const recordingRunner = (runner: Runner, io: string[]): RunnerApi => {
     },
     agents: {
       skills: async () => [],
+      skillUsage: async () => ({ entries: [], startupCounts: [] }),
       models: async () => [],
       list: () => runner.agents.list(),
       detail: (terminalId) => runner.agents.detail(terminalId),

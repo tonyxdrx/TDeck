@@ -34,7 +34,7 @@ import {
   useTokenSamples,
 } from "./QuotaUsageProvider"
 import { currentState, sameItems } from "./selectors"
-import type { SkillItem } from "./skills-tile"
+import type { SkillItem, SkillUsageReport } from "./skills-tile"
 import { SkillsTile } from "./SkillsTile"
 import { TokensTile } from "./TokensTile"
 
@@ -151,6 +151,7 @@ export const HomeScreen = (): React.JSX.Element => {
   const [fileError, setFileError] = useState<string | null>(null)
   const [leadError, setLeadError] = useState<string | null>(null)
   const [skills, setSkills] = useState<readonly SkillItem[] | null>(null)
+  const [skillUsage, setSkillUsage] = useState<SkillUsageReport | null>(null)
   const [skillsError, setSkillsError] = useState<string | null>(null)
   useEffect(() => {
     let active = true
@@ -161,6 +162,14 @@ export const HomeScreen = (): React.JSX.Element => {
       })
       .catch(() => {
         if (active) setSkills(null)
+      })
+    void backend
+      .skillUsage?.(projectId)
+      .then((found) => {
+        if (active) setSkillUsage(found)
+      })
+      .catch(() => {
+        if (active) setSkillUsage(null)
       })
     return () => {
       active = false
@@ -234,6 +243,7 @@ export const HomeScreen = (): React.JSX.Element => {
       <div className="home-bento-grid enter">
         <SkillsTile
           skills={skills}
+          usage={skillUsage}
           open={(skill) => {
             if (!skills?.some(({ path }) => path === skill.path)) return
             setSkillsError(null)

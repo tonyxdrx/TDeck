@@ -350,6 +350,26 @@ export const contract = {
   // Agents whose sessions resume once Novadeck's plugin is installed into them.
   agents: {
     skills: procedure.input(z.strictObject({ projectId: id })).output(z.array(z.strictObject({ name: z.string(), description: z.string().nullable(), theme: z.string().nullable(), path: z.string() }))),
+    skillUsage: procedure
+      .input(z.strictObject({ projectId: id }))
+      .output(
+        z.strictObject({
+          entries: z.array(
+            z.strictObject({
+              skill: z.string(),
+              agent: agentName,
+              count: z.number(),
+              lastUsedAt: z.number().nullable(),
+            }),
+          ),
+          startupCounts: z.array(
+            z.strictObject({
+              agent: agentName,
+              count: z.number(),
+            }),
+          ),
+        }),
+      ),
     models: procedure
       .input(z.strictObject({ agent: agentName }))
       .output(z.array(z.strictObject({ id: z.string(), efforts: z.array(z.string()) }))),

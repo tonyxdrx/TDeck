@@ -186,6 +186,7 @@ export const demoBackend = (
           ? ["gemini-3.8-flash-high"]
           : ["gpt-6.2-sol"]
       ).map((id) => ({ id })),
+    skillUsage: async () => ({ entries: [], startupCounts: [] }),
     skills: async (projectId) => {
       const project = seed.projects.find(({ id }) => id === projectId)
       return project ? [{ name: "review", description: "Relire les changements du projet", theme: "Qualité", path: `${project.directory}/.claude/skills/review/SKILL.md` }] : []
