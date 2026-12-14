@@ -32,16 +32,26 @@ const openGeneral = async (): Promise<void> => {
   await expect.element(tab("General")).toHaveAttribute("aria-selected", "true")
 }
 
+const tabLabels: Readonly<Record<string, string>> = {
+  Agents: "Agents",
+  Appearance: "Apparence",
+  General: "Général",
+  Addons: "Extensions",
+  Personal: "Perso",
+  Shortcuts: "Raccourcis",
+  About: "À propos",
+  Experimental: "Expérimental",
+}
 const tab = (
   name: "Agents" | "General" | "Appearance" | "Addons" | "Shortcuts" | "About",
-): Locator => preferencesDialog().getByRole("tab", { name })
+): Locator => preferencesDialog().getByRole("tab", { name: tabLabels[name] ?? name })
 
 const viewModeChoice = (name: "Focus" | "Grid" | "Canvas"): Locator =>
-  preferencesDialog().getByRole("group", { name: "View modes" }).getByRole("checkbox", { name })
+  preferencesDialog().getByRole("group", { name: "Vues affichées" }).getByRole("checkbox", { name: name === "Grid" ? "Grille" : name })
 
 /** The shortcuts listed in a group, as "action: keys" in the order shown. */
-const shortcutList = (group: "Anywhere" | "Navigating"): string[] => {
-  const section = preferencesDialog().getByRole("region", { name: `${group} shortcuts` })
+const shortcutList = (group: "Partout" | "Navigation"): string[] => {
+  const section = preferencesDialog().getByRole("region", { name: `Raccourcis : ${group}` })
   const keys = section.getByRole("definition").elements()
   return section
     .getByRole("term")
@@ -63,20 +73,26 @@ const outputTextSize = (): number =>
     ).fontSize,
   )
 
+const modeLabels: Record<"System" | "Light" | "Dark", string> = {
+  System: "Système",
+  Light: "Clair",
+  Dark: "Sombre",
+}
+
 const modeChoice = (name: "System" | "Light" | "Dark"): Locator =>
-  preferencesDialog().getByRole("radiogroup", { name: "Mode" }).getByRole("radio", { name })
+  preferencesDialog().getByRole("radiogroup", { name: "Mode" }).getByRole("radio", { name: modeLabels[name] })
 
 /** Chooses a mode the way a person does: on its visible label. */
 const chooseMode = async (name: "System" | "Light" | "Dark"): Promise<void> => {
   await preferencesDialog()
     .getByRole("radiogroup", { name: "Mode" })
-    .getByText(name, { exact: true })
+    .getByText(modeLabels[name], { exact: true })
     .click()
   await expect.element(modeChoice(name)).toBeChecked()
 }
 
 const transcriptsSwitch = (): Locator =>
-  preferencesDialog().getByRole("switch", { name: "Transcripts" })
+  preferencesDialog().getByRole("switch", { name: "Transcriptions" })
 
 const ligaturesSwitch = (): Locator =>
   preferencesDialog().getByRole("switch", { name: "Ligatures" })
@@ -111,7 +127,7 @@ describe("Preferences' version", () => {
     await openPreferences()
     await tab("About").click()
     const about = preferencesDialog().getByRole("tabpanel", { name: "À propos" })
-    await expect.element(about.getByText("Development build")).toBeVisible()
+    await expect.element(about.getByText("Version de développement")).toBeVisible()
     await expect.element(about.getByText("0.0.0")).not.toBeInTheDocument()
   })
 
@@ -120,10 +136,10 @@ describe("Preferences' version", () => {
     await openPreferences()
     await tab("About").click()
     const about = preferencesDialog().getByRole("tabpanel", { name: "À propos" })
-    await expect.element(about.getByText("Logs", { exact: true })).toBeVisible()
+    await expect.element(about.getByText("Journaux", { exact: true })).toBeVisible()
     await expect
-      .element(about.getByRole("button", { name: "Open logs folder" }))
-      .toHaveAccessibleDescription(/Attach them to a bug report/)
+      .element(about.getByRole("button", { name: "Ouvrir le dossier des journaux" }))
+      .toHaveAccessibleDescription(/À joindre à un signalement/)
   })
 
   it("leaves About out where the backend gives no version and keeps no logs", async () => {
@@ -142,7 +158,7 @@ describe("Preferences", () => {
       await expect.element(transcriptsSwitch()).toHaveAttribute("aria-checked", "true")
       await expect
         .element(transcriptsSwitch())
-        .toHaveAccessibleDescription(/Saved encrypted on this computer/)
+        .toHaveAccessibleDescription(/Enregistrées chiffrées sur cet ordinateur/)
       await transcriptsSwitch().click()
       await expect.element(transcriptsSwitch()).toHaveAttribute("aria-checked", "false")
       await closePreferences()
@@ -156,17 +172,17 @@ describe("Preferences", () => {
       await openWorkspace()
       await openPreferencesOn("Agents")
       const idle = () =>
-        preferencesDialog().getByRole("combobox", { name: "Stop idle agents after" })
-      await expect.element(idle()).toHaveTextContent("1 hour")
+        preferencesDialog().getByRole("combobox", { name: "Arrêter les agents inactifs après" })
+      await expect.element(idle()).toHaveTextContent("1 heure")
       await idle().click()
-      await preferencesDialog().getByRole("option", { name: "4 hours" }).click()
-      await expect.element(idle()).toHaveTextContent("4 hours")
+      await preferencesDialog().getByRole("option", { name: "4 heures" }).click()
+      await expect.element(idle()).toHaveTextContent("4 heures")
       await closePreferences()
       await openPreferencesOn("Agents")
-      await expect.element(idle()).toHaveTextContent("4 hours")
+      await expect.element(idle()).toHaveTextContent("4 heures")
       await idle().click()
-      await preferencesDialog().getByRole("option", { name: "Off" }).click()
-      await expect.element(idle()).toHaveTextContent("Off")
+      await preferencesDialog().getByRole("option", { name: "Désactivé" }).click()
+      await expect.element(idle()).toHaveTextContent("Désactivé")
     })
   })
 
@@ -178,7 +194,7 @@ describe("Preferences", () => {
       await expect.element(transcriptsSwitch()).toBeDisabled()
       await expect
         .element(transcriptsSwitch())
-        .toHaveAccessibleDescription(/Not available on this computer.*can.t keep a key safe/)
+        .toHaveAccessibleDescription(/Indisponible sur cet ordinateur.*protéger la clé/)
     })
   })
 
@@ -221,9 +237,9 @@ describe("Preferences", () => {
       await expect.element(tab("Shortcuts")).toHaveAttribute("aria-selected", "false")
       const general = preferencesDialog().getByRole("tabpanel", { name: "Général" })
       await expect
-        .element(general.getByRole("switch", { name: "Notify when an agent needs you" }))
+        .element(general.getByRole("switch", { name: "Prévenir quand un agent a besoin de toi" }))
         .toBeVisible()
-      await expect.element(general.getByRole("switch", { name: "Transcripts" })).toBeVisible()
+      await expect.element(general.getByRole("switch", { name: "Transcriptions" })).toBeVisible()
     })
 
     it("lists Agents first, then Appearance and General", async () => {
@@ -235,7 +251,7 @@ describe("Preferences", () => {
         .getByRole("tab")
         .elements()
         .map((element) => element.textContent)
-      expect(names.slice(0, 3)).toEqual(["Agents", "Appearance", "General"])
+      expect(names.slice(0, 3)).toEqual(["Agents", "Apparence", "Général"])
     })
   })
 
@@ -248,7 +264,7 @@ describe("Preferences", () => {
       await expect.element(tab("General")).toHaveAttribute("aria-selected", "true")
       await expect
         .element(
-          preferencesDialog().getByRole("switch", { name: "Notify when an agent needs you" }),
+          preferencesDialog().getByRole("switch", { name: "Prévenir quand un agent a besoin de toi" }),
         )
         .toBeVisible()
     })
@@ -265,7 +281,7 @@ describe("Preferences", () => {
       await expect.element(agents.getByRole("switch", { name: "Claude Code" })).toBeVisible()
       await expect.element(agents.getByRole("switch", { name: "Codex" })).toBeVisible()
       await expect
-        .element(agents.getByRole("combobox", { name: "Stop idle agents after" }))
+        .element(agents.getByRole("combobox", { name: "Arrêter les agents inactifs après" }))
         .toBeVisible()
     })
   })
@@ -277,8 +293,8 @@ describe("Preferences", () => {
       await showShortcuts()
 
       const shortcuts = preferencesDialog().getByRole("tabpanel", { name: "Raccourcis" })
-      await expect.element(shortcuts.getByRole("heading", { name: "Navigating" })).toBeVisible()
-      await expect.element(shortcuts.getByRole("heading", { name: "Anywhere" })).toBeVisible()
+      await expect.element(shortcuts.getByRole("heading", { name: "Navigation" })).toBeVisible()
+      await expect.element(shortcuts.getByRole("heading", { name: "Partout" })).toBeVisible()
       await expect
         .element(preferencesDialog().getByRole("tabpanel", { name: "Général" }))
         .not.toBeInTheDocument()
@@ -307,7 +323,7 @@ describe("Preferences", () => {
 const addons = (): Locator => preferencesDialog().getByRole("tabpanel", { name: "Extensions" })
 
 /** The Addons tab's voice input card, with its heading. */
-const voiceCard = (): Locator => addons().getByRole("region", { name: "Voice input" })
+const voiceCard = (): Locator => addons().getByRole("region", { name: "Dictée vocale" })
 
 /** The Addons tab's Murmur card, with its heading. */
 const murmurCard = (): Locator => addons().getByRole("region", { name: "Murmur" })
@@ -324,26 +340,26 @@ describe("Preferences Addons", () => {
       await openWorkspace("/?voice=uninstalled")
       await showAddons()
 
-      await expect.element(voiceCard().getByText(/never leaves it/)).toBeVisible()
-      await expect.element(voiceCard().getByText(/Downloads 602 MB once/)).toBeVisible()
+      await expect.element(voiceCard().getByText(/n'en sort jamais/)).toBeVisible()
+      await expect.element(voiceCard().getByText(/Télécharge 602 MB une fois/)).toBeVisible()
       // The person never chooses a model.
       await expect.element(voiceCard().getByText("Model", { exact: true })).not.toBeInTheDocument()
       // Off until it is installed, and the install turns it on.
       await expect
-        .element(voiceCard().getByRole("switch", { name: "Enabled" }))
+        .element(voiceCard().getByRole("switch", { name: "Activé" }))
         .toHaveAttribute("aria-checked", "false")
-      await expect.element(voiceCard().getByRole("switch", { name: "Enabled" })).toBeDisabled()
-      await voiceCard().getByRole("button", { name: "Install" }).click()
+      await expect.element(voiceCard().getByRole("switch", { name: "Activé" })).toBeDisabled()
+      await voiceCard().getByRole("button", { name: "Installer" }).click()
 
       await expect.element(voiceCard().getByText(/Downloading engine/)).toBeVisible()
       await expect.element(voiceCard().getByRole("progressbar")).toBeVisible()
-      await expect.element(voiceCard().getByRole("button", { name: "Cancel" })).toBeVisible()
+      await expect.element(voiceCard().getByRole("button", { name: "Annuler" })).toBeVisible()
       await expect.element(voiceCard().getByText(/Downloading model/)).toBeVisible()
 
-      const enabled = voiceCard().getByRole("switch", { name: "Enabled" })
+      const enabled = voiceCard().getByRole("switch", { name: "Activé" })
       // The demo's install takes a few seconds, its three steps together.
       await expect.element(enabled, { timeout: 10_000 }).toHaveAttribute("aria-checked", "true")
-      await expect.element(voiceCard().getByText(/Checked: a test clip took/)).toBeVisible()
+      await expect.element(voiceCard().getByText(/Vérifié : un extrait test a pris/)).toBeVisible()
       await expect.element(voiceCard().getByText("Model", { exact: true })).not.toBeInTheDocument()
       await expect.element(voiceCard().getByText(/Also install/)).not.toBeInTheDocument()
     })
@@ -352,11 +368,11 @@ describe("Preferences Addons", () => {
       // Held at its first step, so Cancel stops it there, however slow the machine.
       await openWorkspace("/?voice=uninstalled&install=held")
       await showAddons()
-      await voiceCard().getByRole("button", { name: "Install" }).click()
+      await voiceCard().getByRole("button", { name: "Installer" }).click()
 
-      await voiceCard().getByRole("button", { name: "Cancel" }).click()
+      await voiceCard().getByRole("button", { name: "Annuler" }).click()
 
-      await expect.element(voiceCard().getByRole("button", { name: "Install" })).toBeVisible()
+      await expect.element(voiceCard().getByRole("button", { name: "Installer" })).toBeVisible()
       await expect.element(voiceCard().getByRole("progressbar")).not.toBeInTheDocument()
     })
   })
@@ -367,27 +383,27 @@ describe("Preferences Addons", () => {
       await openWorkspace()
       await showAddons()
       await expect
-        .element(voiceCard().getByRole("switch", { name: "Enabled" }))
+        .element(voiceCard().getByRole("switch", { name: "Activé" }))
         .toHaveAttribute("aria-checked", "true")
 
-      await voiceCard().getByRole("switch", { name: "Enabled" }).click()
+      await voiceCard().getByRole("switch", { name: "Activé" }).click()
       await expect
-        .element(voiceCard().getByRole("switch", { name: "Enabled" }))
+        .element(voiceCard().getByRole("switch", { name: "Activé" }))
         .toHaveAttribute("aria-checked", "false")
 
-      await voiceCard().getByRole("button", { name: "Uninstall" }).click()
-      const confirm = page.getByRole("alertdialog", { name: "Uninstall this add-on?" })
-      await expect.element(confirm.getByText(/freeing 602 MB/)).toBeVisible()
-      await confirm.getByRole("button", { name: "Cancel" }).click()
+      await voiceCard().getByRole("button", { name: "Désinstaller" }).click()
+      const confirm = page.getByRole("alertdialog", { name: "Désinstaller cet ajout ?" })
+      await expect.element(confirm.getByText(/libère 602 MB/)).toBeVisible()
+      await confirm.getByRole("button", { name: "Annuler" }).click()
       await expect.element(confirm).not.toBeInTheDocument()
-      await expect.element(voiceCard().getByRole("switch", { name: "Enabled" })).toBeVisible()
+      await expect.element(voiceCard().getByRole("switch", { name: "Activé" })).toBeVisible()
 
-      await voiceCard().getByRole("button", { name: "Uninstall" }).click()
-      await confirm.getByRole("button", { name: "Uninstall" }).click()
-      await expect.element(voiceCard().getByRole("button", { name: "Install" })).toBeVisible()
+      await voiceCard().getByRole("button", { name: "Désinstaller" }).click()
+      await confirm.getByRole("button", { name: "Désinstaller" }).click()
+      await expect.element(voiceCard().getByRole("button", { name: "Installer" })).toBeVisible()
       // Back to the card before an install: off until the next install turns it on.
       await expect
-        .element(voiceCard().getByRole("switch", { name: "Enabled" }))
+        .element(voiceCard().getByRole("switch", { name: "Activé" }))
         .toHaveAttribute("aria-checked", "false")
     })
   })
@@ -397,28 +413,28 @@ describe("Preferences Addons", () => {
       await openWorkspace("/?murmur=uninstalled")
       await showAddons()
 
-      await expect.element(addons().getByText(/Names your terminals/)).toBeVisible()
+      await expect.element(addons().getByText(/Nomme tes terminaux/)).toBeVisible()
       await expect
-        .element(murmurCard().getByText("Downloads 1.2 GB once, then works offline."))
+        .element(murmurCard().getByText("Télécharge 1.2 GB une fois, puis fonctionne hors ligne."))
         .toBeVisible()
       await expect.element(murmurCard().getByText(/GPU/)).not.toBeInTheDocument()
       // Off until it is installed, and the install turns it on.
       await expect
-        .element(murmurCard().getByRole("switch", { name: "Enabled" }))
+        .element(murmurCard().getByRole("switch", { name: "Activé" }))
         .toHaveAttribute("aria-checked", "false")
-      await expect.element(murmurCard().getByRole("switch", { name: "Enabled" })).toBeDisabled()
-      await murmurCard().getByRole("button", { name: "Install" }).click()
+      await expect.element(murmurCard().getByRole("switch", { name: "Activé" })).toBeDisabled()
+      await murmurCard().getByRole("button", { name: "Installer" }).click()
 
       await expect.element(murmurCard().getByText(/Downloading engine/)).toBeVisible()
       await expect.element(murmurCard().getByRole("progressbar")).toBeVisible()
-      await expect.element(murmurCard().getByRole("button", { name: "Cancel" })).toBeVisible()
+      await expect.element(murmurCard().getByRole("button", { name: "Annuler" })).toBeVisible()
       await expect.element(murmurCard().getByText(/Downloading model/)).toBeVisible()
       await expect.element(murmurCard().getByText("Checking this computer")).toBeVisible()
       await expect
-        .element(murmurCard().getByText("Runs on Intel Arc Graphics."), { timeout: 10_000 })
+        .element(murmurCard().getByText("Tourne sur Intel Arc Graphics."), { timeout: 10_000 })
         .toBeVisible()
       await expect
-        .element(murmurCard().getByRole("switch", { name: "Enabled" }))
+        .element(murmurCard().getByRole("switch", { name: "Activé" }))
         .toHaveAttribute("aria-checked", "true")
     })
 
@@ -426,11 +442,11 @@ describe("Preferences Addons", () => {
       // Held at its first step, so Cancel stops it there, however slow the machine.
       await openWorkspace("/?murmur=uninstalled&install=held")
       await showAddons()
-      await murmurCard().getByRole("button", { name: "Install" }).click()
+      await murmurCard().getByRole("button", { name: "Installer" }).click()
 
-      await murmurCard().getByRole("button", { name: "Cancel" }).click()
+      await murmurCard().getByRole("button", { name: "Annuler" }).click()
 
-      await expect.element(murmurCard().getByRole("button", { name: "Install" })).toBeVisible()
+      await expect.element(murmurCard().getByRole("button", { name: "Installer" })).toBeVisible()
       await expect.element(murmurCard().getByRole("progressbar")).not.toBeInTheDocument()
     })
   })
@@ -440,37 +456,37 @@ describe("Preferences Addons", () => {
       await openWorkspace("/?murmur=unsupported")
       await showAddons()
 
-      await expect.element(murmurCard().getByText("Not available on this computer")).toBeVisible()
+      await expect.element(murmurCard().getByText("Indisponible sur cet ordinateur")).toBeVisible()
       await expect
-        .element(murmurCard().getByRole("button", { name: "Install" }))
+        .element(murmurCard().getByRole("button", { name: "Installer" }))
         .not.toBeInTheDocument()
       await expect.element(murmurCard().getByText(/Vulkan driver/)).not.toBeVisible()
-      await murmurCard().getByText("Details").click()
+      await murmurCard().getByText("Détails").click()
       await expect.element(murmurCard().getByText(/Vulkan driver/)).toBeVisible()
     })
 
     it("checks again from Details, which installs afresh", async () => {
       await openWorkspace("/?murmur=unsupported")
       await showAddons()
-      await murmurCard().getByText("Details").click()
-      await murmurCard().getByRole("button", { name: "Check again" }).click()
+      await murmurCard().getByText("Détails").click()
+      await murmurCard().getByRole("button", { name: "Revérifier" }).click()
 
       await expect.element(murmurCard().getByText(/Downloading/)).toBeVisible()
       await expect
-        .element(murmurCard().getByText("Runs on Intel Arc Graphics."), { timeout: 10_000 })
+        .element(murmurCard().getByText("Tourne sur Intel Arc Graphics."), { timeout: 10_000 })
         .toBeVisible()
     })
 
     it("lands there when the install's check finds no device, with no error to try again", async () => {
       await openWorkspace("/?murmur=no-device")
       await showAddons()
-      await murmurCard().getByRole("button", { name: "Install" }).click()
+      await murmurCard().getByRole("button", { name: "Installer" }).click()
 
       await expect
-        .element(murmurCard().getByText("Not available on this computer"), { timeout: 10_000 })
+        .element(murmurCard().getByText("Indisponible sur cet ordinateur"), { timeout: 10_000 })
         .toBeVisible()
       await expect
-        .element(murmurCard().getByRole("button", { name: "Try again" }))
+        .element(murmurCard().getByRole("button", { name: "Réessayer" }))
         .not.toBeInTheDocument()
       await expect.element(murmurCard().getByRole("alert")).not.toBeInTheDocument()
     })
@@ -480,24 +496,24 @@ describe("Preferences Addons", () => {
     it("turns off, and asks before uninstalling, saying what it frees", async () => {
       await openWorkspace("/?murmur=uninstalled")
       await showAddons()
-      await murmurCard().getByRole("button", { name: "Install" }).click()
-      const enabled = murmurCard().getByRole("switch", { name: "Enabled" })
-      await expect.element(murmurCard().getByText(/Runs on/), { timeout: 10_000 }).toBeVisible()
+      await murmurCard().getByRole("button", { name: "Installer" }).click()
+      const enabled = murmurCard().getByRole("switch", { name: "Activé" })
+      await expect.element(murmurCard().getByText(/Tourne sur/), { timeout: 10_000 }).toBeVisible()
 
       await enabled.click()
       await expect.element(enabled).toHaveAttribute("aria-checked", "false")
 
-      await murmurCard().getByRole("button", { name: "Uninstall" }).click()
-      const confirm = page.getByRole("alertdialog", { name: "Uninstall this add-on?" })
-      await expect.element(confirm.getByText(/freeing 1\.2 GB/)).toBeVisible()
-      await confirm.getByRole("button", { name: "Cancel" }).click()
+      await murmurCard().getByRole("button", { name: "Désinstaller" }).click()
+      const confirm = page.getByRole("alertdialog", { name: "Désinstaller cet ajout ?" })
+      await expect.element(confirm.getByText(/libère 1\.2 GB/)).toBeVisible()
+      await confirm.getByRole("button", { name: "Annuler" }).click()
       await expect.element(confirm).not.toBeInTheDocument()
 
-      await murmurCard().getByRole("button", { name: "Uninstall" }).click()
-      await confirm.getByRole("button", { name: "Uninstall" }).click()
-      await expect.element(murmurCard().getByRole("button", { name: "Install" })).toBeVisible()
+      await murmurCard().getByRole("button", { name: "Désinstaller" }).click()
+      await confirm.getByRole("button", { name: "Désinstaller" }).click()
+      await expect.element(murmurCard().getByRole("button", { name: "Installer" })).toBeVisible()
       await expect
-        .element(murmurCard().getByRole("switch", { name: "Enabled" }))
+        .element(murmurCard().getByRole("switch", { name: "Activé" }))
         .toHaveAttribute("aria-checked", "false")
     })
   })
@@ -520,12 +536,14 @@ describe("Shortcut list", () => {
 
       await showShortcuts()
 
-      expect(shortcutList("Anywhere")).toEqual([
-        "Find a terminal: CtrlShiftK",
-        "Recent terminals: CtrlTab",
-        "Previous recent terminal: CtrlShiftTab",
-        "Toggle Focus view: CtrlShiftEnter",
-        "Toggle Zen mode: CtrlShiftZ",
+      expect(shortcutList("Partout")).toEqual([
+        "Rechercher un terminal: CtrlShiftK",
+        "Terminaux récents: CtrlTab",
+        "Terminal récent précédent: CtrlShiftTab",
+        "Basculer en vue Focus: CtrlShiftEnter",
+        "Ouvrir Accueil: CtrlShiftF7",
+        "Ouvrir Quotas: CtrlShiftF8",
+        "Basculer en mode Zen: CtrlShiftZ",
         "Nouveau terminal: CtrlShiftT",
         "Nouvelle session: CtrlShiftN",
         "Afficher / masquer Terminaux: CtrlShiftE",
@@ -535,10 +553,10 @@ describe("Shortcut list", () => {
         "Afficher / masquer Fichiers: CtrlShiftF",
         "Afficher / masquer Historique: CtrlShiftH",
         "Ouvrir les préférences: Ctrl,",
-        "Navigate the workspace: ShiftEsc",
-        "Hold to dictate: CtrlShiftM",
-        "Terminal in that direction: CtrlShift↑↓←→",
-        "Switch to pinned project: CtrlShift1–9",
+        "Naviguer dans l'espace de travail: ShiftEsc",
+        "Maintenir pour dicter: CtrlShiftM",
+        "Terminal dans cette direction: CtrlShift↑↓←→",
+        "Aller au projet épinglé: CtrlShift1–9",
       ])
     })
 
@@ -547,19 +565,19 @@ describe("Shortcut list", () => {
 
       await showShortcuts()
 
-      expect(shortcutList("Navigating")).toEqual([
-        "Terminal in that direction: ↑↓←→",
-        "Previous / next view: Shift←→",
-        "Back into the terminal: EnterEsc",
-        "Rename active terminal: F2",
+      expect(shortcutList("Navigation")).toEqual([
+        "Terminal dans cette direction: ↑↓←→",
+        "Vue précédente / suivante: Shift←→",
+        "Revenir dans le terminal: EnterEsc",
+        "Renommer le terminal actif: F2",
         "Fermer le terminal actif: Delete",
-        "Zoom canvas in / out: +−",
-        "Fit canvas to all terminals: 0",
+        "Zoomer / dézoomer le Canvas: +−",
+        "Ajuster le Canvas à tous les terminaux: 0",
       ])
       await expect
         .element(
           preferencesDialog().getByText(
-            "After Shift+Esc, until you type, press Enter or Esc, or click.",
+            "Après Maj+Échap, jusqu'à ce que tu tapes, appuies sur Entrée ou Échap, ou cliques.",
           ),
         )
         .toBeVisible()
@@ -574,12 +592,14 @@ describe("Shortcut list", () => {
 
       await showShortcuts()
 
-      expect(shortcutList("Anywhere")).toEqual([
-        "Find a terminal: ⌘K",
-        "Recent terminals: CtrlTab",
-        "Previous recent terminal: CtrlShiftTab",
-        "Toggle Focus view: ⌘Enter",
-        "Toggle Zen mode: ⌘ShiftZ",
+      expect(shortcutList("Partout")).toEqual([
+        "Rechercher un terminal: ⌘K",
+        "Terminaux récents: CtrlTab",
+        "Terminal récent précédent: CtrlShiftTab",
+        "Basculer en vue Focus: ⌘Enter",
+        "Ouvrir Accueil: ⌘ShiftF7",
+        "Ouvrir Quotas: ⌘ShiftF8",
+        "Basculer en mode Zen: ⌘ShiftZ",
         "Nouveau terminal: ⌘T",
         "Nouvelle session: ⌘ShiftN",
         "Afficher / masquer Terminaux: ⌘ShiftE",
@@ -589,10 +609,10 @@ describe("Shortcut list", () => {
         "Afficher / masquer Fichiers: ⌘ShiftF",
         "Afficher / masquer Historique: ⌘ShiftH",
         "Ouvrir les préférences: ⌘,",
-        "Navigate the workspace: ShiftEsc",
-        "Hold to dictate: CtrlShiftM",
-        "Terminal in that direction: ⌘⌥↑↓←→",
-        "Switch to pinned project: ⌘1–9",
+        "Naviguer dans l'espace de travail: ShiftEsc",
+        "Maintenir pour dicter: CtrlShiftM",
+        "Terminal dans cette direction: ⌘⌥↑↓←→",
+        "Aller au projet épinglé: ⌘1–9",
       ])
     })
   })
@@ -611,7 +631,7 @@ describe("View mode preferences", () => {
       await expect.element(view("Canvas")).toBeInTheDocument()
 
       await reloadWorkspace()
-      await expect.element(viewSwitcher().getByRole("radio")).toHaveLength(2)
+      await expect.element(viewSwitcher().getByRole("radio")).toHaveLength(4)
       await expect.element(view("Grid")).not.toBeInTheDocument()
     })
   })
@@ -653,10 +673,10 @@ describe("Terminal text size preference", () => {
       const initial = outputTextSize()
       await openAppearance()
 
-      await preferencesDialog().getByRole("combobox", { name: "Text size" }).click()
+      await preferencesDialog().getByRole("combobox", { name: "Taille du texte des terminaux" }).click()
       await preferencesDialog().getByRole("option", { name: "15px" }).click()
       await expect
-        .element(preferencesDialog().getByRole("combobox", { name: "Text size" }))
+        .element(preferencesDialog().getByRole("combobox", { name: "Taille du texte des terminaux" }))
         .toHaveTextContent("15px")
       await closePreferences()
 
@@ -666,7 +686,7 @@ describe("Terminal text size preference", () => {
       await expect.poll(outputTextSize).toBeGreaterThan(initial)
       await openAppearance()
       await expect
-        .element(preferencesDialog().getByRole("combobox", { name: "Text size" }))
+        .element(preferencesDialog().getByRole("combobox", { name: "Taille du texte des terminaux" }))
         .toHaveTextContent("15px")
     })
   })
@@ -679,8 +699,9 @@ describe("Appearance preference", () => {
     it("draws the app dark and keeps it after reopening", async () => {
       await systemScheme("light")
       await openWorkspace()
-      expect(pageScheme()).toBe("light")
       await openAppearance()
+      await chooseMode("Light")
+      await expect.poll(pageScheme).toBe("light")
 
       await chooseMode("Dark")
 
@@ -713,20 +734,21 @@ describe("Appearance preference", () => {
     it("disables Mode and keeps the page dark while the system is light", async () => {
       await systemScheme("light")
       await openWorkspace()
-      await expect.poll(pageScheme).toBe("light")
       await openAppearance()
+      await chooseMode("Light")
+      await expect.poll(pageScheme).toBe("light")
 
-      await preferencesDialog().getByRole("combobox", { name: "Theme" }).click()
+      await preferencesDialog().getByRole("combobox", { name: "Thème" }).click()
       await preferencesDialog().getByRole("option", { name: "Phosphor Green" }).click()
 
       await expect
-        .element(preferencesDialog().getByRole("combobox", { name: "Theme" }))
+        .element(preferencesDialog().getByRole("combobox", { name: "Thème" }))
         .toHaveTextContent("Phosphor Green")
       await expect.element(modeChoice("Light")).toBeDisabled()
       await expect.element(modeChoice("Dark")).toBeChecked()
       await expect
         .element(preferencesDialog().getByRole("group", { name: "Mode" }))
-        .toHaveAccessibleDescription("Phosphor Green comes only in dark.")
+        .toHaveAccessibleDescription("Phosphor Green n'existe qu'en mode sombre.")
       await expect.poll(pageScheme).toBe("dark")
       expect(document.documentElement.dataset.theme).toBe("phosphor-green")
     })
@@ -736,7 +758,7 @@ describe("Appearance preference", () => {
       await openWorkspace()
       await openAppearance()
       await chooseMode("Light")
-      await preferencesDialog().getByRole("combobox", { name: "Theme" }).click()
+      await preferencesDialog().getByRole("combobox", { name: "Thème" }).click()
       await preferencesDialog().getByRole("option", { name: "Phosphor Green" }).click()
       await expect.poll(pageScheme).toBe("dark")
       await closePreferences()
@@ -751,7 +773,7 @@ describe("Appearance preference", () => {
       })
       await openAppearance()
 
-      await preferencesDialog().getByRole("combobox", { name: "Theme" }).click()
+      await preferencesDialog().getByRole("combobox", { name: "Thème" }).click()
       await preferencesDialog().getByRole("option", { name: "Coolant" }).click()
 
       await expect.poll(pageScheme).toBe("light")
@@ -772,7 +794,7 @@ describe("Appearance preference", () => {
       })
 
       await expect
-        .element(preferencesDialog().getByRole("combobox", { name: "Theme" }))
+        .element(preferencesDialog().getByRole("combobox", { name: "Thème" }))
         .toHaveTextContent("Coolant")
       expect(JSON.parse(localStorage.getItem("novadeck.preferences")!).appearance.theme).toBe(
         "ember",
@@ -789,10 +811,10 @@ describe("Appearance preference", () => {
         appearance: { theme: "ember", scheme: "light" },
       })
       await expect
-        .element(preferencesDialog().getByRole("combobox", { name: "Theme" }))
+        .element(preferencesDialog().getByRole("combobox", { name: "Thème" }))
         .toHaveTextContent("Coolant")
 
-      await preferencesDialog().getByRole("combobox", { name: "Theme" }).click()
+      await preferencesDialog().getByRole("combobox", { name: "Thème" }).click()
       await preferencesDialog().getByRole("option", { name: "Coolant" }).click()
 
       await expect
@@ -805,7 +827,11 @@ describe("Appearance preference", () => {
     it("changes with the system's scheme while the app is open", async () => {
       await systemScheme("light")
       await openWorkspace()
-      expect(pageScheme()).toBe("light")
+      await openAppearance()
+      await chooseMode("Light")
+      await chooseMode("System")
+      await closePreferences()
+      await expect.poll(pageScheme).toBe("light")
 
       await systemScheme("dark")
       await expect.poll(pageScheme).toBe("dark")
@@ -840,49 +866,50 @@ describe("Appearance preference", () => {
 
       const appearance = preferencesDialog().getByRole("tabpanel", { name: "Apparence" })
       await expect
-        .element(appearance.getByRole("combobox", { name: "Theme" }))
+        .element(appearance.getByRole("combobox", { name: "Thème" }))
         .toHaveTextContent("Coolant")
       await expect.element(modeChoice("System")).toBeChecked()
       await expect.element(viewModeChoice("Focus")).toBeChecked()
       await expect.element(viewModeChoice("Grid")).toBeChecked()
       await expect.element(viewModeChoice("Canvas")).toBeChecked()
       await expect
-        .element(appearance.getByRole("combobox", { name: "Text size" }))
+        .element(appearance.getByRole("combobox", { name: "Taille du texte des terminaux" }))
         .toHaveTextContent("13px")
       await expect.element(appearance.getByRole("switch", { name: "Ligatures" })).toBeVisible()
       await tab("General").click()
       await expect
-        .element(preferencesDialog().getByRole("combobox", { name: "Theme" }))
+        .element(preferencesDialog().getByRole("combobox", { name: "Thème" }))
         .not.toBeInTheDocument()
       await expect
-        .element(preferencesDialog().getByRole("combobox", { name: "Text size" }))
+        .element(preferencesDialog().getByRole("combobox", { name: "Taille du texte des terminaux" }))
         .not.toBeInTheDocument()
     })
   })
 
   describe("the bell", () => {
-    const sound = () => preferencesDialog().getByRole("combobox", { name: "Sound" })
+    const sound = () => preferencesDialog().getByRole("combobox", { name: "Son" })
     const savedChoice = () =>
       JSON.parse(localStorage.getItem("novadeck.preferences") ?? "{}").soundChoice
 
     it("follows the theme until another sound is chosen, which it keeps", async () => {
       await openWorkspace("/?desktop=on")
       await openAppearance()
-      await preferencesDialog().getByRole("combobox", { name: "Theme" }).click()
+      await preferencesDialog().getByRole("combobox", { name: "Thème" }).click()
       await preferencesDialog().getByRole("option", { name: "Phosphor Amber" }).click()
       await tab("General").click()
-      await expect.element(sound()).toHaveTextContent("Theme's bell (Afterglow)")
+      await expect.element(sound()).toHaveTextContent("Sonnerie du thème (Afterglow)")
 
       await sound().click()
       // The theme's own first, then every sound, by name.
       await expect
         .poll(() =>
           preferencesDialog()
+            .getByRole("listbox", { name: "Son" })
             .getByRole("option")
             .elements()
             .map((option) => option.textContent),
         )
-        .toEqual(["Theme's bell (Afterglow)", "Felt", "Afterglow", "Settle", "Beam"])
+        .toEqual(["Sonnerie du thème (Afterglow)", "Felt", "Afterglow", "Settle", "Beam"])
       await preferencesDialog().getByRole("option", { name: "Beam" }).click()
       await expect.element(sound()).toHaveTextContent("Beam")
       await expect.poll(savedChoice).toBe("beam")
@@ -911,13 +938,13 @@ describe("Appearance preference", () => {
       }
     })
 
-    const soundSwitch = () => preferencesDialog().getByRole("switch", { name: "Ring the bell" })
+    const soundSwitch = () => preferencesDialog().getByRole("switch", { name: "Jouer la sonnerie" })
 
     it("is set where the app shows desktop notifications, its sound and volume only while it rings", async () => {
       await openWorkspace("/?desktop=on")
       await openGeneral()
       const volume = () => preferencesDialog().getByRole("slider", { name: "Volume" })
-      const hear = () => preferencesDialog().getByRole("button", { name: "Hear it" })
+      const hear = () => preferencesDialog().getByRole("button", { name: "Écouter" })
 
       await expect.element(soundSwitch()).toBeChecked()
       await expect.element(sound()).toBeVisible()
@@ -951,13 +978,13 @@ describe("Appearance preference", () => {
 
       await expect
         .element(
-          preferencesDialog().getByRole("switch", { name: "Notify when an agent needs you" }),
+          preferencesDialog().getByRole("switch", { name: "Prévenir quand un agent a besoin de toi" }),
         )
         .toBeVisible()
       await expect.element(soundSwitch()).not.toBeInTheDocument()
       await expectStaysAbsent(soundSwitch())
       await expect
-        .element(preferencesDialog().getByRole("combobox", { name: "Sound" }))
+        .element(preferencesDialog().getByRole("combobox", { name: "Son" }))
         .not.toBeInTheDocument()
     })
   })

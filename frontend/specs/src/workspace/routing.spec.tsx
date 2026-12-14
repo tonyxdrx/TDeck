@@ -41,7 +41,7 @@ describe("deep links", () => {
     it("shows that project in that view with that terminal selected", async () => {
       await openWorkspace(apiCanvas)
 
-      await expect.element(workspaceSwitcher()).toHaveTextContent("api-service")
+      await expect.element(workspaceSwitcher()).toHaveTextContent("/api-service")
       await expect.element(view("Canvas")).toBeChecked()
       await expectSelected("Dev server")
       await expect
@@ -68,7 +68,7 @@ describe("deep links", () => {
 
       await reloadWorkspace()
 
-      await expect.element(workspaceSwitcher()).toHaveTextContent("api-service")
+      await expect.element(workspaceSwitcher()).toHaveTextContent("/api-service")
       await expect.element(view("Canvas")).toBeChecked()
       await expectSelected("Dev server")
       expect(currentRoute()).toBe(apiCanvas)
@@ -98,7 +98,7 @@ describe("deep links", () => {
 
       await expect.element(preferencesDialog()).not.toBeInTheDocument()
       await expect.element(view("Canvas")).toBeChecked()
-      await expect.element(workspaceSwitcher()).toHaveTextContent("api-service")
+      await expect.element(workspaceSwitcher()).toHaveTextContent("/api-service")
       await expect.poll(currentRoute).toBe(apiCanvas)
     })
   })
@@ -115,7 +115,7 @@ describe("deep links", () => {
     it("falls back from a missing project, session, terminal, and dialog", async () => {
       await openWorkspace("/projects/missing/sessions/expired/grid?terminal=missing&dialog=invalid")
 
-      await expect.element(workspaceSwitcher()).toHaveTextContent("storefront")
+      await expect.element(workspaceSwitcher()).toHaveTextContent("/storefront")
       await expect.element(view("Grid")).toBeChecked()
       await expectSelected("Checkout implementation")
       await expectStaysAbsent(page.getByRole("dialog"))
@@ -154,8 +154,8 @@ describe("deep links", () => {
     it("does not bring back a closed terminal", async () => {
       await openWorkspace()
       await terminalTab("Runtime").click()
-      await terminal("Runtime")
-        .getByRole("button", { name: labelled("Close ", "Runtime") })
+      await sidebar()
+        .getByRole("button", { name: labelled("Fermer ", "Runtime") })
         .click()
       await confirmClose()
       await expect.element(terminalTab("Runtime")).not.toBeInTheDocument()
@@ -222,7 +222,7 @@ describe("browser history", () => {
 
       history.back()
 
-      await expect.element(workspaceSwitcher()).toHaveTextContent("storefront")
+      await expect.element(workspaceSwitcher()).toHaveTextContent("/storefront")
     })
   })
 
@@ -230,8 +230,8 @@ describe("browser history", () => {
     it("does not bring it back", async () => {
       await openWorkspace(home)
       await terminalTab("Runtime").click()
-      await terminal("Runtime")
-        .getByRole("button", { name: labelled("Close ", "Runtime") })
+      await sidebar()
+        .getByRole("button", { name: labelled("Fermer ", "Runtime") })
         .click()
       await confirmClose()
       await expect.element(terminalTab("Runtime")).not.toBeInTheDocument()
@@ -275,7 +275,7 @@ describe("browser history", () => {
 
       history.back()
 
-      await expect.element(workspaceSwitcher()).toHaveTextContent("storefront")
+      await expect.element(workspaceSwitcher()).toHaveTextContent("/storefront")
       await expectStaysAbsent(preferencesDialog())
     })
   })

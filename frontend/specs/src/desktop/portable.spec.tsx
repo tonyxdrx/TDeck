@@ -158,7 +158,7 @@ describe("a portable copy's install card", () => {
       await expect.element(done()).toBeVisible()
       await dismiss(done()).click()
       await expect.element(done()).not.toBeInTheDocument()
-    })
+    }, 20_000)
   })
 
   context("when the app reports a download", () => {

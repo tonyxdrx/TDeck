@@ -73,7 +73,7 @@ export const chooseFromIconSubmenu = async (
 /** Opens the menu of a window's sidebar tab, which a window undocked from a taskbar has too. */
 export const windowMenu = async (name: string): Promise<Locator> => {
   await terminalTab(name).click({ button: "right" })
-  const menu = page.getByRole("menu", { name: labelled("", name, " actions") })
+  const menu = page.getByRole("menu", { name: labelled("Actions pour ", name) })
   await expect.element(menu).toBeVisible()
   return menu
 }

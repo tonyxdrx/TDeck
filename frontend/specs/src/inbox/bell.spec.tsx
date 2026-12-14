@@ -27,7 +27,7 @@ describe("The Inbox bell", () => {
     it("is a plain bell, with no count in its name", async () => {
       await openWorkspace()
 
-      await expect.element(sidebarPanel("Inbox")).toHaveAccessibleName("Inbox")
+      await expect.element(sidebarPanel("Inbox")).toHaveAccessibleName("Notifications")
       await expectStaysAbsent(bell())
     })
   })
@@ -36,7 +36,7 @@ describe("The Inbox bell", () => {
     it("shows the Inbox sidebar", async () => {
       await openWorkspace(`${agents}&panel=inbox`)
 
-      await expect.element(sidebar()).toHaveAccessibleName("Inbox")
+      await expect.element(sidebar()).toHaveAccessibleName("Notifications")
       await expect.element(sidebarPanel("Inbox")).toBeChecked()
     })
   })

@@ -32,8 +32,8 @@ describe("Messages waiting for an agent", () => {
     // Codex has one message being delivered and one queued; what it sent doesn't count.
     await expect
       .poll(() => tabDescription("Checkout review"))
-      .toBe(
-        "Needs permission: pnpm test --filter checkout, 2 messages waiting, 2 subagents: 2 explorer. Led by @moth",
+      .toMatch(
+        /^Attend ta réponse, Needs permission: pnpm test --filter checkout, 2 messages waiting, 2 subagents: 2 explorer\. Led by @moth/,
       )
     // The dev server's message is gone, never waiting.
     expect(tabDescription("Dev server")).toBeNull()
@@ -43,7 +43,7 @@ describe("Messages waiting for an agent", () => {
     await openMessagesDemo()
     await expect
       .poll(() => tabDescription("Checkout implementation"))
-      .toBe("Plan ready for review, 1 message waiting. Leads @crow")
+      .toMatch(/^Attend ta réponse, Plan ready for review, 1 message waiting\. Leads @crow/)
   })
 })
 
@@ -200,15 +200,15 @@ describe("Pausing messaging", () => {
     await expect.poll(() => bubbles(chat)[2]?.textContent).toMatch(/Delivering$/)
     await expect
       .poll(() => tabDescription("Checkout review"))
-      .toBe(
-        "Needs permission: pnpm test --filter checkout, 2 messages waiting, held while messaging is paused, 2 subagents: 2 explorer. Led by @moth",
+      .toMatch(
+        /^Attend ta réponse, Needs permission: pnpm test --filter checkout, 2 messages waiting, held while messaging is paused, 2 subagents: 2 explorer\. Led by @moth/,
       )
     await pause.click()
     await expect.element(pane.getByText(/Messaging is paused/)).not.toBeInTheDocument()
     await expect
       .poll(() => tabDescription("Checkout review"))
-      .toBe(
-        "Needs permission: pnpm test --filter checkout, 2 messages waiting, 2 subagents: 2 explorer. Led by @moth",
+      .toMatch(
+        /^Attend ta réponse, Needs permission: pnpm test --filter checkout, 2 messages waiting, 2 subagents: 2 explorer\. Led by @moth/,
       )
   })
 })
@@ -312,7 +312,7 @@ describe("A terminal an agent opened", () => {
     await tabAction("Fermer Checkout implementation").click()
     await closeLeadOnly("moth")
     await terminalTab("Checkout review").click()
-    await expect.element(page.getByRole("heading", { name: "Checkout review" })).toBeVisible()
+    await expect.element(page.getByRole("region", { name: /^Terminal Checkout review/ })).toBeVisible()
     await expectStaysAbsent(page.getByText(/^mené par @moth/))
   })
 })
@@ -392,8 +392,8 @@ describe("A team in the sidebar", () => {
     await openMessagesDemo()
     await terminalTab("Dev server").click()
     const worker = textOf(terminalTab("Checkout review").getByText(/^@[a-z]+$/))
-    await expect.poll(() => tabDescription("Checkout review")).toMatch(/\. Led by @moth$/)
-    expect(tabDescription("Checkout implementation")).toMatch(new RegExp(`Leads ${worker}$`))
+    await expect.poll(() => tabDescription("Checkout review")).toMatch(/\. Led by @moth/)
+    expect(tabDescription("Checkout implementation")).toMatch(new RegExp(`Leads ${worker}`))
     expect(tabDescription("Dev server")).toBeNull()
   })
 

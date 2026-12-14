@@ -79,7 +79,7 @@ describe("The Inbox's toasts", () => {
       // Not at once: the person or the agent may settle it in the grace. Timed from the arrival,
       // so a slow runner only widens the gap (a few ms short of 2 s for the clock's grain).
       expect(toastAt()! - arrived).toBeGreaterThanOrEqual(graceMs - 50)
-      expect(toastTexts()[0]).toMatch(/asks you/)
+      expect(toastTexts()[0]).toMatch(/te pose une question/)
       expect(toastTexts()[0]).toMatch(/api-service/)
       expect(desktopWindow.notices()).toEqual([])
     })
@@ -117,7 +117,7 @@ describe("The Inbox's toasts", () => {
       await open()
       desktopWindow.arriveAs(demoInboxIds.codexPermission, "agy")
       await expect.poll(toastTexts, rings).toHaveLength(1)
-      expect(toastTexts()[0]).toMatch(/wants to run a command/)
+      expect(toastTexts()[0]).toMatch(/veut exécuter une commande/)
       await new Promise((resolve) => setTimeout(resolve, 600))
 
       await userEvent.click(page.elementLocator(document.querySelector('.toast[data-rank="0"]')!))
@@ -237,7 +237,7 @@ describe("The Inbox's toasts", () => {
       desktopWindow.arrive(demoInboxIds.webhook)
 
       await expect.poll(desktopWindow.notices, rings).toHaveLength(1)
-      expect(desktopWindow.notices()[0]).toMatch(/asks you/)
+      expect(desktopWindow.notices()[0]).toMatch(/te pose une question/)
       await nothingToasts()
     })
   })
@@ -248,7 +248,7 @@ describe("The Inbox's toasts", () => {
       await page.getByRole("button", { name: "Préférences de l'espace de travail" }).click()
       await preferencesDialog().getByRole("tab", { name: "Général" }).click()
       const toggle = preferencesDialog().getByRole("switch", {
-        name: "Notify when an agent needs you",
+        name: "Prévenir quand un agent a besoin de toi",
       })
       await toggle.click()
       await expect.element(toggle).toHaveAttribute("aria-checked", "false")

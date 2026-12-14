@@ -6,6 +6,7 @@ import { openConversation, openMessages } from "../support/messages"
 import {
   expectStaysAbsent,
   openWorkspace,
+  sidebar,
   sidebarPanel,
   tabDescription,
   terminal,
@@ -105,7 +106,7 @@ describe("The agents demo's Inbox", () => {
     await expect.element(row("Approuver le plan ?").first()).toBeVisible()
     await expect.element(row("Which approach should I take?")).toBeVisible()
 
-    await row("Run pnpm test").click()
+    await row("Exécuter pnpm test").click()
     await press(sheet("Checkout review"), "Yes, proceed")
 
     await expect.element(confirmation()).toMatchTextContent("Allowed @crow's command.")
@@ -143,9 +144,9 @@ describe("The Inbox's list", () => {
     const tint = (words: string): string | null =>
       rows().filter({ hasText: words }).element().getAttribute("data-tint")
 
-    expect(tint("Run pnpm add")).toBe("attention")
+    expect(tint("Exécuter pnpm add")).toBe("attention")
     expect(tint("Libérer le message en attente")).toBe("attention")
-    expect(tint("Hit Claude")).toBe("note")
+    expect(tint("Limite 5-hour atteinte pour Claude")).toBe("note")
     expect(tint("Semble bloqué")).toBe("danger")
     expect(tint("Search index rebuilt")).toBe("success")
     expect(tint("Heads-up")).toBe("ink")
@@ -156,9 +157,9 @@ describe("The Inbox's list", () => {
         .element()
         .querySelector(".inbox-row-icon svg")!
         .getAttribute("class") ?? ""
-    expect(icon("Run pnpm add")).toContain("shield-question")
+    expect(icon("Exécuter pnpm add")).toContain("shield-question")
     expect(icon("Libérer le message en attente")).toContain("message-square-lock")
-    expect(icon("Hit Claude")).toContain("gauge")
+    expect(icon("Limite 5-hour atteinte pour Claude")).toContain("gauge")
     expect(icon("Search index rebuilt")).toContain("flag")
     expect(icon("Could you run vercel login")).toContain("square-terminal")
   })
@@ -166,7 +167,7 @@ describe("The Inbox's list", () => {
   it("says how long an agent has waited only for one that stopped", async () => {
     await openInbox()
 
-    await expect.element(rows().filter({ hasText: "Run pnpm add" })).toMatchTextContent("6m")
+    await expect.element(rows().filter({ hasText: "Exécuter pnpm add" })).toMatchTextContent("6m")
     await expect
       .element(rows().filter({ hasText: "vercel login" }))
       .not.toMatchTextContent(/\d+m\b/)
@@ -175,10 +176,10 @@ describe("The Inbox's list", () => {
   it("marks a long entry with its reading time and a limit with when it resumes", async () => {
     await openInbox()
 
-    await expect.element(rows().filter({ hasText: "webhooks" })).toMatchTextContent("1 min read")
+    await expect.element(rows().filter({ hasText: "webhooks" })).toMatchTextContent("1 min de lecture")
     await expect
       .element(rows().filter({ hasText: "limit" }))
-      .toMatchTextContent(/Resumes at \d\d:\d\d/)
+      .toMatchTextContent(/Reprend à \d\d:\d\d/)
   })
 })
 
@@ -186,19 +187,19 @@ describe("An Inbox entry's sheet", () => {
   context("when opening a command permission", () => {
     it("shows the command word for word, beside its row, with the row lifted", async () => {
       await openInbox()
-      await row("Run pnpm add").click()
+      await row("Exécuter pnpm add").click()
 
       await expect.element(sheet("Checkout review")).toBeVisible()
       await expect.element(sheet("Checkout review")).toMatchTextContent(/^Command/)
       await expect
         .element(sheet("Checkout review"))
         .toMatchTextContent("pnpm add -D @stripe/stripe-js")
-      await expect.element(row("Run pnpm add")).toHaveAttribute("aria-current", "true")
+      await expect.element(row("Exécuter pnpm add")).toHaveAttribute("aria-current", "true")
     })
 
     it("closes on Esc", async () => {
       await openInbox()
-      await row("Run pnpm add").click()
+      await row("Exécuter pnpm add").click()
       await expect.element(sheet("Checkout review")).toBeVisible()
       await userEvent.keyboard("{Escape}")
 
@@ -207,7 +208,7 @@ describe("An Inbox entry's sheet", () => {
 
     it("closes on its close button", async () => {
       await openInbox()
-      await row("Run pnpm add").click()
+      await row("Exécuter pnpm add").click()
       await sheet("Checkout review").getByRole("button", { name: "Close" }).click()
 
       await expect.element(sheet("Checkout review")).not.toBeInTheDocument()
@@ -215,34 +216,34 @@ describe("An Inbox entry's sheet", () => {
 
     it("closes on a click in the workspace", async () => {
       await openInbox()
-      await row("Run pnpm add").click()
+      await row("Exécuter pnpm add").click()
       await expect.element(sheet("Checkout review")).toBeVisible()
       // Right of the sheet, which sits beside its row and so lies lower while the list is
       // still filling in: a point under it would be a click on the sheet.
       await page
         .getByRole("region", { name: "focus view" })
-        .click({ position: { x: 1000, y: 600 } })
+        .click({ position: { x: 800, y: 600 } })
 
       await expect.element(sheet("Checkout review")).not.toBeInTheDocument()
     })
 
     it("closes when its row is pressed again", async () => {
       await openInbox()
-      await row("Run pnpm add").click()
+      await row("Exécuter pnpm add").click()
       await expect.element(sheet("Checkout review")).toBeVisible()
-      await row("Run pnpm add").click()
+      await row("Exécuter pnpm add").click()
 
       await expect.element(sheet("Checkout review")).not.toBeInTheDocument()
-      await expect.element(row("Run pnpm add")).not.toHaveAttribute("aria-current")
+      await expect.element(row("Exécuter pnpm add")).not.toHaveAttribute("aria-current")
     })
 
     it("closes on a click in the sidebar off the list's buttons", async () => {
       await openInbox()
-      await row("Run pnpm add").click()
+      await row("Exécuter pnpm add").click()
       await expect.element(sheet("Checkout review")).toBeVisible()
-      await page
-        .getByRole("region", { name: /^Inbox/ })
-        .getByRole("heading", { name: /^Inbox/ })
+      await sidebar()
+        .getByRole("region", { name: /^Notifications/ })
+        .getByRole("heading", { name: /^Notifications/ })
         .click()
 
       await expect.element(sheet("Checkout review")).not.toBeInTheDocument()
@@ -250,7 +251,7 @@ describe("An Inbox entry's sheet", () => {
 
     it("stays open on a press on the list's scrollbar", async () => {
       await openInbox()
-      await row("Run pnpm add").click()
+      await row("Exécuter pnpm add").click()
       await expect.element(sheet("Checkout review")).toBeVisible()
       const list = page.getByRole("list", { name: "Messages from your agents" }).element()
       // A list too short to scroll has no scrollbar to press.
@@ -268,7 +269,7 @@ describe("An Inbox entry's sheet", () => {
 
     it("moves to another entry when another row is pressed, and with j and k", async () => {
       await openInbox()
-      await row("Run pnpm add").click()
+      await row("Exécuter pnpm add").click()
       await expect.element(sheet("Checkout review")).toBeVisible()
 
       await row("Which date library").click()
@@ -282,7 +283,7 @@ describe("An Inbox entry's sheet", () => {
 
     it("is reached from its row with the keyboard, and a key pressed twice answers nothing", async () => {
       await openInbox()
-      row("Run pnpm add").element().focus()
+      row("Exécuter pnpm add").element().focus()
       await userEvent.keyboard("{Enter}")
       const open = sheet("Checkout review")
 
@@ -310,14 +311,14 @@ describe("An Inbox entry's sheet", () => {
 
     it("returns from its title to the row on Shift+Tab, as from its first control", async () => {
       await openInbox()
-      row("Run pnpm add").element().focus()
+      row("Exécuter pnpm add").element().focus()
       await userEvent.keyboard("{Enter}")
       await expect
         .element(sheet("Checkout review").getByRole("heading", { name: "Checkout review" }))
         .toHaveFocus()
 
       await userEvent.tab({ shift: true })
-      await expect.element(row("Run pnpm add")).toHaveFocus()
+      await expect.element(row("Exécuter pnpm add")).toHaveFocus()
       await expect.element(sheet("Checkout review")).toBeVisible()
     })
 
@@ -336,8 +337,8 @@ describe("An Inbox entry's sheet", () => {
 
     it("follows its row in the tab order, and gives focus back to it", async () => {
       await openInbox()
-      await row("Run pnpm add").click()
-      row("Run pnpm add").element().focus()
+      await row("Exécuter pnpm add").click()
+      row("Exécuter pnpm add").element().focus()
       await userEvent.tab()
       // The sheet's page, from its first control: the agent's context over the card.
       await expect
@@ -352,13 +353,13 @@ describe("An Inbox entry's sheet", () => {
       await userEvent.tab({ shift: true })
       await userEvent.tab({ shift: true })
       await userEvent.tab({ shift: true })
-      await expect.element(row("Run pnpm add")).toHaveFocus()
+      await expect.element(row("Exécuter pnpm add")).toHaveFocus()
       await expect.element(sheet("Checkout review")).toBeVisible()
     })
 
     it("shows the terminal it is about, with the terminals in the sidebar", async () => {
       await openInbox()
-      await row("Run pnpm add").click()
+      await row("Exécuter pnpm add").click()
       await sheet("Checkout review").getByRole("button", { name: "Show terminal" }).click()
 
       await expect.element(sheet("Checkout review")).not.toBeInTheDocument()
@@ -370,14 +371,14 @@ describe("An Inbox entry's sheet", () => {
   context("when allowing a command", () => {
     it("moves on to what asks next, with a receipt, keeping its row answered until the sheet closes", async () => {
       await openInbox()
-      await row("Run pnpm add").click()
+      await row("Exécuter pnpm add").click()
       await press(sheet("Checkout review"), "Yes, proceed")
 
       // The sheet moves on to what is newest that still waits, with the receipt.
       await expect.element(confirmation()).toMatchTextContent("Allowed @crow's command.")
       await expect.element(sheet("Checkout review")).not.toBeInTheDocument()
       // The answered row stays where it was, resolved, with the answer.
-      const answered = rows().filter({ hasText: "Run pnpm add" })
+      const answered = rows().filter({ hasText: "Exécuter pnpm add" })
       await expect.element(answered).toHaveAttribute("data-settled", "answered")
       await userEvent.keyboard("{Escape}")
       await expect.element(answered).toHaveAttribute("data-settled", "answered")
@@ -386,7 +387,7 @@ describe("An Inbox entry's sheet", () => {
 
     it("answers at once on a number pressed on its row", async () => {
       await openInbox()
-      await row("Run pnpm add").click()
+      await row("Exécuter pnpm add").click()
       await userEvent.keyboard("1")
 
       await expect.element(confirmation()).toMatchTextContent("Allowed @crow's command.")
@@ -396,7 +397,7 @@ describe("An Inbox entry's sheet", () => {
   context("when denying a command", () => {
     it("takes the person's words in place of Codex's own option for words, and sends them with it", async () => {
       await openInbox()
-      await row("Run pnpm add").click()
+      await row("Exécuter pnpm add").click()
       const open = sheet("Checkout review")
       await userEvent.type(ownWords(open, "No, and tell Codex what to do differently"), "Use npm.")
       await userEvent.keyboard("{Enter}")
@@ -412,7 +413,7 @@ describe("An Inbox entry's sheet", () => {
       await openInbox("/?demo=agents")
       // storefront's plan waits on the terminal the demo opens on, which may hold it back.
       await lookAway()
-      await row(/Approve the plan\?.*storefront/).click()
+      await row(/Approuver le plan \?.*storefront/).click()
       const open = page.getByRole("dialog")
       await userEvent.type(
         ownWords(open, "No, and tell Claude what to change"),
@@ -429,7 +430,7 @@ describe("An Inbox entry's sheet", () => {
   context("when a prompt can't be answered from here", () => {
     it("shows it verbatim and offers only the way to the terminal", async () => {
       await openInbox()
-      await row("Edit src/cart/CartSummary.tsx").click()
+      await row("Modifier src/cart/CartSummary.tsx").click()
       const open = sheet("Runtime")
 
       await expect
@@ -586,7 +587,7 @@ describe("An Inbox entry's sheet", () => {
   context("when an agent hits a limit", () => {
     it("offers only the auto-resume switch, which stays on the entry", async () => {
       await openInbox()
-      await row("Hit Claude's 5-hour limit").click()
+      await row("Limite 5-hour atteinte pour Claude").click()
       const open = sheet("Build")
       const resume = open.getByRole("checkbox", { name: /Resume automatically at/ })
 
@@ -594,7 +595,7 @@ describe("An Inbox entry's sheet", () => {
       await cardStill()
       await resume.click()
       await expect.element(resume).not.toBeChecked()
-      await expect.element(row("Hit Claude's 5-hour limit")).toBeVisible()
+      await expect.element(row("Limite 5-hour atteinte pour Claude")).toBeVisible()
     })
   })
 
@@ -811,7 +812,7 @@ describe("The Inbox on a phone", () => {
   it("gives the screen to a sheet, with focus in it, and back to the list", async () => {
     await page.viewport(400, 800)
     await openInbox()
-    await row("Run pnpm add").click()
+    await row("Exécuter pnpm add").click()
     const screen = page.getByRole("dialog", { name: "Checkout review" })
 
     await expect.element(screen).toBeVisible()
@@ -820,13 +821,13 @@ describe("The Inbox on a phone", () => {
       .toBe(true)
     await screen.getByRole("button", { name: "Back to the Inbox" }).click()
     await expect.element(screen).not.toBeInTheDocument()
-    await expect.element(row("Run pnpm add")).toBeVisible()
+    await expect.element(row("Exécuter pnpm add")).toBeVisible()
   })
 
   it("closes both the sheet and the list on Show terminal", async () => {
     await page.viewport(400, 800)
     await openInbox()
-    await row("Run pnpm add").click()
+    await row("Exécuter pnpm add").click()
     await page
       .getByRole("dialog", { name: "Checkout review" })
       .getByRole("button", { name: "Show terminal" })
@@ -835,7 +836,7 @@ describe("The Inbox on a phone", () => {
     await expect
       .element(page.getByRole("dialog", { name: "Checkout review" }))
       .not.toBeInTheDocument()
-    await expect.element(row("Run pnpm add")).not.toBeInTheDocument()
+    await expect.element(row("Exécuter pnpm add")).not.toBeInTheDocument()
     await expect.element(terminal("Checkout review")).toBeVisible()
   })
 })

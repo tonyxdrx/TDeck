@@ -33,9 +33,9 @@ describe("The History panel", () => {
         .getByRole("radio")
         .elements()
         .map((each) => each.getAttribute("aria-label"))
-      expect(toggles.at(-1)).toBe("History")
+      expect(toggles.at(-1)).toBe("Historique")
       await expect.element(page.getByRole("button", { name: "Restore Coupon codes" })).toBeVisible()
-      await expect.element(page.getByRole("heading", { name: /^History 14$/ })).toBeVisible()
+      await expect.element(page.getByRole("heading", { name: /^Historique 14$/ })).toBeVisible()
     })
 
     it("names a plain terminal's folder after its title", async () => {
@@ -63,7 +63,7 @@ describe("The History panel", () => {
       await expect
         .element(page.getByRole("button", { name: "Restore Coupon codes" }))
         .not.toBeInTheDocument()
-      await expect.element(page.getByRole("heading", { name: /^History 1\/14$/ })).toBeVisible()
+      await expect.element(page.getByRole("heading", { name: /^Historique 1\/14$/ })).toBeVisible()
     })
 
     it("finds a row by its handle, typed with its @", async () => {
@@ -163,7 +163,7 @@ describe("The History panel", () => {
       await expect
         .element(closed().getByRole("button", { name: "Restore Coupon codes" }))
         .not.toBeInTheDocument()
-      await expect.element(page.getByRole("heading", { name: /^History 13$/ })).toBeVisible()
+      await expect.element(page.getByRole("heading", { name: /^Historique 13$/ })).toBeVisible()
     })
 
     it("lists the restored terminal at the top of the Terminals list", async () => {
@@ -183,7 +183,7 @@ describe("The History panel", () => {
       button.click()
       button.click()
       await expect.element(terminal("Coupon codes")).toBeVisible()
-      await expect.element(page.getByRole("heading", { name: /^History 13$/ })).toBeVisible()
+      await expect.element(page.getByRole("heading", { name: /^Historique 13$/ })).toBeVisible()
       // However long the runner takes, one terminal was made from the row.
       await sleep(300)
       // The footer counts six terminals and the one restored, not two.

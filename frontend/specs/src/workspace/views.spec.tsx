@@ -23,7 +23,10 @@ import { context, describe, expect, it } from "../test"
 
 const disableView = async (name: "Focus" | "Grid" | "Canvas"): Promise<void> => {
   await openPreferencesOn("Apparence")
-  await page.getByRole("group", { name: "View modes" }).getByRole("checkbox", { name }).click()
+  await page
+    .getByRole("group", { name: "Vues affichées" })
+    .getByRole("checkbox", { name: name === "Grid" ? "Grille" : name })
+    .click()
   await closePreferences()
 }
 
@@ -99,13 +102,13 @@ describe("available view modes", () => {
 
     it("offers the remaining windowed view from the Focus header", async () => {
       await openWorkspace()
-      await expect.element(page.getByRole("button", { name: "Ouvrir en Grid" })).toBeVisible()
+      await expect.element(page.getByRole("button", { name: "Ouvrir en Grille" })).toBeVisible()
 
       await disableView("Grid")
 
       await expect.element(page.getByRole("button", { name: "Ouvrir en Canvas" })).toBeVisible()
       await expect
-        .element(page.getByRole("button", { name: "Ouvrir en Grid" }))
+        .element(page.getByRole("button", { name: "Ouvrir en Grille" }))
         .not.toBeInTheDocument()
     })
 

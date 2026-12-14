@@ -123,7 +123,7 @@ const useWindowFrame = (
   })
   const compact = view !== "focus"
   const destination = windowedDestination(windowedView, enabledViews)
-  const windowedLabel = destination === "canvas" ? "Canvas" : "Grid"
+  const windowedLabel = destination === "canvas" ? "Canvas" : "Grille"
   const dockIn = useDockTarget(tile)
   const askFeedback = useAskFeedback(tile)
   const releaseLead = useReleaseLead(tile)

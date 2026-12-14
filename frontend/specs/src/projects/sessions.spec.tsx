@@ -242,7 +242,7 @@ describe("projects", () => {
       await terminalTab("Checkout review").click()
       await run("Checkout review", "echo storefront history")
       await sidebar()
-        .getByRole("button", { name: labelled("Close ", "Build") })
+        .getByRole("button", { name: labelled("Fermer ", "Build") })
         .click()
       await expect.element(terminalTab("Build")).not.toBeInTheDocument()
 
@@ -293,7 +293,7 @@ describe("sessions sidebar", () => {
       await page.getByRole("button", { name: "New session" }).click()
 
       await expect.element(emptyWorkspace()).toBeVisible()
-      await expect.element(sidebar()).toHaveAccessibleName("Terminals")
+      await expect.element(sidebar()).toHaveAccessibleName("Terminaux")
       await expect.element(sidebarPanel("Terminals")).toBeChecked()
       await expect
         .element(sidebar().getByRole("button", { name: "Nouveau terminal" }))
@@ -307,7 +307,7 @@ describe("sessions sidebar", () => {
       await expect
         .element(savedSession(original).getByText("6 terminals", { exact: true }))
         .toBeVisible()
-      await expect.element(workspaceSwitcher()).toHaveTextContent("storefront")
+      await expect.element(workspaceSwitcher()).toHaveTextContent("/storefront")
     })
   })
 
@@ -322,7 +322,7 @@ describe("sessions sidebar", () => {
 
       await expect.element(emptyWorkspace()).toBeVisible()
       await expect.element(sidebarPanel("Terminals")).toBeChecked()
-      await expect.element(sidebar()).toHaveAccessibleName("Terminals")
+      await expect.element(sidebar()).toHaveAccessibleName("Terminaux")
       await expect
         .element(sidebar().getByRole("button", { name: "Nouveau terminal" }))
         .toHaveFocus()

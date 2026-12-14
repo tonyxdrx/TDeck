@@ -111,10 +111,24 @@ export const openPreferences = async (): Promise<void> => {
   await expectFocusWithin(preferencesDialog())
 }
 
+const preferencesTabLabel: Readonly<Record<string, string>> = {
+  Agents: "Agents",
+  Appearance: "Apparence",
+  General: "Général",
+  Addons: "Extensions",
+  "Add-ons": "Extensions",
+  Personal: "Perso",
+  Shortcuts: "Raccourcis",
+  About: "À propos",
+  Experimental: "Expérimental",
+}
+
 /** Opens Preferences as `openPreferences` does, then the tab named `tab`. */
 export const openPreferencesOn = async (tab: string): Promise<void> => {
   await openPreferences()
-  await preferencesDialog().getByRole("tab", { name: tab }).click()
+  await preferencesDialog()
+    .getByRole("tab", { name: preferencesTabLabel[tab] ?? tab })
+    .click()
 }
 
 /** Closes Preferences with its close button, and waits for it to go. */

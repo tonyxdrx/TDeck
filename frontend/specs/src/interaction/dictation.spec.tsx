@@ -152,6 +152,12 @@ const watchDictation = (microphone: { readonly live: () => number }): (() => voi
   return () => clearInterval(timer)
 }
 
+// Focus has no dictation since 7B (Tony's decision): these specs run in Grid.
+const openInGrid = async (route?: string): Promise<void> => {
+  await openWorkspace(route)
+  await chooseView("Grid")
+}
+
 describe("dictation", () => {
   let microphone: ReturnType<typeof fakeMicrophone>
   let unwatch: () => void
@@ -170,7 +176,7 @@ describe("dictation", () => {
       // The agents demo, with the chat view off, offers Agent Chat in a card that stands over
       // the strip's corner; these specs are about voice input, so that offer was answered.
       localStorage.setItem("novadeck.agent-chat-offer-answered", "true")
-      await openWorkspace(route)
+      await openInGrid(route)
     }
     // The offer, and the rest of voice input's setup, live in the terminal's dictation strip.
     const offer = (): Locator => saying("Talk to your agents")
@@ -432,7 +438,7 @@ describe("dictation", () => {
 
   context("when voice input is installed", () => {
     it("records while the shortcut is held and pastes the transcript into the terminal without sending it", async () => {
-      await openWorkspace()
+      await openInGrid()
       await clickInto("Checkout implementation")
 
       await press(dictateKeys)
@@ -456,7 +462,7 @@ describe("dictation", () => {
     })
 
     it("keeps recording after a quick tap until the next press", async () => {
-      await openWorkspace()
+      await openInGrid()
       await clickInto("Checkout implementation")
 
       tapDictation()
@@ -475,7 +481,7 @@ describe("dictation", () => {
 
     it("shows its strip over a terminal's chat, not under it", async () => {
       localStorage.setItem("novadeck.preferences", JSON.stringify({ chatView: true }))
-      await openWorkspace("/?demo=agents")
+      await openInGrid("/?demo=agents")
       await terminalTab("Checkout implementation").click()
       const chat = terminal("Checkout implementation").getByRole("region", {
         name: "Checkout implementation chat",
@@ -494,7 +500,7 @@ describe("dictation", () => {
     })
 
     it("drops the recording on Escape and releases the microphone", async () => {
-      await openWorkspace()
+      await openInGrid()
       await clickInto("Checkout implementation")
 
       await press(dictateKeys)

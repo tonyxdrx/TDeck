@@ -86,13 +86,13 @@ describe("pinned project shortcuts", () => {
     it("switches to that pinned project, in the order they are pinned", async () => {
       pinInOrder()
       await openWorkspace()
-      await expect.element(workspaceSwitcher()).toHaveTextContent("storefront")
+      await expect.element(workspaceSwitcher()).toHaveTextContent(/storefront$/)
 
       await pressDigit(2)
-      await expect.element(workspaceSwitcher()).toHaveTextContent("api-service")
+      await expect.element(workspaceSwitcher()).toHaveTextContent(/api-service$/)
 
       await pressDigit(1)
-      await expect.element(workspaceSwitcher()).toHaveTextContent("docs-site")
+      await expect.element(workspaceSwitcher()).toHaveTextContent(/docs-site$/)
     })
 
     it("works from a terminal input without typing the digit there", async () => {
@@ -103,9 +103,9 @@ describe("pinned project shortcuts", () => {
 
       // The key is ours, so it never reaches the terminal's own handlers.
       expect(digitKeydown(2, {}, input).defaultPrevented).toBe(true)
-      await expect.element(workspaceSwitcher()).toHaveTextContent("api-service")
+      await expect.element(workspaceSwitcher()).toHaveTextContent(/api-service$/)
       await pressDigit(1)
-      await expect.element(workspaceSwitcher()).toHaveTextContent("docs-site")
+      await expect.element(workspaceSwitcher()).toHaveTextContent(/docs-site$/)
     })
 
     it("works from the open project switcher, and closes it", async () => {
@@ -116,7 +116,7 @@ describe("pinned project shortcuts", () => {
 
       await pressDigit(2)
 
-      await expect.element(workspaceSwitcher()).toHaveTextContent("api-service")
+      await expect.element(workspaceSwitcher()).toHaveTextContent(/api-service$/)
       await expect.element(page.getByRole("dialog")).not.toBeInTheDocument()
     })
 
@@ -130,7 +130,7 @@ describe("pinned project shortcuts", () => {
 
       await pressDigit(2)
 
-      await expect.element(workspaceSwitcher()).toHaveTextContent("api-service")
+      await expect.element(workspaceSwitcher()).toHaveTextContent(/api-service$/)
       await expect.element(recentSwitcher()).not.toBeInTheDocument()
     })
 
@@ -144,7 +144,7 @@ describe("pinned project shortcuts", () => {
 
       await press("{Shift>}2{/Shift}")
 
-      await expect.element(workspaceSwitcher()).toHaveTextContent("api-service")
+      await expect.element(workspaceSwitcher()).toHaveTextContent(/api-service$/)
       await expect.element(recentSwitcher()).not.toBeInTheDocument()
       await press("{/Control}")
     })
@@ -153,11 +153,11 @@ describe("pinned project shortcuts", () => {
       pinInOrder()
       await openWorkspace()
       await pressDigit(1)
-      await expect.element(workspaceSwitcher()).toHaveTextContent("docs-site")
+      await expect.element(workspaceSwitcher()).toHaveTextContent(/docs-site$/)
 
       expect(digitKeydown(1).defaultPrevented).toBe(true)
       expect(digitKeydown(1, { repeat: true }).defaultPrevented).toBe(true)
-      await expect.element(workspaceSwitcher()).toHaveTextContent("docs-site")
+      await expect.element(workspaceSwitcher()).toHaveTextContent(/docs-site$/)
     })
 
     it("does not switch again on a held key", async () => {
@@ -165,9 +165,9 @@ describe("pinned project shortcuts", () => {
       await openWorkspace()
 
       expect(digitKeydown(2).defaultPrevented).toBe(true)
-      await expect.element(workspaceSwitcher()).toHaveTextContent("api-service")
+      await expect.element(workspaceSwitcher()).toHaveTextContent(/api-service$/)
       expect(digitKeydown(1, { repeat: true }).defaultPrevented).toBe(true)
-      await expect.element(workspaceSwitcher()).toHaveTextContent("api-service")
+      await expect.element(workspaceSwitcher()).toHaveTextContent(/api-service$/)
     })
 
     it("leaves the key to a tab's rename field", async () => {
@@ -179,7 +179,7 @@ describe("pinned project shortcuts", () => {
       const event = digitKeydown(2, {}, sidebarRenameField("Dev server").element())
 
       expect(event.defaultPrevented).toBe(false)
-      await expect.element(workspaceSwitcher()).toHaveTextContent("storefront")
+      await expect.element(workspaceSwitcher()).toHaveTextContent(/storefront$/)
     })
 
     it("leaves the project as it is behind a confirmation", async () => {
@@ -211,7 +211,7 @@ describe("pinned project shortcuts", () => {
       expect(digitKeydown(9, {}, input).defaultPrevented).toBe(false)
       expect(digitKeydown(3, { repeat: true }, input).defaultPrevented).toBe(false)
 
-      await expect.element(workspaceSwitcher()).toHaveTextContent("storefront")
+      await expect.element(workspaceSwitcher()).toHaveTextContent(/storefront$/)
       await expect.element(commandInput("Checkout implementation")).toHaveFocus()
     })
 
@@ -220,7 +220,7 @@ describe("pinned project shortcuts", () => {
 
       expect(digitKeydown(1).defaultPrevented).toBe(false)
       expect(digitKeydown(8, { repeat: true }).defaultPrevented).toBe(false)
-      await expect.element(workspaceSwitcher()).toHaveTextContent("storefront")
+      await expect.element(workspaceSwitcher()).toHaveTextContent(/storefront$/)
     })
   })
 })
@@ -237,7 +237,7 @@ describe("A pinned project", () => {
     // Switching to it keeps its pin in place, marked current; the others still wait in
     // the dot.
     await pin("docs-site").click()
-    await expect.element(workspaceSwitcher()).toHaveTextContent("docs-site")
+    await expect.element(workspaceSwitcher()).toHaveTextContent(/docs-site$/)
     await expect.element(pin("docs-site")).toHaveAttribute("aria-current", "true")
     await expect.element(workspaceSwitcher()).toHaveAttribute("data-project-status")
   })

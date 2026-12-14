@@ -14,7 +14,7 @@ const agentSwitch = (name: "Claude Code" | "Codex" | "Antigravity"): Locator =>
   preferencesDialog().getByRole("switch", { name })
 
 const preferencesInstall = (name: "Claude Code" | "Codex" | "Antigravity"): Locator =>
-  preferencesDialog().getByRole("button", { name: `Install ${name}` })
+  preferencesDialog().getByRole("button", { name: `Installer ${name}` })
 
 afterEach(() => sessionStorage.removeItem("novadeck.installs"))
 
@@ -122,7 +122,7 @@ describe("An agent that is not installed, in Preferences", () => {
     await expect
       .element(preferencesInstall("Antigravity"))
       .toHaveAccessibleDescription(
-        /Not installed\. Install runs curl -fsSL https:\/\/antigravity\.google\/cli\/install\.sh \| bash/,
+        /Non installé\. L'installation lance curl -fsSL https:\/\/antigravity\.google\/cli\/install\.sh \| bash/,
       )
     expect(agentSwitch("Antigravity").query()).toBeNull()
     await expect.element(agentSwitch("Codex")).toBeVisible()
@@ -147,8 +147,8 @@ describe("An agent that is not installed, in Preferences", () => {
     await preferencesInstall("Antigravity").click()
     await expectSelected("Install Antigravity")
     await openPreferencesOn("Agents")
-    const installing = preferencesDialog().getByRole("button", { name: "Installing Antigravity" })
+    const installing = preferencesDialog().getByRole("button", { name: "Installation de Antigravity" })
     await expect.element(installing).toHaveAttribute("aria-disabled", "true")
-    await expect.element(installing).toHaveTextContent("Installing…")
+    await expect.element(installing).toHaveTextContent("Installation…")
   })
 })

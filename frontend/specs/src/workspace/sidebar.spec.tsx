@@ -37,19 +37,19 @@ describe("sidebar settings", () => {
     it("goes back one step, to the panel shown before it, then hides from there", async () => {
       await openWorkspace()
       await sidebarPanel("Inbox").click()
-      await expect.element(sidebar()).toHaveAccessibleName("Inbox")
+      await expect.element(sidebar()).toHaveAccessibleName("Notifications")
       await sidebarPanel("Sessions").click()
       await expect.element(sidebar()).toHaveAccessibleName("Sessions")
 
       await sidebarPanel("Sessions").click()
 
-      await expect.element(sidebar()).toHaveAccessibleName("Inbox")
+      await expect.element(sidebar()).toHaveAccessibleName("Notifications")
       await sidebarPanel("Inbox").click()
       await expect.element(sidebar()).not.toBeInTheDocument()
 
       // Opened on the Inbox by its key, the same key hides it again.
       await pressShortcut("inbox")
-      await expect.element(sidebar()).toHaveAccessibleName("Inbox")
+      await expect.element(sidebar()).toHaveAccessibleName("Notifications")
       await pressShortcut("inbox")
       await expect.element(sidebar()).not.toBeInTheDocument()
     })
@@ -71,12 +71,12 @@ describe("sidebar settings", () => {
       // The plain demo has no files to show.
       await openWorkspace()
       await sidebarPanel("Inbox").click()
-      await expect.element(sidebar()).toHaveAccessibleName("Inbox")
+      await expect.element(sidebar()).toHaveAccessibleName("Notifications")
 
       await pressShortcut("files")
 
       await expectStaysTrue(
-        () => sidebar().element().getAttribute("aria-label") === "Inbox",
+        () => sidebar().element().getAttribute("aria-label") === "Notifications",
         "the Inbox stays",
       )
     })
@@ -94,7 +94,7 @@ describe("sidebar settings", () => {
       await sidebarPanel("Sessions").click()
       await page.getByRole("button", { name: "New session" }).click()
 
-      await expect.element(sidebar()).toHaveAccessibleName("Terminals")
+      await expect.element(sidebar()).toHaveAccessibleName("Terminaux")
       await expect.element(heading()).toBeVisible()
       // A fresh session is named after the minute it started, such as "Nov 16, 14:05", with a
       // number after it where another of that minute has the name.
@@ -149,8 +149,8 @@ describe("sidebar settings", () => {
       const order = () =>
         toggles.elements().map((toggle) => toggle.getAttribute("aria-label")!.split(",")[0])
       const before = order()
-      expect(before[0]).toBe("Terminals")
-      const moved = [...before.slice(1), "Terminals"]
+      expect(before[0]).toBe("Terminaux")
+      const moved = [...before.slice(1), "Terminaux"]
 
       const box = toggles.first().element().getBoundingClientRect()
       await userEvent.dragAndDrop(toggles.first(), toggles.last(), {
@@ -167,7 +167,7 @@ describe("sidebar settings", () => {
       await expect.poll(() => document.activeElement?.id).toBe("terminals-toggle")
 
       await press("{Alt>}{ArrowUp}{/Alt}")
-      await expect.poll(order).toEqual([...moved.slice(0, -2), "Terminals", moved.at(-2)])
+      await expect.poll(order).toEqual([...moved.slice(0, -2), "Terminaux", moved.at(-2)])
       await expect.poll(() => document.activeElement?.id).toBe("terminals-toggle")
       await press("{Alt>}{ArrowDown}{/Alt}")
       await expect.poll(order).toEqual(moved)

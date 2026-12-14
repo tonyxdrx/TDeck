@@ -172,8 +172,8 @@ describe("restarting to update", () => {
 })
 
 // The About tab holds the Experimental switch.
-const experimental = () => preferencesDialog().getByRole("switch", { name: "Experimental" })
-const experimentalTab = () => preferencesDialog().getByRole("tab", { name: "Experimental" })
+const experimental = () => preferencesDialog().getByRole("switch", { name: "Expérimental" })
+const experimentalTab = () => preferencesDialog().getByRole("tab", { name: "Expérimental" })
 
 describe("the Experimental switch in Preferences", () => {
   it("is absent where the app has no updates, and so is its tab", async () => {
@@ -207,7 +207,7 @@ describe("the Experimental switch in Preferences", () => {
     await experimental().click()
     await experimentalTab().click()
     await expect
-      .element(preferencesDialog().getByRole("switch", { name: "Agent avatars" }))
+      .element(preferencesDialog().getByRole("switch", { name: "Avatars des agents" }))
       .toBeVisible()
     await preferencesDialog().getByRole("tab", { name: "À propos" }).click()
     await experimental().click()
@@ -215,7 +215,7 @@ describe("the Experimental switch in Preferences", () => {
   })
 
   it("turns agent worktrees off with it, so they never stay on without their toggle", async () => {
-    const worktrees = () => preferencesDialog().getByRole("switch", { name: "Agent worktrees" })
+    const worktrees = () => preferencesDialog().getByRole("switch", { name: "Worktrees des agents" })
     await openWorkspace("/?update=ready")
     await openPreferencesOn("À propos")
     await experimental().click()
@@ -231,10 +231,10 @@ describe("the Experimental switch in Preferences", () => {
   })
 
   it("shows the Worktrees panel only while agent worktrees are on", async () => {
-    const worktrees = () => preferencesDialog().getByRole("switch", { name: "Agent worktrees" })
+    const worktrees = () => preferencesDialog().getByRole("switch", { name: "Worktrees des agents" })
     // A stable launch turns agent worktrees off, so a link to the Worktrees panel opens Terminals.
     await openWorkspace("/projects/storefront/sessions/initial/focus?update=ready&panel=worktrees")
-    await expect.element(sidebar()).toHaveAccessibleName("Terminals")
+    await expect.element(sidebar()).toHaveAccessibleName("Terminaux")
     await expectStaysAbsent(sidebarPanel("Worktrees"))
     await openPreferencesOn("À propos")
     await experimental().click()
@@ -249,7 +249,7 @@ describe("the Experimental switch in Preferences", () => {
     await experimental().click()
     await closePreferences()
     await expect.element(sidebarPanel("Worktrees")).not.toBeInTheDocument()
-    await expect.element(sidebar()).toHaveAccessibleName("Terminals")
+    await expect.element(sidebar()).toHaveAccessibleName("Terminaux")
   })
 
   it("forgets a step back to the Worktrees panel once it is gone", async () => {
@@ -257,11 +257,11 @@ describe("the Experimental switch in Preferences", () => {
     await openPreferencesOn("À propos")
     await experimental().click()
     await experimentalTab().click()
-    await preferencesDialog().getByRole("switch", { name: "Agent worktrees" }).click()
+    await preferencesDialog().getByRole("switch", { name: "Worktrees des agents" }).click()
     await closePreferences()
     await sidebarPanel("Worktrees").click()
     await sidebarPanel("Inbox").click()
-    await expect.element(sidebar()).toHaveAccessibleName("Inbox")
+    await expect.element(sidebar()).toHaveAccessibleName("Notifications")
     await openPreferencesOn("À propos")
     await experimental().click()
     await closePreferences()
@@ -272,7 +272,7 @@ describe("the Experimental switch in Preferences", () => {
   })
 
   it("turns agent worktrees off when Preferences opens again and the channel reads stable", async () => {
-    const worktrees = () => preferencesDialog().getByRole("switch", { name: "Agent worktrees" })
+    const worktrees = () => preferencesDialog().getByRole("switch", { name: "Worktrees des agents" })
     await openWorkspace("/?update=ready")
     await openPreferencesOn("À propos")
     await experimental().click()

@@ -5,10 +5,11 @@ import { openPreferencesOn, preferencesDialog } from "../support/keyboard"
 import { expectStaysAbsent, openWorkspace } from "../support/workspace"
 import { context, describe, expect, it } from "../test"
 
-const tab = (name: "Agents" | "About"): Locator => preferencesDialog().getByRole("tab", { name })
+const tab = (name: "Agents" | "About"): Locator =>
+  preferencesDialog().getByRole("tab", { name: name === "About" ? "À propos" : name })
 
 const about = (): Locator => preferencesDialog().getByRole("tabpanel", { name: "À propos" })
-const row = (): Locator => about().getByRole("button", { name: "Uninstall…" })
+const row = (): Locator => about().getByRole("button", { name: "Désinstaller…" })
 const dialog = (): Locator => page.getByRole("alertdialog")
 const slow = { timeout: 6000 }
 
@@ -20,7 +21,7 @@ describe("Preferences' Uninstall TDeck", () => {
       await expect.element(about().getByRole("heading", { name: "TDeck" })).toBeVisible()
       await expect.element(about().getByText("Version")).toBeVisible()
       await expectStaysAbsent(row())
-      expect(about().getByText("Uninstall TDeck").query()).toBeNull()
+      expect(about().getByText("Désinstaller TDeck").query()).toBeNull()
     })
   })
 
@@ -28,11 +29,11 @@ describe("Preferences' Uninstall TDeck", () => {
     it("gives the command to copy, with no way to uninstall from here", async () => {
       await openWorkspace("/?uninstall=manual")
       await openPreferencesOn("À propos")
-      await expect.element(about().getByText(/Homebrew installed TDeck/)).toBeVisible()
+      await expect.element(about().getByText(/Homebrew a installé TDeck/)).toBeVisible()
       await expect.element(about().getByText("brew uninstall --cask novadeck")).toBeVisible()
       vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined)
-      await about().getByRole("button", { name: "Copy" }).click()
-      await expect.element(about().getByRole("button", { name: "Copied" })).toBeVisible()
+      await about().getByRole("button", { name: "Copier" }).click()
+      await expect.element(about().getByRole("button", { name: "Copié" })).toBeVisible()
       expect(row().query()).toBeNull()
     })
   })
@@ -41,16 +42,16 @@ describe("Preferences' Uninstall TDeck", () => {
     it("asks first, keeping data by default, and cancels without a trace", async () => {
       await openWorkspace("/?uninstall=removed")
       await openPreferencesOn("À propos")
-      await expect.element(about().getByText("Removes the app from this computer.")).toBeVisible()
+      await expect.element(about().getByText("Supprime l'application de cet ordinateur.")).toBeVisible()
       await row().click()
-      await expect.element(dialog().getByText("Uninstall this app?")).toBeVisible()
-      await expect.element(dialog().getByText(/Running terminals will end/)).toBeVisible()
+      await expect.element(dialog().getByText("Désinstaller l'application ?")).toBeVisible()
+      await expect.element(dialog().getByText(/TDeck est supprimé de cet ordinateur/)).toBeVisible()
       await expect
-        .element(dialog().getByRole("checkbox", { name: "Keep my projects and sessions" }))
+        .element(dialog().getByRole("checkbox", { name: "Conserver mes projets et sessions" }))
         .toBeChecked()
       await expect.element(dialog().getByText("/home/you/Novadeck")).toBeVisible()
-      await expect.element(dialog().getByRole("button", { name: "Cancel" })).toHaveFocus()
-      await dialog().getByRole("button", { name: "Cancel" }).click()
+      await expect.element(dialog().getByRole("button", { name: "Annuler" })).toHaveFocus()
+      await dialog().getByRole("button", { name: "Annuler" }).click()
       await expect.element(dialog()).not.toBeInTheDocument()
     })
 
@@ -63,18 +64,18 @@ describe("Preferences' Uninstall TDeck", () => {
       await expect.element(claude, slow).toHaveAttribute("aria-checked", "true")
       await tab("About").click()
       await row().click()
-      await expect.element(dialog().getByText(/disconnected from Claude Code\./)).toBeVisible()
-      await dialog().getByRole("button", { name: "Uninstall", exact: true }).click()
-      await expect.element(dialog().getByRole("button", { name: "Removing…" })).toBeDisabled()
-      await expect.element(dialog().getByText("TDeck is uninstalled."), slow).toBeVisible()
-      await expect.element(dialog().getByRole("button", { name: "Quit" })).toHaveFocus()
+      await expect.element(dialog().getByText(/déconnecté de Claude Code\./)).toBeVisible()
+      await dialog().getByRole("button", { name: "Désinstaller", exact: true }).click()
+      await expect.element(dialog().getByRole("button", { name: "Suppression…" })).toBeDisabled()
+      await expect.element(dialog().getByText("TDeck est désinstallé."), slow).toBeVisible()
+      await expect.element(dialog().getByRole("button", { name: "Quitter" })).toHaveFocus()
     })
 
     it("has no data choice where the app has no data folder", async () => {
       await openWorkspace("/?uninstall=no-data")
       await openPreferencesOn("À propos")
       await row().click()
-      await expect.element(dialog().getByText("Uninstall this app?")).toBeVisible()
+      await expect.element(dialog().getByText("Désinstaller l'application ?")).toBeVisible()
       expect(dialog().getByRole("checkbox").query()).toBeNull()
     })
 
@@ -82,12 +83,12 @@ describe("Preferences' Uninstall TDeck", () => {
       await openWorkspace("/?uninstall=failed")
       await openPreferencesOn("À propos")
       await row().click()
-      await dialog().getByRole("button", { name: "Uninstall", exact: true }).click()
+      await dialog().getByRole("button", { name: "Désinstaller", exact: true }).click()
       await expect
         .element(dialog().getByRole("alert"), slow)
         .toHaveTextContent("TDeck is in a folder you can't change.")
       await expect
-        .element(dialog().getByRole("button", { name: "Uninstall", exact: true }))
+        .element(dialog().getByRole("button", { name: "Désinstaller", exact: true }))
         .toBeEnabled()
     })
 
@@ -96,7 +97,7 @@ describe("Preferences' Uninstall TDeck", () => {
       await openPreferencesOn("À propos")
       await row().click()
       const retry = async (): Promise<void> => {
-        await dialog().getByRole("button", { name: "Uninstall", exact: true }).click()
+        await dialog().getByRole("button", { name: "Désinstaller", exact: true }).click()
         await expect
           .poll(() => dialog().getByRole("alert").element().textContent, slow)
           .toMatch(/quit it and open it again\.$/)
@@ -109,12 +110,12 @@ describe("Preferences' Uninstall TDeck", () => {
       await openWorkspace("/?uninstall=trash")
       await openPreferencesOn("À propos")
       await row().click()
-      await dialog().getByRole("button", { name: "Uninstall", exact: true }).click()
+      await dialog().getByRole("button", { name: "Désinstaller", exact: true }).click()
       await expect
         .poll(() => dialog().getByRole("alert").element().textContent, slow)
         .toMatch(/App Management/)
-      await dialog().getByRole("button", { name: "Uninstall", exact: true }).click()
-      await expect.element(dialog().getByText("TDeck is uninstalled."), slow).toBeVisible()
+      await dialog().getByRole("button", { name: "Désinstaller", exact: true }).click()
+      await expect.element(dialog().getByText("TDeck est désinstallé."), slow).toBeVisible()
     })
 
     it("hands over to the platform's uninstaller, which finishes the job", async () => {
@@ -122,11 +123,11 @@ describe("Preferences' Uninstall TDeck", () => {
       await openPreferencesOn("À propos")
       await row().click()
       await expect
-        .element(dialog().getByText(/Windows' uninstaller finishes the job/))
+        .element(dialog().getByText(/Le désinstalleur Windows termine l'opération/))
         .toBeVisible()
-      await dialog().getByRole("button", { name: "Continue" }).click()
+      await dialog().getByRole("button", { name: "Continuer" }).click()
       await expect
-        .element(dialog().getByText("TDeck is closing for its uninstaller."), slow)
+        .element(dialog().getByText("TDeck se ferme pour lancer le désinstalleur."), slow)
         .toBeVisible()
       expect(dialog().element().querySelectorAll("button")).toHaveLength(0)
     })
@@ -135,11 +136,11 @@ describe("Preferences' Uninstall TDeck", () => {
       await openWorkspace("/?uninstall=leftover")
       await openPreferencesOn("À propos")
       await row().click()
-      await dialog().getByRole("button", { name: "Uninstall", exact: true }).click()
+      await dialog().getByRole("button", { name: "Désinstaller", exact: true }).click()
       await expect
         .element(dialog().getByText("sudo rm /etc/apparmor.d/novadeck"), slow)
         .toBeVisible()
-      await expect.element(dialog().getByRole("button", { name: "Copy" })).toBeVisible()
+      await expect.element(dialog().getByRole("button", { name: "Copier" })).toBeVisible()
     })
   })
 })

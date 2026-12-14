@@ -15,7 +15,7 @@ export const switchProject = async (name: string): Promise<void> => {
     .getByRole("dialog", { name: "Switch workspace" })
     .getByRole("button", { name: new RegExp(`^${name} `) })
     .click()
-  await expect.element(workspaceSwitcher()).toHaveTextContent(name)
+  await expect.element(workspaceSwitcher()).toHaveTextContent(`/${name}`)
 }
 
 /** The names of the projects in the open Switch workspace menu, top to bottom. */

@@ -201,14 +201,15 @@ export const view = (name: "Focus" | "Grid" | "Canvas"): Locator =>
 
 /** Clicks a view choice the way a person does: on its visible label. */
 export const chooseView = async (name: "Focus" | "Grid" | "Canvas"): Promise<void> => {
-  await viewSwitcher()
-    .getByText(name === "Grid" ? "Grille" : name, { exact: true })
-    .click()
+  await view(name).locator("..").click()
   await expect.element(view(name)).toBeChecked()
   await layoutSettled()
 }
 
-export const sidebar = (): Locator => page.getByRole("complementary")
+export const sidebar = (): Locator =>
+  page.getByRole("complementary", {
+    name: /^(?:Terminaux|Fichiers|Sessions|Historique|Notifications|Worktrees)$/,
+  })
 
 const sidebarPanelLabel = {
   Terminals: "Terminaux",

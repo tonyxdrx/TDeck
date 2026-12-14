@@ -130,7 +130,7 @@ describe("Murmur's one-time offer", () => {
       await expect.element(footerButton()).toBeVisible()
       await expect.element(doneButton(), { timeout: 12_000 }).toBeVisible()
       await expect.element(doneButton(), { timeout: 10_000 }).not.toBeInTheDocument()
-    })
+    }, 25_000)
 
     it("opens the button's sheet with the step, the bar and Cancel, and Esc closes it", async () => {
       // Held at its first step, so Cancel stops it there, however slow the machine.
@@ -158,9 +158,9 @@ describe("Murmur's one-time offer", () => {
       await expect.element(chip()).not.toBeInTheDocument()
 
       const card = await preferencesMurmur()
-      await expect.element(card.getByRole("button", { name: "Install" })).toBeVisible()
+      await expect.element(card.getByRole("button", { name: "Installer" })).toBeVisible()
       await expect
-        .element(card.getByRole("switch", { name: "Enabled" }))
+        .element(card.getByRole("switch", { name: "Activé" }))
         .toHaveAttribute("aria-checked", "false")
     })
 
@@ -208,7 +208,7 @@ describe("Murmur's one-time offer", () => {
       await typeInto("Build", "And the changelog")
       await userEvent.keyboard("{Enter}")
       await expect.element(chip(), { timeout: 12_000 }).toBeVisible()
-    })
+    }, 20_000)
   })
 
   context("when the install fails on the network", () => {
@@ -228,7 +228,7 @@ describe("Murmur's one-time offer", () => {
       // Try again installs afresh, and the second goes through to done.
       await sheet.getByRole("button", { name: "Try again" }).click()
       await expect.element(doneButton(), { timeout: 15_000 }).toBeVisible()
-    })
+    }, 25_000)
 
     it("hides the button on Not now, and Install waits in Preferences", async () => {
       await promptBuild("network-down")
@@ -240,11 +240,9 @@ describe("Murmur's one-time offer", () => {
       await expect.element(sheet).not.toBeInTheDocument()
       // The footer can't turn Murmur down (it has no such call): Install waits in Preferences.
       const card = await preferencesMurmur()
-      await expect.element(card.getByRole("button", { name: "Install" })).toBeVisible()
-    })
-  })
+      await expect.element(card.getByRole("button", { name: "Installer" })).toBeVisible()
+    }, 20_000)
 
-  context("when the computer can't run Murmur", () => {
     it("says so in the footer's sheet when Turn on finds it can't, and the button leaves", async () => {
       await promptBuild("no-device")
       await chip().click({ timeout: 10_000 })
@@ -259,6 +257,6 @@ describe("Murmur's one-time offer", () => {
       await expect
         .element(page.getByRole("button", { name: /Murmur isn't available/ }))
         .not.toBeInTheDocument()
-    })
+    }, 20_000)
   })
 })

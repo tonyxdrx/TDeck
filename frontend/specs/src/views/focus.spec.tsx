@@ -50,7 +50,7 @@ describe("Focus view", () => {
       await openWorkspace()
       await terminalTab("Runtime").click()
 
-      await terminal("Runtime").getByRole("button", { name: "Ouvrir en Grid" }).click()
+      await terminal("Runtime").getByRole("button", { name: "Ouvrir en Grille" }).click()
 
       await expect.element(view("Grid")).toBeChecked()
       await expect
