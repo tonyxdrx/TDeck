@@ -7,7 +7,7 @@ import { createStore } from "@novadeck/core/store"
 import type { CSSProperties } from "react"
 import { useEffect, useMemo, useState } from "react"
 
-import { teamCommand, teamPresets } from "../shell/teams"
+import { readLead, teamCommand, teamPresets } from "../shell/teams"
 import { useUiState, useWorkspaceServices, useWorkspaceState } from "./controller/context"
 import { useStoreSelector } from "./controller/useStoreSelector"
 import { copyOf, noWorks, sameWorks } from "./files-feed"
@@ -59,6 +59,7 @@ export const HomeScreen = (): React.JSX.Element => {
   }, [now])
   const today = formatHomeDate(now)
   const [fileError, setFileError] = useState<string | null>(null)
+  const [leadError, setLeadError] = useState<string | null>(null)
   const waiting = useMemo(() => selectWaitingAgents(inboxRows, projectId), [inboxRows, projectId])
   const active = terminals.find(({ id }) => id === waiting.primary?.terminalId)
   const showCursor = active?.state === "running" && active.agent?.working
@@ -199,21 +200,44 @@ export const HomeScreen = (): React.JSX.Element => {
                   <ProfileTokenCost profile={profile} />
                 </button>
               ))}
-            {canLaunchAgent("claude") && (
+            {canLaunchAgent(readLead().agent) && (
               <button
                 type="button"
                 className="home-bento-launch-btn"
-                onClick={() =>
-                  commands.add({
-                    title: primaryTeam.title,
-                    command: teamCommand(primaryTeam, aiProfiles),
-                  })
-                }
+                onClick={() => {
+                  const lead = readLead()
+                  void (async () => {
+                    const models = (await backend.agentModels?.(lead.agent).catch(() => [])) ?? []
+                    if (
+                      (lead.model && !models.some(({ id }) => id === lead.model)) ||
+                      (lead.profile && !aiProfiles.some(({ id }) => id === lead.profile))
+                    ) {
+                      setLeadError(
+                        "Le modèle ou le profil du chef n'est plus disponible. Choisis-en un dans le menu Équipe.",
+                      )
+                      return
+                    }
+                    setLeadError(null)
+                    const checked = {
+                      ...lead,
+                      model: models.some(({ id }) => id === lead.model) ? lead.model : "",
+                      profile: aiProfiles.some(({ id }) => id === lead.profile) ? lead.profile : "",
+                    }
+                    commands.add({
+                      title: primaryTeam.title,
+                      command: teamCommand(primaryTeam, aiProfiles, checked),
+                      ...(checked.agent === "claude" && checked.profile
+                        ? { profile: checked.profile }
+                        : {}),
+                    })
+                  })()
+                }}
               >
                 Équipe
               </button>
             )}
           </div>
+          {leadError && <p role="alert">{leadError}</p>}
         </article>
 
         {suggestion && (

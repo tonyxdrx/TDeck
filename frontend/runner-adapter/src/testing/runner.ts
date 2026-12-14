@@ -179,6 +179,7 @@ export const recordingRunner = (runner: Runner, io: string[]): RunnerApi => {
         attachment(await note(`attach ${id}`, () => runner.terminals.attach(id, options))),
     },
     agents: {
+      models: async () => [],
       list: () => runner.agents.list(),
       detail: (terminalId) => runner.agents.detail(terminalId),
       slice: (terminalId, screen) => runner.agents.slice(terminalId, screen),

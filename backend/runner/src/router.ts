@@ -247,6 +247,12 @@ export const createRouter = (options: {
       resetTitle: api.terminals.resetTitle.handler(({ input }) => terminals.resetTitle(input)),
     },
     agents: {
+      models: api.agents.models.handler(async ({ input }) =>
+        (await agents.models(input.agent)).map(({ id, efforts }) => ({
+          id,
+          efforts: [...efforts],
+        })),
+      ),
       list: api.agents.list.handler(({ input }) => agents.list(input)),
       detail: api.agents.detail.handler(({ input, signal }) =>
         terminals.detail(input.terminalId, signal),

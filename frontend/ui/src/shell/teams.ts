@@ -9,11 +9,42 @@ export type TeamPreset = {
   readonly quota: string
 }
 
+export type LeadChoice = {
+  readonly agent: "claude" | "codex" | "agy"
+  readonly model: string
+  readonly profile: string
+}
+const leadKey = "novadeck.team-lead"
+export const defaultLead: LeadChoice = { agent: "claude", model: "", profile: "" }
+export const readLead = (): LeadChoice => {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(leadKey) ?? "null")
+    if (typeof value !== "object" || value === null) return defaultLead
+    const entry = value as Record<string, unknown>
+    if (
+      (entry.agent !== "claude" && entry.agent !== "codex" && entry.agent !== "agy") ||
+      typeof entry.model !== "string" ||
+      typeof entry.profile !== "string"
+    )
+      return defaultLead
+    return { agent: entry.agent, model: entry.model, profile: entry.profile }
+  } catch {
+    return defaultLead
+  }
+}
+export const saveLead = (choice: LeadChoice): void => {
+  try {
+    localStorage.setItem(leadKey, JSON.stringify(choice))
+  } catch {
+    /* Storage can be unavailable. */
+  }
+}
+
 export const teamPresets: readonly TeamPreset[] = [
   {
     id: "full",
     label: "Équipe complète",
-    description: "Claude chef, Antigravity chercheur et testeur, Codex codeur.",
+    description: "Chef, Antigravity chercheur et testeur, Codex codeur.",
     title: "Chef d'équipe",
     teammates:
       "deux coéquipiers : un Antigravity (recherche, lecture de documentation, tests dans le navigateur, vérification visuelle) et un Codex (écriture du code, tâches courtes et bien définies)",
@@ -23,7 +54,7 @@ export const teamPresets: readonly TeamPreset[] = [
   {
     id: "code",
     label: "Duo code",
-    description: "Claude chef et relecteur, Codex codeur.",
+    description: "Chef et relecteur, Codex codeur.",
     title: "Chef de code",
     teammates: "un coéquipier Codex (écriture du code, tâches courtes et bien définies)",
     quota:
@@ -32,7 +63,7 @@ export const teamPresets: readonly TeamPreset[] = [
   {
     id: "research",
     label: "Recherche et doc",
-    description: "Claude chef et rédacteur, Antigravity chercheur.",
+    description: "Chef et rédacteur, Antigravity chercheur.",
     title: "Chef de recherche",
     teammates:
       "un coéquipier Antigravity (recherche sur le web, synthèse de sources, lecture de documentation, notes dans le dossier docs)",
@@ -42,7 +73,7 @@ export const teamPresets: readonly TeamPreset[] = [
   {
     id: "workers",
     label: "Chef + ouvriers IA",
-    description: "Claude chef et relecteur, ouvriers sur profils d'IA.",
+    description: "Chef et relecteur, ouvriers sur profils d'IA.",
     title: "Chef d'équipe",
     teammates:
       "des ouvriers Claude sur les profils d'IA disponibles (écriture du code, tests et tâches répétitives) ; n'ouvre Codex et Antigravity que sur ma demande",
@@ -81,8 +112,10 @@ const unsafeInQuotes = (text: string): boolean =>
 export const teamCommand = (
   team: Pick<TeamPreset, "id" | "teammates" | "quota">,
   profiles: readonly Pick<AiProfile, "id" | "name">[] = [],
+  lead: LeadChoice = defaultLead,
 ): string => {
   const brief = teamBrief(team, profiles)
   if (unsafeInQuotes(brief)) throw new Error(`The ${team.id} team's brief can't go in quotes.`)
-  return `claude "${brief}"`
+  if (!/^[\w.:-]*$/.test(lead.model)) throw new Error("Modèle invalide")
+  return `${lead.agent}${lead.model ? ` --model ${lead.model}` : ""} "${brief}"`
 }

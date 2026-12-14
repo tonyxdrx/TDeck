@@ -175,6 +175,13 @@ export const demoBackend = (
     },
     hibernation: { after: hibernateAfter, set: (minutes) => hibernateAfter.update(() => minutes) },
     worktrees: { enabled: worktrees, set: (enabled) => worktrees.update(() => enabled) },
+    agentModels: async (agent) =>
+      (agent === "claude"
+        ? ["opus", "sonnet", "haiku", "fable"]
+        : agent === "agy"
+          ? ["gemini-3.8-flash-high"]
+          : ["gpt-6.2-sol"]
+      ).map((id) => ({ id })),
     agents: {
       state: agents,
       set: (agent, connected) =>

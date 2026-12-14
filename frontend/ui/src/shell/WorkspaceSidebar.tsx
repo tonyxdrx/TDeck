@@ -20,7 +20,6 @@ import { WorktreesPanel } from "../sidebar/WorktreesPanel"
 import { programIcon } from "../terminals/processes/profiles"
 import { TerminalTabs } from "../terminals/TerminalTabs"
 import { TeamMenu } from "./TeamMenu"
-import type { TeamPreset } from "./teams"
 
 type Props = Omit<ComponentProps<typeof TerminalTabs>, "terminals"> & {
   projectId: string
@@ -92,11 +91,13 @@ type Props = Omit<ComponentProps<typeof TerminalTabs>, "terminals"> & {
   onFresh: () => void
   onHide: () => void
   onCreate: () => void
-  onCreateTeam?: ((team: TeamPreset) => void) | undefined
+  onCreateTeam?: ComponentProps<typeof TeamMenu>["onCreate"] | undefined
+  agentModels?: ComponentProps<typeof TeamMenu>["agentModels"]
   onOpenBureau?: (() => void) | undefined
   aiProfiles?: readonly Pick<AiProfile, "id" | "name">[] | undefined
   onLaunchProfile?: ((profile: Pick<AiProfile, "id" | "name">) => void) | undefined
   renderProfileCost?: ComponentProps<typeof TeamMenu>["renderProfileCost"]
+  renderModelCost?: ComponentProps<typeof TeamMenu>["renderModelCost"]
   pinnedSkills?: readonly string[] | undefined
 }
 // A closed terminal's icon: its agent's, or its last program's, or a plain terminal's.
@@ -125,6 +126,8 @@ export const WorkspaceSidebar = ({
   onHide,
   onCreate,
   onCreateTeam,
+  agentModels,
+  renderModelCost,
   onOpenBureau,
   aiProfiles,
   onLaunchProfile,
@@ -246,6 +249,8 @@ export const WorkspaceSidebar = ({
       {onCreateTeam && (
         <TeamMenu
           onCreate={onCreateTeam}
+          agentModels={agentModels}
+          renderModelCost={renderModelCost}
           {...(aiProfiles ? { profiles: aiProfiles } : {})}
           {...(onLaunchProfile ? { onLaunchProfile } : {})}
           renderProfileCost={renderProfileCost}

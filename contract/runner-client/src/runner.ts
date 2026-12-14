@@ -323,6 +323,7 @@ export type Runner = {
     ): Promise<AttachedTerminal>
   }
   readonly agents: {
+    models(agent: AgentName): Promise<{ id: string; efforts: string[] }[]>
     /**
      * Where each agent stands. With `fresh` the runner reads the person's login environment
      * again first (it spawns their shell), for the look after an install.
@@ -843,6 +844,7 @@ export const connectRunner = async (
         attachTerminal(connection, terminalId, mode),
     },
     agents: {
+      models: (agent) => call((client) => client.agents.models({ agent })),
       list: (look) => call((client) => client.agents.list(look)),
       detail: (terminalId) =>
         followRestarting(connection, (client, signal) =>

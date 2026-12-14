@@ -282,6 +282,7 @@ export type Tour = {
 }
 
 export type BackendFields = {
+  readonly agentModels?: (agent: AgentName) => Promise<readonly { readonly id: string }[]>
   // The workspace to start from, available before the app first renders. It needs at
   // least one project, each with at least one session; mounting throws otherwise.
   readonly seed: WorkspaceSeed

@@ -2079,6 +2079,7 @@ export const runnerBackend = (
     crashLoop: { crashes: crashLooping, retry: retryAfterCrashLoop },
     boot: boot.store,
     ...runnerSwitches(runner, options, track),
+    agentModels: (agent) => runner.agents.models(agent),
     ...(runner.tour && { tour: runnerTour(runner.tour, track) }),
     ...(options.pickDirectory ? { pickDirectory: options.pickDirectory } : {}),
     ...(options.showAppearance ? { showAppearance: options.showAppearance } : {}),

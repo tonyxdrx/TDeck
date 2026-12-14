@@ -1,3 +1,6 @@
+import { convertTokenCost } from "@novadeck/core/agents/token-costs"
+import { hourlyTokenEstimate, priceCurrency } from "@novadeck/core/agents/token-prices"
+import { effectiveTokenPrice } from "@novadeck/core/agents/token-pricing"
 import { allTeams, sameTeams } from "@novadeck/core/derivations"
 import type { ForgeConnection } from "@novadeck/core/forges"
 import type { ClosedTerminal, HistoryState } from "@novadeck/core/history"
@@ -29,6 +32,7 @@ import {
   sameWorks,
 } from "./files-feed"
 import { useMoving, useTabsAway } from "./move-to"
+import { useAutomaticExchangeRate } from "./QuotaUsageProvider"
 import { historyShown, filesShown } from "./routing"
 import { currentState, currentTarget, sameItems, sameTarget } from "./selectors"
 import { useReorderTiles } from "./team-fold"
@@ -334,6 +338,9 @@ export const SidebarSection = memo((): React.JSX.Element => {
   const sidebarPanel = useUiState((state) => state.location.route.panel)
   const visible = useUiState((state) => sidebarVisible(state.shell, desktop))
   const aiProfiles = useUiState((state) => state.aiProfiles)
+  const prices = useUiState((state) => state.preferences.tokenPrices)
+  const manualRate = useUiState((state) => state.preferences.manualExchangeRate)
+  const automaticRate = useAutomaticExchangeRate()
   const pinnedSkills = useUiState((state) => state.preferences.pinnedSkills)
   return (
     <WorkspaceSidebar
@@ -356,7 +363,26 @@ export const SidebarSection = memo((): React.JSX.Element => {
       onFresh={startFresh}
       onHide={hideSidebar}
       onCreate={() => add()}
-      onCreateTeam={(team) => add({ title: team.title, command: teamCommand(team, aiProfiles) })}
+      onCreateTeam={(team, lead) => {
+        add({
+          title: team.title,
+          command: teamCommand(team, aiProfiles, lead),
+          ...(lead.agent === "claude" && lead.profile ? { profile: lead.profile } : {}),
+        })
+      }}
+      agentModels={backend.agentModels}
+      renderModelCost={(model) => {
+        const price = effectiveTokenPrice({ model, channel: "direct" }, prices ?? [])
+        const amount = price && hourlyTokenEstimate(price, "moyen", Date.now())
+        if (!price || amount === undefined) return <small>Coût estimé : inconnu</small>
+        const cost = convertTokenCost(
+          { amount, currency: priceCurrency(price) },
+          manualRate ?? automaticRate,
+        )
+        return (
+          <small>{`≈ ${new Intl.NumberFormat("fr-FR", { style: "currency", currency: cost.currency, maximumFractionDigits: 4 }).format(cost.amount)}/h · estimation · équivalent API`}</small>
+        )
+      }}
       onOpenBureau={
         bureauEnabled
           ? () => ui.update((state) => ({ ...state, bureauOpen: !state.bureauOpen }))

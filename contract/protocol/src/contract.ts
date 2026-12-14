@@ -349,6 +349,9 @@ export const contract = {
   },
   // Agents whose sessions resume once Novadeck's plugin is installed into them.
   agents: {
+    models: procedure
+      .input(z.strictObject({ agent: agentName }))
+      .output(z.array(z.strictObject({ id: z.string(), efforts: z.array(z.string()) }))),
     // Where each agent stands. With `fresh` the runner reads the person's login environment
     // again first, as the look after an install needs, so a program just installed shows;
     // without it the environment already read is used, and no shell starts.

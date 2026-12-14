@@ -40,4 +40,17 @@ describe("team presets", () => {
       "can't go in quotes",
     )
   })
+
+  it("uses the selected harness and model without allowing shell metacharacters", () => {
+    const team = teamPresets[0]!
+    expect(teamCommand(team, [], { agent: "codex", model: "gpt-6.2-sol", profile: "" })).toBe(
+      `codex --model gpt-6.2-sol "${teamBrief(team)}"`,
+    )
+    expect(teamCommand(team, [], { agent: "agy", model: "", profile: "" })).toBe(
+      `agy "${teamBrief(team)}"`,
+    )
+    expect(() =>
+      teamCommand(team, [], { agent: "claude", model: "$(whoami)", profile: "" }),
+    ).toThrow("Modèle invalide")
+  })
 })
