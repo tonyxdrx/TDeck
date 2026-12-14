@@ -223,6 +223,8 @@ export type DesktopBridge = {
    */
   updateNews?(): Promise<WhatsNew | undefined>
   exchangeRate?(): Promise<ExchangeRate | undefined>
+  /** The DeepSeek profile's prepaid balance, read by the main process, which holds its key. */
+  deepseekBalance?(): Promise<DeepSeekBalance>
   /**
    * What uninstalling this copy of the app would do, or why it can't be done from here.
    * Absent from apps that came before it. See `UninstallPlan`.
@@ -696,6 +698,14 @@ export type AiProfileDraft = Omit<AiProfile, "id"> & { readonly id?: string }
 export type AiProfileSaved =
   | { readonly ok: true; readonly profiles: readonly AiProfileView[] }
   | { readonly ok: false; readonly errors: readonly string[] }
+
+/** The DeepSeek balance by currency, or a short reason it is unknown; never the key. */
+export type DeepSeekBalance =
+  | {
+      readonly ok: true
+      readonly balances: readonly { readonly currency: string; readonly total: string }[]
+    }
+  | { readonly ok: false; readonly reason: string }
 
 /** Whether a profile's model answered with a tool call; see `DesktopBridge.testAiProfile`. */
 export type AiProfileTest = { readonly ok: true } | { readonly ok: false; readonly message: string }

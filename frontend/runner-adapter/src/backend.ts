@@ -156,6 +156,7 @@ export type RunnerBackendOptions = {
   readonly whatsNew?: Backend["whatsNew"]
   readonly exchangeRate?: Backend["exchangeRate"]
   readonly portable?: Backend["portable"]
+  readonly deepseekBalance?: Backend["deepseekBalance"]
   readonly uninstall?: Backend["uninstall"]
   readonly personal?: Backend["personal"]
   readonly aiProfiles?: Backend["aiProfiles"]
@@ -2101,6 +2102,7 @@ export const runnerBackend = (
     ...(options.portable ? { portable: options.portable } : {}),
     ...(options.uninstall ? { uninstall: options.uninstall } : {}),
     ...(options.personal ? { personal: options.personal } : {}),
+    ...(options.deepseekBalance ? { deepseekBalance: options.deepseekBalance } : {}),
     ...(options.aiProfiles ? { aiProfiles: options.aiProfiles } : {}),
   }
   const busy = (): boolean => saves.busy() || pending.size > 0

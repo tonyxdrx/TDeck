@@ -1,8 +1,9 @@
 import "./quotas.css"
 import type { AgentAccount, UsageWindow } from "@novadeck/core/agents/account-usage"
 import { tokenPeriods, type TokenPeriod } from "@novadeck/core/agents/token-history"
+import type { DeepSeekBalance } from "@novadeck/core/desktop/ai-profiles"
 import { day, minute } from "@novadeck/core/units"
-import { useState, type CSSProperties, type ReactNode } from "react"
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react"
 
 import { useStaggeredEntry } from "../layouts/staggered-entry"
 import {
@@ -23,7 +24,13 @@ import {
   tokenSource,
   type TokenSeat,
 } from "./quota-tokens"
-import { QuotaMeter, QuotaTokenCharts, TokenProfileCard, TokenTable } from "./QuotaTokenDetails"
+import {
+  balanceText,
+  QuotaMeter,
+  QuotaTokenCharts,
+  TokenProfileCard,
+  TokenTable,
+} from "./QuotaTokenDetails"
 import { useQuotaHistory, useQuotaUsage } from "./QuotaUsageProvider"
 
 const unavailableProviders = [
@@ -101,11 +108,13 @@ export const QuotaCards = ({
   unavailable,
   history,
   profiles,
+  balance,
 }: {
   accounts: readonly AgentAccount[]
   unavailable: readonly (typeof unavailableProviders)[number][]
   history: QuotaHistory
   profiles?: readonly ReactNode[]
+  balance?: DeepSeekBalance | undefined
 }): React.JSX.Element => {
   const entry = useStaggeredEntry<HTMLDivElement>(":scope > .quota-card")
   return accounts.length || unavailable.length || profiles?.length ? (
@@ -125,7 +134,9 @@ export const QuotaCards = ({
           <header>
             <h2>{name}</h2>
           </header>
-          <p>Non disponible</p>
+          <p>
+            {id === "deepseek" && balance !== undefined ? balanceText(balance) : "Non disponible"}
+          </p>
         </article>
       ))}
       {profiles}
@@ -143,6 +154,22 @@ export const QuotasScreen = (): React.JSX.Element => {
   const prices = useUiState((state) => state.preferences.tokenPrices)
   const manualRate = useUiState((state) => state.preferences.manualExchangeRate)
   const [period, setPeriod] = useState<TokenPeriod>(1)
+  // The main process reads the balance and keeps it five minutes: opening the screen asks.
+  const [asked, setBalance] = useState<DeepSeekBalance>()
+  const hasDeepSeek = profiles.some((profile) => isDeepSeek(profile, profile.id))
+  const ask = backend.deepseekBalance
+  const balance = ask ? asked : { ok: false as const, reason: "indisponible ici" }
+  useEffect(() => {
+    if (!hasDeepSeek || !ask) return
+    let active = true
+    void ask().then(
+      (answer) => active && setBalance(answer),
+      () => active && setBalance({ ok: false, reason: "lecture impossible" }),
+    )
+    return () => {
+      active = false
+    }
+  }, [ask, hasDeepSeek])
   const seats = useWorkspaceState<readonly TokenSeat[]>(
     ({ projects }) =>
       projects.flatMap((project) =>
@@ -182,6 +209,7 @@ export const QuotasScreen = (): React.JSX.Element => {
       usage,
       deepseek,
       credit: credits.get(source),
+      balance,
       ...tokenSource(source, profiles),
     }
   })
@@ -226,6 +254,7 @@ export const QuotasScreen = (): React.JSX.Element => {
         accounts={accounts}
         unavailable={unavailable}
         history={history}
+        balance={balance}
         profiles={cards.map(({ source, ...card }) => (
           <TokenProfileCard key={source} {...card} />
         ))}

@@ -59,6 +59,15 @@ describe("quota cards", () => {
       />,
     )
     expect(page.container.textContent).toBe("DeepSeekNon disponible")
+    page.rerender(
+      <QuotaCards
+        accounts={[]}
+        history={new Map()}
+        unavailable={[{ id: "deepseek", name: "DeepSeek" }]}
+        balance={{ ok: true, balances: [{ currency: "CNY", total: "12.34" }] }}
+      />,
+    )
+    expect(page.container.textContent).toBe("DeepSeekSolde : 12,34 CNY")
     page.rerender(<QuotaCards accounts={[]} history={new Map()} unavailable={[]} />)
     expect(page.container.textContent).toBe("Aucune fenêtre de quota disponible.")
   })
@@ -139,8 +148,32 @@ describe("token details", () => {
     )
     expect(page.container.textContent).toContain("DeepSeek travail")
     expect(page.container.textContent).toContain("1 k jetons")
-    expect(page.container.textContent).toContain("Solde : non disponible")
+    expect(page.container.textContent).toContain("Solde : …")
     expect(page.container.querySelector(".quota-ring")).toBeNull()
+    page.rerender(
+      <TokenProfileCard
+        {...tokenSource(source, profiles)}
+        usage={totals.get(source)}
+        deepseek
+        balance={{ ok: false, reason: "clé refusée" }}
+      />,
+    )
+    expect(page.container.textContent).toContain("Solde : inconnu (clé refusée)")
+    page.rerender(
+      <TokenProfileCard
+        {...tokenSource(source, profiles)}
+        usage={totals.get(source)}
+        deepseek
+        balance={{
+          ok: true,
+          balances: [
+            { currency: "CNY", total: "110.00" },
+            { currency: "USD", total: "3.5" },
+          ],
+        }}
+      />,
+    )
+    expect(page.container.textContent).toContain("Solde : 110,00 CNY · 3,5 USD")
   })
 
   it("shows a prepaid meter only with a specific credit reading", () => {

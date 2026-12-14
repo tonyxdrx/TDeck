@@ -9,7 +9,7 @@ import {
 } from "@novadeck/core/agents/token-history"
 import type { TokenPrice } from "@novadeck/core/agents/token-prices"
 import { tokenPriceNote } from "@novadeck/core/agents/token-pricing"
-import type { AiProfileView } from "@novadeck/core/desktop/ai-profiles"
+import type { AiProfileView, DeepSeekBalance } from "@novadeck/core/desktop/ai-profiles"
 import type { ExchangeRate } from "@novadeck/core/desktop/exchange-rate"
 import type { TokenUsage } from "@novadeck/core/tokens"
 import { day, hour } from "@novadeck/core/units"
@@ -299,18 +299,28 @@ export const TokenTable = ({
   )
 }
 
+// The balance as a line: amounts as the provider gives them, or why it is unknown.
+export const balanceText = (balance: DeepSeekBalance | undefined): string =>
+  balance === undefined
+    ? "Solde : …"
+    : balance.ok
+      ? `Solde : ${balance.balances.map(({ currency, total }) => `${total.replace(".", ",")} ${currency}`).join(" · ")}`
+      : `Solde : inconnu (${balance.reason})`
+
 export const TokenProfileCard = ({
   name,
   style,
   usage,
   deepseek,
   credit,
+  balance,
 }: {
   name: string
   style: CSSProperties
   usage: TokenUsage | undefined
   deepseek: boolean
   credit?: number | undefined
+  balance?: DeepSeekBalance | undefined
 }): React.JSX.Element =>
   deepseek && credit !== undefined ? (
     <article className="quota-card quota-profile" style={style}>
@@ -336,7 +346,7 @@ export const TokenProfileCard = ({
       <p>
         <strong>{formatTokenTotal(tokenTotal(usage))}</strong> jetons
       </p>
-      {deepseek && <p>Solde : non disponible</p>}
+      {deepseek && <p>{balanceText(balance)}</p>}
     </article>
   )
 

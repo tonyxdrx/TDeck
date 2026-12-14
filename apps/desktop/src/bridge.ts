@@ -85,6 +85,7 @@ export const aiProfilesChannel = "novadeck:ai-profiles"
 export const saveAiProfileChannel = "novadeck:save-ai-profile"
 export const deleteAiProfileChannel = "novadeck:delete-ai-profile"
 export const testAiProfileChannel = "novadeck:test-ai-profile"
+export const deepseekBalanceChannel = "novadeck:deepseek-balance"
 
 /** Each AI profile's variables by its id, as the runner starts its terminals with them. */
 export type AiProfileEnvs = Readonly<Record<string, AiProfileLaunch>>

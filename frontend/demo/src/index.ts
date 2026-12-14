@@ -130,6 +130,10 @@ export const demoBackend = (
     // Every backend built here is the demo's, which shows features still being designed.
     demo: true,
     exchangeRate: async () => ({ usdPerEuro: 1.17, date: "2026-12-10" }),
+    deepseekBalance: async () => ({
+      ok: true as const,
+      balances: [{ currency: "CNY", total: "42.50" }],
+    }),
     newTerminal: ({ target, directory, title, launch }) => {
       const session = sessionOf(latest, target)
       const highest = Math.max(

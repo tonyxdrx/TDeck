@@ -22,6 +22,34 @@ export type AiProfileSaved =
 
 export type AiProfileTest = { readonly ok: true } | { readonly ok: false; readonly message: string }
 
+export type DeepSeekBalance =
+  | {
+      readonly ok: true
+      readonly balances: readonly { readonly currency: string; readonly total: string }[]
+    }
+  | { readonly ok: false; readonly reason: string }
+
+// Only a well-formed answer crosses from the main process; anything else reads as unknown.
+export const deepseekBalanceOf = (value: unknown): DeepSeekBalance => {
+  const answer = record(value)
+  if (answer?.ok === true && Array.isArray(answer.balances)) {
+    const balances = answer.balances.flatMap((item: unknown) => {
+      const each = record(item)
+      return typeof each?.currency === "string" && typeof each.total === "string"
+        ? [{ currency: each.currency, total: each.total }]
+        : []
+    })
+    if (balances.length) return { ok: true, balances }
+  }
+  return {
+    ok: false,
+    reason:
+      answer?.ok === false && typeof answer.reason === "string"
+        ? answer.reason.slice(0, 60)
+        : "réponse inattendue",
+  }
+}
+
 const record = (value: unknown): Record<string, unknown> | undefined =>
   typeof value === "object" && value !== null && !Array.isArray(value)
     ? (value as Record<string, unknown>)

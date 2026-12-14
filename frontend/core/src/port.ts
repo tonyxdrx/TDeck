@@ -7,6 +7,7 @@ import type {
   AiProfileSaved,
   AiProfileTest,
   AiProfileView,
+  DeepSeekBalance,
 } from "./desktop/ai-profiles"
 import type { ExchangeRate } from "./desktop/exchange-rate"
 import type {
@@ -558,6 +559,8 @@ export type BackendFields = {
   // in a browser and in a desktop app that does not say.
   readonly version?: () => Promise<string>
   // Optional. Opens the folder of the desktop app's logs in the system's file manager, for
+  // Optional. The DeepSeek profile's prepaid balance, read where its key lives.
+  readonly deepseekBalance?: () => Promise<DeepSeekBalance>
   // the person to read them or attach them to a bug report. Absent in a browser and in a
   // desktop app that keeps none.
   readonly openLogs?: () => void

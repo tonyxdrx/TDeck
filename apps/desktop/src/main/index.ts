@@ -33,6 +33,7 @@ import {
 import {
   apiUrlArgumentPrefix,
   directoryPickerChannel,
+  deepseekBalanceChannel,
   exchangeRateChannel,
   feedbackArgumentPrefix,
   noticeClickChannel,
@@ -41,6 +42,7 @@ import {
   versionChannel,
 } from "../bridge.js"
 import { openProcessLog, saltFileIn, type LogSetup } from "../logging.js"
+import { keepDeepSeekBalance } from "./ai-profiles/balance.js"
 import { keepAiProfiles, registerAiProfilesIpc } from "./ai-profiles/store.js"
 import { dataFolderName, logsFolder } from "./data-folder.js"
 import { keepExchangeRate } from "./exchange-rate.js"
@@ -695,6 +697,13 @@ const launch = async (): Promise<void> => {
     (url, init) => net.fetch(url, init),
   )
   ipcMain.handle(exchangeRateChannel, (event) => (appWindow(event) ? exchangeRate() : undefined))
+  const deepseekBalance = keepDeepSeekBalance({
+    profiles: aiProfiles,
+    fetch: (url, init) => net.fetch(url, init),
+  })
+  ipcMain.handle(deepseekBalanceChannel, (event) =>
+    appWindow(event) ? deepseekBalance() : { ok: false, reason: "pas permis d'ici" },
+  )
   ipcMain.handle(versionChannel, (event) => (appWindow(event) ? app.getVersion() : ""))
   ipcMain.handle(directoryPickerChannel, async (event) => {
     const window = appWindow(event)

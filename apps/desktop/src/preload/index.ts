@@ -48,6 +48,7 @@ import {
   openPortableDownloadChannel,
   showDataFolderChannel,
   updateNewsChannel,
+  deepseekBalanceChannel,
   exchangeRateChannel,
   noticeChannel,
   noticeClickChannel,
@@ -397,6 +398,8 @@ const bridge = {
   // Only an answer the contract allows reaches the page, as with `whatsNew`.
   updateNews: async () => parseWhatsNew(await ipcRenderer.invoke(updateNewsChannel)),
   exchangeRate: async () => parseExchangeRate(await ipcRenderer.invoke(exchangeRateChannel)),
+  // The page checks the shape of the answer (`deepseekBalanceOf`); the key never crosses.
+  deepseekBalance: async () => await ipcRenderer.invoke(deepseekBalanceChannel),
   uninstallPlan: async () => uninstallPlanOf(await ipcRenderer.invoke(uninstallPlanChannel)),
   // Only a boolean crosses; the main process keeps data unless it is told exactly `false`.
   uninstallApp: async (options) =>

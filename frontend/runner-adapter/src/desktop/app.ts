@@ -1,4 +1,4 @@
-import { aiProfilesOf } from "@novadeck/core/desktop/ai-profiles"
+import { aiProfilesOf, deepseekBalanceOf } from "@novadeck/core/desktop/ai-profiles"
 import { personalSettingsOf } from "@novadeck/core/desktop/personal"
 import { maxFixLength, type SandboxState } from "@novadeck/core/desktop/sandbox"
 import {
@@ -430,6 +430,7 @@ export const desktopOptions = (
   const uninstall = desktopUninstall(app)
   const personal = desktopPersonal(app)
   const aiProfiles = desktopAiProfiles(app)
+  const deepseekBalance = app?.deepseekBalance?.bind(app)
   return {
     ...(pick ? { pickDirectory: () => pick() } : {}),
     ...(beforeQuit ? { beforeQuit: (save) => beforeQuit(save) } : {}),
@@ -440,6 +441,12 @@ export const desktopOptions = (
     ...(updates ? { updates } : {}),
     ...(whatsNew ? { whatsNew } : {}),
     ...(app?.exchangeRate ? { exchangeRate: app.exchangeRate } : {}),
+    ...(deepseekBalance
+      ? {
+          deepseekBalance: () =>
+            deepseekBalance().then(deepseekBalanceOf, () => deepseekBalanceOf(undefined)),
+        }
+      : {}),
     ...(version ? { version } : {}),
     ...(openLogs ? { openLogs: () => openLogs() } : {}),
     ...(feedback ? { feedback } : {}),
