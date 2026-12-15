@@ -178,6 +178,8 @@ export type AgentTurnEnd = {
 export type AgentUsage = {
   readonly usage?: TokenUsage
   readonly dailyUsage?: DailyTokenUsage
+  // Model requests counted in this run, only where the harness tells one from the next.
+  readonly requests?: number
   readonly profile?: string
   readonly program?: AgentName
   readonly tokenRun?: number

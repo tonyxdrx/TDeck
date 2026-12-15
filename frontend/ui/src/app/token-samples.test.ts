@@ -33,6 +33,20 @@ describe("recordTokenSamples", () => {
     expect(second.get("t1")?.samples).toEqual([{ at: 2000, input: 4000, output: 10 }])
   })
 
+  it("counts requests only where the harness does, and keeps input read before any output", () => {
+    const counted = (input: number, output: number, requests: number): AgentUsage => ({
+      ...report(input, output),
+      requests,
+    })
+    const first = recordTokenSamples(noTokenSamples, at(counted(100, 10, 4)), 1000)
+    const second = recordTokenSamples(first, at(counted(900, 10, 5)), 2000)
+    const third = recordTokenSamples(second, at(counted(900, 60, 5)), 3000)
+    expect(third.get("t1")?.samples).toEqual([
+      { at: 2000, input: 800, output: 0, requests: 1 },
+      { at: 3000, input: 0, output: 50, requests: 0 },
+    ])
+  })
+
   it("starts over on a new session or when totals fall", () => {
     const first = recordTokenSamples(noTokenSamples, at(report(100, 10)), 1000)
     const second = recordTokenSamples(first, at(report(200, 20)), 2000)
@@ -48,11 +62,14 @@ describe("requestPace", () => {
       at: now - index * seconds * 1000,
       input: 10,
       output: 10,
+      requests: 1,
     }))
 
   it("counts the minutes in a row at the pace, up to now", () => {
     expect(requestPace(every(15, 6), now, 3)).toEqual({ perMinute: 4, minutes: 6 })
     expect(requestPace(every(60, 6), now, 3)).toBeUndefined()
     expect(requestPace([], now, 3)).toBeUndefined()
+    const uncounted = every(5, 6).map(({ requests: _requests, ...sample }) => sample)
+    expect(requestPace(uncounted, now, 3)).toBeUndefined()
   })
 })

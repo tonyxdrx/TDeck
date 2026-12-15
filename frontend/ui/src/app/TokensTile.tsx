@@ -157,6 +157,7 @@ export const TokensTile = ({
     dayProgress: (now - tokenDay(now)) / day,
   })
   const hasAlerts = dayAlerts.length > 0 || analyses.some(({ alerts }) => alerts.length > 0)
+  const uncounted = rows.filter(({ usage }) => usage?.usage && usage.requests === undefined)
   const hasAdvice = analyses.some(({ advice }) => advice.length > 0)
 
   return (
@@ -179,6 +180,11 @@ export const TokensTile = ({
           : "Coût du jour : inconnu"}
         {` · 24 h : ${formatTokenTotal(dayTotal)} · 7 j : ${formatTokenTotal(weekTotal)}`}
       </p>
+      {uncounted.length > 0 && (
+        <p className="home-bento-note-text">
+          {`Nombre de requêtes inconnu, boucles non surveillées : ${uncounted.map(({ task }) => task).join(", ")}`}
+        </p>
+      )}
       {hasAlerts && (
         <ul className="flex flex-col gap-1" aria-label="Alertes de surconsommation">
           {dayAlerts.map((alert) => (

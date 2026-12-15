@@ -34,6 +34,7 @@ const samplesOf = (row: TokenRow, count: number, everySeconds: number): TokenSam
           at: now - index * everySeconds * 1000,
           input: 1000,
           output: 300,
+          requests: 1,
         })),
       },
     ],
@@ -99,6 +100,7 @@ describe("TokensTile", () => {
       <TokensTile rows={[rowOf("Opus 5.5")]} buckets={[]} prices={[]} rate={undefined} now={now} />,
     )
     expect(alerts()).toBe("")
+    expect(document.body.textContent).toContain("boucles non surveillées : Relecture")
     expect(document.body.textContent).not.toContain("Éviter la lecture")
   })
 

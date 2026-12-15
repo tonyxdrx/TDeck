@@ -3,12 +3,17 @@ import type { createStore } from "@novadeck/core/store"
 import type { AgentUsage } from "@novadeck/core/types"
 import { minute } from "@novadeck/core/units"
 
-// Telemetry holds a session's running totals. What an agent spent between two reports is
-// the nearest measure of a request: one report may cover several, never less than one, so
-// counting them can miss a loop but never invents one. `input` is the prompt the model
+// Telemetry holds a session's running totals. A sample is what an agent spent
+// between two reports, which is not a request: one report may cover several, and several may
+// cover one. `requests` is how many, only where the harness counts them. `input` is the prompt the model
 // had not read before, cache writes included: harnesses differ in which of the two they
 // report it under. What it reread from its cache is left out.
-export type TokenSample = { readonly at: number; readonly input: number; readonly output: number }
+export type TokenSample = {
+  readonly at: number
+  readonly input: number
+  readonly output: number
+  readonly requests?: number
+}
 
 type Held = {
   readonly usage: AgentUsage
@@ -52,12 +57,24 @@ export const recordTokenSamples = (
         next.set(id, { usage, samples: [] })
         continue
       }
+      const requests =
+        usage.requests !== undefined && before.usage.requests !== undefined
+          ? Math.max(0, usage.requests - before.usage.requests)
+          : undefined
       const recent = before.samples.filter(({ at }) => at > now - keptFor)
       next.set(id, {
         usage,
         samples:
-          output > 0
-            ? [...recent, { at: usage.tokenSampleAt ?? now, input, output }].slice(-keptAtMost)
+          input > 0 || output > 0 || requests
+            ? [
+                ...recent,
+                {
+                  at: usage.tokenSampleAt ?? now,
+                  input,
+                  output,
+                  ...(requests !== undefined && { requests }),
+                },
+              ].slice(-keptAtMost)
             : recent,
       })
     }
@@ -77,7 +94,10 @@ export const requestPace = (
   let total = 0
   for (;;) {
     const end = now - minutes * minute
-    const count = samples.filter(({ at }) => at > end - minute && at <= end).length
+    const count = samples.reduce(
+      (sum, { at, requests }) => (at > end - minute && at <= end ? sum + (requests ?? 0) : sum),
+      0,
+    )
     if (count === 0 || count < perMinute) break
     total += count
     minutes += 1

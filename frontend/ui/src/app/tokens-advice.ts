@@ -55,6 +55,8 @@ export const defaultAdviceThresholds: AdviceThresholds = {
 export type RequestSample = {
   readonly input: number
   readonly output: number
+  // How many requests it covers, where known.
+  readonly requests?: number
 }
 
 export type AgentTokenSnapshot = {
@@ -70,7 +72,7 @@ export type AgentTokenSnapshot = {
   readonly requestsPerMinute?: number
   readonly highRateMinutes?: number
   readonly failures?: number
-  // What fills the context, which the next request sends again; an estimate in Antigravity.
+  // What fills the context: an estimate in Antigravity.
   readonly contextTokens?: number
   // In the budget's own unit, tokens.
   readonly dayUsed?: number
@@ -131,8 +133,9 @@ const isHighIo = (samples: readonly RequestSample[], ratioThreshold: number): bo
 }
 
 const averageOutput = (requests: readonly RequestSample[]): number | null => {
-  if (requests.length === 0) return null
-  return requests.reduce((sum, { output }) => sum + output, 0) / requests.length
+  if (requests.some((sample) => sample.requests === undefined)) return null
+  const count = requests.reduce((sum, sample) => sum + (sample.requests ?? 0), 0)
+  return count > 0 ? requests.reduce((sum, { output }) => sum + output, 0) / count : null
 }
 
 /** Detects the six P8-E overuse situations from measured usage and configurable thresholds. */
@@ -157,8 +160,8 @@ export const detectOveruse = (
     alerts.push({
       kind: "large-input",
       severity: contextTokens > thresholds.largeInputTokens * 2 ? "critical" : "warning",
-      title: "Requêtes très volumineuses",
-      detail: `Le contexte dépasse ${thresholds.largeInputTokens.toLocaleString("fr-FR")} jetons : chaque nouvelle requête le renvoie en entier.`,
+      title: "Contexte très volumineux",
+      detail: `Contexte occupé : environ ${contextTokens.toLocaleString("fr-FR")} jetons (seuil ${thresholds.largeInputTokens.toLocaleString("fr-FR")}).`,
     })
   }
 
