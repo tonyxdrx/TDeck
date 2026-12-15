@@ -21,13 +21,14 @@ describe("detectOveruse", () => {
         { input: 120_000, output: 500 },
         { input: 30_000, output: 100 },
       ],
+      lastPrompt: 120_000,
       requestsPerMinute: 4,
       highRateMinutes: 6,
       contextShare: 0.85,
       cacheRead: 10_000,
       totalInput: 60_000,
-      dayCostUsd: 6,
-      dailyBudgetUsd: 10,
+      dayUsed: 600_000,
+      dailyBudget: 1_000_000,
       dayProgress: 0.3,
     })
 
@@ -49,14 +50,14 @@ describe("detectOveruse", () => {
         ...baseSnapshot,
         requests: [{ input: 50_000, output: 0 }],
         contextShare: null,
-        dailyBudgetUsd: null,
+        dailyBudget: null,
       }),
     ).toEqual([])
   })
 
   it("respects custom thresholds", () => {
     const alerts = detectOveruse(
-      { ...baseSnapshot, requests: [{ input: 20_000, output: 100 }] },
+      { ...baseSnapshot, lastPrompt: 20_000, requests: [{ input: 20_000, output: 100 }] },
       { ...defaultAdviceThresholds, ioRatio: 150, largeInputTokens: 15_000 },
     )
     expect(alerts.map((alert) => alert.kind)).toEqual(["io-ratio", "large-input"])
@@ -73,8 +74,8 @@ describe("suggestAdvice", () => {
         requests: [{ input: 2000, output: 150 }],
       },
       [
-        { model: "opus", estimatedCostUsd: 1.5 },
-        { model: "sonnet", estimatedCostUsd: 0.3 },
+        { model: "opus", estimatedCost: 1.5, currency: "EUR" },
+        { model: "sonnet", estimatedCost: 0.3, currency: "EUR" },
       ],
     )
 
@@ -82,9 +83,9 @@ describe("suggestAdvice", () => {
     expect(advice[0]).toMatchObject({
       kind: "downgrade-model",
       targetModel: "sonnet",
-      saving: { usd: 1.2, percent: 80 },
+      saving: { amount: 1.2, currency: "EUR", percent: 80 },
     })
-    expect(advice[0]?.saving?.formula).toContain("1.50 $")
+    expect(advice[0]?.saving?.formula).toContain("1.50 €")
   })
 
   it("leaves saving null when model prices are unknown", () => {

@@ -70,19 +70,24 @@ export type AgentTokenSnapshot = {
   readonly requestsPerMinute?: number
   readonly highRateMinutes?: number
   readonly failures?: number
-  readonly dayCostUsd?: number
-  readonly dailyBudgetUsd?: number | null
+  // The last request's whole prompt: the context it reread.
+  readonly lastPrompt?: number
+  // In the budget's own unit, tokens.
+  readonly dayUsed?: number
+  readonly dailyBudget?: number | null
   readonly dayProgress?: number
   readonly bulkBatch?: boolean
 }
 
 export type ModelCostEstimate = {
   readonly model: string
-  readonly estimatedCostUsd: number
+  readonly estimatedCost: number
+  readonly currency: "USD" | "EUR"
 }
 
 export type AdviceSaving = {
-  readonly usd: number
+  readonly amount: number
+  readonly currency: "USD" | "EUR"
   readonly percent: number
   readonly formula: string
 }
@@ -99,6 +104,8 @@ const lightTasks = new Set<TaskProfile>(["reading", "research", "summary", "smal
 
 const downgradeTargets: Readonly<Record<string, string>> = {
   opus: "sonnet",
+  "claude-opus-5-5": "claude-sonnet-5-5",
+  "claude-opus-5": "claude-sonnet-5",
   "claude-opus-4-6": "claude-sonnet-4-6",
   "claude-opus-4-6-thinking": "claude-sonnet-4-6",
   "gpt-6.2-sol": "gpt-6.1-terra",
@@ -110,6 +117,9 @@ const upgradeTargets: Readonly<Record<string, string>> = {
   "gpt-6.1-terra": "gpt-6.2-sol",
   "gpt-6.1-luna": "gpt-6.1-terra",
 }
+
+export const downgradeModel = (model: string): string | undefined =>
+  Object.hasOwn(downgradeTargets, model) ? downgradeTargets[model] : undefined
 
 const researchFlashModel = "deepseek-flash"
 
@@ -142,13 +152,13 @@ export const detectOveruse = (
     })
   }
 
-  const maxInput = snapshot.requests.reduce((max, { input }) => Math.max(max, input), 0)
-  if (maxInput > thresholds.largeInputTokens) {
+  const lastPrompt = snapshot.lastPrompt ?? 0
+  if (lastPrompt > thresholds.largeInputTokens) {
     alerts.push({
       kind: "large-input",
-      severity: maxInput > thresholds.largeInputTokens * 2 ? "critical" : "warning",
+      severity: lastPrompt > thresholds.largeInputTokens * 2 ? "critical" : "warning",
       title: "Requête très volumineuse",
-      detail: `Une requête dépasse ${thresholds.largeInputTokens.toLocaleString("fr-FR")} jetons d'entrée.`,
+      detail: `La dernière requête dépasse ${thresholds.largeInputTokens.toLocaleString("fr-FR")} jetons d'entrée, contexte relu compris.`,
     })
   }
 
@@ -197,19 +207,19 @@ export const detectOveruse = (
   }
 
   if (
-    snapshot.dailyBudgetUsd !== undefined &&
-    snapshot.dailyBudgetUsd !== null &&
-    snapshot.dailyBudgetUsd > 0 &&
-    snapshot.dayCostUsd !== undefined &&
+    snapshot.dailyBudget !== undefined &&
+    snapshot.dailyBudget !== null &&
+    snapshot.dailyBudget > 0 &&
+    snapshot.dayUsed !== undefined &&
     snapshot.dayProgress !== undefined &&
-    snapshot.dayCostUsd >= snapshot.dailyBudgetUsd * thresholds.budgetShare &&
+    snapshot.dayUsed >= snapshot.dailyBudget * thresholds.budgetShare &&
     snapshot.dayProgress < thresholds.dayProgress
   ) {
     alerts.push({
       kind: "budget-pace",
       severity: "critical",
       title: "Budget du jour entamé trop vite",
-      detail: `${Math.round((snapshot.dayCostUsd / snapshot.dailyBudgetUsd) * 100)} % du budget atteint avant ${Math.round(thresholds.dayProgress * 100)} % de la journée.`,
+      detail: `${Math.round((snapshot.dayUsed / snapshot.dailyBudget) * 100)} % du budget atteint avant ${Math.round(thresholds.dayProgress * 100)} % de la journée.`,
     })
   }
 
@@ -221,17 +231,20 @@ const computeSaving = (
   targetModel: string,
   costs: readonly ModelCostEstimate[],
 ): AdviceSaving | null => {
-  const current = costs.find(({ model }) => model === currentModel)?.estimatedCostUsd
-  const target = costs.find(({ model }) => model === targetModel)?.estimatedCostUsd
-  if (current === undefined || target === undefined || current <= 0 || target >= current) {
-    return null
-  }
-  const usd = Number((current - target).toFixed(4))
+  const from = costs.find(({ model }) => model === currentModel)
+  const to = costs.find(({ model }) => model === targetModel)
+  if (!from || !to || from.currency !== to.currency) return null
+  const { estimatedCost: current, currency } = from
+  const { estimatedCost: target } = to
+  if (current <= 0 || target >= current) return null
+  const sign = currency === "EUR" ? "€" : "$"
+  const amount = Number((current - target).toFixed(4))
   const percent = Math.round(((current - target) / current) * 100)
   return {
-    usd,
+    amount,
+    currency,
     percent,
-    formula: `${current.toFixed(2)} $ (${currentModel}) - ${target.toFixed(2)} $ (${targetModel}) = -${usd.toFixed(2)} $ (-${percent} %)`,
+    formula: `${current.toFixed(2)} ${sign} (${currentModel}) - ${target.toFixed(2)} ${sign} (${targetModel}) = -${amount.toFixed(2)} ${sign} (-${percent} %)`,
   }
 }
 
@@ -239,7 +252,7 @@ const pickDowngradeTarget = (snapshot: AgentTokenSnapshot): string | undefined =
   if (snapshot.taskProfile === "research" && snapshot.model !== researchFlashModel) {
     return researchFlashModel
   }
-  return downgradeTargets[snapshot.model]
+  return downgradeModel(snapshot.model)
 }
 
 /** Suggests model or workflow adjustments without ever applying them automatically. */

@@ -25,10 +25,12 @@ import { useUiState, useWorkspaceServices, useWorkspaceState } from "./controlle
 import { useAccounts } from "./controller/footer-accounts"
 import { recordQuotaUsage, type QuotaHistory } from "./quota-history"
 import { createTokenHistory } from "./token-history-store"
+import { noTokenSamples, watchTokenSamples, type TokenSamples } from "./token-samples"
 
 const noHistory: QuotaHistory = new Map()
 const QuotaHistoryContext = createContext<QuotaHistory>(noHistory)
 const TokenHistoryContext = createContext(createStore<readonly TokenBucket[]>([]))
+const TokenSamplesContext = createContext(createStore<TokenSamples>(noTokenSamples))
 const AutomaticRateContext = createContext<ExchangeRate | undefined>(undefined)
 
 const QuotaUsage = createContext<{
@@ -45,6 +47,11 @@ export const useTokenHistory = (): readonly TokenBucket[] => {
   return useSyncExternalStore(subscribe, getSnapshot)
 }
 
+export const useTokenSamples = (): TokenSamples => {
+  const { getSnapshot, subscribe } = useContext(TokenSamplesContext)
+  return useSyncExternalStore(subscribe, getSnapshot)
+}
+
 export const QuotaUsageProvider = ({ children }: { children: ReactNode }): React.JSX.Element => {
   const { backend, commands, workspace, ui } = useWorkspaceServices()
   const [tokens] = useState(() => createTokenHistory(Boolean(backend.demo)))
@@ -52,6 +59,8 @@ export const QuotaUsageProvider = ({ children }: { children: ReactNode }): React
     () => tokens.start(backend.telemetry, workspace, () => ui.getSnapshot().aiProfiles),
     [backend, tokens, ui, workspace],
   )
+  const [samples] = useState(() => createStore<TokenSamples>(noTokenSamples))
+  useEffect(() => watchTokenSamples(backend.telemetry, samples), [backend, samples])
   const seats = useWorkspaceState(runningSeats, sameSeats)
   const [order, setOrder] = useState(readSubscriptionOrder)
   const now = useNow(1000)
@@ -112,7 +121,9 @@ export const QuotaUsageProvider = ({ children }: { children: ReactNode }): React
     <QuotaUsage value={value}>
       <QuotaHistoryContext value={sample.history}>
         <TokenHistoryContext value={tokens.store}>
-          <AutomaticRateContext value={exchangeRate}>{children}</AutomaticRateContext>
+          <TokenSamplesContext value={samples}>
+            <AutomaticRateContext value={exchangeRate}>{children}</AutomaticRateContext>
+          </TokenSamplesContext>
         </TokenHistoryContext>
       </QuotaHistoryContext>
     </QuotaUsage>

@@ -1,4 +1,4 @@
-import { noTelemetry } from "@novadeck/core/agents/telemetry"
+import { dailyTokenTotal, noTelemetry, tokenDay } from "@novadeck/core/agents/telemetry"
 import type { AiProfileView } from "@novadeck/core/desktop/ai-profiles"
 import { harnesses, isAgentName, type AgentName } from "@novadeck/core/harnesses"
 import type { HistoryState } from "@novadeck/core/history"
@@ -31,6 +31,7 @@ import {
   useQuotaHistory,
   useQuotaUsage,
   useTokenHistory,
+  useTokenSamples,
 } from "./QuotaUsageProvider"
 import { currentState, sameItems } from "./selectors"
 import type { SkillItem } from "./skills-tile"
@@ -85,6 +86,7 @@ export const HomeScreen = (): React.JSX.Element => {
   const { accounts } = useQuotaUsage()
   const quotaHistory = useQuotaHistory()
   const tokenBuckets = useTokenHistory()
+  const tokenSamples = useTokenSamples()
   const automaticRate = useAutomaticExchangeRate()
   const chargeNow = useNow(1000)
   const [capable, setCapable] = useState<Readonly<Record<AgentName, boolean>>>({
@@ -110,6 +112,10 @@ export const HomeScreen = (): React.JSX.Element => {
   )
   const tokenUsageRows = useStoreSelector(backend.telemetry ?? noTelemetryStore, (telemetry) =>
     tokenRows(tokenSeats, telemetry),
+  )
+  const tokenBudget = useUiState((state) => state.preferences.dailyTokenBudget)
+  const dayTokens = useStoreSelector(backend.telemetry ?? noTelemetryStore, (telemetry) =>
+    dailyTokenTotal(telemetry, tokenDay(chargeNow)),
   )
   const openAgents = projects.flatMap((project) =>
     project.history.flatMap((session) =>
@@ -247,6 +253,9 @@ export const HomeScreen = (): React.JSX.Element => {
           prices={prices ?? []}
           rate={manualRate ?? automaticRate}
           now={chargeNow}
+          samples={tokenSamples}
+          dayTokens={dayTokens}
+          dayBudget={tokenBudget}
           onApplyAdvice={(terminalId, advice) => {
             if (advice.targetModel) {
               const row = tokenUsageRows.find((entry) => entry.id === terminalId)
