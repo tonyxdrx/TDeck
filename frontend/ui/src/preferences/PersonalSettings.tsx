@@ -59,6 +59,7 @@ type ProfileForm = {
   readonly url: string
   readonly model: string
   readonly fastModel: string
+  readonly subscription: boolean
   readonly key: string
 }
 
@@ -68,6 +69,7 @@ const emptyProfileForm = (): ProfileForm => ({
   url: aiProviders[0].url,
   model: "",
   fastModel: "",
+  subscription: false,
   key: "",
 })
 
@@ -77,6 +79,7 @@ const draftOfForm = (form: ProfileForm): AiProfileDraft => ({
   provider: form.provider,
   url: form.url,
   model: form.model,
+  subscription: form.subscription,
   ...(form.fastModel.trim() ? { fastModel: form.fastModel.trim() } : {}),
 })
 
@@ -357,6 +360,7 @@ export const PersonalSettingsPanel = ({
                             url: profile.url,
                             model: profile.model,
                             fastModel: profile.fastModel ?? "",
+                            subscription: profile.subscription === true,
                             key: "",
                           })
                           setProfileErrors([])
@@ -468,6 +472,14 @@ export const PersonalSettingsPanel = ({
                   </span>
                 </label>
               </div>
+              <label className="flex items-center gap-2 text-control">
+                <input
+                  type="checkbox"
+                  checked={form.subscription}
+                  onChange={(event) => updateForm({ subscription: event.target.checked })}
+                />
+                Abonnement (forfait)
+              </label>
               <label className="flex flex-col gap-1 text-control">
                 <span>Clé API</span>
                 <span className="field flex h-9 items-center px-2">

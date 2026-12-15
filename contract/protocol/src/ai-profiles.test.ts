@@ -40,6 +40,7 @@ describe("AI profiles", () => {
       { ...draft, url: "https://example.test/v1/" },
       { ...draft, model: "two words" },
       { ...draft, fastModel: 1 },
+      { ...draft, subscription: "yes" },
     ])
       expect(checkAiProfile(bad, []).ok).toBe(false)
     expect(checkAiProfile({ ...draft, url: "http://localhost:1234" }, [], "bad key").ok).toBe(false)

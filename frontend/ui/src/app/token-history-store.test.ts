@@ -14,7 +14,7 @@ const setup = () => {
   const session = project.history[0]!
   const terminal = session.state.roster.terminals[0]!
   const telemetry = createTelemetryStore()
-  const report = (input: number) => {
+  const report = (input: number, profile?: string) => {
     const reading: AgentUsage = {
       usage: { input },
       context: null,
@@ -23,6 +23,7 @@ const setup = () => {
       effort: null,
       program: "claude",
       tokenRun: 1,
+      ...(profile && { profile }),
     }
     telemetry.update((held) => setUsage(held, `${project.id}/${session.id}`, terminal.id, reading))
   }
@@ -54,6 +55,29 @@ describe("local token history", () => {
     report(30)
     expect(history.store.getSnapshot().at(-1)?.usage).toEqual({ input: 30 })
     expect(createTokenHistory(false).store.getSnapshot()).toEqual([])
+    stop()
+  })
+
+  it("records the configured subscription on profile token costs", () => {
+    const { workspace, telemetry, report } = setup()
+    const profiles = [
+      {
+        id: "ollama",
+        name: "Ollama",
+        provider: "ollama" as const,
+        url: "https://ollama.com",
+        model: "glm-5.3-flash",
+        keyHint: null,
+        subscription: true,
+      },
+    ]
+    const history = createTokenHistory(true)
+    const stop = history.start(telemetry, workspace, () => profiles)
+    report(30, "ollama")
+    expect(history.store.getSnapshot().at(-1)?.billing?.subscription).toBe(true)
+    profiles[0]!.subscription = false
+    report(60, "ollama")
+    expect(history.store.getSnapshot().at(-1)?.billing?.subscription).toBe(false)
     stop()
   })
 })

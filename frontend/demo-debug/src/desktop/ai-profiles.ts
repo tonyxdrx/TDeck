@@ -12,6 +12,7 @@ export const defaultDemoAiProfiles: readonly AiProfileView[] = [
     provider: "ollama",
     url: "https://ollama.com",
     model: "glm-5.3-flash",
+    subscription: true,
     keyHint: "…9901",
   },
 ]

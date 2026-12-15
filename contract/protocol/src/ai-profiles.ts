@@ -27,6 +27,7 @@ export type AiProfile = {
   url: string
   model: string
   fastModel?: string
+  subscription?: boolean
 }
 export type AiProfileView = AiProfile & { keyHint: string | null }
 
@@ -85,11 +86,21 @@ export const checkAiProfile = (
     /\s/.test(fastModel)
   )
     errors.push("Le modèle rapide doit être sans espace.")
+  if (value.subscription !== undefined && typeof value.subscription !== "boolean")
+    errors.push("Le réglage d'abonnement est invalide.")
   if (key !== undefined && (!key || key.length > 512 || /\s/.test(key)))
     errors.push("La clé doit être non vide, sans espace et contenir au plus 512 caractères.")
   if (errors.length || !provider) return { ok: false, errors }
   return {
     ok: true,
-    profile: { id, name, provider, url, model, ...(fastModel ? { fastModel } : {}) },
+    profile: {
+      id,
+      name,
+      provider,
+      url,
+      model,
+      ...(fastModel ? { fastModel } : {}),
+      ...(value.subscription === true && { subscription: true }),
+    },
   }
 }

@@ -63,6 +63,20 @@ describe("the AI profiles kept by the main process", () => {
     expect(await again.key("deepseek")).toBe(key)
   })
 
+  it("reads an old profile and persists the subscription setting without exposing its key", async () => {
+    const { file, profiles } = kept()
+    await profiles.save(draft, key)
+    const old = keepAiProfiles({ file, storage: storage(), platform: "win32", log })
+    expect(old.list()[0]?.subscription).toBeUndefined()
+    await old.save({ ...draft, id: "deepseek", subscription: true }, "")
+    const restored = keepAiProfiles({ file, storage: storage(), platform: "win32", log })
+    expect(restored.list()[0]?.subscription).toBe(true)
+    expect(JSON.stringify(restored.list())).not.toContain(key)
+    expect(readFileSync(file, "utf8")).not.toContain(key)
+    await restored.save({ ...draft, id: "deepseek", subscription: false }, "")
+    expect(restored.list()[0]?.subscription).toBeUndefined()
+  })
+
   it("gives the runner each profile's variables, and none for one deleted", async () => {
     const { profiles } = kept()
     await profiles.save(draft, key)

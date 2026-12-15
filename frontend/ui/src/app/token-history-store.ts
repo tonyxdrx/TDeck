@@ -93,7 +93,7 @@ const readingsOf = (
             terminal: terminal.id,
             ...(model && { model: billingModel(model) }),
             ...(channel && { channel }),
-            subscription: hasSubscriptionWindow(report),
+            subscription: configured?.subscription === true || hasSubscriptionWindow(report),
           },
           ...(report.tokenRun !== undefined && { run: report.tokenRun }),
         })

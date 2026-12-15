@@ -21,7 +21,7 @@ import { useNow } from "../shell/useNow"
 import { useUiState } from "./controller/context"
 import { useAutomaticExchangeRate, useTokenHistory } from "./QuotaUsageProvider"
 
-export type PricedProfile = Pick<AiProfile, "id" | "provider" | "model">
+export type PricedProfile = Pick<AiProfile, "id" | "provider" | "model" | "subscription">
 
 const money = {
   USD: new Intl.NumberFormat("fr-FR", {
@@ -64,7 +64,7 @@ export const useProfileTokenCost = (
         ? ""
         : ` · ${formatCost({ ...measured, amount: measured.perHour })}/h`
     return {
-      text: `${formatCost(measured)} · mesuré aujourd’hui${hourly}${measured.subscription ? " · équivalent API" : ""}`,
+      text: `${formatCost(measured)} · mesuré aujourd’hui${hourly}${profile.subscription ? " · équivalent API" : ""}`,
       title: [rateTip, measured.minimum && "Au minimum : durée de cache inconnue."]
         .filter(Boolean)
         .join("\n"),
@@ -93,7 +93,13 @@ export const useProfileTokenCost = (
   ]
     .filter(Boolean)
     .join("\n")
-  return { text: average === "—" ? average : `${average} · estimation`, title }
+  return {
+    text:
+      average === "—"
+        ? average
+        : `${average} · estimation${profile.subscription ? " · équivalent API" : ""}`,
+    title,
+  }
 }
 
 export const ProfileTokenCost = ({
