@@ -122,6 +122,38 @@
   color: var(--color-danger-fg);
 }
 
+.graphify-form,
+.graphify-token {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.graphify-token {
+  width: 100%;
+}
+
+.graphify-form label,
+.graphify-token .graphify-error {
+  width: 100%;
+}
+
+.graphify-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.graphify-form input::placeholder {
+  color: var(--color-muted);
+}
+
 .graphify-actions {
   display: flex;
   align-items: center;

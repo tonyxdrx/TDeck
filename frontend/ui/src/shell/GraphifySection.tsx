@@ -191,6 +191,7 @@ export const GraphifySection = ({
 
       {client.connect && (
         <form
+          className="graphify-form"
           onSubmit={(event) => {
             event.preventDefault()
             connect()
@@ -211,15 +212,20 @@ export const GraphifySection = ({
             placeholder="https://…"
           />
           {client.saveToken && client.clearToken && (
-            <div>
+            <div className="graphify-token">
               {tokenPresent && !editingToken ? (
                 <>
                   <span>Jeton enregistré</span>{" "}
-                  <button type="button" onClick={() => setEditingToken(true)}>
+                  <button
+                    type="button"
+                    className="graphify-btn"
+                    onClick={() => setEditingToken(true)}
+                  >
                     Remplacer
                   </button>{" "}
                   <button
                     type="button"
+                    className="graphify-btn"
                     onClick={() => {
                       void client.clearToken!().then(
                         () => {
@@ -241,11 +247,13 @@ export const GraphifySection = ({
                     id={`${headingId}-token`}
                     type="password"
                     autoComplete="off"
+                    placeholder="Colle ton jeton ici"
                     value={token}
                     onChange={(event) => setToken(event.target.value)}
                   />
                   <button
                     type="button"
+                    className="graphify-btn"
                     disabled={!token || !address.trim()}
                     onClick={() => void saveToken()}
                   >
