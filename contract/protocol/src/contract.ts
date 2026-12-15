@@ -389,6 +389,8 @@ export const contract = {
             count: z.number(),
           }),
         ),
+        partialAgents: z.array(agentName).optional(),
+        completeAgents: z.array(agentName).optional(),
       }),
     ),
     models: procedure

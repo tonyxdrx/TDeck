@@ -1,11 +1,6 @@
 import { harnesses } from "@novadeck/core/harnesses"
 
-import {
-  agentHasSkillTraces,
-  formatSkillDate,
-  type SkillItem,
-  type SkillUsageReport,
-} from "./skills-tile"
+import { formatSkillDate, type SkillItem, type SkillUsageReport } from "./skills-tile"
 
 export const SkillsTile = ({
   skills,
@@ -16,14 +11,12 @@ export const SkillsTile = ({
   readonly usage?: SkillUsageReport | null
   readonly open: (skill: SkillItem) => void
 }): React.JSX.Element => {
-  const anyTraces = Boolean(
-    usage && (usage.entries.length > 0 || usage.startupCounts.some(({ count }) => count > 0)),
-  )
-  const unused =
-    skills && anyTraces
-      ? skills.filter((skill) => !usage?.entries.some((entry) => entry.skill === skill.name))
-      : null
-
+  const complete = usage?.completeAgents ?? []
+  const canList =
+    complete.length > 0 && !usage?.partialAgents?.length && !usage?.startupCounts.length
+  const untraced = canList
+    ? skills?.filter((skill) => !usage?.entries.some((entry) => entry.skill === skill.name))
+    : undefined
   return (
     <article
       className="home-bento-tile flex flex-col gap-2 overflow-auto"
@@ -33,6 +26,10 @@ export const SkillsTile = ({
         Skills
       </h2>
       <p>Répertoire partiel : certains dossiers peuvent être inaccessibles.</p>
+      <p>Usages relevés sur les 7 derniers jours.</p>
+      {usage?.partialAgents?.length ? (
+        <p>Lecture tronquée : les comptes indiquent un minimum sur 7 jours.</p>
+      ) : null}
       {usage?.startupCounts.map(({ agent, count }) => {
         const label = harnesses.find(({ id }) => id === agent)?.shortName ?? agent
         return (
@@ -57,13 +54,12 @@ export const SkillsTile = ({
               <p className="home-bento-note-text">
                 {harnesses
                   .map(({ id, shortName }) => {
-                    if (!agentHasSkillTraces(usage, id)) return `${shortName} : inconnu`
                     const hit = usage?.entries.find(
                       (entry) => entry.skill === skill.name && entry.agent === id,
                     )
                     return hit
-                      ? `${shortName} : ${hit.count} (${formatSkillDate(hit.lastUsedAt)})`
-                      : `${shortName} : 0`
+                      ? `${shortName} : ${usage?.partialAgents?.includes(id) ? "au moins " : ""}${hit.count} (${formatSkillDate(hit.lastUsedAt)})`
+                      : `${shortName} : ${complete.includes(id) && !usage?.startupCounts.some((count) => count.agent === id) ? "aucune trace sur 7 j" : "inconnu"}`
                   })
                   .join(" · ")}
               </p>
@@ -72,11 +68,9 @@ export const SkillsTile = ({
         </ul>
       )}
       <p>
-        {unused === null
-          ? "Skills jamais utilisées : inconnu."
-          : unused.length === 0
-            ? "Skills jamais utilisées : aucune."
-            : `Skills jamais utilisées : ${unused.map((skill) => skill.name).join(", ")}`}
+        {untraced
+          ? `Sans trace sur 7 jours : ${untraced.map((skill) => skill.name).join(", ") || "aucune"}.`
+          : "Sans trace sur 7 jours : inconnu (lecture incomplète ou indisponible)."}
       </p>
     </article>
   )

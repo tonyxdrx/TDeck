@@ -28,6 +28,7 @@ describe("SkillsTile", () => {
         usage: {
           entries: [{ skill: "ponytail", agent: "claude", count: 2, lastUsedAt: t }],
           startupCounts: [{ agent: "agy", count: 4 }],
+          partialAgents: ["claude"],
         },
         open: () => {},
       }),
@@ -35,9 +36,22 @@ describe("SkillsTile", () => {
     expect(document.body.textContent).toContain(
       "Antigravity : + 4 skills chargées au démarrage (noms non fournis)",
     )
-    expect(document.body.textContent).toContain("Claude : 2 (14/12/2026 11:00)")
+    expect(document.body.textContent).toContain("Claude : au moins 2 (14/12/2026 11:00)")
     expect(document.body.textContent).toContain("Codex : inconnu")
-    expect(document.body.textContent).toContain("Antigravity : 0")
-    expect(document.body.textContent).toContain("Skills jamais utilisées : unused")
+    expect(document.body.textContent).toContain("Antigravity : inconnu")
+    expect(document.body.textContent).toContain("Sans trace sur 7 jours : inconnu")
+  })
+
+  it("lists untraced skills only when all sources were read completely", () => {
+    render(
+      createElement(SkillsTile, {
+        skills: [{ name: "review", description: null, theme: null, path: "/p/review/SKILL.md" }],
+        usage: { entries: [], startupCounts: [], completeAgents: ["claude"], partialAgents: [] },
+        open: () => {},
+      }),
+    )
+    expect(document.body.textContent).toContain("Claude : aucune trace sur 7 j")
+    expect(document.body.textContent).toContain("Codex : inconnu")
+    expect(document.body.textContent).toContain("Sans trace sur 7 jours : review")
   })
 })

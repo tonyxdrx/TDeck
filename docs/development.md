@@ -207,6 +207,9 @@ Normal development and packaged builds keep their runner behavior.
 
 ### Debug panel
 
+For the Skills tile, use `#/?demo=plain&skills=partial` for a truncated reading or
+`#/?demo=plain&skills=complete` for a complete reading with no trace.
+
 The content-preview demo has a panel for reaching every state of the app on demand,
 including the ones that need a runner to go wrong. Run `pnpm dev:previews`, open
 http://127.0.0.1:5181 and click the Debug handle in the middle of the footer to slide

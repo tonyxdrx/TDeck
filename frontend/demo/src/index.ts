@@ -186,10 +186,29 @@ export const demoBackend = (
           ? ["gemini-3.8-flash-high"]
           : ["gpt-6.2-sol"]
       ).map((id) => ({ id })),
-    skillUsage: async () => ({ entries: [], startupCounts: [] }),
+    skillUsage: async () =>
+      addressParams().get("skills") === "partial"
+        ? {
+            entries: [{ skill: "review", agent: "claude", count: 2, lastUsedAt: Date.now() }],
+            startupCounts: [],
+            partialAgents: ["claude"],
+            completeAgents: ["codex"],
+          }
+        : addressParams().get("skills") === "complete"
+          ? { entries: [], startupCounts: [], partialAgents: [], completeAgents: ["claude"] }
+          : { entries: [], startupCounts: [] },
     skills: async (projectId) => {
       const project = seed.projects.find(({ id }) => id === projectId)
-      return project ? [{ name: "review", description: "Relire les changements du projet", theme: "Qualité", path: `${project.directory}/.claude/skills/review/SKILL.md` }] : []
+      return project
+        ? [
+            {
+              name: "review",
+              description: "Relire les changements du projet",
+              theme: "Qualité",
+              path: `${project.directory}/.claude/skills/review/SKILL.md`,
+            },
+          ]
+        : []
     },
     agents: {
       state: agents,

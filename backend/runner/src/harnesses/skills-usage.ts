@@ -1,4 +1,4 @@
-import { open } from "node:fs/promises"
+import { open, stat } from "node:fs/promises"
 
 import type { AgentName } from "@novadeck/protocol"
 
@@ -24,6 +24,8 @@ export type SkillStartupCount = {
 export type SkillUsageReport = {
   readonly entries: SkillUsageEntry[]
   readonly startupCounts: SkillStartupCount[]
+  readonly partialAgents: AgentName[]
+  readonly completeAgents: AgentName[]
 }
 
 const maxFiles = 50
@@ -31,14 +33,21 @@ const maxBytesPerFile = 2 * 1024 * 1024
 const skillPathPattern = /[/\\]skills[/\\]([^/\\\s"'`]+)[/\\]SKILL\.md\b/i
 const codexSkillTag = /<skill\b[^>]*\bname=["']([^"']+)["'][^>]*>|<skill>\s*<name>([^<]+)<\/name>/i
 
-const readBoundedLines = async (path: string): Promise<readonly string[]> => {
+const readBoundedLines = async (
+  path: string,
+): Promise<{ lines: readonly string[]; partial: boolean }> => {
   const file = await open(path, "r").catch(() => undefined)
-  if (!file) return []
+  if (!file) return { lines: [], partial: true }
   try {
+    const { size } = await file.stat()
+    const start = Math.max(0, size - maxBytesPerFile)
     const buffer = Buffer.alloc(maxBytesPerFile)
-    const { bytesRead } = await file.read(buffer, 0, maxBytesPerFile, 0)
-    if (bytesRead <= 0) return []
-    return buffer.subarray(0, bytesRead).toString("utf8").split(/\r?\n/)
+    const { bytesRead } = await file.read(buffer, 0, maxBytesPerFile, start)
+    const lines = buffer.subarray(0, bytesRead).toString("utf8").split(/\r?\n/)
+    if (start > 0) lines.shift()
+    return { lines, partial: start > 0 }
+  } catch {
+    return { lines: [], partial: true }
   } finally {
     await file.close()
   }
@@ -101,6 +110,7 @@ const recordHit = (
 export const readSkillUsage = async (
   sources: readonly SkillUsageSource[],
   startupCounts: readonly SkillStartupCount[] = [],
+  now = Date.now(),
 ): Promise<SkillUsageReport> => {
   const seen = new Set<string>()
   const uniqueSources = sources.filter(({ agent, path }) => {
@@ -111,22 +121,45 @@ export const readSkillUsage = async (
   })
 
   const hits = new Map<string, SkillUsageEntry>()
+  const partial = new Set<AgentName>()
+  const dated = await Promise.all(
+    uniqueSources.map(async (source) => ({
+      ...source,
+      modified: await stat(source.path)
+        .then((info) => info.mtimeMs)
+        .catch(() => null),
+    })),
+  )
+  const since = now - 7 * 24 * 60 * 60 * 1000
+  const recent = dated.filter(({ modified }) => modified === null || modified >= since)
+  recent.sort((a, b) => (b.modified ?? 0) - (a.modified ?? 0))
+  for (const source of recent.slice(maxFiles)) partial.add(source.agent)
+  const readAgents = new Set<AgentName>()
 
-  for (const { agent, path } of uniqueSources.slice(0, maxFiles)) {
+  for (const { agent, path } of recent.slice(0, maxFiles)) {
     const decoder = harnesses[agent].transcripts?.items
     if (!decoder) continue
     // oxlint-disable-next-line no-await-in-loop -- Bounded per-file read to respect memory limits.
-    const lines = await readBoundedLines(path)
+    const { lines, partial: truncated } = await readBoundedLines(path)
+    if (truncated) partial.add(agent)
+    else readAgents.add(agent)
     for (const line of lines) {
       if (!line.trim()) continue
       const entries = decoder(line)
       if (entries.length === 0 && agent === "codex") {
         const injected = codexSkillFromContextLine(line)
-        if (injected) recordHit(hits, agent, injected.skill, injected.at)
+        if (injected && injected.at === null) partial.add(agent)
+        if (injected && injected.at !== null && injected.at >= since && injected.at <= now)
+          recordHit(hits, agent, injected.skill, injected.at)
         continue
       }
       for (const entry of entries) {
         if (entry.kind !== "tool-call" || !entry.run) continue
+        if (entry.at === null || !Number.isFinite(entry.at)) {
+          partial.add(agent)
+          continue
+        }
+        if (entry.at < since || entry.at > now) continue
         if (agent === "claude" && entry.run.title === "Used a skill" && entry.run.detail) {
           recordHit(hits, agent, entry.run.detail, entry.at)
           continue
@@ -147,5 +180,7 @@ export const readSkillUsage = async (
       (a, b) => a.skill.localeCompare(b.skill) || a.agent.localeCompare(b.agent),
     ),
     startupCounts: startupCounts.filter(({ count }) => count > 0),
+    partialAgents: [...partial],
+    completeAgents: [...readAgents].filter((agent) => !partial.has(agent)),
   }
 }

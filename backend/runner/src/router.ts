@@ -279,6 +279,7 @@ export const createRouter = (options: {
             }
           }
         }
+        // Antigravity's observed status and screen report skill tokens, not a skill count.
         return readSkillUsage(sources)
       }),
       models: api.agents.models.handler(async ({ input }) =>

@@ -22,6 +22,8 @@ export type SkillStartupCount = {
 export type SkillUsageReport = {
   readonly entries: readonly SkillUsageEntry[]
   readonly startupCounts: readonly SkillStartupCount[]
+  readonly partialAgents?: readonly AgentName[]
+  readonly completeAgents?: readonly AgentName[]
 }
 
 export const formatSkillDate = (timestamp: number | null): string =>

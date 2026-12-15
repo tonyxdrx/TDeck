@@ -302,6 +302,8 @@ export type BackendFields = {
       readonly agent: AgentName
       readonly count: number
     }[]
+    readonly partialAgents?: readonly AgentName[]
+    readonly completeAgents?: readonly AgentName[]
   }>
   readonly agentModels?: (agent: AgentName) => Promise<readonly { readonly id: string }[]>
   // The workspace to start from, available before the app first renders. It needs at
