@@ -134,11 +134,11 @@
   }
 }
 /* Focus's window sits inset from the stage, except in Zen. */
-:where(.focus-stage .focus-frame > .terminal-visibility) {
-  @apply inset-3 max-[701px]:inset-1.5;
+.focus-stage .focus-frame {
+  @apply p-3 max-[701px]:p-1.5;
 }
-.workspace[data-zen="true"] .focus-stage .focus-frame > .terminal-visibility {
-  inset: 0;
+.workspace[data-zen="true"] .focus-stage .focus-frame {
+  padding: 0;
 }
 .workspace[data-zen="true"] .focus-vignettes {
   display: none;
@@ -237,6 +237,47 @@
   padding: 16px 18px;
   font-size: 13px;
   line-height: 26px;
+}
+.focus-stage .focus-frame:has(.focus-prompt) .terminal-window {
+  border-bottom-width: 0;
+}
+.focus-prompt {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border: var(--border-width) solid var(--color-line);
+  background-color: var(--terminal-bg, var(--color-paper));
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.focus-prompt:focus-within {
+  border-color: var(--color-line-strong);
+}
+.focus-prompt-chevron {
+  flex-shrink: 0;
+  color: var(--_agent, var(--color-strong));
+  user-select: none;
+}
+.focus-prompt-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--color-ink);
+  font: inherit;
+  outline: none;
+}
+.focus-prompt-input::placeholder {
+  color: var(--color-muted);
+}
+.focus-prompt-failure {
+  max-width: 50%;
+  color: var(--color-danger-fg, var(--color-ink));
 }
 .focus-stage .terminal-title-text [data-terminal-name] {
   --font-weight-medium: 600;

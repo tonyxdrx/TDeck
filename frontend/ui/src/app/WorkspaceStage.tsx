@@ -112,6 +112,11 @@ export const WorkspaceStage = memo(
       (id: string, span: GridSpan) => commands.setSpan(target, id, span),
       [commands, target],
     )
+    const sendFocusPrompt = useMemo(() => {
+      const send = backend.conversations?.send
+      if (!send) return undefined
+      return (terminalId: string, text: string) => send({ ...target, terminalId }, text)
+    }, [backend, target])
     const preview = hidden[selected] ? selected : ""
     const layoutHidden = useLayoutHidden(hidden, preview)
     if (screen === "home")
@@ -152,7 +157,9 @@ export const WorkspaceStage = memo(
                 <Focus
                   terminals={terminals}
                   displayed={displayed}
+                  session={context}
                   onSelect={setSelected}
+                  onSend={sendFocusPrompt}
                   render={renderTerminal}
                   profileName={profileName}
                 />

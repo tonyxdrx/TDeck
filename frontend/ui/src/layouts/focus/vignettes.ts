@@ -1,5 +1,6 @@
 import { isWindow } from "@novadeck/core/roster"
 import { terminalNote } from "@novadeck/core/terminals/ending"
+import { isAgentProgram } from "@novadeck/core/terminals/process"
 import type { Tile } from "@novadeck/core/types"
 
 export type AgentKind = "claude" | "deepseek" | "codex" | "gemini"
@@ -30,6 +31,12 @@ const agentLabels: Record<AgentKind, string> = {
   codex: "Codex",
   gemini: "Antigravity",
 }
+
+/** Whether an agent runs there to take a prompt: not a shell, nor one asleep or ended. */
+export const takesPrompt = (tile: Tile): boolean =>
+  !isWindow(tile) &&
+  tile.state === "running" &&
+  (tile.agent !== undefined || isAgentProgram(tile.process))
 
 /** Returns the display agent name for a Focus vignette, falling back to the tile name. */
 export const vignetteAgentLabel = (
