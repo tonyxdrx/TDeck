@@ -10,12 +10,12 @@ export const sameTitleSource = (a: TitleSource | undefined, b: TitleSource | und
 export const titleSourceText = (source: TitleSource): string => {
   switch (source.kind) {
     case "person":
-      return "Named by you"
+      return "Nommé par toi"
     case "agent":
-      return `Named by the agent in ${handleText(source.by)}`
+      return `Nommé par l'agent dans ${handleText(source.by)}`
     case "murmur":
-      return `Named by ${MURMUR_NAME}`
+      return `Nommé par ${MURMUR_NAME}`
     case "default":
-      return "Default name"
+      return "Nom par défaut"
   }
 }

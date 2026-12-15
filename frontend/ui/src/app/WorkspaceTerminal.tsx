@@ -55,6 +55,7 @@ import {
 import { WindowStats } from "../terminals/WindowStats"
 import { DictationStrip } from "../voice/DictationStrip"
 import { useAskFeedback } from "./ask-feedback"
+import { useAutoReplyMenu } from "./auto-reply-menu"
 import { useChatTakesFocus } from "./chat-focus"
 import { ChatTurn } from "./chat-turn"
 import { useUiState, useWorkspaceServices, useWorkspaceState } from "./controller/context"
@@ -131,6 +132,7 @@ const useWindowFrame = (
   const releaseLead = useReleaseLead(tile)
   const foldTeam = useFoldTeam(tile)
   const moveTo = useMoveTo(tile)
+  const autoReplyMenu = useAutoReplyMenu(tile)
   return {
     terminal: tile,
     active,
@@ -155,12 +157,7 @@ const useWindowFrame = (
       releaseLead,
       foldTeam,
       moveTo,
-      autoReply: isWindow(tile)
-        ? undefined
-        : {
-            level: autoReplyLevel,
-            onSelect: (level) => setAutoReplyLevel(ui, id, level),
-          },
+      autoReply: autoReplyMenu,
       onClose: () => close(id),
     }),
     ...(isWindow(tile)

@@ -44,6 +44,7 @@ import {
   windowMenu,
   type MoveTo,
   type AskFeedback,
+  type AutoReplyMenu,
   type DockTarget,
   type FoldTeam,
   type ReleaseLead,
@@ -107,6 +108,7 @@ export const TerminalTab = ({
   onResetTitle,
   dockIn,
   askFeedback,
+  autoReply,
   releaseLead,
   fold,
   level = 0,
@@ -176,6 +178,8 @@ export const TerminalTab = ({
   foldTeam?: FoldTeam | undefined
   // Its menu's way to move it to another session; absent where it can't move.
   moveTo?: MoveTo | undefined
+  // Its menu's auto-reply level; undefined for a window. Required, so no tab forgets it.
+  autoReply: AutoReplyMenu | undefined
   // On a folded lead: its teammates' rows, under its line.
   foldedRows?: ReactNode
   // Where a project window's file is, which its line shows where a terminal's program is.
@@ -261,6 +265,7 @@ export const TerminalTab = ({
     releaseLead,
     foldTeam,
     moveTo,
+    autoReply,
     onClose,
   })
   // How long ago a done tab's agent finished, beside its program, kept current.

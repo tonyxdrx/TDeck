@@ -4,10 +4,10 @@ import { sameTitleSource, titleSourceText } from "./title-source"
 
 describe("who a terminal's name is from", () => {
   it("says the person, the agent's terminal, murmur or the default", () => {
-    expect(titleSourceText({ kind: "person" })).toBe("Named by you")
-    expect(titleSourceText({ kind: "agent", by: "fox" })).toBe("Named by the agent in @fox")
-    expect(titleSourceText({ kind: "murmur" })).toBe(`Named by ${MURMUR_NAME}`)
-    expect(titleSourceText({ kind: "default" })).toBe("Default name")
+    expect(titleSourceText({ kind: "person" })).toBe("Nommé par toi")
+    expect(titleSourceText({ kind: "agent", by: "fox" })).toBe("Nommé par l'agent dans @fox")
+    expect(titleSourceText({ kind: "murmur" })).toBe(`Nommé par ${MURMUR_NAME}`)
+    expect(titleSourceText({ kind: "default" })).toBe("Nom par défaut")
   })
 })
 

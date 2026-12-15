@@ -15,6 +15,7 @@ import { renameView } from "../terminals/rename-state"
 import { TerminalTab } from "../terminals/TerminalTab"
 import { unreadEnd } from "../terminals/unread-state"
 import { useAskFeedback } from "./ask-feedback"
+import { useAutoReplyMenu } from "./auto-reply-menu"
 import { useUiState, useWorkspaceServices, useWorkspaceState } from "./controller/context"
 import { useDockTarget } from "./dock-target"
 import { FoldedTeamRows } from "./FoldedTeamRows"
@@ -130,6 +131,7 @@ export const WorkspaceTab = memo(
     const askFeedback = useAskFeedback(terminal)
     const releaseLead = useReleaseLead(terminal)
     const moveTo = useMoveTo(terminal)
+    const autoReply = useAutoReplyMenu(terminal)
     // Folding a lead's teammates out of the list: how this tab stands in a fold, and on a
     // lead, its menu's item and, while folded, its teammates' rows.
     const fold = useTabFold(id)
@@ -183,6 +185,7 @@ export const WorkspaceTab = memo(
         level={level}
         foldTeam={foldTeam}
         moveTo={moveTo}
+        autoReply={autoReply}
         foldedRows={foldTeam?.folded ? <FoldedTeamRows lead={id} /> : undefined}
         folder={folder}
       />

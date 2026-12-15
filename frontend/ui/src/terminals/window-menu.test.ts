@@ -19,7 +19,7 @@ describe("a window's menu", () => {
   it("offers a terminal Rename and Close, and Reset only for a name the person gave", () => {
     const terminal = terminalFixture(1, "~/p")
     expect(labels(windowMenu({ terminal, onRename: ignore, onClose: ignore }))).toEqual([
-      "Rename",
+      "Renommer",
       "Fermer",
     ])
     const named = { ...terminal, titleSource: { kind: "person" as const } }
@@ -27,14 +27,14 @@ describe("a window's menu", () => {
       labels(
         windowMenu({ terminal: named, onRename: ignore, onResetTitle: ignore, onClose: ignore }),
       ),
-    ).toEqual(["Named by you (disabled)", "Rename", "Reset to automatic", "Fermer"])
+    ).toEqual(["Nommé par toi (disabled)", "Renommer", "Revenir au nom automatique", "Fermer"])
   })
 
   it("says murmur named a terminal, which Reset leaves alone", () => {
     const terminal = { ...terminalFixture(2, "~/p"), titleSource: { kind: "murmur" as const } }
     expect(
       labels(windowMenu({ terminal, onRename: ignore, onResetTitle: ignore, onClose: ignore })),
-    ).toEqual([`Named by ${MURMUR_NAME} (disabled)`, "Rename", "Fermer"])
+    ).toEqual([`Nommé par ${MURMUR_NAME} (disabled)`, "Renommer", "Fermer"])
   })
 
   it("offers to ask an agent's window for feedback, above Close", () => {
@@ -45,7 +45,7 @@ describe("a window's menu", () => {
       askFeedback: { handle: "moth", onAsk: () => asked.push("moth") },
       onClose: ignore,
     })
-    expect(labels(items)).toEqual(["Rename", "Ask @moth to write feedback…", "Fermer"])
+    expect(labels(items)).toEqual(["Renommer", "Demander un retour à @moth…", "Fermer"])
     action(items, "ask-feedback").onSelect()
     expect(asked).toEqual(["moth"])
   })
@@ -58,7 +58,7 @@ describe("a window's menu", () => {
       releaseLead: { lead: "moth", onRelease: () => released.push("moth") },
       onClose: ignore,
     })
-    expect(labels(items)).toEqual(["Rename", "Release from @moth", "Fermer"])
+    expect(labels(items)).toEqual(["Renommer", "Détacher de @moth", "Fermer"])
     action(items, "release-lead").onSelect()
     expect(released).toEqual(["moth"])
   })
@@ -70,7 +70,7 @@ describe("a window's menu", () => {
       releaseLead: { lead: null, onRelease: ignore },
       onClose: ignore,
     })
-    expect(labels(items)).toEqual(["Rename", "Release from its lead", "Fermer"])
+    expect(labels(items)).toEqual(["Renommer", "Détacher de son chef", "Fermer"])
   })
 
   context("for a window undocked from a terminal's companion", () => {
@@ -84,7 +84,7 @@ describe("a window's menu", () => {
         dockIn: { name: "Build Studio", onDock: () => returned.push("01") },
         onClose: ignore,
       })
-      expect(labels(items)).toEqual(["Rename", "Dock in Build Studio", "Fermer"])
+      expect(labels(items)).toEqual(["Renommer", "Ancrer dans Build Studio", "Fermer"])
       action(items, "dock").onSelect()
       expect(returned).toEqual(["01"])
     })
@@ -97,8 +97,8 @@ describe("a window's menu", () => {
         onClose: ignore,
       })
       expect(labels(items)).toEqual([
-        "Rename",
-        "Dock in its terminal (closed) (disabled)",
+        "Renommer",
+        "Ancrer dans son terminal (fermé) (disabled)",
         "Fermer",
       ])
     })
@@ -136,9 +136,9 @@ describe("a window's menu", () => {
         foldTeam: { count, folded, onToggle: () => toggled.push(`${count}`) },
         onClose: ignore,
       })
-    expect(labels(menu(3, false))).toEqual(["Rename", "Fold 3 teammates", "Fermer"])
-    expect(labels(menu(3, true))).toEqual(["Rename", "Show 3 teammates", "Fermer"])
-    expect(labels(menu(1, false))).toEqual(["Rename", "Fold 1 teammate", "Fermer"])
+    expect(labels(menu(3, false))).toEqual(["Renommer", "Replier 3 coéquipiers", "Fermer"])
+    expect(labels(menu(3, true))).toEqual(["Renommer", "Afficher 3 coéquipiers", "Fermer"])
+    expect(labels(menu(1, false))).toEqual(["Renommer", "Replier 1 coéquipier", "Fermer"])
     action(menu(2, false), "fold-team").onSelect()
     expect(toggled).toEqual(["2"])
   })
@@ -168,9 +168,9 @@ describe("a window's menu", () => {
         moveTo: moveTo(0, false),
         onClose: ignore,
       })
-      expect(labels(items)).toEqual(["Rename", "Move to session", "Fermer"])
+      expect(labels(items)).toEqual(["Renommer", "Déplacer vers une session", "Fermer"])
       const move = submenu(items)
-      expect(labels(move.items)).toEqual(["New session", "Nov 6, 22:11", "Payments"])
+      expect(labels(move.items)).toEqual(["Nouvelle session", "Nov 6, 22:11", "Payments"])
       action(move.items, "move-new").onSelect()
       action(move.items, "move-to-s3").onSelect()
       expect(moves.splice(0)).toEqual(["new", "s3"])
@@ -185,7 +185,7 @@ describe("a window's menu", () => {
           onClose: ignore,
         }),
       )
-      expect(labels(move.items).at(-1)).toBe("All sessions…")
+      expect(labels(move.items).at(-1)).toBe("Toutes les sessions…")
       action(move.items, "move-all").onSelect()
       expect(moves.splice(0)).toEqual(["pick"])
     })
@@ -198,8 +198,8 @@ describe("a window's menu", () => {
         onClose: ignore,
       })
       const move = submenu(items)
-      expect(move.label).toBe("Move team to session")
-      expect(labels(move.items)[0]).toBe("With 3 teammates (disabled)")
+      expect(move.label).toBe("Déplacer l'équipe vers une session")
+      expect(labels(move.items)[0]).toBe("Avec 3 coéquipiers (disabled)")
     })
   })
 })

@@ -44,7 +44,7 @@ export type FoldTeam = {
 
 // Moving a terminal to another session of its project: the sessions its menu offers, most
 // recently visited first, each with what its terminals show at a glance and how many there
-// are; whether there are more than it lists, which "All sessions…" picks from; how many
+// are; whether there are more than it lists, which "Toutes les sessions…" picks from; how many
 // teammates a lead takes along; and what moves it, to a session or a new one, or opens the
 // pick.
 export type MoveTo = {
@@ -64,13 +64,13 @@ export type MoveTo = {
 // all of them, in the Sessions panel.
 const moveItem = (moveTo: MoveTo): ContextMenuItem => ({
   value: "move",
-  label: moveTo.team ? "Move team to session" : "Move to session",
+  label: moveTo.team ? "Déplacer l'équipe vers une session" : "Déplacer vers une session",
   items: [
     ...(moveTo.team
       ? [
           {
             value: "move-team",
-            label: `With ${moveTo.team} ${moveTo.team === 1 ? "teammate" : "teammates"}`,
+            label: `Avec ${moveTo.team} ${moveTo.team === 1 ? "coéquipier" : "coéquipiers"}`,
             disabled: true,
             onSelect: () => {},
           },
@@ -78,7 +78,7 @@ const moveItem = (moveTo: MoveTo): ContextMenuItem => ({
       : []),
     {
       value: "move-new",
-      label: "New session",
+      label: "Nouvelle session",
       icon: createElement(Plus, { size: 14, strokeWidth: 1.5 }),
       onSelect: () => moveTo.onMove({ fresh: true }),
     },
@@ -100,7 +100,14 @@ const moveItem = (moveTo: MoveTo): ContextMenuItem => ({
       onSelect: () => moveTo.onMove({ sessionId: session.id }),
     })),
     ...(moveTo.more
-      ? [{ value: "move-all", label: "All sessions…", separated: true, onSelect: moveTo.onPick }]
+      ? [
+          {
+            value: "move-all",
+            label: "Toutes les sessions…",
+            separated: true,
+            onSelect: moveTo.onPick,
+          },
+        ]
       : []),
   ],
 })
@@ -161,16 +168,18 @@ export const windowMenu = ({
               },
             ]
           : []),
-        { value: "rename", label: "Rename", onSelect: onRename },
+        { value: "rename", label: "Renommer", onSelect: onRename },
         ...(onResetTitle && terminal.titleSource?.kind === "person"
-          ? [{ value: "reset-title", label: "Reset to automatic", onSelect: onResetTitle }]
+          ? [{ value: "reset-title", label: "Revenir au nom automatique", onSelect: onResetTitle }]
           : []),
         ...(dockIn
           ? [
               {
                 value: "dock",
                 // Its terminal closed: there's nowhere to dock it, so it says so, disabled.
-                label: dockIn.name ? `Dock in ${dockIn.name}` : "Dock in its terminal (closed)",
+                label: dockIn.name
+                  ? `Ancrer dans ${dockIn.name}`
+                  : "Ancrer dans son terminal (fermé)",
                 disabled: !dockIn.onDock,
                 onSelect: () => dockIn.onDock?.(),
               },
@@ -180,7 +189,7 @@ export const windowMenu = ({
           ? [
               {
                 value: "ask-feedback",
-                label: `Ask @${askFeedback.handle} to write feedback…`,
+                label: `Demander un retour à @${askFeedback.handle}…`,
                 icon: createElement(MessageSquareText, { size: 14, strokeWidth: 1.5 }),
                 onSelect: askFeedback.onAsk,
               },
@@ -191,8 +200,8 @@ export const windowMenu = ({
               {
                 value: "release-lead",
                 label: releaseLead.lead
-                  ? `Release from @${releaseLead.lead}`
-                  : "Release from its lead",
+                  ? `Détacher de @${releaseLead.lead}`
+                  : "Détacher de son chef",
                 onSelect: releaseLead.onRelease,
               },
             ]
@@ -201,7 +210,7 @@ export const windowMenu = ({
           ? [
               {
                 value: "fold-team",
-                label: `${foldTeam.folded ? "Show" : "Fold"} ${foldTeam.count} ${foldTeam.count === 1 ? "teammate" : "teammates"}`,
+                label: `${foldTeam.folded ? "Afficher" : "Replier"} ${foldTeam.count} ${foldTeam.count === 1 ? "coéquipier" : "coéquipiers"}`,
                 onSelect: foldTeam.onToggle,
               },
             ]

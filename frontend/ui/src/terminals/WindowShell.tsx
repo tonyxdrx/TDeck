@@ -447,7 +447,11 @@ export const WindowShell = ({
       data-new={fresh}
     >
       <div className="terminal-heading relative shrink-0">
-        {menu ? <ContextMenu label={`${label} actions`} items={menu} trigger={header} /> : header}
+        {menu ? (
+          <ContextMenu label={`Actions pour ${label}`} items={menu} trigger={header} />
+        ) : (
+          header
+        )}
         <span className="terminal-sweep" aria-hidden="true" />
       </div>
       <WindowPhaseProvider value={windowPhase}>{children}</WindowPhaseProvider>
