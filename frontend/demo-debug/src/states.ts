@@ -1034,6 +1034,34 @@ export const createDemoStates = (
           },
         ),
         onSelected(
+          "Cadence élevée",
+          "Alerte de boucle probable dans Jetons et conseils",
+          (key, context) => {
+            const now = Date.now()
+            for (let index = 0; index <= 6; index++) {
+              const at = now - (6 - index) * 55_000
+              const usage = { input: 10_000 + index * 3_000, output: 1_000 + index * 300 }
+              usageOf(verbs, key, context, {
+                ...withUsage(now),
+                usage,
+                requests: index * 3,
+                tokenSampleAt: at,
+              })
+            }
+          },
+        ),
+        onSelected(
+          "Requêtes inconnues",
+          "Nombre de requêtes inconnu dans Jetons et conseils",
+          (key, context) => {
+            const now = Date.now()
+            return usageOf(verbs, key, context, {
+              ...withUsage(now),
+              usage: { input: 10_000, output: 1_000 },
+            })
+          },
+        ),
+        onSelected(
           "Unknown tokens",
           "Dashes for the selected agent's token totals",
           (key, context) => usageOf(verbs, key, context, withUsage(Date.now())),

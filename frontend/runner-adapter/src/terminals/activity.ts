@@ -72,13 +72,15 @@ const usageOf = (telemetry: AgentTelemetry | null, profile?: string): AgentUsage
     telemetry.limits.length > 0 ||
     telemetry.model ||
     telemetry.effort ||
-    telemetry.usage)
+    telemetry.usage ||
+    telemetry.requests !== undefined)
     ? {
         context: telemetry.context,
         limits: telemetry.limits.map(scoped),
         model: telemetry.model,
         effort: telemetry.effort,
         ...(telemetry.usage && { usage: telemetry.usage }),
+        ...(telemetry.requests !== undefined && { requests: telemetry.requests }),
         ...(telemetry.dailyUsage && { dailyUsage: telemetry.dailyUsage }),
         ...(telemetry.tokenSampleAt !== undefined && { tokenSampleAt: telemetry.tokenSampleAt }),
         ...(telemetry.tokenModel !== undefined && { tokenModel: telemetry.tokenModel }),

@@ -214,6 +214,7 @@ export const agentTelemetry = z.strictObject({
   model: z.string().min(1).max(telemetryLimits.model).nullable(),
   effort: z.string().min(1).max(telemetryLimits.effort).nullable(),
   usage: tokenUsage.optional(),
+  requests: z.number().int().nonnegative().optional(),
   tokenSampleAt: z.number().int().nonnegative().optional(),
   tokenModel: z.string().min(1).max(telemetryLimits.model).optional(),
   dailyUsage: z.strictObject({ day: z.number().int(), usage: tokenUsage }).optional(),

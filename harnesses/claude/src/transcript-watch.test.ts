@@ -89,11 +89,14 @@ describe("Claude Code's context, as its transcript records it", () => {
     }
     expect(read("req1", counters)).toMatchObject({
       usage: { input: 4, output: 1, cacheRead: 12, cacheWrite: 0 },
+      requests: 1,
     })
     expect(read("req1", counters)).not.toHaveProperty("usage")
     expect(read("req1", { ...counters, output_tokens: 9 })).toHaveProperty("usage", { output: 8 })
-    expect(read("req2", { input_tokens: 4, output_tokens: "9" })).toHaveProperty("usage", {
-      input: 4,
+    expect(read("req1", counters)).not.toHaveProperty("requests")
+    expect(read("req2", { input_tokens: 4, output_tokens: "9" })).toMatchObject({
+      usage: { input: 4 },
+      requests: 2,
     })
     expect(read("", counters)).not.toHaveProperty("usage")
     expect(

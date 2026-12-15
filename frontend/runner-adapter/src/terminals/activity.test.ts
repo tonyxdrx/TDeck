@@ -462,6 +462,7 @@ describe("terminal activity", () => {
         model: null,
         effort: null,
         usage,
+        requests: 3,
         dailyUsage: { day: 0, usage },
       }
       const reported = terminalActivity(

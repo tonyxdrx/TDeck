@@ -30,6 +30,24 @@ const turns = (told: readonly HarnessEvent[]) =>
   told.flatMap((event) => (event.type === "turn-ended" && event.turn ? [event.turn] : []))
 
 describe("Codex's token counts", () => {
+  it("counts distinct response ids, ignoring repeats and other sessions", () => {
+    const counts = {}
+    const read = (id: string, sessionId = "s") =>
+      rolloutEvents(
+        JSON.stringify({
+          timestamp: "2026-09-30T00:00:00.000Z",
+          type: "token_usage_record",
+          payload: { session_id: sessionId, response_id: id },
+        }),
+        session,
+        new Map(),
+        counts,
+      )
+    expect(read("r1")).toMatchObject([{ requests: 1 }])
+    expect(read("r1")).toEqual([])
+    expect(read("r2", "other")).toEqual([])
+    expect(read("r2")).toMatchObject([{ requests: 2 }])
+  })
   it("takes differences between cumulative snapshots and keeps only measured cache fields", () => {
     const counts = {}
     const read = (total: object, last?: object) =>
@@ -160,6 +178,42 @@ describe("following a rollout", () => {
   afterEach(() => {
     if (folder) rmSync(folder, { recursive: true, force: true })
     folder = undefined
+  })
+
+  it("replays a response count on each restart without counting duplicate records", async () => {
+    folder = mkdtempSync(join(tmpdir(), "novadeck-rollout-"))
+    const path = join(folder, "rollout.jsonl")
+    const response = (id: string, seconds: string) =>
+      JSON.stringify({
+        timestamp: `2026-11-01T10:00:${seconds}Z`,
+        type: "token_usage_record",
+        payload: { session_id: "s", response_id: id },
+      })
+    writeFileSync(
+      path,
+      [response("r1", "01"), response("r1", "02"), response("r2", "03")].join("\n") + "\n",
+    )
+    for (let run = 0; run < 2; run++) {
+      const told: HarnessEvent[] = []
+      const controller = new AbortController()
+      const following = followRollout(
+        { ...session, transcript: path },
+        controller.signal,
+        (event) => told.push(event),
+      )
+      try {
+        await expect
+          .poll(() =>
+            told.filter(
+              (event) => event.type === "telemetry-observed" && event.requests !== undefined,
+            ),
+          )
+          .toMatchObject([{ requests: 2 }])
+      } finally {
+        controller.abort()
+        await following
+      }
+    }
   })
 
   it("keeps separate command settlements from its first read, up to the pending-request limit", async () => {

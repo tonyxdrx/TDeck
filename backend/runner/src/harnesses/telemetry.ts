@@ -64,10 +64,12 @@ const scopedReading = (
 }
 
 const tokenTotals = (telemetry: Telemetry | null, event: TelemetryObserved) => {
-  const { usage, dailyUsage, usageSample, tokenSampleAt, tokenModel } = telemetry ?? {}
+  const { usage, dailyUsage, usageSample, tokenSampleAt, tokenModel, requests } = telemetry ?? {}
+  const counted = event.requests === undefined ? requests : Math.max(requests ?? 0, event.requests)
   if (!event.usage)
     return {
       ...(usage && { usage }),
+      ...(counted !== undefined && { requests: counted }),
       ...(dailyUsage && { dailyUsage }),
       ...(usageSample && { usageSample }),
       ...(tokenSampleAt !== undefined && { tokenSampleAt }),
@@ -80,6 +82,7 @@ const tokenTotals = (telemetry: Telemetry | null, event: TelemetryObserved) => {
       : (event.tokenModel ?? event.model ?? telemetry?.model)
   return {
     usage: addTokenUsage(usage, event.usage),
+    ...(counted !== undefined && { requests: counted }),
     tokenSampleAt: Math.max(tokenSampleAt ?? 0, event.startedAt),
     ...(measuredModel && { tokenModel: measuredModel }),
     ...(event.usageSample !== undefined && {
@@ -150,7 +153,7 @@ export const observeTelemetry = (
   const freshUsage = (snapshot || (!naming && !event.usage)) && event.startedAt >= usageAt
   const freshModel = naming && event.startedAt >= modelAt
   // A record older than the tokens and quotas shown may still name a newer model.
-  if (!freshUsage && !freshModel && !event.usage) return undefined
+  if (!freshUsage && !freshModel && !event.usage && event.requests === undefined) return undefined
   return {
     ...tokenTotals(telemetry, event),
     context: !freshUsage
@@ -179,6 +182,7 @@ export const telemetrySummary = ({
   model,
   effort,
   usage,
+  requests,
   dailyUsage,
   tokenSampleAt,
   tokenModel,
@@ -188,6 +192,7 @@ export const telemetrySummary = ({
   model,
   effort,
   ...(usage && { usage }),
+  ...(requests !== undefined && { requests }),
   ...(dailyUsage && { dailyUsage }),
   ...(tokenSampleAt !== undefined && { tokenSampleAt }),
   ...(tokenModel !== undefined && { tokenModel }),

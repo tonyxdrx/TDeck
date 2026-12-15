@@ -417,6 +417,8 @@ export type TelemetryObserved = EventBase & {
   readonly context?: AgentTelemetry["context"]
   /** Tokens newly observed, with input exclusive of any separately reported cache tokens. */
   readonly usage?: AgentTelemetry["usage"]
+  /** Distinct model responses observed in the session so far. */
+  readonly requests?: number
   /** A snapshot's fingerprint when the source can redraw it without a new reading. */
   readonly usageSample?: string
   readonly tokenModel?: string

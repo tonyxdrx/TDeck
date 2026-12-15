@@ -144,18 +144,21 @@ export const transcriptEvents = (
       cache_read_input_tokens: read,
     } = usage as Record<string, unknown>
     const occupied = Math.round(tokens(input) + tokens(written) + tokens(read))
+    const previousRequests = requests.size
     const measured =
       fields.sessionId === undefined || fields.sessionId === sessionId
         ? requestUsage(fields.requestId, usage, requests)
         : undefined
     const tokenModel = measured && shortName(model, telemetryLimits.model)
-    return occupied > 0 || measured
+    const counted = requests.size > previousRequests
+    return occupied > 0 || measured || counted
       ? [
           {
             type: "telemetry-observed",
             ...base,
             ...(occupied > 0 && { context: { occupied, capacity: null } }),
             ...(measured && { usage: measured }),
+            ...(counted && { requests: requests.size }),
             ...(tokenModel && { tokenModel }),
           },
         ]
@@ -277,7 +280,8 @@ export const followTranscript: NonNullable<Harness["watch"]> = async (run, signa
         if (!backlog || (end > initialEnd && event.type !== "telemetry-observed")) emit(event)
         else if (event.type === "telemetry-observed") {
           const { usage, context: occupied, ...telemetry } = event
-          if (occupied) context = { ...telemetry, context: occupied }
+          if (occupied || telemetry.requests !== undefined)
+            context = { ...telemetry, ...(occupied && { context: occupied }) }
           if (usage) {
             const day = tokenDay(event.startedAt)
             days.set(day, { ...telemetry, usage: addTokenUsage(days.get(day)?.usage, usage) })
@@ -297,7 +301,7 @@ export const followTranscript: NonNullable<Harness["watch"]> = async (run, signa
       onIdle: (found) => {
         if (!found || !backlog) return
         for (const event of days.values()) emit(event)
-        if (context) emit(context)
+        if (context) emit({ ...context, ...(requests.size > 0 && { requests: requests.size }) })
         days.clear()
         context = undefined
         backlog = false

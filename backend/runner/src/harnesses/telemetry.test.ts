@@ -24,6 +24,20 @@ const context = { occupied: 1_000, capacity: 200_000 }
 const limit = { minutes: 300, used: 0.25, resetsAt: 5_000 }
 
 describe("observing telemetry", () => {
+  it("keeps the largest response count through replay and later telemetry", () => {
+    const first = observeTelemetry(null, binding, seen({ requests: 2 }))!
+    const replay = observeTelemetry(first, binding, seen({ requests: 1, startedAt: 11 }))!
+    const next = observeTelemetry(replay, binding, seen({ context, startedAt: 12 }))!
+    expect(telemetrySummary(next).requests).toBe(2)
+    expect(
+      telemetrySummary(observeTelemetry(next, binding, seen({ requests: 3, startedAt: 13 }))!)
+        .requests,
+    ).toBe(3)
+    // A changed session binds with null telemetry (terminals/binding/reports.ts).
+    const newSession = { ...binding, sessionId: "new" }
+    const fresh = observeTelemetry(null, newSession, seen({ sessionId: "new", requests: 1 }))!
+    expect(telemetrySummary(fresh).requests).toBe(1)
+  })
   it("keeps total usage and the latest day's usage independently of context and quota times", () => {
     const before = new Date(2026, 11, 8, 23, 59).getTime()
     const after = new Date(2026, 11, 9, 0, 1).getTime()

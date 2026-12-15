@@ -44,7 +44,7 @@ type Limit = AgentTelemetry["limits"][number]
 const number = (value: unknown): number | undefined =>
   typeof value === "number" && Number.isFinite(value) ? value : undefined
 
-type TokenCounts = { total?: TokenUsage; last?: string | undefined }
+type TokenCounts = { total?: TokenUsage; last?: string | undefined; responses?: Set<string> }
 
 const counters = (value: unknown): TokenUsage | undefined => {
   if (!isFields(value)) return undefined
@@ -127,7 +127,7 @@ export const rolloutEvents = (
   // A response item is read only for a command's call and for a result that says it goes on:
   // most are long outputs.
   if (
-    !/"(session_meta|token_count|task_started|item_completed|task_complete|turn_aborted|turn_context)"/.test(
+    !/"(session_meta|token_usage_record|token_count|task_started|item_completed|task_complete|turn_aborted|turn_context)"/.test(
       line,
     ) &&
     !line.includes('"function_call"') &&
@@ -140,6 +140,18 @@ export const rolloutEvents = (
   const startedAt = Date.parse(timestamp)
   if (!Number.isFinite(startedAt) || startedAt <= after) return []
   const base: EventBase<"codex"> = { agent: "codex", sessionId, instance, startedAt }
+  if (type === "token_usage_record") {
+    if (
+      fields.session_id !== sessionId ||
+      typeof fields.response_id !== "string" ||
+      !fields.response_id
+    )
+      return []
+    counts.responses ??= new Set()
+    if (counts.responses.has(fields.response_id)) return []
+    counts.responses.add(fields.response_id)
+    return [{ type: "telemetry-observed", ...base, requests: counts.responses.size }]
+  }
   if (type === "response_item") return shellStarted(base, fields, commands)
   // The rollout's first record names the release that wrote it (a session resumed by a
   // newer release adds none, probed 2026-11-03, 0.165.0 then 0.166.0). A record of another
@@ -435,11 +447,15 @@ const backlogKind = (event: HarnessEvent): string =>
         ? event.type
         : event.model !== undefined || event.effort
           ? "model"
-          : event.version !== undefined && event.context === undefined && event.limits === undefined
-            ? "version"
-            : typeof event.limitsCover === "object"
-              ? `${event.type}:${event.limitsCover.scope}`
-              : event.type
+          : event.requests !== undefined
+            ? "requests"
+            : event.version !== undefined &&
+                event.context === undefined &&
+                event.limits === undefined
+              ? "version"
+              : typeof event.limitsCover === "object"
+                ? `${event.type}:${event.limitsCover.scope}`
+                : event.type
 
 /**
  * Follows a bound session's rollout. Codex writes a turn's mode before the hook that

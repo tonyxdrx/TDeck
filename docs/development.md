@@ -207,6 +207,9 @@ Normal development and packaged builds keep their runner behavior.
 
 ### Debug panel
 
+In Agent fixtures, “Cadence élevée” shows the loop alert; “Requêtes inconnues” shows
+token usage without a request count.
+
 For the Skills tile, use `#/?demo=plain&skills=partial` for a truncated reading or
 `#/?demo=plain&skills=complete` for a complete reading with no trace.
 
