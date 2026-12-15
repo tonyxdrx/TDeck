@@ -4,6 +4,7 @@ import { convertTokenCost, measuredTokenCost } from "./token-costs"
 import type { TokenBucket } from "./token-history"
 import {
   estimatedTokenCost,
+  hasSubscriptionWindow,
   hourlyTokenEstimate,
   isMinimumCacheCost,
   isOffPeak,
@@ -17,6 +18,19 @@ import { defaultTokenPrices, effectiveTokenPrice } from "./token-pricing"
 const at = (utc: string): number => Date.parse(`2026-12-${utc}Z`)
 
 describe("token tariffs", () => {
+  it("recognizes a subscription window even when its reset time is unavailable", () => {
+    expect(
+      hasSubscriptionWindow({
+        context: null,
+        model: null,
+        effort: null,
+        limits: [{ minutes: 300, used: 0.4, resetsAt: null }],
+      }),
+    ).toBe(true)
+    expect(hasSubscriptionWindow({ context: null, model: null, effort: null, limits: [] })).toBe(
+      false,
+    )
+  })
   it("embeds the 45 model/channel pairs and reproduces all three published estimates", () => {
     expect(defaultTokenPrices).toHaveLength(45)
     expect(new Set(defaultTokenPrices.map(({ price }) => priceKey(price))).size).toBe(45)

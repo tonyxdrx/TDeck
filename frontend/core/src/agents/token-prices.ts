@@ -42,9 +42,7 @@ export const profileChannel = (provider: AiProfile["provider"]): PriceChannel | 
 }
 
 export const hasSubscriptionWindow = (usage: AgentUsage | undefined): boolean =>
-  usage?.limits.some(
-    ({ minutes, resetsAt }) => minutes !== null && minutes > 0 && resetsAt !== null,
-  ) ?? false
+  usage?.limits.some(({ minutes }) => minutes !== null && minutes > 0) ?? false
 
 export const migrateLegacyTokenPrices = (
   prices: readonly TokenPrice[],
