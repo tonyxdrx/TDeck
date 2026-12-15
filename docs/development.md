@@ -246,6 +246,8 @@ Under App → Graphify, **Connected**, **Connecting**, **Disconnected** and **Er
 switch the Graphify right-panel section between its connected, connecting,
 unconfigured and error states. **Reindex fails** connects it and makes the next
 **Réindexer** fail, to show its error in the card.
+The card also offers an address and **Connecter**; in the demo the button connects
+the simulated Graphify client without contacting a server.
 
 `?demo=` in the address's hash picks the variant: `showcase` (the default, with the
 sample agents' plans and artifacts), `plain`, `agents` (its seven projects each with

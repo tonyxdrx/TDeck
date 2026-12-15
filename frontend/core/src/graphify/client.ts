@@ -29,10 +29,56 @@ export type GraphifyState =
 export type GraphifyClient = {
   readonly state: Store<GraphifyState>
   readonly graphUrl: string | null
+  readonly connect?: (url: string) => Promise<void>
   readonly stats: () => Promise<GraphifyStats>
   readonly impact: (files: readonly string[]) => Promise<GraphifyImpact>
   // Present only when the server exposes a reindex tool.
   readonly reindex?: () => Promise<void>
+}
+
+export const createGraphifyClient = (
+  request: (
+    url: string,
+  ) => Promise<
+    | { ok: true; repo: string; nodes: number; edges: number; indexedAt: number | null }
+    | { ok: false; message: string }
+  >,
+): GraphifyClient => {
+  const state = createStore<GraphifyState>({ status: "unconfigured" })
+  let url = ""
+  let generation = 0
+  const stats = async (): Promise<GraphifyStats> => {
+    const result = await request(url)
+    if (!result.ok) throw new Error(result.message)
+    return {
+      repo: result.repo,
+      nodes: result.nodes,
+      edges: result.edges,
+      indexedAt: result.indexedAt,
+    }
+  }
+  return {
+    state,
+    graphUrl: null,
+    stats,
+    impact: () => Promise.reject(new Error("Impact indisponible sur ce serveur")),
+    connect: async (address) => {
+      url = address
+      const current = ++generation
+      state.update(() => ({ status: "connecting" }))
+      try {
+        const result = await stats()
+        if (generation === current)
+          state.update(() => ({ status: "connected", stats: result, impact: null }))
+      } catch (error) {
+        if (generation === current)
+          state.update(() => ({
+            status: "error",
+            message: error instanceof Error ? error.message : "Serveur Graphify inaccessible",
+          }))
+      }
+    },
+  }
 }
 
 const unconfiguredState: Store<GraphifyState> = createStore<GraphifyState>({

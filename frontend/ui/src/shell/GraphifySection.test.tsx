@@ -42,6 +42,18 @@ const connectedClient = (options?: {
 }
 
 describe("GraphifySection", () => {
+  it("connects to the saved address when the person clicks Connecter", () => {
+    localStorage.setItem("novadeck.graphify.address", "https://example.test/mcp")
+    const { client } = connectedClient()
+    const connect = vi.fn<NonNullable<GraphifyClient["connect"]>>().mockResolvedValue(undefined)
+    const page = render(<GraphifySection client={{ ...client, connect }} />)
+    const button = [...page.container.querySelectorAll("button")].find(
+      (item) => item.textContent === "Connecter",
+    )
+    act(() => button?.click())
+    expect(connect).toHaveBeenCalledWith("https://example.test/mcp")
+    localStorage.removeItem("novadeck.graphify.address")
+  })
   it("renders unconfigured state without a Connecter button", () => {
     const page = render(<GraphifySection />)
     expect(page.container.textContent).toContain("Graphify")

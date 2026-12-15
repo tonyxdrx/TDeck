@@ -96,6 +96,14 @@ export type HistoryWatchItem = HistoryChange | Reset
 export type WorkWatchItem = WorkChange | Reset
 
 export type Runner = {
+  readonly graphify: {
+    stats(
+      url: string,
+    ): Promise<
+      | { ok: true; repo: string; nodes: number; edges: number; indexedAt: number | null }
+      | { ok: false; message: string }
+    >
+  }
   readonly status: WireStatus
   /**
    * Yields the current status, then the latest one after each change, until the runner
@@ -323,7 +331,9 @@ export type Runner = {
     ): Promise<AttachedTerminal>
   }
   readonly agents: {
-    skills(projectId: string): Promise<{ name: string; description: string | null; theme: string | null; path: string }[]>
+    skills(
+      projectId: string,
+    ): Promise<{ name: string; description: string | null; theme: string | null; path: string }[]>
     skillUsage(projectId: string): Promise<{
       entries: { skill: string; agent: AgentName; count: number; lastUsedAt: number | null }[]
       startupCounts: { agent: AgentName; count: number }[]
@@ -1013,6 +1023,7 @@ export const connectRunner = async (
       get: () => call((client) => client.settings.get()),
       set: (settings) => call((client) => client.settings.set(settings)),
     },
+    graphify: { stats: (url) => call((client) => client.graphify.stats({ url })) },
     tour: {
       prepare: (agent) => call((client) => client.tour.prepare({ agent })),
       brief: (terminalId) => call((client) => client.tour.brief({ terminalId })),

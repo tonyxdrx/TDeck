@@ -149,6 +149,7 @@ export const scriptedRunner = ({
     throw new Error(`The counter run doesn't script ${name}`)
   }
   const router = api.router({
+    graphify: { stats: api.graphify.stats.handler(unplayed("graphify.stats")) },
     wire: {
       handshake: api.wire.handshake.handler(() => ({ epoch: id(99), protocolVersion })),
     },

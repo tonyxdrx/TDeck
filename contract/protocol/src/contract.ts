@@ -118,6 +118,20 @@ const procedure = oc.errors(errors)
 export const contract = {
   // The handshake, which opens every connection and names the runner's lifetime as its epoch.
   ...wireContract,
+  graphify: {
+    stats: procedure.input(z.strictObject({ url: z.string().max(2048) })).output(
+      z.union([
+        z.strictObject({
+          ok: z.literal(true),
+          repo: z.string(),
+          nodes: z.number(),
+          edges: z.number(),
+          indexedAt: z.number().nullable(),
+        }),
+        z.strictObject({ ok: z.literal(false), message: z.string() }),
+      ]),
+    ),
+  },
   projects: {
     list: procedure.input(z.void()).output(z.array(project)),
     // The client names the project before the runner answers; a taken id is a
@@ -349,27 +363,34 @@ export const contract = {
   },
   // Agents whose sessions resume once Novadeck's plugin is installed into them.
   agents: {
-    skills: procedure.input(z.strictObject({ projectId: id })).output(z.array(z.strictObject({ name: z.string(), description: z.string().nullable(), theme: z.string().nullable(), path: z.string() }))),
-    skillUsage: procedure
-      .input(z.strictObject({ projectId: id }))
-      .output(
+    skills: procedure.input(z.strictObject({ projectId: id })).output(
+      z.array(
         z.strictObject({
-          entries: z.array(
-            z.strictObject({
-              skill: z.string(),
-              agent: agentName,
-              count: z.number(),
-              lastUsedAt: z.number().nullable(),
-            }),
-          ),
-          startupCounts: z.array(
-            z.strictObject({
-              agent: agentName,
-              count: z.number(),
-            }),
-          ),
+          name: z.string(),
+          description: z.string().nullable(),
+          theme: z.string().nullable(),
+          path: z.string(),
         }),
       ),
+    ),
+    skillUsage: procedure.input(z.strictObject({ projectId: id })).output(
+      z.strictObject({
+        entries: z.array(
+          z.strictObject({
+            skill: z.string(),
+            agent: agentName,
+            count: z.number(),
+            lastUsedAt: z.number().nullable(),
+          }),
+        ),
+        startupCounts: z.array(
+          z.strictObject({
+            agent: agentName,
+            count: z.number(),
+          }),
+        ),
+      }),
+    ),
     models: procedure
       .input(z.strictObject({ agent: agentName }))
       .output(z.array(z.strictObject({ id: z.string(), efforts: z.array(z.string()) }))),

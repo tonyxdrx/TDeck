@@ -55,6 +55,23 @@ export const GraphifySection = ({
   const [liveImpact, setLiveImpact] = useState<GraphifyImpact | null>(null)
   const [reindexing, setReindexing] = useState(false)
   const [reindexError, setReindexError] = useState<string | null>(null)
+  const [address, setAddress] = useState(() => {
+    try {
+      return localStorage.getItem("novadeck.graphify.address") ?? ""
+    } catch {
+      return ""
+    }
+  })
+
+  const connect = (): void => {
+    if (!client.connect) return
+    try {
+      localStorage.setItem("novadeck.graphify.address", address.trim())
+    } catch {
+      /* storage unavailable */
+    }
+    void client.connect(address.trim())
+  }
 
   useEffect(() => {
     if (state.status !== "connected" || changedFiles === undefined || changedFiles.length === 0) {
@@ -126,6 +143,31 @@ export const GraphifySection = ({
           </span>
         )}
       </header>
+
+      {client.connect && (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            connect()
+          }}
+        >
+          <label htmlFor={`${headingId}-address`}>Adresse du serveur Graphify</label>
+          <input
+            id={`${headingId}-address`}
+            type="url"
+            value={address}
+            onChange={(event) => setAddress(event.target.value)}
+            placeholder="https://…"
+          />
+          <button
+            type="submit"
+            className="graphify-btn"
+            disabled={!address.trim() || state.status === "connecting"}
+          >
+            Connecter
+          </button>
+        </form>
+      )}
 
       {state.status === "unconfigured" && <p className="graphify-empty">Graphify non connecté</p>}
 

@@ -19,9 +19,10 @@ import type { CompanionItems } from "./companions/items.js"
 import { planSaveFolders } from "./companions/plan-folders.js"
 import { DomainError } from "./errors.js"
 import type { Forges } from "./forges/service.js"
+import { graphifyStats } from "./graphify/client.js"
 import type { Harnesses } from "./harnesses/service.js"
-import { listSkills } from "./harnesses/skills.js"
 import { readSkillUsage, type SkillUsageSource } from "./harnesses/skills-usage.js"
+import { listSkills } from "./harnesses/skills.js"
 import type { History } from "./history.js"
 import { logs } from "./log.js"
 import type { Feedback } from "./messaging/feedback.js"
@@ -153,6 +154,7 @@ export const createRouter = (options: {
   const api = implement(served).$context<SessionContext>()
 
   return api.router({
+    graphify: { stats: api.graphify.stats.handler(({ input }) => graphifyStats(input.url)) },
     projects: {
       list: api.projects.list.handler(() => projects.list()),
       create: api.projects.create.handler(({ input }) =>
@@ -253,7 +255,14 @@ export const createRouter = (options: {
       skills: api.agents.skills.handler(({ input }) => {
         const project = store.project(input.projectId).cwd
         const home = homedir()
-        return listSkills([join(project, ".claude", "skills"), join(project, ".agents", "skills"), join(home, ".claude", "skills"), join(home, ".codex", "skills"), join(home, ".gemini", "antigravity", "skills"), join(home, "Projets", "skills")])
+        return listSkills([
+          join(project, ".claude", "skills"),
+          join(project, ".agents", "skills"),
+          join(home, ".claude", "skills"),
+          join(home, ".codex", "skills"),
+          join(home, ".gemini", "antigravity", "skills"),
+          join(home, "Projets", "skills"),
+        ])
       }),
       skillUsage: api.agents.skillUsage.handler(({ input }) => {
         const sessions = store.sessions(input.projectId)

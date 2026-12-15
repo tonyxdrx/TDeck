@@ -1,4 +1,5 @@
 import { createTelemetryStore, dropTerminal, setUsage } from "@novadeck/core/agents/telemetry"
+import { createGraphifyClient } from "@novadeck/core/graphify/client"
 import { rowKey, withSnoozes, type Inbox } from "@novadeck/core/inbox"
 import type {
   Backend,
@@ -112,7 +113,7 @@ export type RunnerApi = Pick<
   | "works"
 > &
   // Not every runner has them (an older one doesn't): none are offered without.
-  Partial<Pick<Runner, "forges" | "tour">>
+  Partial<Pick<Runner, "forges" | "tour" | "graphify">>
 
 // The tour as the runner readies it, each call held as work the backend waits for.
 export const runnerTour = (
@@ -1955,6 +1956,9 @@ export const runnerBackend = (
   const screenOptions = screensOptions(runtime, { theme: options.theme })
   const screens = createTerminalScreens(screenOptions)
   const backend: Backend = {
+    ...(runner.graphify
+      ? { graphify: createGraphifyClient((url) => runner.graphify!.stats(url)) }
+      : {}),
     seed,
     newTerminal: ({ directory, launch, title, closed }) => {
       const terminal = startingTerminal(newId(), directory, title)

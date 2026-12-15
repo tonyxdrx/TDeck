@@ -40,6 +40,9 @@ export const createDemoGraphify = ({
   return {
     state,
     graphUrl: "http://127.0.0.1:7420/graph",
+    connect: async () => {
+      state.update(() => ({ status: "connected", stats: demoStats, impact: null }))
+    },
     stats: async () => {
       state.update(() => ({ status: "connected", stats: demoStats, impact: null }))
       return demoStats
