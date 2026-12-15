@@ -94,7 +94,7 @@ const moveItem = (moveTo: MoveTo): ContextMenuItem => ({
         createElement(
           "span",
           { className: "sr-only" },
-          session.count === 1 ? " terminal" : " terminals",
+          session.count === 1 ? " terminal" : " terminaux",
         ),
       ),
       onSelect: () => moveTo.onMove({ sessionId: session.id }),
