@@ -1,6 +1,6 @@
-// Sessions are named after the minute they started, e.g. "Sep 26, 14:05".
+// Sessions are named after the minute they started, e.g. "26 sept., 14:05".
 export const sessionName = (now: number): string =>
-  new Intl.DateTimeFormat("en", {
+  new Intl.DateTimeFormat("fr", {
     month: "short",
     day: "numeric",
     hour: "2-digit",
