@@ -46,7 +46,7 @@
 }
 
 .app-header {
-  grid-template-columns: minmax(0, max-content) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, max-content) auto minmax(min-content, 1fr);
   align-items: center;
   flex-shrink: 0;
   height: 52px;
@@ -97,8 +97,11 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  min-width: 0;
+  min-width: min-content;
   gap: 6px;
+}
+.header-actions > :not(.header-search) {
+  flex-shrink: 0;
 }
 .header-actions > .icon-button:not(.header-search) {
   border-color: transparent;
@@ -112,9 +115,11 @@
 .app-header .header-search {
   display: flex;
   justify-content: flex-start;
+  flex: 1 1 300px;
+  max-width: 340px;
+  container-type: inline-size;
   gap: 8px;
-  width: auto;
-  min-width: 300px;
+  min-width: 100px;
   height: 32px;
   padding-inline: 10px;
   margin-inline-end: 8px;
@@ -125,13 +130,24 @@
   font-size: 13px;
 }
 .header-search > span {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+@container (max-width: 180px) {
+  .header-search > span {
+    display: none;
+  }
+}
 .header-search > svg {
   display: none;
   flex-shrink: 0;
+}
+@media (max-width: 1500px) {
+  .header-search > svg {
+    display: block;
+  }
 }
 .header-search > kbd {
   flex-shrink: 0;
@@ -199,6 +215,19 @@
   }
   .app-header .workspace-switcher {
     max-width: 132px;
+  }
+  .app-header .header-screen-choice {
+    padding-inline: 5px;
+  }
+  .header-actions {
+    gap: 4px;
+  }
+}
+@media (min-width: 901px) and (max-width: 1200px) {
+  .app-header .header-search {
+    min-width: 72px;
+    gap: 4px;
+    padding-inline: 6px;
   }
 }
 @media (max-width: 900px) {
