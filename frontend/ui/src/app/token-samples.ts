@@ -5,7 +5,9 @@ import { minute } from "@novadeck/core/units"
 
 // Telemetry holds a session's running totals. What an agent spent between two reports is
 // the nearest measure of a request: one report may cover several, never less than one, so
-// counting them can miss a loop but never invents one.
+// counting them can miss a loop but never invents one. `input` is the prompt the model
+// had not read before, cache writes included: harnesses differ in which of the two they
+// report it under. What it reread from its cache is left out.
 export type TokenSample = { readonly at: number; readonly input: number; readonly output: number }
 
 type Held = {
@@ -18,6 +20,8 @@ export const noTokenSamples: TokenSamples = new Map()
 
 const keptFor = 30 * minute
 const keptAtMost = 300
+
+const freshInput = ({ usage }: AgentUsage): number => (usage?.input ?? 0) + (usage?.cacheWrite ?? 0)
 
 const sameRun = (before: AgentUsage, after: AgentUsage): boolean =>
   before.program === after.program &&
@@ -42,7 +46,7 @@ export const recordTokenSamples = (
         next.set(id, { usage, samples: [] })
         continue
       }
-      const input = (usage.usage?.input ?? 0) - (before.usage.usage?.input ?? 0)
+      const input = freshInput(usage) - freshInput(before.usage)
       const output = (usage.usage?.output ?? 0) - (before.usage.usage?.output ?? 0)
       if (input < 0 || output < 0) {
         next.set(id, { usage, samples: [] })

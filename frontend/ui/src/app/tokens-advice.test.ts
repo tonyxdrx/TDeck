@@ -21,7 +21,7 @@ describe("detectOveruse", () => {
         { input: 120_000, output: 500 },
         { input: 30_000, output: 100 },
       ],
-      lastPrompt: 120_000,
+      contextTokens: 120_000,
       requestsPerMinute: 4,
       highRateMinutes: 6,
       contextShare: 0.85,
@@ -55,9 +55,21 @@ describe("detectOveruse", () => {
     ).toEqual([])
   })
 
+  it("reads the ratio over every sample together, as one may cover several requests", () => {
+    const alerts = detectOveruse({
+      ...baseSnapshot,
+      requests: [
+        { input: 11_000, output: 100 },
+        { input: 11_000, output: 100 },
+        { input: 20_000, output: 4000 },
+      ],
+    })
+    expect(alerts).toEqual([])
+  })
+
   it("respects custom thresholds", () => {
     const alerts = detectOveruse(
-      { ...baseSnapshot, lastPrompt: 20_000, requests: [{ input: 20_000, output: 100 }] },
+      { ...baseSnapshot, contextTokens: 20_000, requests: [{ input: 20_000, output: 100 }] },
       { ...defaultAdviceThresholds, ioRatio: 150, largeInputTokens: 15_000 },
     )
     expect(alerts.map((alert) => alert.kind)).toEqual(["io-ratio", "large-input"])

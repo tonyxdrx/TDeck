@@ -86,7 +86,7 @@ const snapshotOf = (
     model: billingModel(usage.tokenModel ?? usage.model ?? "inconnu"),
     ...(row.source.startsWith("profile/") && { provider: row.source.slice("profile/".length) }),
     requests: requests.length >= fewestRequests ? requests : [],
-    ...(usage.context && { lastPrompt: usage.context.occupied }),
+    ...(usage.context && { contextTokens: usage.context.occupied }),
     ...(pace && { requestsPerMinute: pace.perMinute, highRateMinutes: pace.minutes }),
     ...(usage.usage.cacheRead !== undefined && { cacheRead: usage.usage.cacheRead }),
     totalInput: input,

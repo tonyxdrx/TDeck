@@ -23,6 +23,16 @@ describe("recordTokenSamples", () => {
     expect(second.get("t1")?.samples).toEqual([{ at: 2000, input: 1000, output: 300 }])
   })
 
+  it("counts cache writes as new input, as harnesses differ in where they report it", () => {
+    const cached = (cacheWrite: number, output: number): AgentUsage => ({
+      ...report(10, output),
+      usage: { input: 10, output, cacheRead: cacheWrite * 9, cacheWrite },
+    })
+    const first = recordTokenSamples(noTokenSamples, at(cached(1000, 10)), 1000)
+    const second = recordTokenSamples(first, at(cached(5000, 20)), 2000)
+    expect(second.get("t1")?.samples).toEqual([{ at: 2000, input: 4000, output: 10 }])
+  })
+
   it("starts over on a new session or when totals fall", () => {
     const first = recordTokenSamples(noTokenSamples, at(report(100, 10)), 1000)
     const second = recordTokenSamples(first, at(report(200, 20)), 2000)

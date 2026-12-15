@@ -70,8 +70,8 @@ export type AgentTokenSnapshot = {
   readonly requestsPerMinute?: number
   readonly highRateMinutes?: number
   readonly failures?: number
-  // The last request's whole prompt: the context it reread.
-  readonly lastPrompt?: number
+  // What fills the context, which the next request sends again; an estimate in Antigravity.
+  readonly contextTokens?: number
   // In the budget's own unit, tokens.
   readonly dayUsed?: number
   readonly dailyBudget?: number | null
@@ -123,12 +123,11 @@ export const downgradeModel = (model: string): string | undefined =>
 
 const researchFlashModel = "deepseek-flash"
 
-const isMajorityHighIo = (requests: readonly RequestSample[], ratioThreshold: number): boolean => {
-  if (requests.length === 0) return false
-  const high = requests.filter(
-    ({ input, output }) => output > 0 && input / output > ratioThreshold,
-  ).length
-  return high > requests.length / 2
+// One sample may cover several requests, so the ratio is read over all of them together.
+const isHighIo = (samples: readonly RequestSample[], ratioThreshold: number): boolean => {
+  const input = samples.reduce((sum, sample) => sum + sample.input, 0)
+  const output = samples.reduce((sum, sample) => sum + sample.output, 0)
+  return output > 0 && input / output > ratioThreshold
 }
 
 const averageOutput = (requests: readonly RequestSample[]): number | null => {
@@ -143,22 +142,23 @@ export const detectOveruse = (
 ): readonly OveruseAlert[] => {
   const alerts: OveruseAlert[] = []
 
-  if (isMajorityHighIo(snapshot.requests, thresholds.ioRatio)) {
+  if (isHighIo(snapshot.requests, thresholds.ioRatio)) {
     alerts.push({
       kind: "io-ratio",
       severity: "warning",
       title: `Rapport entrée/sortie > ${thresholds.ioRatio}:1`,
-      detail: "On relit trop de contexte pour peu de réponse sur la plupart des requêtes.",
+      detail:
+        "Beaucoup de texte nouveau lu (hors cache) pour peu de réponse, sur les derniers relevés.",
     })
   }
 
-  const lastPrompt = snapshot.lastPrompt ?? 0
-  if (lastPrompt > thresholds.largeInputTokens) {
+  const contextTokens = snapshot.contextTokens ?? 0
+  if (contextTokens > thresholds.largeInputTokens) {
     alerts.push({
       kind: "large-input",
-      severity: lastPrompt > thresholds.largeInputTokens * 2 ? "critical" : "warning",
-      title: "Requête très volumineuse",
-      detail: `La dernière requête dépasse ${thresholds.largeInputTokens.toLocaleString("fr-FR")} jetons d'entrée, contexte relu compris.`,
+      severity: contextTokens > thresholds.largeInputTokens * 2 ? "critical" : "warning",
+      title: "Requêtes très volumineuses",
+      detail: `Le contexte dépasse ${thresholds.largeInputTokens.toLocaleString("fr-FR")} jetons : chaque nouvelle requête le renvoie en entier.`,
     })
   }
 
@@ -315,7 +315,7 @@ export const suggestAdvice = (
     })
   }
 
-  if (isMajorityHighIo(snapshot.requests, thresholds.ioRatio)) {
+  if (isHighIo(snapshot.requests, thresholds.ioRatio)) {
     advice.push({
       kind: "avoid-full-pages",
       title: "Éviter la lecture de pages entières",
