@@ -47,6 +47,17 @@ describe("recordTokenSamples", () => {
     ])
   })
 
+  it("dates a request counted before its tokens by when it arrived", () => {
+    const counted = (requests: number): AgentUsage => ({
+      ...report(100, 10),
+      tokenSampleAt: 1000,
+      requests,
+    })
+    const first = recordTokenSamples(noTokenSamples, at(counted(1)), 1000)
+    const second = recordTokenSamples(first, at(counted(2)), 9000)
+    expect(second.get("t1")?.samples).toEqual([{ at: 9000, input: 0, output: 0, requests: 1 }])
+  })
+
   it("starts over on a new session or when totals fall", () => {
     const first = recordTokenSamples(noTokenSamples, at(report(100, 10)), 1000)
     const second = recordTokenSamples(first, at(report(200, 20)), 2000)

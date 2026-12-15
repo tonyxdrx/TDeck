@@ -69,7 +69,11 @@ export const recordTokenSamples = (
             ? [
                 ...recent,
                 {
-                  at: usage.tokenSampleAt ?? now,
+                  // A request counted before its tokens keeps the time of the ones before it.
+                  at:
+                    usage.tokenSampleAt === before.usage.tokenSampleAt
+                      ? now
+                      : (usage.tokenSampleAt ?? now),
                   input,
                   output,
                   ...(requests !== undefined && { requests }),
