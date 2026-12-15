@@ -78,6 +78,15 @@ export type DesktopBridge = {
    * without them.
    */
   aiProfiles?(): Promise<readonly AiProfileView[]>
+  graphifyTokenPresent?(address: string): Promise<boolean>
+  graphifySaveToken?(address: string, token: string): Promise<{ ok: boolean; message?: string }>
+  graphifyClearToken?(): Promise<void>
+  graphifyStats?(
+    address: string,
+  ): Promise<
+    | { ok: true; repo: string; nodes: number; edges: number; indexedAt: number | null }
+    | { ok: false; message: string }
+  >
   /**
    * Saves a profile, new or changed (with its `id`), with `key`, or keeping its own where
    * it is empty; answers the profiles as kept, or why not.

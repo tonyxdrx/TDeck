@@ -42,6 +42,54 @@ const connectedClient = (options?: {
 }
 
 describe("GraphifySection", () => {
+  it("keeps a token masked, clears it after saving and offers removal", async () => {
+    localStorage.setItem("novadeck.graphify.address", "https://example.test/mcp")
+    const { client } = connectedClient()
+    const saveToken = vi
+      .fn<NonNullable<GraphifyClient["saveToken"]>>()
+      .mockResolvedValue({ ok: true })
+    const clearToken = vi
+      .fn<NonNullable<GraphifyClient["clearToken"]>>()
+      .mockResolvedValue(undefined)
+    const page = render(
+      <GraphifySection
+        client={{
+          ...client,
+          connect: vi.fn<NonNullable<GraphifyClient["connect"]>>(),
+          tokenPresent: async () => false,
+          saveToken,
+          clearToken,
+        }}
+      />,
+    )
+    const input = page.container.querySelector<HTMLInputElement>('input[type="password"]')!
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
+        input,
+        "fake-token",
+      )
+      input.dispatchEvent(new Event("input", { bubbles: true }))
+    })
+    const button = [...page.container.querySelectorAll("button")].find(
+      (item) => item.textContent === "Enregistrer le jeton",
+    )!
+    await act(async () => {
+      button.click()
+      await Promise.resolve()
+    })
+    expect(saveToken).toHaveBeenCalledWith("https://example.test/mcp", "fake-token")
+    expect(page.container.textContent).toContain("Jeton enregistré")
+    expect(page.container.querySelector('input[type="password"]')).toBeNull()
+    await act(async () => {
+      ;[...page.container.querySelectorAll("button")]
+        .find((item) => item.textContent === "Effacer")!
+        .click()
+      await Promise.resolve()
+    })
+    expect(clearToken).toHaveBeenCalledOnce()
+    expect(page.container.querySelector<HTMLInputElement>('input[type="password"]')?.value).toBe("")
+    localStorage.removeItem("novadeck.graphify.address")
+  })
   it("connects to the saved address when the person clicks Connecter", () => {
     localStorage.setItem("novadeck.graphify.address", "https://example.test/mcp")
     const { client } = connectedClient()
@@ -52,6 +100,42 @@ describe("GraphifySection", () => {
     )
     act(() => button?.click())
     expect(connect).toHaveBeenCalledWith("https://example.test/mcp")
+    localStorage.removeItem("novadeck.graphify.address")
+  })
+  it.each([
+    ["connects once a typed token is saved", { ok: true }, 1],
+    ["stays put when the typed token is refused", { ok: false, message: "Refusé" }, 0],
+  ])("%s", async (_, result, calls) => {
+    localStorage.setItem("novadeck.graphify.address", "https://example.test/mcp")
+    const { client } = connectedClient()
+    const connect = vi.fn<NonNullable<GraphifyClient["connect"]>>().mockResolvedValue(undefined)
+    const saveToken = vi.fn<NonNullable<GraphifyClient["saveToken"]>>().mockResolvedValue(result)
+    const page = render(
+      <GraphifySection
+        client={{
+          ...client,
+          connect,
+          tokenPresent: async () => false,
+          saveToken,
+          clearToken: async () => {},
+        }}
+      />,
+    )
+    const input = page.container.querySelector<HTMLInputElement>('input[type="password"]')!
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
+        input,
+        "fake-token",
+      )
+      input.dispatchEvent(new Event("input", { bubbles: true }))
+    })
+    await act(async () => {
+      ;[...page.container.querySelectorAll("button")]
+        .find((item) => item.textContent === "Connecter")!
+        .click()
+    })
+    expect(saveToken).toHaveBeenCalledWith("https://example.test/mcp", "fake-token")
+    expect(connect).toHaveBeenCalledTimes(calls)
     localStorage.removeItem("novadeck.graphify.address")
   })
   it("renders unconfigured state without a Connecter button", () => {

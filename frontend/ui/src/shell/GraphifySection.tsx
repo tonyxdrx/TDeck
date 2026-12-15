@@ -55,6 +55,10 @@ export const GraphifySection = ({
   const [liveImpact, setLiveImpact] = useState<GraphifyImpact | null>(null)
   const [reindexing, setReindexing] = useState(false)
   const [reindexError, setReindexError] = useState<string | null>(null)
+  const [token, setToken] = useState("")
+  const [tokenPresent, setTokenPresent] = useState(false)
+  const [editingToken, setEditingToken] = useState(false)
+  const [tokenError, setTokenError] = useState<string | null>(null)
   const [address, setAddress] = useState(() => {
     try {
       return localStorage.getItem("novadeck.graphify.address") ?? ""
@@ -66,12 +70,53 @@ export const GraphifySection = ({
   const connect = (): void => {
     if (!client.connect) return
     try {
+      const url = new URL(address)
+      if (url.username || url.password || url.search || url.hash) throw new Error()
+    } catch {
+      setTokenError("Adresse invalide.")
+      return
+    }
+    try {
       localStorage.setItem("novadeck.graphify.address", address.trim())
     } catch {
       /* storage unavailable */
     }
-    void client.connect(address.trim())
+    // A token typed but not yet saved is saved first, so connecting never drops it unsaid.
+    if (token && client.saveToken)
+      void saveToken().then((ok) => (ok ? client.connect?.(address.trim()) : undefined))
+    else void client.connect(address.trim())
   }
+
+  const saveToken = async (): Promise<boolean> => {
+    const entered = token
+    setToken("")
+    const result = await client.saveToken!(address.trim(), entered).catch(() => ({
+      ok: false,
+      message: undefined,
+    }))
+    if (result.ok) {
+      setTokenPresent(true)
+      setEditingToken(false)
+      setTokenError(null)
+    } else setTokenError(result.message ?? "Impossible d'enregistrer le jeton.")
+    return result.ok
+  }
+
+  useEffect(() => {
+    let active = true
+    if (client.tokenPresent)
+      void client.tokenPresent(address.trim()).then(
+        (present) => {
+          if (active) setTokenPresent(present)
+        },
+        () => {
+          if (active) setTokenPresent(false)
+        },
+      )
+    return () => {
+      active = false
+    }
+  }, [address, client])
 
   useEffect(() => {
     if (state.status !== "connected" || changedFiles === undefined || changedFiles.length === 0) {
@@ -156,9 +201,61 @@ export const GraphifySection = ({
             id={`${headingId}-address`}
             type="url"
             value={address}
-            onChange={(event) => setAddress(event.target.value)}
+            onChange={(event) => {
+              setAddress(event.target.value)
+              setToken("")
+              setEditingToken(false)
+              setTokenPresent(false)
+              setTokenError(null)
+            }}
             placeholder="https://…"
           />
+          {client.saveToken && client.clearToken && (
+            <div>
+              {tokenPresent && !editingToken ? (
+                <>
+                  <span>Jeton enregistré</span>{" "}
+                  <button type="button" onClick={() => setEditingToken(true)}>
+                    Remplacer
+                  </button>{" "}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void client.clearToken!().then(
+                        () => {
+                          setTokenPresent(false)
+                          setToken("")
+                          setTokenError(null)
+                        },
+                        () => setTokenError("Impossible d'effacer le jeton."),
+                      )
+                    }}
+                  >
+                    Effacer
+                  </button>
+                </>
+              ) : (
+                <>
+                  <label htmlFor={`${headingId}-token`}>Jeton</label>
+                  <input
+                    id={`${headingId}-token`}
+                    type="password"
+                    autoComplete="off"
+                    value={token}
+                    onChange={(event) => setToken(event.target.value)}
+                  />
+                  <button
+                    type="button"
+                    disabled={!token || !address.trim()}
+                    onClick={() => void saveToken()}
+                  >
+                    Enregistrer le jeton
+                  </button>
+                </>
+              )}
+              {tokenError && <p className="graphify-error">{tokenError}</p>}
+            </div>
+          )}
           <button
             type="submit"
             className="graphify-btn"

@@ -36,10 +36,30 @@ export const createDemoGraphify = ({
       : { status: "unconfigured" },
   )
   let reindexFails = false
+  let tokenOrigin = ""
 
   return {
     state,
     graphUrl: "http://127.0.0.1:7420/graph",
+    tokenPresent: async (address) => {
+      try {
+        return new URL(address).origin === tokenOrigin
+      } catch {
+        return false
+      }
+    },
+    saveToken: async (address, token) => {
+      try {
+        if (!token) throw new Error()
+        tokenOrigin = new URL(address).origin
+        return { ok: true }
+      } catch {
+        return { ok: false, message: "Adresse ou jeton invalide." }
+      }
+    },
+    clearToken: async () => {
+      tokenOrigin = ""
+    },
     connect: async () => {
       state.update(() => ({ status: "connected", stats: demoStats, impact: null }))
     },

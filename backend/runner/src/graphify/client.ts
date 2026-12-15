@@ -6,6 +6,7 @@ type Result =
 export const graphifyStats = async (
   address: string,
   fetcher: typeof fetch = fetch,
+  token?: string,
 ): Promise<Result> => {
   let url: URL
   try {
@@ -13,6 +14,8 @@ export const graphifyStats = async (
     if (
       url.username ||
       url.password ||
+      url.search ||
+      url.hash ||
       (url.protocol !== "https:" &&
         !(
           url.protocol === "http:" &&
@@ -33,12 +36,15 @@ export const graphifyStats = async (
       headers: {
         "content-type": "application/json",
         accept: "application/json, text/event-stream",
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
         ...(session ? { "mcp-session-id": session } : {}),
       },
       body: JSON.stringify(body),
     })
     if (response.status === 401 || response.status === 403)
-      throw new Error("Authentification requise")
+      throw new Error(
+        token ? "Jeton refusé par Graphify." : "Jeton Graphify absent ou authentification requise.",
+      )
     if (!response.ok) throw new Error("Serveur Graphify inaccessible ou réponse refusée")
     session = response.headers.get("mcp-session-id") ?? session
     if (response.status === 202) return null
@@ -84,10 +90,32 @@ export const graphifyStats = async (
     }
     if (typeof data?.result?.n_nodes !== "number" || typeof data.result.n_edges !== "number")
       throw new Error("Réponse Graphify invalide")
+    let name: string | undefined
+    try {
+      const repositories = (await call({
+        jsonrpc: "2.0",
+        id: 3,
+        method: "tools/call",
+        params: { name: "list_repositories", arguments: {} },
+      })) as { result?: { structuredContent?: unknown; content?: { text?: string }[] } }
+      const listing = (repositories.result?.structuredContent ??
+        JSON.parse(repositories.result?.content?.[0]?.text ?? "null")) as {
+        repositories?: { repositoryId?: string; fullName?: string }[]
+        result?: { repositories?: { repositoryId?: string; fullName?: string }[] }
+      }
+      name = (listing?.repositories ?? listing?.result?.repositories ?? []).find(
+        (repo) => repo.repositoryId === data.repositoryId,
+      )?.fullName
+    } catch {
+      /* Stats remain useful when repository names are unavailable. */
+    }
     const timestamp = Date.parse(data.result.freshness?.indexed_at ?? "")
     return {
       ok: true,
-      repo: data.repositoryId ?? "Graphify",
+      repo:
+        name && /^[\w.-]+\/[\w.-]+$/.test(name) && (!token || !name.includes(token))
+          ? name
+          : "Dépôt Graphify",
       nodes: data.result.n_nodes,
       edges: data.result.n_edges,
       indexedAt: Number.isFinite(timestamp) ? timestamp : null,
@@ -96,7 +124,9 @@ export const graphifyStats = async (
     return {
       ok: false,
       message:
-        error instanceof Error && error.message === "Authentification requise"
+        error instanceof Error &&
+        (error.message === "Jeton refusé par Graphify." ||
+          error.message === "Jeton Graphify absent ou authentification requise.")
           ? error.message
           : "Connexion Graphify impossible. Vérifiez l’adresse et le serveur.",
     }

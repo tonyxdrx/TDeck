@@ -8,6 +8,7 @@ import {
   type UninstallPlan,
   type UninstallResult,
 } from "@novadeck/core/desktop/uninstall"
+import { createGraphifyClient } from "@novadeck/core/graphify/client"
 import type { Backend, Notice } from "@novadeck/core/port"
 import { noticeSoundOf } from "@novadeck/core/sounds"
 import {
@@ -431,7 +432,20 @@ export const desktopOptions = (
   const personal = desktopPersonal(app)
   const aiProfiles = desktopAiProfiles(app)
   const deepseekBalance = app?.deepseekBalance?.bind(app)
+  const graphify =
+    app?.graphifyStats &&
+    app.graphifyTokenPresent &&
+    app.graphifySaveToken &&
+    app.graphifyClearToken
+      ? {
+          ...createGraphifyClient(app.graphifyStats),
+          tokenPresent: app.graphifyTokenPresent,
+          saveToken: app.graphifySaveToken,
+          clearToken: app.graphifyClearToken,
+        }
+      : undefined
   return {
+    ...(graphify ? { graphify } : {}),
     ...(pick ? { pickDirectory: () => pick() } : {}),
     ...(beforeQuit ? { beforeQuit: (save) => beforeQuit(save) } : {}),
     ...(showAppearance ? { showAppearance: (look) => showAppearance(look) } : {}),

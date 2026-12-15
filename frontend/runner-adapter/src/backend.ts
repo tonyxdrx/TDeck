@@ -161,6 +161,7 @@ export type RunnerBackendOptions = {
   readonly uninstall?: Backend["uninstall"]
   readonly personal?: Backend["personal"]
   readonly aiProfiles?: Backend["aiProfiles"]
+  readonly graphify?: Backend["graphify"]
   // Where the app lets the page finish its saves before its window closes or the app
   // quits; returns the undo.
   readonly beforeQuit?: (save: () => Promise<void>) => () => void
@@ -1956,9 +1957,11 @@ export const runnerBackend = (
   const screenOptions = screensOptions(runtime, { theme: options.theme })
   const screens = createTerminalScreens(screenOptions)
   const backend: Backend = {
-    ...(runner.graphify
-      ? { graphify: createGraphifyClient((url) => runner.graphify!.stats(url)) }
-      : {}),
+    ...(options.graphify
+      ? { graphify: options.graphify }
+      : runner.graphify
+        ? { graphify: createGraphifyClient((url) => runner.graphify!.stats(url)) }
+        : {}),
     seed,
     newTerminal: ({ directory, launch, title, closed }) => {
       const terminal = startingTerminal(newId(), directory, title)

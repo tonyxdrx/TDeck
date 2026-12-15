@@ -30,6 +30,9 @@ export type GraphifyClient = {
   readonly state: Store<GraphifyState>
   readonly graphUrl: string | null
   readonly connect?: (url: string) => Promise<void>
+  readonly tokenPresent?: (url: string) => Promise<boolean>
+  readonly saveToken?: (url: string, token: string) => Promise<{ ok: boolean; message?: string }>
+  readonly clearToken?: () => Promise<void>
   readonly stats: () => Promise<GraphifyStats>
   readonly impact: (files: readonly string[]) => Promise<GraphifyImpact>
   // Present only when the server exposes a reindex tool.

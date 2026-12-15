@@ -21,14 +21,25 @@ describe("Graphify MCP", () => {
           }),
         ),
       )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            result: {
+              structuredContent: {
+                repositories: [{ repositoryId: "repo", fullName: "tonyxdrx/TDeck" }],
+              },
+            },
+          }),
+        ),
+      )
     expect(await graphifyStats("https://example.test/mcp", fetcher)).toEqual({
       ok: true,
-      repo: "repo",
+      repo: "tonyxdrx/TDeck",
       nodes: 5,
       edges: 9,
       indexedAt: null,
     })
-    expect(fetcher).toHaveBeenCalledTimes(3)
+    expect(fetcher).toHaveBeenCalledTimes(4)
     expect(fetcher.mock.calls[2]?.[1]).toMatchObject({
       redirect: "manual",
       headers: { "mcp-session-id": "session" },
@@ -41,7 +52,7 @@ describe("Graphify MCP", () => {
     expect(fetcher).not.toHaveBeenCalled()
     expect(await graphifyStats("https://example.test/mcp", fetcher)).toEqual({
       ok: false,
-      message: "Authentification requise",
+      message: "Jeton Graphify absent ou authentification requise.",
     })
   })
 })

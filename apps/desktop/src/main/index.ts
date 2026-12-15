@@ -49,6 +49,7 @@ import { keepExchangeRate } from "./exchange-rate.js"
 import { feedbackAbout, feedbackOrigin, registerFeedbackIpc, sendFeedback } from "./feedback.js"
 import { detectSoftwareGraphics } from "./graphics/software.js"
 import { raiseWebglContexts, webglContextsArgument } from "./graphics/webgl.js"
+import { keepGraphify, registerGraphifyIpc } from "./graphify.js"
 import {
   appImageMounts,
   machineCopies,
@@ -523,6 +524,15 @@ const launch = async (): Promise<void> => {
     fetch: globalThis.fetch,
     changed: () => void aiProfiles.envs(aiProfilesFolder).then((envs) => runner?.aiProfiles(envs)),
   })
+  registerGraphifyIpc(
+    ipcMain,
+    appWindow,
+    keepGraphify({
+      file: join(app.getPath("userData"), "graphify-token.json"),
+      storage: safeStorage,
+      platform: process.platform,
+    }),
+  )
   // The page asks whether the system holds notifications back before it plays its sound. The
   // system's programs are asked in the environment they expect, outside an AppImage's mount.
   const systemQuiet = platformQuiet(

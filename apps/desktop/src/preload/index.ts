@@ -273,6 +273,12 @@ const bridge = {
     await ipcRenderer.invoke(testPhoneChannel, typeof address === "string" ? address : ""),
   // This personal build's AI profiles; the main process checks what goes, and keeps the keys.
   aiProfiles: async () => await ipcRenderer.invoke(aiProfilesChannel),
+  graphifyTokenPresent: async (address) =>
+    await ipcRenderer.invoke("novadeck:graphify-has", address),
+  graphifySaveToken: async (address, token) =>
+    await ipcRenderer.invoke("novadeck:graphify-save", address, token),
+  graphifyClearToken: async () => await ipcRenderer.invoke("novadeck:graphify-clear"),
+  graphifyStats: async (address) => await ipcRenderer.invoke("novadeck:graphify-stats", address),
   saveAiProfile: async (draft, key) =>
     await ipcRenderer.invoke(saveAiProfileChannel, draft, typeof key === "string" ? key : ""),
   deleteAiProfile: async (id) => await ipcRenderer.invoke(deleteAiProfileChannel, id),
