@@ -248,6 +248,7 @@
   }
   .app-header .header-search {
     justify-content: center;
+    flex: none;
     width: 32px;
     min-width: 0;
     padding: 0;

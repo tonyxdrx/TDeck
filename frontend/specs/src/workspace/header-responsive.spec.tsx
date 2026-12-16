@@ -68,6 +68,10 @@ describe("workspace header at desktop widths", () => {
         }
         const search = header.querySelector<HTMLElement>(".header-search")!
         const searchBox = search.getBoundingClientRect()
+        expect(searchBox.width, `${width} ${panel} search maximum width`).toBeLessThanOrEqual(340)
+        expect(
+          page.getByRole("button", { name: "Rechercher un terminal" }).elements(),
+        ).toHaveLength(1)
         const views = header
           .querySelector<HTMLElement>("[data-workspace-view-switch]")!
           .getBoundingClientRect()
@@ -98,5 +102,14 @@ describe("workspace header at desktop widths", () => {
         }
       }
     }
+  })
+
+  it("keeps the search button at 32px on narrow screens", async () => {
+    onTestFinished(() => page.viewport(1440, 900))
+    await page.viewport(800, 900)
+    await openWorkspace()
+    const search = page.getByRole("button", { name: "Rechercher un terminal" })
+    expect(search.elements()).toHaveLength(1)
+    expect(search.element().getBoundingClientRect().width).toBe(32)
   })
 })
